@@ -21,7 +21,8 @@ use rpt_model::{
     Section, SubreportObject, Twips, VerticalAlignment,
 };
 use rpt_pages::{
-    Diagnostic, DiagnosticKind, DrawOp, ImageFit, ImageOp, LineOp, LineStyle, LinkAnnotation,
+    Diagnostic, DiagnosticKind, DrawOp, ImageCrop, ImageFit, ImageOp, LineOp, LineStyle,
+    LinkAnnotation,
     ObjectKind, ObjectRef, RectOp, Stroke, TextRun,
 };
 
@@ -565,12 +566,19 @@ impl Formatter<'_> {
             // The raster is drawn into the object box — the engine derives a picture's scale
             // factors from that box against the image's natural extent, so the box *is* the
             // authored scaled size — then fitted preserving its pixel aspect ratio (Crystal
-            // letterboxes, it does not distort). Edge cropping (`crop_*`) is latent (all-zero)
-            // and has no Page-IR representation, so it is not applied.
+            // letterboxes, it does not distort). Non-zero edge cropping (`crop_*`) is carried on
+            // the op for backends to clip.
+            let crop = ImageCrop {
+                top: p.crop_top,
+                bottom: p.crop_bottom,
+                left: p.crop_left,
+                right: p.crop_right,
+            };
             self.push_op(DrawOp::Image(ImageOp {
                 bounds: rect,
                 image_id: obj.name.clone(),
                 fit: ImageFit::Contain,
+                crop: (!crop.is_zero()).then_some(crop),
                 source: at.src(obj, ObjectKind::Image),
             }));
         } else if fmt == ImageFormat::Emf {
@@ -629,6 +637,7 @@ impl Formatter<'_> {
                         bounds: rect,
                         image_id: obj.name.clone(),
                         fit: ImageFit::Fill,
+                        crop: None,
                         source: at.src(obj, ObjectKind::Image),
                     }));
                 }
@@ -640,6 +649,7 @@ impl Formatter<'_> {
                 bounds: rect,
                 image_id: obj.name.clone(),
                 fit: ImageFit::Fill,
+                crop: None,
                 source: at.src(obj, ObjectKind::Image),
             }));
         }
@@ -678,6 +688,7 @@ impl Formatter<'_> {
                     bounds: rect,
                     image_id,
                     fit: ImageFit::Contain,
+                    crop: None,
                     source: at.src(obj, ObjectKind::Image),
                 }));
             }
@@ -686,6 +697,7 @@ impl Formatter<'_> {
                     bounds: rect,
                     image_id: obj.name.clone(),
                     fit: ImageFit::Fill,
+                    crop: None,
                     source: at.src(obj, ObjectKind::Image),
                 }));
             }
