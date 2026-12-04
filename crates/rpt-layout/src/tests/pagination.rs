@@ -443,15 +443,14 @@ fn can_grow_band_taller_than_body_gets_one_page_each_never_stalls() {
     let mut report = Report::default();
     report.print_options.content_width = Twips(12240);
     report.print_options.content_height = Twips(500); // far shorter than the wrapped can-grow band
-    report.report_definition.areas = vec![area(
+    let mut detail = section(
         AreaSectionKind::Detail,
-        vec![section(
-            AreaSectionKind::Detail,
-            "Details",
-            240,
-            vec![wrapping_can_grow("Memo")],
-        )],
-    )];
+        "Details",
+        240,
+        vec![wrapping_can_grow("Memo")],
+    );
+    detail.format.base.keep_together = true;
+    report.report_definition.areas = vec![area(AreaSectionKind::Detail, vec![detail])];
     let saved = numeric_rows(3);
     let doc = rendered(&report, &saved);
 
@@ -1042,6 +1041,53 @@ fn reset_page_number_after_scopes_page_n_of_m_total_to_each_epoch() {
         })
         .collect();
     assert_eq!(footers, vec!["Page 1 of 2", "Page 2 of 2", "Page 1 of 1"]);
+}
+
+#[test]
+fn tall_can_grow_memo_splits_across_pages_when_keep_together_is_false() {
+    let mut report = Report::default();
+    report.print_options.content_width = Twips(4000);
+    report.print_options.content_height = Twips(1200); // short page (~5 lines)
+    let mut memo = ReportObject::default();
+    memo.name = "LongMemo".into();
+    memo.bounds = Rect {
+        left: Twips(0),
+        top: Twips(0),
+        width: Twips(1200),
+        height: Twips(240),
+    };
+    memo.format.can_grow = true;
+    memo.format.keep_together = false;
+    let body = (1..=14)
+        .map(|i| format!("Line{i}"))
+        .collect::<Vec<_>>()
+        .join("\n");
+    memo.kind = ReportObjectKind::Text(rpt_model::TextObject {
+        text: body.clone(),
+        display: body,
+        ..Default::default()
+    });
+    let mut detail = section(AreaSectionKind::Detail, "Details", 240, vec![memo]);
+    detail.format.base.keep_together = false;
+    report.report_definition.areas = vec![area(AreaSectionKind::Detail, vec![detail])];
+
+    let doc = rendered(&report, &numeric_rows(1));
+    assert!(
+        doc.pages.len() >= 2,
+        "14-line memo should split across multiple pages, got {} page(s)",
+        doc.pages.len()
+    );
+    let emitted: Vec<String> = doc
+        .pages
+        .iter()
+        .flat_map(|p| &p.ops)
+        .filter_map(|op| match op {
+            DrawOp::Text(t) => Some(t.text.clone()),
+            _ => None,
+        })
+        .collect();
+    let expected: Vec<String> = (1..=14).map(|i| format!("Line{i}")).collect();
+    assert_eq!(emitted, expected, "every memo line must appear in order");
 }
 
 #[test]
