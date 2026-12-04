@@ -1233,7 +1233,6 @@ fn axis_display_labels(
 /// and [`col_slots`](Self::col_slots) carry the per-level header labels and intermediate-subtotal
 /// flags alongside the flat summary labels in [`row_headers`](Self::row_headers) /
 /// [`col_headers`](Self::col_headers).
-#[derive(Default)]
 pub(crate) struct Grid {
     pub corner: String,
     pub col_headers: Vec<String>,

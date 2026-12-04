@@ -638,6 +638,7 @@ impl<'a> Formatter<'a> {
                     slice_height,
                     ctx,
                     &[],
+                    &[],
                     None,
                 );
             } else {
@@ -657,6 +658,7 @@ impl<'a> Formatter<'a> {
                     origin_y,
                     slice_height,
                     ctx,
+                    &[],
                     &[],
                     None,
                 );
