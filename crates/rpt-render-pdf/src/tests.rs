@@ -1576,3 +1576,37 @@ fn tagged_and_conforming_pdfs_support_bound_and_standalone_link_annotations() {
         assert_eq!(parsed.pages[0].links.len(), 2, "{level}");
     }
 }
+
+#[test]
+fn document_outline_emits_pdf_bookmarks() {
+    let doc = rpt_pages::PagedDocument {
+        pages: vec![sample(), sample()],
+        outline: vec![
+            rpt_pages::OutlineEntry {
+                title: "North America".into(),
+                page_index: 0,
+                y: Twips(720),
+                children: vec![rpt_pages::OutlineEntry {
+                    title: "Canada".into(),
+                    page_index: 0,
+                    y: Twips(1200),
+                    children: Vec::new(),
+                }],
+            },
+            rpt_pages::OutlineEntry {
+                title: "Europe".into(),
+                page_index: 1,
+                y: Twips(720),
+                children: Vec::new(),
+            },
+        ],
+        ..Default::default()
+    };
+    let pdf = crate::try_render_document(&doc, &PdfOptions::default())
+        .expect("document with outline renders");
+    let text = String::from_utf8_lossy(&pdf);
+    assert!(text.contains("/Outlines"), "PDF must include /Outlines");
+    assert!(text.contains("North America"));
+    assert!(text.contains("Canada"));
+    assert!(text.contains("Europe"));
+}

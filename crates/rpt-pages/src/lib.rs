@@ -906,6 +906,20 @@ pub struct SectionInfo {
     pub group_level: Option<usize>,
 }
 
+/// One navigation bookmark in a [`PagedDocument`]'s outline tree (e.g. a group instance).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct OutlineEntry {
+    /// Display title shown in the PDF viewer's bookmark pane.
+    pub title: String,
+    /// 0-based index into [`PagedDocument::pages`] that this bookmark jumps to.
+    pub page_index: usize,
+    /// Printable-relative Y offset on that page, in twips.
+    pub y: Twips,
+    /// Nested child bookmarks (e.g. inner groups).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub children: Vec<OutlineEntry>,
+}
+
 /// A whole formatted document: its pages, the checkpoint that begins each one, and any pipeline
 /// fidelity [`Diagnostic`]s collected while producing it.
 #[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
@@ -931,6 +945,10 @@ pub struct PagedDocument {
     /// Report alerts whose trigger condition evaluated to `true` during formatting.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub alerts: Vec<TriggeredAlert>,
+    /// Hierarchical navigation bookmarks (e.g. from the report's group tree). Empty when the
+    /// report has no groups; omitted from serialization when empty.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub outline: Vec<OutlineEntry>,
 }
 
 /// A report alert that triggered during formatting.
@@ -1046,6 +1064,7 @@ mod tests {
             assets: std::collections::BTreeMap::new(),
             sections: BTreeMap::new(),
             alerts: Vec::new(),
+            outline: Vec::new(),
         };
         let json = serde_json::to_string_pretty(&doc).unwrap();
         rpt_test_support::assert_golden(env!("CARGO_MANIFEST_DIR"), "page.json", &json);
