@@ -20,6 +20,7 @@ members = [
     "crates/rpt-render-pdf",
     "crates/rpt-render-winprint",
     "crates/rpt-render-svg",
+    "crates/rpt-render-csv",
     "crates/rpt-db-postgres",
     "crates/rpt-db-sqlite",
     "crates/rpt-db-mssql",
