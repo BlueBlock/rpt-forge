@@ -496,6 +496,7 @@ pub fn cond_bool(
 }
 
 /// Evaluate a named conditional-format formula to a string (e.g. `Display_String`, `Font_Name`).
+/// `None` when there is no context, no such formula, or it does not yield a string.
 pub fn cond_string(
     conditions: &[(String, String)],
     key: &str,
@@ -555,6 +556,22 @@ pub fn cond_alignment(
         2 => Some(rpt_model::Alignment::HorizontalCenterAlign),
         3 => Some(rpt_model::Alignment::RightAlign),
         4 => Some(rpt_model::Alignment::Justified),
+        _ => None,
+    }
+}
+
+/// Evaluate a named conditional-format formula to an integer enum ordinal (e.g. `@Font_Style`).
+/// `None` when there is no context, no such formula, or it does not yield a number.
+pub fn cond_i32(
+    conditions: &[(String, String)],
+    key: &str,
+    ctx: Option<&DataContext>,
+) -> Option<i32> {
+    let ctx = ctx?;
+    let body = conditions.iter().find(|(k, _)| k == key).map(|(_, b)| b)?;
+    let ast = parse_cached(body);
+    match rpt_formula::eval::eval_with(&ast.node, ctx, ctx.default_null_treatment()).ok()? {
+        Value::Number(n) | Value::Currency(n) => Some(n.trunc() as i32),
         _ => None,
     }
 }
