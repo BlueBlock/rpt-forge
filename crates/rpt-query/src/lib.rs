@@ -355,10 +355,9 @@ pub fn build_query_full(
     // the query returns more rows than the report shows. Carried on the result so a caller can say so
     // without the user having to re-run under `-v`.
     let mut not_pushed: Vec<String> = Vec::new();
-<<<<<<< HEAD
     let where_sql: Option<String> = if matches!(
         dialect,
-        Dialect::Postgres | Dialect::MsSql | Dialect::Sqlite
+        Dialect::Postgres | Dialect::MsSql | Dialect::Sqlite | Dialect::Odbc
     ) {
         selection.and_then(|formula| {
             let pushed = push_down_selection_for(formula, &columns, params, dialect);
@@ -366,32 +365,14 @@ pub fn build_query_full(
             pushed.where_sql
         })
     } else {
-        // Only Postgres, SQL Server, and SQLite translate predicates, so on any other dialect the
-        // whole selection is applied locally.
+        // Only Postgres, SQL Server, SQLite, and ODBC translate predicates, so on any other
+        // dialect the whole selection is applied locally.
         not_pushed = selection
             .filter(|f| !f.trim().is_empty())
             .map(|f| vec![f.to_string()])
             .unwrap_or_default();
         None
     };
-=======
-    let where_sql: Option<String> =
-        if matches!(dialect, Dialect::Postgres | Dialect::MsSql | Dialect::Odbc) {
-            selection.and_then(|formula| {
-                let pushed = push_down_selection_for(formula, &columns, params, dialect);
-                not_pushed = pushed.not_pushed.clone();
-                pushed.where_sql
-            })
-        } else {
-            // Only the Postgres, SQL Server, and ODBC paths translate predicates, so on any other
-            // dialect the whole selection is applied locally.
-            not_pushed = selection
-                .filter(|f| !f.trim().is_empty())
-                .map(|f| vec![f.to_string()])
-                .unwrap_or_default();
-            None
-        };
->>>>>>> feat/db-odbc-windows
 
     // Dual-path rendering. A report table's `command_text` is the report author's raw
     // SQL command; it is passed to the database verbatim as `(<command_text>) AS "alias"` and must
