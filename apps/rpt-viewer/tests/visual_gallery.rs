@@ -111,6 +111,18 @@ fn generate_visual_contact_sheet() {
             "Inline Find bar with 1/1 amber badge and amber match highlight box",
         ));
 
+        // Open toolbar multi-format Export dropdown (`Export ▾` at logical x=122, y=23)
+        app.click_logical(122, 23);
+        app.capture()
+            .save_png(&out_dir.join("11-export-dropdown.png"))
+            .unwrap();
+        cards.push((
+            "11-export-dropdown.png",
+            "Multi-Format Export Menu",
+            "Floating toolbar dropdown exporting PDF, HTML, SVG, Excel (.xlsx), CSV, and JSON",
+        ));
+        app.press_key(VK_ESCAPE);
+
         // Open Print Preview
         app.click_logical(176, 23);
         app.capture()

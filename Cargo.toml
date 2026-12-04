@@ -100,6 +100,9 @@ rpt-layout = { path = "crates/rpt-layout" }
 rpt-text = { path = "crates/rpt-text", default-features = false }
 rpt-render = { path = "crates/rpt-render" }
 rpt-render-pdf = { path = "crates/rpt-render-pdf" }
+rpt-render-svg = { path = "crates/rpt-render-svg" }
+rpt-render-csv = { path = "crates/rpt-render-csv" }
+rpt-render-xlsx = { path = "crates/rpt-render-xlsx" }
 rpt-render-winprint = { path = "crates/rpt-render-winprint" }
 rpt-render-util = { path = "crates/rpt-render-util" }
 rpt-test-support = { path = "crates/rpt-test-support" }
@@ -136,7 +139,6 @@ tokio-util = { version = "0.7", default-features = false, features = ["compat"] 
 odbc-api = { version = "30", default-features = false, features = ["odbc_version_3_80"] }
 sea-query = { version = "0.32", default-features = false }
 # Official Win32 / DirectWrite / GDI bindings for optional Windows-native crates (target-gated per crate).
-# Official Win32 / DirectWrite bindings for optional Windows-native crates (target-gated per crate).
 windows = { version = "0.61", default-features = false }
 similar = "3"
 

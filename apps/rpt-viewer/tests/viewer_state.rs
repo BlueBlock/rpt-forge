@@ -10,7 +10,7 @@ use rpt_pages::{
 };
 use rpt_render_winprint::PrinterInfo;
 use rpt_viewer::state::{
-    coerce_param_value, parse_args, CliAction, PreviewSpread, PrintPageSelection,
+    coerce_param_value, parse_args, CliAction, ExportFormat, PreviewSpread, PrintPageSelection,
     PrintPreviewState, SidebarTab, ViewerState, ZoomMode, MAX_ZOOM_PCT, MIN_ZOOM_PCT,
 };
 use std::collections::BTreeMap;
@@ -377,5 +377,29 @@ fn real_fixtures_outline_search_and_inspect_smoke() {
         assert_eq!(st.page_index, 0);
         assert!(st.search("Saddles") >= 1);
         assert_eq!(st.page_index, 1);
+
+        // Multi-format export across all 6 backends (PDF, HTML, SVG, XLSX, CSV, JSON).
+        let tmp = std::env::temp_dir();
+        let pid = std::process::id();
+        for &fmt in ExportFormat::ALL {
+            let out = tmp.join(format!("rpt-viewer-multi-{pid}.{}", fmt.ext()));
+            let n = st
+                .export_as(fmt, &out)
+                .unwrap_or_else(|e| panic!("export {fmt:?} failed: {e}"));
+            assert!(n > 20, "expected non-empty output for {fmt:?}, got {n}B");
+            let bytes = std::fs::read(&out).unwrap();
+            let _ = std::fs::remove_file(&out);
+            match fmt {
+                ExportFormat::Pdf => assert!(bytes.starts_with(b"%PDF-")),
+                ExportFormat::Html => assert!(String::from_utf8_lossy(&bytes).contains("<html")),
+                ExportFormat::Svg => assert!(String::from_utf8_lossy(&bytes).contains("<svg")),
+                ExportFormat::Xlsx => assert!(bytes.starts_with(b"PK\x03\x04")),
+                ExportFormat::Csv => assert!(!bytes.is_empty()),
+                ExportFormat::Json => {
+                    let s = String::from_utf8_lossy(&bytes);
+                    assert!(s.trim_start().starts_with('{') || s.trim_start().starts_with('['));
+                }
+            }
+        }
     }
 }

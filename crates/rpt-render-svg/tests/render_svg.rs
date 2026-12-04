@@ -200,6 +200,7 @@ fn sample_doc() -> PagedDocument {
         },
         image_id: "logo".to_string(),
         fit: ImageFit::Contain,
+        crop: None,
         source: Some(ObjectRef::new("ReportHeader", ObjectKind::Image).named("Logo")),
     }));
     page1.push(DrawOp::Image(ImageOp {
@@ -211,6 +212,7 @@ fn sample_doc() -> PagedDocument {
         },
         image_id: "missing".to_string(),
         fit: ImageFit::Fill,
+        crop: None,
         source: None,
     }));
 

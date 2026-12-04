@@ -15,8 +15,8 @@
 
 use crate::dialogs;
 use crate::state::{
-    PreviewSpread, PrintPageSelection, PrintPreviewState, SidebarTab, ViewerError, ViewerState,
-    ZoomMode,
+    ExportFormat, PreviewSpread, PrintPageSelection, PrintPreviewState, SidebarTab, ViewerError,
+    ViewerState, ZoomMode,
 };
 use rpt_render_winprint::{paint_page_to_hdc, render_page_to_rgba, DeviceMetrics, RgbaPage};
 use std::collections::HashMap;
@@ -91,6 +91,7 @@ enum ButtonId {
     ToggleSidebar,
     Open,
     ExportPdf,
+    ExportChoice(ExportFormat),
     Print,
     FirstPage,
     PrevPage,
@@ -114,6 +115,7 @@ enum ButtonId {
     ParamReset,
     CopyInspected,
     WelcomeOpen,
+    WelcomeRecent(usize),
     // Interactive Print Preview overlay controls
     PpPrinterDropdown,
     PpSelectPrinter(usize),
@@ -421,17 +423,18 @@ impl WindowApp {
             &mut self.buttons,
             &mut x,
             ButtonId::Open,
-            56,
+            50,
             "Open\u{2026}",
             false,
         );
+        let export_active = self.state.export_menu_open;
         push_btn(
             &mut self.buttons,
             &mut x,
             ButtonId::ExportPdf,
-            48,
-            "PDF\u{2026}",
-            false,
+            54,
+            "Export \u{25BE}",
+            export_active,
         );
         push_btn(
             &mut self.buttons,
@@ -721,25 +724,85 @@ impl WindowApp {
             }
         }
 
-        // Welcome screen centered Open button when no report is loaded.
+        // Welcome screen centered Open button + recent files when no report is loaded.
         if self.state.source_path.is_none() {
+            let recent_n = self.state.recent_files.len().min(4);
+            let card_h = if recent_n > 0 {
+                self.sc(210 + 36 + recent_n as i32 * 28)
+            } else {
+                self.sc(210)
+            };
             let bw = self.sc(184);
             let bh = self.sc(38);
             let vp_top = tb_h;
             let vp_h = (ch - tb_h - self.status_h()).max(1);
             let cx = cw / 2;
-            let cy = vp_top + vp_h / 2 + self.sc(32);
+            let card_top = vp_top + (vp_h - card_h) / 2;
+            let btn_top = card_top + self.sc(118);
             self.buttons.push(UiButton {
                 id: ButtonId::WelcomeOpen,
                 rect: RECT {
                     left: cx - bw / 2,
-                    top: cy - bh / 2,
+                    top: btn_top,
                     right: cx + bw / 2,
-                    bottom: cy + bh / 2,
+                    bottom: btn_top + bh,
                 },
                 label: "Open .rpt Report\u{2026}".into(),
                 active: false,
             });
+            if recent_n > 0 {
+                let row_w = self.sc(368);
+                let row_h = self.sc(24);
+                let mut ry = btn_top + bh + self.sc(34);
+                for (i, path) in self.state.recent_files.iter().take(4).enumerate() {
+                    let name = path
+                        .file_name()
+                        .and_then(|s| s.to_str())
+                        .unwrap_or("report.rpt")
+                        .to_string();
+                    self.buttons.push(UiButton {
+                        id: ButtonId::WelcomeRecent(i),
+                        rect: RECT {
+                            left: cx - row_w / 2,
+                            top: ry,
+                            right: cx + row_w / 2,
+                            bottom: ry + row_h,
+                        },
+                        label: name,
+                        active: false,
+                    });
+                    ry += row_h + self.sc(4);
+                }
+            }
+        }
+
+        // Floating multi-format Export dropdown menu (pushed LAST for hit-test priority).
+        if self.state.export_menu_open {
+            if let Some(exp_btn) = self
+                .buttons
+                .iter()
+                .find(|b| b.id == ButtonId::ExportPdf)
+                .cloned()
+            {
+                let menu_w = self.sc(196);
+                let item_h = self.sc(28);
+                let menu_pad = self.sc(4);
+                let mut my = exp_btn.rect.bottom + self.sc(4) + menu_pad;
+                for &fmt in ExportFormat::ALL {
+                    self.buttons.push(UiButton {
+                        id: ButtonId::ExportChoice(fmt),
+                        rect: RECT {
+                            left: exp_btn.rect.left + menu_pad,
+                            top: my,
+                            right: exp_btn.rect.left + menu_w - menu_pad,
+                            bottom: my + item_h,
+                        },
+                        label: fmt.menu_label().into(),
+                        active: false,
+                    });
+                    my += item_h + self.sc(2);
+                }
+            }
         }
     }
 
@@ -1534,16 +1597,44 @@ fn trigger_open(hwnd: HWND, app: &mut WindowApp) {
 }
 
 fn trigger_export_pdf(hwnd: HWND, app: &mut WindowApp) {
+    trigger_export_format(hwnd, app, ExportFormat::Pdf);
+}
+
+fn trigger_export_format(hwnd: HWND, app: &mut WindowApp, format: ExportFormat) {
     if app.state.source_path.is_none() {
         return;
     }
-    let suggested = app.state.default_pdf_path();
-    if let Some(dest) = dialogs::save_pdf_dialog(hwnd, &suggested) {
-        if let Err(e) = app.state.export_pdf(&dest) {
-            show_error_box(hwnd, "Export PDF Error", &e.to_string());
+    app.state.export_menu_open = false;
+    let suggested = app.state.default_export_path(format);
+    if let Some(dest) = dialogs::save_export_dialog(
+        hwnd,
+        format.filter_spec(),
+        format.ext(),
+        format.dialog_title(),
+        &suggested,
+    ) {
+        if let Err(e) = app.state.export_as(format, &dest) {
+            show_error_box(hwnd, "Export Error", &e.to_string());
         }
         refresh_window(hwnd, app);
     }
+}
+
+fn trigger_open_path(hwnd: HWND, app: &mut WindowApp, path: &std::path::Path) {
+    if let Err(e) = app.state.load_file(path) {
+        show_error_box(hwnd, "Open Report Error", &e.to_string());
+    } else {
+        app.thumbs.clear();
+        app.gray_cache.clear();
+        app.suppress_find_event = true;
+        let empty = to_wide_null("");
+        if !app.find_edit.is_invalid() {
+            let _ = unsafe { SetWindowTextW(app.find_edit, PCWSTR(empty.as_ptr())) };
+        }
+        app.suppress_find_event = false;
+        sync_param_edit(app);
+    }
+    refresh_window(hwnd, app);
 }
 
 fn trigger_print(hwnd: HWND, app: &mut WindowApp) {
@@ -1602,7 +1693,18 @@ fn handle_button_click(hwnd: HWND, app: &mut WindowApp, id: ButtonId) {
             refresh_window(hwnd, app);
         }
         ButtonId::Open | ButtonId::WelcomeOpen => trigger_open(hwnd, app),
-        ButtonId::ExportPdf => trigger_export_pdf(hwnd, app),
+        ButtonId::WelcomeRecent(idx) => {
+            if let Some(path) = app.state.recent_files.get(idx).cloned() {
+                trigger_open_path(hwnd, app, &path);
+            }
+        }
+        ButtonId::ExportPdf => {
+            if app.state.source_path.is_some() {
+                app.state.export_menu_open = !app.state.export_menu_open;
+                refresh_window(hwnd, app);
+            }
+        }
+        ButtonId::ExportChoice(fmt) => trigger_export_format(hwnd, app, fmt),
         ButtonId::Print => trigger_print(hwnd, app),
         ButtonId::FirstPage => {
             app.state.first_page();
@@ -2033,6 +2135,13 @@ unsafe extern "system" fn wnd_proc(
             }
 
             if let Some(id) = app.hit_button(x, y) {
+                if app.state.export_menu_open
+                    && !matches!(id, ButtonId::ExportPdf | ButtonId::ExportChoice(_))
+                {
+                    app.state.export_menu_open = false;
+                    refresh_window(hwnd, app);
+                    return LRESULT(0);
+                }
                 if let Some(pp) = app.state.print_preview.as_mut() {
                     if pp.printer_dropdown_open
                         && !matches!(
@@ -2056,6 +2165,11 @@ unsafe extern "system" fn wnd_proc(
                     pp.printer_dropdown_open = false;
                     refresh_window(hwnd, app);
                 }
+                return LRESULT(0);
+            }
+            if app.state.export_menu_open {
+                app.state.export_menu_open = false;
+                refresh_window(hwnd, app);
                 return LRESULT(0);
             }
             if let Some((_, page_idx, y_tw)) = app
@@ -2283,6 +2397,11 @@ unsafe extern "system" fn wnd_proc(
                     app.state.help_open = false;
                     refresh_window(hwnd, app);
                 }
+                return LRESULT(0);
+            }
+            if app.state.export_menu_open && vk == VK_ESCAPE {
+                app.state.export_menu_open = false;
+                refresh_window(hwnd, app);
                 return LRESULT(0);
             }
             match vk {
@@ -2539,7 +2658,12 @@ fn paint_all(hwnd: HWND, app: &mut WindowApp) {
     // 4. Bottom status bar.
     paint_status_bar(mem_dc, app, cw, vp_bottom, ch);
 
-    // 5. Optional keyboard shortcuts help overlay (`F1` / `?`).
+    // 5. Optional floating multi-format Export dropdown menu.
+    if app.state.export_menu_open {
+        paint_export_menu(mem_dc, app);
+    }
+
+    // 6. Optional keyboard shortcuts help overlay (`F1` / `?`).
     if app.state.help_open {
         paint_help_overlay(mem_dc, app, cw, ch);
     }
@@ -2688,7 +2812,12 @@ fn draw_outline_box(hdc: HDC, x0: i32, y0: i32, x1: i32, y1: i32, color: COLORRE
 
 fn paint_welcome(mem_dc: HDC, app: &WindowApp, left: i32, top: i32, w: i32, h: i32) {
     let card_w = app.sc(420);
-    let card_h = app.sc(210);
+    let recent_n = app.state.recent_files.len().min(4);
+    let card_h = if recent_n > 0 {
+        app.sc(210 + 36 + recent_n as i32 * 28)
+    } else {
+        app.sc(210)
+    };
     let cx = left + w / 2;
     let cy = top + h / 2;
     let card = RECT {
@@ -2762,6 +2891,116 @@ fn paint_welcome(mem_dc: HDC, app: &WindowApp, left: i32, top: i32, w: i32, h: i
             },
         );
     }
+    if recent_n > 0 {
+        let rec_top = card.top + app.sc(168);
+        draw_hline(
+            mem_dc,
+            card.left + app.sc(24),
+            card.right - app.sc(24),
+            rec_top,
+            C_BORDER,
+        );
+        draw_label(
+            mem_dc,
+            RECT {
+                left: card.left + app.sc(24),
+                top: rec_top + app.sc(6),
+                right: card.right - app.sc(24),
+                bottom: rec_top + app.sc(22),
+            },
+            "RECENT REPORTS",
+            app.ui_font_small,
+            C_CYAN,
+            DT_LEFT | DT_VCENTER | DT_SINGLELINE,
+        );
+        for btn in &app.buttons {
+            if matches!(btn.id, ButtonId::WelcomeRecent(_)) {
+                let hovered = app.hovered_btn == Some(btn.id);
+                draw_pill(
+                    mem_dc,
+                    btn.rect,
+                    &btn.label,
+                    app.ui_font_small,
+                    PillStyle {
+                        radius: app.sc(5),
+                        fill: if hovered { C_BTN_HOVER } else { C_BTN_BG },
+                        border: if hovered { C_ACCENT } else { C_BORDER },
+                        text_color: C_TEXT,
+                    },
+                );
+            }
+        }
+    }
+}
+
+fn paint_export_menu(mem_dc: HDC, app: &WindowApp) {
+    let items: Vec<UiButton> = app
+        .buttons
+        .iter()
+        .filter(|b| matches!(b.id, ButtonId::ExportChoice(_)))
+        .cloned()
+        .collect();
+    let (Some(first), Some(last)) = (items.first(), items.last()) else {
+        return;
+    };
+    let pad = app.sc(4);
+    let menu = RECT {
+        left: first.rect.left - pad,
+        top: first.rect.top - pad,
+        right: first.rect.right + pad,
+        bottom: last.rect.bottom + pad,
+    };
+    let sh = app.sc(6);
+    fill_solid(
+        mem_dc,
+        RECT {
+            left: menu.left + sh,
+            top: menu.top + sh,
+            right: menu.right + sh,
+            bottom: menu.bottom + sh,
+        },
+        C_SHADOW,
+    );
+    draw_pill(
+        mem_dc,
+        menu,
+        "",
+        app.ui_font,
+        PillStyle {
+            radius: app.sc(8),
+            fill: C_TOOLBAR_BG,
+            border: C_ACCENT,
+            text_color: C_TEXT,
+        },
+    );
+    for btn in &items {
+        let hovered = app.hovered_btn == Some(btn.id);
+        draw_pill(
+            mem_dc,
+            btn.rect,
+            "",
+            app.ui_font_small,
+            PillStyle {
+                radius: app.sc(5),
+                fill: if hovered { C_ACCENT_DARK } else { C_TOOLBAR_BG },
+                border: if hovered { C_ACCENT } else { C_TOOLBAR_BG },
+                text_color: C_TEXT,
+            },
+        );
+        draw_label(
+            mem_dc,
+            RECT {
+                left: btn.rect.left + app.sc(10),
+                top: btn.rect.top,
+                right: btn.rect.right - app.sc(8),
+                bottom: btn.rect.bottom,
+            },
+            &btn.label,
+            app.ui_font_small,
+            C_TEXT,
+            DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX,
+        );
+    }
 }
 
 fn paint_toolbar(mem_dc: HDC, app: &WindowApp, cw: i32, tb_h: i32) {
@@ -2791,7 +3030,9 @@ fn paint_toolbar(mem_dc: HDC, app: &WindowApp, cw: i32, tb_h: i32) {
                 | ButtonId::ParamReset
                 | ButtonId::CopyInspected
                 | ButtonId::CloseHelp
+                | ButtonId::ExportChoice(_)
                 | ButtonId::WelcomeOpen
+                | ButtonId::WelcomeRecent(_)
         ) {
             continue;
         }
@@ -3462,6 +3703,41 @@ fn paint_sidebar_inspect(mem_dc: HDC, app: &WindowApp, sb_w: i32, body_top: i32,
         y += app.sc(42);
     }
 
+    if !app.state.doc.alerts.is_empty() && y + line < bottom {
+        draw_hline(mem_dc, pad, sb_w - pad, y, C_BORDER);
+        y += app.sc(8);
+        draw_label(
+            mem_dc,
+            r_full(y, line),
+            "REPORT ALERTS",
+            app.ui_font_small,
+            C_AMBER,
+            DT_LEFT | DT_VCENTER | DT_SINGLELINE,
+        );
+        y += line + app.sc(2);
+        for alert in app.state.doc.alerts.iter().take(4) {
+            if y + line > bottom {
+                break;
+            }
+            let summary = format!(
+                "{}: {} ({} rec)",
+                alert.name,
+                alert.message,
+                alert.record_numbers.len()
+            );
+            draw_label(
+                mem_dc,
+                r_full(y, line),
+                &summary,
+                app.ui_font_small,
+                C_TEXT,
+                DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_END_ELLIPSIS | DT_NOPREFIX,
+            );
+            y += line;
+        }
+        y += app.sc(6);
+    }
+
     if !app.state.doc.diagnostics.is_empty() && y + line < bottom {
         draw_hline(mem_dc, pad, sb_w - pad, y, C_BORDER);
         y += app.sc(8);
@@ -3524,6 +3800,12 @@ fn paint_status_bar(mem_dc: HDC, app: &WindowApp, cw: i32, top: i32, bottom: i32
         ZoomMode::Custom(p) => format!("{p}%"),
     };
     let right_text = if app.state.source_path.is_some() {
+        let alert_n = app.state.doc.alerts.len();
+        let alert_part = if alert_n > 0 {
+            format!("  \u{00B7}  \u{26A0} {alert_n} alert(s)")
+        } else {
+            String::new()
+        };
         let diag_n = app.state.doc.diagnostics.len();
         let warn_part = if diag_n > 0 {
             format!("  \u{00B7}  {diag_n} warning(s)")
@@ -3531,7 +3813,7 @@ fn paint_status_bar(mem_dc: HDC, app: &WindowApp, cw: i32, top: i32, bottom: i32
             String::new()
         };
         format!(
-            "Page {} of {}  \u{00B7}  {zoom_tag}{warn_part}",
+            "Page {} of {}  \u{00B7}  {zoom_tag}{alert_part}{warn_part}",
             app.state.page_index + 1,
             app.state.page_count()
         )

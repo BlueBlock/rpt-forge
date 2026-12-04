@@ -21,8 +21,11 @@ rpt-formula = { workspace = true }
 rpt-model = { workspace = true }
 rpt-pages = { workspace = true }
 rpt-render = { workspace = true }
+rpt-render-csv = { workspace = true }
 rpt-render-pdf = { workspace = true }
+rpt-render-svg = { workspace = true }
 rpt-render-winprint = { workspace = true }
+rpt-render-xlsx = { workspace = true }
 thiserror = { workspace = true }
 
 [target.'cfg(windows)'.dependencies]

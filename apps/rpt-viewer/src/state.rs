@@ -6,10 +6,13 @@ use rpt_formula::eval::{Date, Time, Value};
 use rpt_model::{AreaSectionKind, ParameterValueKind, Rect};
 use rpt_pages::{DrawOp, PageBackend, PagedDocument, Point};
 use rpt_render::{Locale, RenderOptions, ReportDocument};
+use rpt_render_csv::{CsvBackend, CsvOptions, JsonBackend, JsonOptions};
 use rpt_render_pdf::{FontSource, PdfBackend, PdfOptions};
+use rpt_render_svg::{HtmlBackend, HtmlOptions, SvgBackend, SvgOptions};
 use rpt_render_winprint::{
     default_printer, list_printers, PrintSummary, PrinterInfo, WinPrintBackend, WinPrintOptions,
 };
+use rpt_render_xlsx::{XlsxBackend, XlsxOptions};
 use std::fmt;
 use std::ops::RangeInclusive;
 use std::path::{Path, PathBuf};
@@ -286,6 +289,83 @@ impl PrintPreviewState {
             true
         } else {
             false
+        }
+    }
+}
+
+/// Supported output formats in the toolbar **Export** dropdown.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ExportFormat {
+    /// Portable Document Format (`.pdf`, with hyperlinks & group bookmarks).
+    Pdf,
+    /// Self-contained multi-page HTML report (`.html`).
+    Html,
+    /// Vector SVG of the currently viewed page (`.svg`).
+    Svg,
+    /// Deterministic OOXML Excel workbook (`.xlsx`).
+    Xlsx,
+    /// RFC 4180 comma-separated table (`.csv`).
+    Csv,
+    /// Structured JSON data export (`.json`).
+    Json,
+}
+
+impl ExportFormat {
+    /// All export formats in toolbar dropdown order.
+    pub const ALL: &'static [ExportFormat] = &[
+        ExportFormat::Pdf,
+        ExportFormat::Html,
+        ExportFormat::Svg,
+        ExportFormat::Xlsx,
+        ExportFormat::Csv,
+        ExportFormat::Json,
+    ];
+
+    /// Menu label shown in the Export dropdown.
+    pub fn menu_label(self) -> &'static str {
+        match self {
+            ExportFormat::Pdf => "PDF Document (.pdf)",
+            ExportFormat::Html => "HTML Report (.html)",
+            ExportFormat::Svg => "SVG Current Page (.svg)",
+            ExportFormat::Xlsx => "Excel Workbook (.xlsx)",
+            ExportFormat::Csv => "CSV Table (.csv)",
+            ExportFormat::Json => "JSON Data (.json)",
+        }
+    }
+
+    /// Default file extension (without leading dot).
+    pub fn ext(self) -> &'static str {
+        match self {
+            ExportFormat::Pdf => "pdf",
+            ExportFormat::Html => "html",
+            ExportFormat::Svg => "svg",
+            ExportFormat::Xlsx => "xlsx",
+            ExportFormat::Csv => "csv",
+            ExportFormat::Json => "json",
+        }
+    }
+
+    /// Win32 `OPENFILENAMEW` double-null-terminated filter string.
+    pub fn filter_spec(self) -> &'static str {
+        match self {
+            ExportFormat::Pdf => "PDF Document (*.pdf)\0*.pdf\0All Files (*.*)\0*.*\0\0",
+            ExportFormat::Html => "HTML Report (*.html)\0*.html\0All Files (*.*)\0*.*\0\0",
+            ExportFormat::Svg => "SVG Vector Graphic (*.svg)\0*.svg\0All Files (*.*)\0*.*\0\0",
+            ExportFormat::Xlsx => "Excel Workbook (*.xlsx)\0*.xlsx\0All Files (*.*)\0*.*\0\0",
+            ExportFormat::Csv => "CSV Table (*.csv)\0*.csv\0All Files (*.*)\0*.*\0\0",
+            ExportFormat::Json => "JSON Data (*.json)\0*.json\0All Files (*.*)\0*.*\0\0",
+        }
+    }
+
+    /// Native Save As dialog title.
+    pub fn dialog_title(self) -> &'static str {
+        match self {
+            ExportFormat::Pdf => "Export Report to PDF",
+            ExportFormat::Html => "Export Report to HTML",
+            ExportFormat::Svg => "Export Current Page to SVG",
+            ExportFormat::Xlsx => "Export Report to Excel (.xlsx)",
+            ExportFormat::Csv => "Export Report to CSV",
+            ExportFormat::Json => "Export Report to JSON",
         }
     }
 }
@@ -645,6 +725,10 @@ pub struct ViewerState {
     pub print_preview: Option<PrintPreviewState>,
     /// Whether the keyboard shortcuts help overlay (`F1` / `?`) is visible.
     pub help_open: bool,
+    /// Whether the toolbar multi-format Export dropdown popover is expanded.
+    pub export_menu_open: bool,
+    /// Most-recently opened `.rpt` files displayed on the Welcome screen.
+    pub recent_files: Vec<PathBuf>,
 }
 
 impl fmt::Debug for ViewerState {
@@ -698,6 +782,8 @@ impl ViewerState {
             locale: args.locale.clone(),
             print_preview: None,
             help_open: false,
+            export_menu_open: false,
+            recent_files: load_recent_files(),
         }
     }
 
@@ -728,6 +814,7 @@ impl ViewerState {
         self.active_match = None;
         self.search_query = None;
         self.print_preview = None;
+        self.export_menu_open = false;
         self.status_banner = Some(format!("Loaded {} page(s)", self.doc.pages.len()));
     }
 
@@ -788,8 +875,20 @@ impl ViewerState {
         self.params = extracted;
         self.selected_param = (!self.params.is_empty()).then_some(0);
         self.help_open = false;
+        self.record_recent(path);
         self.set_document(path.to_path_buf(), paged, 1);
         Ok(())
+    }
+
+    fn record_recent(&mut self, path: &Path) {
+        if std::env::var_os("RPT_VIEWER_NO_RECENT").is_some() {
+            return;
+        }
+        let abs = std::fs::canonicalize(path).unwrap_or_else(|_| path.to_path_buf());
+        self.recent_files.retain(|p| p != &abs);
+        self.recent_files.insert(0, abs);
+        self.recent_files.truncate(5);
+        save_recent_files(&self.recent_files);
     }
 
     fn build_render_options(&self, params: &[ViewerParam]) -> RenderOptions<'_> {
@@ -1138,10 +1237,15 @@ impl ViewerState {
 
     /// Default PDF export path alongside [`Self::source_path`] (`<stem>.pdf`).
     pub fn default_pdf_path(&self) -> PathBuf {
+        self.default_export_path(ExportFormat::Pdf)
+    }
+
+    /// Default export path alongside [`Self::source_path`] for `format`.
+    pub fn default_export_path(&self, format: ExportFormat) -> PathBuf {
         self.source_path
             .as_deref()
-            .map(|p| p.with_extension("pdf"))
-            .unwrap_or_else(|| PathBuf::from("report.pdf"))
+            .map(|p| p.with_extension(format.ext()))
+            .unwrap_or_else(|| PathBuf::from(format!("report.{}", format.ext())))
     }
 
     /// Export the loaded document to PDF bytes and write them to `dest`.
@@ -1150,15 +1254,47 @@ impl ViewerState {
     ///
     /// Returns [`ViewerError::Export`] if writing the PDF file fails.
     pub fn export_pdf(&mut self, dest: &Path) -> Result<usize, ViewerError> {
-        let opts = PdfOptions {
-            fonts: if self.system_fonts {
-                FontSource::System
-            } else {
-                FontSource::Bundled
-            },
-            ..PdfOptions::default()
+        self.export_as(ExportFormat::Pdf, dest)
+    }
+
+    /// Export the loaded document in the chosen [`ExportFormat`] and write it to `dest`.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`ViewerError::Export`] if rendering or writing the output file fails.
+    pub fn export_as(&mut self, format: ExportFormat, dest: &Path) -> Result<usize, ViewerError> {
+        let bytes: Vec<u8> = match format {
+            ExportFormat::Pdf => {
+                let opts = PdfOptions {
+                    fonts: if self.system_fonts {
+                        FontSource::System
+                    } else {
+                        FontSource::Bundled
+                    },
+                    ..PdfOptions::default()
+                };
+                PdfBackend.render(&self.doc, &opts)
+            }
+            ExportFormat::Html => HtmlBackend
+                .render(&self.doc, &HtmlOptions::default())
+                .into_bytes(),
+            ExportFormat::Svg => {
+                let pages = SvgBackend.render(&self.doc, &SvgOptions::default());
+                pages
+                    .get(self.page_index)
+                    .or_else(|| pages.first())
+                    .cloned()
+                    .unwrap_or_default()
+                    .into_bytes()
+            }
+            ExportFormat::Xlsx => XlsxBackend.render(&self.doc, &XlsxOptions::default()),
+            ExportFormat::Csv => CsvBackend
+                .render(&self.doc, &CsvOptions::default())
+                .into_bytes(),
+            ExportFormat::Json => JsonBackend
+                .render(&self.doc, &JsonOptions::default())
+                .into_bytes(),
         };
-        let bytes = PdfBackend.render(&self.doc, &opts);
         std::fs::write(dest, &bytes)
             .map_err(|e| ViewerError::Export(format!("{}: {e}", dest.display())))?;
         let kb = bytes.len() as f64 / 1024.0;
@@ -1166,7 +1302,7 @@ impl ViewerState {
             "Exported {} ({kb:.1} KB)",
             dest.file_name()
                 .and_then(|s| s.to_str())
-                .unwrap_or("output.pdf")
+                .unwrap_or("output")
         ));
         Ok(bytes.len())
     }
@@ -1390,6 +1526,47 @@ fn parse_iso_time(s: &str) -> Option<Time> {
     } else {
         None
     }
+}
+
+fn recent_files_path() -> Option<PathBuf> {
+    if std::env::var_os("RPT_VIEWER_NO_RECENT").is_some() {
+        return None;
+    }
+    let base = std::env::var_os("LOCALAPPDATA")
+        .or_else(|| std::env::var_os("XDG_STATE_HOME"))
+        .map(PathBuf::from)?;
+    Some(base.join("rpt-viewer").join("recent.txt"))
+}
+
+fn load_recent_files() -> Vec<PathBuf> {
+    let Some(path) = recent_files_path() else {
+        return Vec::new();
+    };
+    let Ok(text) = std::fs::read_to_string(path) else {
+        return Vec::new();
+    };
+    text.lines()
+        .map(str::trim)
+        .filter(|l| !l.is_empty())
+        .map(PathBuf::from)
+        .filter(|p| p.is_file())
+        .take(5)
+        .collect()
+}
+
+fn save_recent_files(paths: &[PathBuf]) {
+    let Some(path) = recent_files_path() else {
+        return;
+    };
+    if let Some(parent) = path.parent() {
+        let _ = std::fs::create_dir_all(parent);
+    }
+    let body = paths
+        .iter()
+        .map(|p| p.to_string_lossy())
+        .collect::<Vec<_>>()
+        .join("\n");
+    let _ = std::fs::write(path, body);
 }
 
 #[cfg(test)]

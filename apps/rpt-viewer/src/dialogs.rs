@@ -67,11 +67,27 @@ pub fn open_rpt_dialog(hwnd: HWND) -> Option<PathBuf> {
 
 /// Show the native Windows Save As dialog for exporting a `.pdf` file.
 pub fn save_pdf_dialog(hwnd: HWND, suggested: &Path) -> Option<PathBuf> {
-    let filter: Vec<u16> = "PDF Document (*.pdf)\0*.pdf\0All Files (*.*)\0*.*\0\0"
-        .encode_utf16()
-        .collect();
-    let def_ext = wide_z("pdf");
-    let title = wide_z("Export Report to PDF");
+    save_export_dialog(
+        hwnd,
+        "PDF Document (*.pdf)\0*.pdf\0All Files (*.*)\0*.*\0\0",
+        "pdf",
+        "Export Report to PDF",
+        suggested,
+    )
+}
+
+/// Show the native Windows Save As dialog for any export format (`pdf`, `html`, `svg`, `xlsx`,
+/// `csv`, `json`).
+pub fn save_export_dialog(
+    hwnd: HWND,
+    filter_spec: &str,
+    default_ext: &str,
+    dialog_title: &str,
+    suggested: &Path,
+) -> Option<PathBuf> {
+    let filter: Vec<u16> = filter_spec.encode_utf16().collect();
+    let def_ext = wide_z(default_ext);
+    let title = wide_z(dialog_title);
     let mut file_buf = vec![0u16; 1024];
     let suggested_w: Vec<u16> = suggested.to_string_lossy().encode_utf16().collect();
     let copy_len = suggested_w.len().min(file_buf.len() - 1);

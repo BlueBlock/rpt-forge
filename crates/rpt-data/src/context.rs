@@ -886,11 +886,6 @@ mod tests {
         );
         assert_eq!(eval_src("Previous({t.v})", &ctx_first), Value::Null);
     }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
 
     #[test]
     fn report_level_convert_null_fields_applies_to_formula_fields() {

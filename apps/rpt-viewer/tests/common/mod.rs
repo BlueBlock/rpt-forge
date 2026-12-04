@@ -143,6 +143,7 @@ impl ViewerHarness {
 
         let exe = env!("CARGO_BIN_EXE_rpt-viewer");
         let child = Command::new(exe)
+            .env("RPT_VIEWER_NO_RECENT", "1")
             .args(args)
             .stdout(Stdio::null())
             .stderr(Stdio::piped())

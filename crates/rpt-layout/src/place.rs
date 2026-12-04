@@ -22,8 +22,7 @@ use rpt_model::{
 };
 use rpt_pages::{
     Diagnostic, DiagnosticKind, DrawOp, ImageCrop, ImageFit, ImageOp, LineOp, LineStyle,
-    LinkAnnotation,
-    ObjectKind, ObjectRef, RectOp, Stroke, TextRun,
+    LinkAnnotation, ObjectKind, ObjectRef, RectOp, Stroke, TextRun,
 };
 
 /// The engine's default thin rule width (a hairline, ~0.7px at 96dpi) — used for object borders,
