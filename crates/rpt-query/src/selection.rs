@@ -372,12 +372,13 @@ fn sql_date_literal(d: &Date, dialect: Dialect) -> String {
     match dialect {
         Dialect::MsSql => format!("CAST('{text}' AS date)"),
         Dialect::Sqlite => format!("'{text}'"),
+        Dialect::Odbc => format!("{{d '{text}'}}"),
         _ => format!("DATE '{text}'"),
     }
 }
 
 /// A SQL typed timestamp literal: `TIMESTAMP 'yyyy-mm-dd hh:mm:ss'`, `CAST('…' AS datetime2(0))`
-/// on SQL Server, or an ISO-8601 string literal on SQLite.
+/// on SQL Server, an ISO-8601 string literal on SQLite, or `{ts 'yyyy-mm-dd hh:mm:ss'}` in ODBC.
 fn sql_timestamp_literal(d: &Date, t: &Time, dialect: Dialect) -> String {
     let text = format!(
         "{:04}-{:02}-{:02} {:02}:{:02}:{:02}",
@@ -386,27 +387,28 @@ fn sql_timestamp_literal(d: &Date, t: &Time, dialect: Dialect) -> String {
     match dialect {
         Dialect::MsSql => format!("CAST('{text}' AS datetime2(0))"),
         Dialect::Sqlite => format!("'{text}'"),
+        Dialect::Odbc => format!("{{ts '{text}'}}"),
         _ => format!("TIMESTAMP '{text}'"),
     }
 }
 
 /// A SQL typed time literal: `TIME 'hh:mm:ss'`, `CAST('hh:mm:ss' AS time(0))` on SQL Server, or
-/// an ISO-8601 string literal on SQLite.
+/// an ISO-8601 string literal on SQLite, or `{t 'hh:mm:ss'}` in ODBC escape syntax.
 fn sql_time_literal(t: &Time, dialect: Dialect) -> String {
     let text = format!("{:02}:{:02}:{:02}", t.hour, t.minute, t.second);
     match dialect {
         Dialect::MsSql => format!("CAST('{text}' AS time(0))"),
         Dialect::Sqlite => format!("'{text}'"),
+        Dialect::Odbc => format!("{{t '{text}'}}"),
         _ => format!("TIME '{text}'"),
     }
 }
 
-/// A boolean literal: `TRUE`/`FALSE`, or `1`/`0` on SQL Server, which has no boolean keyword (a `bit`
-/// column compares to a number).
+/// A boolean literal: `TRUE`/`FALSE`, or `1`/`0` on SQL Server and ODBC (broadest driver support).
 fn bool_literal(b: bool, dialect: Dialect) -> String {
     match (dialect, b) {
-        (Dialect::MsSql, true) => "1".to_string(),
-        (Dialect::MsSql, false) => "0".to_string(),
+        (Dialect::MsSql | Dialect::Odbc, true) => "1".to_string(),
+        (Dialect::MsSql | Dialect::Odbc, false) => "0".to_string(),
         (_, true) => "TRUE".to_string(),
         (_, false) => "FALSE".to_string(),
     }
