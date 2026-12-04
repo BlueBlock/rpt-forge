@@ -61,7 +61,7 @@ pub use custom_fn::{parse_custom_function, CustomFunctionDef, CustomFunctionPara
 pub use eval::Evaluator;
 pub use eval::{
     is_print_state_special, is_record_nav, EvalContext, EvalError, NullTreatment, NumberSeparators,
-    SpannedEvalError, Value,
+    RecordNavDir, SpannedEvalError, Value,
 };
 pub use parser::{Diagnostic, Severity};
 pub use refs::Ref;

@@ -864,6 +864,7 @@ impl<'a> Formatter<'a> {
         if let Some(count) = self.groups_on_page.get_mut(g.level) {
             *count += 1;
         }
+        self.group_number += 1;
         // Enter this group: its scope is now in effect for band/summary resolution and running-total
         // reset detection.
         self.group_stack.push(GroupScope {
@@ -896,9 +897,11 @@ impl<'a> Formatter<'a> {
         if !g.hierarchy_children.is_empty() {
             let base = self.col_offset;
             self.col_offset = base + self.hierarchy_indent_step(g.level);
+            self.hierarchy_depth += 1;
             for child in &g.hierarchy_children {
                 self.emit_group(child);
             }
+            self.hierarchy_depth -= 1;
             self.col_offset = base;
         }
         // Group footer for this level: resolved against the group's last record (Crystal's
@@ -955,6 +958,7 @@ impl<'a> Formatter<'a> {
                 self.begin_page();
             }
             self.record_number += 1;
+            self.detail_idx = Some(self.record_number as usize - 1);
             self.current_row = Some(row);
             let mut state = self.state(None);
             state.summaries = Rc::clone(&summaries);
@@ -996,6 +1000,7 @@ impl<'a> Formatter<'a> {
         let mut cur = MultiColCursor::new(self.cursor_y, self.cursor_y > 0);
         for row in rows {
             self.record_number += 1;
+            self.detail_idx = Some(self.record_number as usize - 1);
             self.current_row = Some(row);
             let mut state = self.state(None);
             state.summaries = Rc::clone(&summaries);
