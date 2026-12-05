@@ -782,6 +782,205 @@ fn vm_matches_tree_walker_loops() {
 }
 
 #[test]
+fn vm_matches_tree_walker_for_bound_type_errors() {
+    use crate::eval::{vm, Evaluator};
+
+    // The VM must validate every `For` bound as numeric before entering the loop, exactly like the
+    // tree-walker's `eval_for`. Without it the VM's `v <= to` comparison treats `Null` as false and
+    // silently runs zero iterations. Cases carry the tree-walker's construct label and the offending
+    // value's type name so the `TypeMismatch` payloads must match too, not just the error variant.
+    let ctx = MapContext::default()
+        .with_field(RefKind::Field, "t.null", Value::Null)
+        .with_field(RefKind::Field, "t.str", Value::Str("x".into()));
+
+    // (formula, expected `what`, expected `got`). The order of the checks follows the tree-walker
+    // (`from`, then `to`, then `step`), so a formula with several bad bounds reports the first one.
+    let cases = [
+        (
+            "Local NumberVar n := 0; For i := {t.null} To 3 Do (n := n + 1); n",
+            "For start",
+            "Null",
+        ),
+        (
+            "Local NumberVar n := 0; For i := {t.str} To 3 Do (n := n + 1); n",
+            "For start",
+            "String",
+        ),
+        (
+            "Local NumberVar n := 0; For i := True To 3 Do (n := n + 1); n",
+            "For start",
+            "Boolean",
+        ),
+        (
+            "Local NumberVar n := 0; For i := 1 To {t.null} Do (n := n + 1); n",
+            "For limit",
+            "Null",
+        ),
+        (
+            "Local NumberVar n := 0; For i := 1 To {t.str} Do (n := n + 1); n",
+            "For limit",
+            "String",
+        ),
+        (
+            "Local NumberVar n := 0; For i := 1 To 3 Step {t.null} Do (n := n + 1); n",
+            "For step",
+            "Null",
+        ),
+        (
+            "Local NumberVar n := 0; For i := 1 To 3 Step {t.str} Do (n := n + 1); n",
+            "For step",
+            "String",
+        ),
+        (
+            "Local NumberVar n := 0; For i := 1 To 3 Step True Do (n := n + 1); n",
+            "For step",
+            "Boolean",
+        ),
+        // Evaluation order: a bad start wins over bad limit/step, a bad limit wins over a bad step.
+        (
+            "Local NumberVar n := 0; For i := {t.null} To {t.str} Step {t.null} Do (n := n + 1); n",
+            "For start",
+            "Null",
+        ),
+        (
+            "Local NumberVar n := 0; For i := 1 To {t.null} Step {t.str} Do (n := n + 1); n",
+            "For limit",
+            "Null",
+        ),
+    ];
+    for (src, what, got) in cases {
+        let (ast, diags) = parse(src, Syntax::Crystal);
+        assert!(diags.is_empty(), "parse diagnostics for `{src}`: {diags:?}");
+        let tw = Evaluator::new(&ctx).eval(&ast);
+        let vmr = vm::run(&vm::compile(&ast), &ctx);
+        assert_eq!(
+            format!("{tw:?}"),
+            format!("{vmr:?}"),
+            "VM != tree-walker for {src:?}"
+        );
+        match tw {
+            Err(EvalError::TypeMismatch { what: w, got: g }) => {
+                assert_eq!(
+                    (w.as_str(), g.as_str()),
+                    (what, got),
+                    "wrong error for {src:?}"
+                );
+            }
+            other => panic!("expected a For-bound TypeMismatch for {src:?}, got {other:?}"),
+        }
+    }
+}
+
+#[test]
+fn vm_matches_tree_walker_for_currency_bounds() {
+    use crate::eval::{vm, Evaluator};
+
+    // `Value::as_number` accepts Number and Currency, so both evaluators accept currency bounds and
+    // count the same iterations (Currency is not a type error here).
+    let cases = [
+        (
+            "Local NumberVar n := 0; For i := $1 To $3 Do (n := n + 1); n",
+            3.0,
+        ),
+        (
+            "Local NumberVar n := 0; For i := 1 To $3 Do (n := n + 1); n",
+            3.0,
+        ),
+        (
+            "Local NumberVar n := 0; For i := 1 To 4 Step $1 Do (n := n + 1); n",
+            4.0,
+        ),
+        (
+            "Local NumberVar n := 0; For i := $3 To $1 Step -$1 Do (n := n + 1); n",
+            3.0,
+        ),
+        (
+            "Local NumberVar n := 0; For i := $0.5 To $2 Step $0.5 Do (n := n + 1); n",
+            4.0,
+        ),
+    ];
+    for (src, count) in cases {
+        let (ast, diags) = parse(src, Syntax::Crystal);
+        assert!(diags.is_empty(), "parse diagnostics for `{src}`: {diags:?}");
+        let tw = Evaluator::new(&EmptyContext).eval(&ast);
+        let vmr = vm::run(&vm::compile(&ast), &EmptyContext);
+        assert_eq!(
+            format!("{tw:?}"),
+            format!("{vmr:?}"),
+            "VM != tree-walker for {src:?}"
+        );
+        assert_eq!(
+            vmr,
+            Ok(Value::Number(count)),
+            "wrong iteration count for {src:?}"
+        );
+    }
+}
+
+#[test]
+fn vm_matches_tree_walker_for_loop_shapes() {
+    use crate::eval::{vm, Evaluator};
+
+    // The bound validation must not disturb normal numeric loops: ascending, descending (negative
+    // step), and a zero-iteration (backwards range with a positive step) loop agree between the two
+    // evaluators. (Exit For agreement is covered by `vm_matches_tree_walker_loops` above.)
+    let cases = [
+        (
+            "Local NumberVar t := 0; For i := 1 To 5 Do t := t + i; t",
+            Value::Number(15.0),
+        ),
+        (
+            "Local NumberVar t := 0; For i := 5 To 1 Step -1 Do t := t + i; t",
+            Value::Number(15.0),
+        ),
+        (
+            "Local NumberVar t := 7; For i := 5 To 1 Do t := 0; t",
+            Value::Number(7.0),
+        ),
+    ];
+    for (src, expected) in cases {
+        let (ast, diags) = parse(src, Syntax::Crystal);
+        assert!(diags.is_empty(), "parse diagnostics for `{src}`: {diags:?}");
+        let tw = Evaluator::new(&EmptyContext).eval(&ast);
+        let vmr = vm::run(&vm::compile(&ast), &EmptyContext);
+        assert_eq!(
+            format!("{tw:?}"),
+            format!("{vmr:?}"),
+            "VM != tree-walker for {src:?}"
+        );
+        assert_eq!(vmr, Ok(expected.clone()), "wrong result for {src:?}");
+    }
+}
+
+#[test]
+fn vm_matches_tree_walker_on_null_for_limit_from_length() {
+    use crate::eval::{vm, Evaluator};
+
+    // The `Product Price List_xs.rpt` shape: `Length({Size})` is Null on a NULL `Size`, so
+    // `For i := 1 To n Step 1` must raise `For limit`/`Null` instead of silently running zero
+    // iterations and returning 0.00.
+    let ctx = MapContext::default().with_field(RefKind::Field, "Product.Size", Value::Null);
+    let src = "Local NumberVar x := 0; Local NumberVar n := Length({Product.Size}); \
+               For i := 1 To n Step 1 Do (x := x + 1); x";
+    let (ast, diags) = parse(src, Syntax::Crystal);
+    assert!(diags.is_empty(), "parse diagnostics for `{src}`: {diags:?}");
+    let tw = Evaluator::new(&ctx).eval(&ast);
+    let vmr = vm::run(&vm::compile(&ast), &ctx);
+    assert_eq!(
+        format!("{tw:?}"),
+        format!("{vmr:?}"),
+        "VM != tree-walker for {src:?}"
+    );
+    assert_eq!(
+        vmr,
+        Err(EvalError::TypeMismatch {
+            what: "For limit".into(),
+            got: "Null".into(),
+        })
+    );
+}
+
+#[test]
 fn vm_aborts_a_runaway_loop_at_its_per_loop_cap() {
     use crate::eval::vm;
     use crate::{parse, Syntax};
