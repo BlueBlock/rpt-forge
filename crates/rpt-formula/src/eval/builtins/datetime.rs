@@ -52,6 +52,8 @@ pub(super) enum DateTimeFn {
     WeekdayName,
     DateAdd,
     DateDiff,
+    Days360,
+    YearFrac,
     IsDate,
     IsTime,
     IsDateTime,
@@ -178,6 +180,8 @@ pub(super) fn call(b: DateTimeFn, name: &str, args: &[Value]) -> Result<Value, E
         }
         B::DateAdd => date_add(name, args),
         B::DateDiff => date_diff(name, args),
+        B::Days360 => days360(name, args),
+        B::YearFrac => year_frac(name, args),
         B::IsDate => Ok(Value::Bool(match arg(name, args, 0)? {
             Value::Date(_) | Value::DateTime(..) => true,
             Value::Str(s) => matches!(
@@ -426,6 +430,144 @@ fn days_in_month(year: i32, month: u8) -> u8 {
     }
 }
 
+/// A date's components widened for the 30/360 arithmetic, which has to carry a
+/// counter-factual day of 30 through the subtraction.
+fn parts(d: Date) -> (i64, i64, i64) {
+    (i64::from(d.year), i64::from(d.month), i64::from(d.day))
+}
+
+/// The 30/360 day count between `start` and `end`, the two rules ODFF 6.10.7 gives `DAYS360`.
+/// `european` selects 30E/360, where every 31st is read as the 30th and February is never
+/// touched; otherwise the U.S./NASD rule of 30US/360 applies its last-of-month adjustments.
+/// The count is signed like Excel's (`end` before `start` is negative) and the dates are never
+/// swapped, so the U.S. rule is not antisymmetric: swapping can change the size as well as the
+/// sign, because an end on the 31st only becomes the 30th when the *adjusted* start is already
+/// the 30th.
+fn days360_count(start: Date, end: Date, european: bool) -> i64 {
+    let (y1, m1, mut d1) = parts(start);
+    let (y2, m2, mut d2) = parts(end);
+
+    if european {
+        if d1 == 31 {
+            d1 = 30;
+        }
+        if d2 == 31 {
+            d2 = 30;
+        }
+    } else {
+        // A start on the 31st, or on the last day of February, is read as the 30th.
+        if d1 == 31 || (m1 == 2 && d1 == i64::from(days_in_month(start.year, start.month))) {
+            d1 = 30;
+        }
+        // An end on the 31st follows it only when the start was read as the 30th. A February
+        // end is never adjusted: `DAYS360(#2/1/2011#, #2/28/2011#)` counts the 27 days that are
+        // there, and a pair of equal 28 February dates counts -2.
+        if d2 == 31 && d1 == 30 {
+            d2 = 30;
+        }
+    }
+
+    360 * (y2 - y1) + 30 * (m2 - m1) + (d2 - d1)
+}
+
+/// The day count behind the `YearFrac` bases and the Basis procedures ODFF 4.11.7 shares with
+/// `PRICE`, `DISC` and the rest. These procedures order the dates before counting — both
+/// Procedure A and Procedure C swap when date1 falls after date2 — so unlike `days360_count`
+/// the result is never negative: a reversed pair gives the same fraction as an ordered one.
+/// The adjustment order also differs from `Days360` on purpose. The February rules run *after*
+/// the 31st test, so a February start does not drag a 31st end to the 30th:
+/// `YearFrac(#2/28/2025#, #3/31/2025#)` counts 31 while `Days360` on the same dates counts 30.
+fn basis_count(start: Date, end: Date, european: bool) -> i64 {
+    let (start, end) = if start.to_days() > end.to_days() {
+        (end, start)
+    } else {
+        (start, end)
+    };
+    let (y1, m1, mut d1) = parts(start);
+    let (y2, m2, mut d2) = parts(end);
+
+    if european {
+        if d1 == 31 {
+            d1 = 30;
+        }
+        if d2 == 31 {
+            d2 = 30;
+        }
+    } else {
+        // Procedure A. Both February tests read the untouched day-of-month, which is what keeps
+        // a 28th or 29th from reaching the 31st test above.
+        let start_is_feb_end = m1 == 2 && d1 == i64::from(days_in_month(start.year, start.month));
+        let end_is_feb_end = m2 == 2 && d2 == i64::from(days_in_month(end.year, end.month));
+
+        if d1 == 31 {
+            d1 = 30;
+        }
+        if d1 == 30 && d2 == 31 {
+            d2 = 30;
+        }
+        if start_is_feb_end && end_is_feb_end {
+            d2 = 30;
+        }
+        if start_is_feb_end {
+            d1 = 30;
+        }
+    }
+
+    360 * (y2 - y1) + 30 * (m2 - m1) + (d2 - d1)
+}
+
+/// Days in a Gregorian year under the proleptic leap rule.
+fn days_in_year(year: i32) -> u16 {
+    if (year % 4 == 0 && year % 100 != 0) || year % 400 == 0 {
+        366
+    } else {
+        365
+    }
+}
+
+/// `Days360(start, end[, method])` — the 30/360 day count. `method` non-zero (or `true`) selects the
+/// European rule; omitted or zero is the U.S./NASD rule.
+fn days360(name: &str, args: &[Value]) -> Result<Value, EvalError> {
+    let start = date_of(name, arg(name, args, 0)?)?;
+    let end = date_of(name, arg(name, args, 1)?)?;
+    let european = match args.get(2) {
+        None => false,
+        Some(Value::Bool(b)) => *b,
+        Some(v) => v.as_number().ok_or_else(|| mismatch(name, v))? != 0.0,
+    };
+    Ok(Value::Number(days360_count(start, end, european) as f64))
+}
+
+/// `YearFrac(start, end[, basis])` — the fraction of a year between two dates. The bases are
+/// Excel's: 0 (default) 30/360 U.S., 1 actual/actual, 2 actual/360, 3 actual/365, 4 30/360
+/// European. Every one of them orders the two dates before counting, so the fraction is never
+/// negative: reversing the arguments gives the same answer.
+fn year_frac(name: &str, args: &[Value]) -> Result<Value, EvalError> {
+    let start = date_of(name, arg(name, args, 0)?)?;
+    let end = date_of(name, arg(name, args, 1)?)?;
+    let basis = match args.get(2) {
+        None => 0,
+        Some(v) => v.as_number().ok_or_else(|| mismatch(name, v))? as i64,
+    };
+    if !(0..=4).contains(&basis) {
+        return Err(bad_arg(name, &format!("basis {basis} out of range")));
+    }
+    let actual = (end.to_days() - start.to_days()).abs();
+    let n = match basis {
+        0 => basis_count(start, end, false) as f64 / 360.0,
+        1 => {
+            let avg = (i64::from(days_in_year(start.year)) + i64::from(days_in_year(end.year)))
+                as f64
+                / 2.0;
+            actual as f64 / avg
+        }
+        2 => actual as f64 / 360.0,
+        3 => actual as f64 / 365.0,
+        _ => basis_count(start, end, true) as f64 / 360.0,
+    };
+    Ok(Value::Number(n))
+}
+
 fn interval_arg(name: &str, args: &[Value]) -> Result<Interval, EvalError> {
     let code = str_arg(name, args, 0)?.to_lowercase();
     Interval::from_code(&code).ok_or_else(|| bad_arg(name, &format!("interval `{code}`")))
@@ -519,6 +661,13 @@ mod tests {
             Ok(Value::Bool(b)) => b,
             other => panic!("`{src}` → {other:?}"),
         }
+    }
+    fn approx(src: &str, expected: f64) {
+        let got = num(src);
+        assert!(
+            (got - expected).abs() < 1e-9,
+            "`{src}` → {got}, expected {expected}"
+        );
     }
 
     #[test]
@@ -643,6 +792,58 @@ mod tests {
         assert!(!boolean("IsDateTime(#1/3/2004#)"));
         assert!(matches!(
             run(r#"DateAdd("zz", 1, #1/1/2004#)"#),
+            Err(EvalError::BadArg(_))
+        ));
+    }
+
+    #[test]
+    fn days360_and_yearfrac() {
+        // Days360 (U.S./NASD): a start on the 31st or on the last day of February reads as
+        // the 30th, and only then does an end on the 31st follow it.
+        assert_eq!(num("Days360(#1/1/2011#, #12/31/2011#)"), 360.0);
+        assert_eq!(num("Days360(#1/31/2011#, #2/1/2011#)"), 1.0);
+        assert_eq!(num("Days360(#1/15/2011#, #3/31/2011#)"), 76.0);
+        assert_eq!(num("Days360(#2/28/2011#, #3/31/2011#)"), 30.0);
+        // A February end is never adjusted — Excel counts the days that are there, and two
+        // equal 28 February dates come out -2 because only the start was pulled to the 30th.
+        assert_eq!(num("Days360(#2/1/2011#, #2/28/2011#)"), 27.0);
+        assert_eq!(num("Days360(#1/31/2011#, #2/28/2011#)"), 28.0);
+        assert_eq!(num("Days360(#2/28/2011#, #2/28/2011#)"), -2.0);
+        assert_eq!(num("Days360(#2/29/2024#, #2/28/2025#)"), 358.0);
+        // Reading the start date makes the U.S. method non-antisymmetric: this pair is -61
+        // one way and 60 the other, both as Excel counts them.
+        assert_eq!(num("Days360(#4/30/2016#, #2/29/2016#)"), -61.0);
+        assert_eq!(num("Days360(#2/29/2016#, #4/30/2016#)"), 60.0);
+        // Reversed arguments give a signed count (Excel).
+        assert_eq!(num("Days360(#12/31/2011#, #12/31/2010#)"), -360.0);
+        // European method: only 31st adjustments, end of February stays put, and the count
+        // is antisymmetric because no rule reads the other date.
+        assert_eq!(num("Days360(#1/31/2011#, #3/31/2011#, true)"), 60.0);
+        assert_eq!(num("Days360(#1/15/2011#, #3/31/2011#, true)"), 75.0);
+        assert_eq!(num("Days360(#1/1/2011#, #12/31/2011#, true)"), 359.0);
+        assert_eq!(num("Days360(#2/28/2026#, #3/31/2026#, true)"), 32.0);
+        assert_eq!(num("Days360(#2/29/2024#, #2/28/2025#, true)"), 359.0);
+        // YearFrac basis 0 (default, 30/360 U.S.).
+        approx("YearFrac(#1/1/2011#, #7/1/2011#)", 0.5);
+        approx("YearFrac(#1/1/2012#, #7/30/2012#)", 209.0 / 360.0);
+        // The two 30/360 procedures are deliberately different at a February start: the
+        // Basis rules test the 31st before they pull February to the 30th, so Excel counts
+        // 31 days here where Days360 counts 30.
+        assert_eq!(num("Days360(#2/28/2025#, #3/31/2025#)"), 30.0);
+        approx("YearFrac(#2/28/2025#, #3/31/2025#)", 31.0 / 360.0);
+        // Every basis orders the dates first, so a reversed pair gives the same fraction
+        // (Days360 on the same dates does not).
+        approx("YearFrac(#2/29/2016#, #4/30/2016#)", 60.0 / 360.0);
+        approx("YearFrac(#4/30/2016#, #2/29/2016#)", 60.0 / 360.0);
+        // basis 2 actual/360 and basis 3 actual/365 (181 real days).
+        approx("YearFrac(#1/1/2011#, #7/1/2011#, 2)", 181.0 / 360.0);
+        approx("YearFrac(#1/1/2011#, #7/1/2011#, 3)", 181.0 / 365.0);
+        // basis 1 actual/actual over a leap year (182 real days, 366-day average).
+        approx("YearFrac(#1/1/2012#, #7/1/2012#, 1)", 182.0 / 366.0);
+        // basis 4 European 30/360.
+        approx("YearFrac(#1/31/2011#, #3/31/2011#, 4)", 60.0 / 360.0);
+        assert!(matches!(
+            run("YearFrac(#1/1/2011#, #7/1/2011#, 9)"),
             Err(EvalError::BadArg(_))
         ));
     }
