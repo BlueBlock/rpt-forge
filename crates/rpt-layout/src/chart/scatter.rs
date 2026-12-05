@@ -209,6 +209,7 @@ mod tests {
         let titles = AxisTitles {
             value: "Sum of total",
             category: "Sum of id",
+            series: "",
         };
         let ops = scatter_chart(&ChartCtx::test(rect(), "", titles, false), &pts, None);
         // One closed polygon marker per point; no connecting line between markers.

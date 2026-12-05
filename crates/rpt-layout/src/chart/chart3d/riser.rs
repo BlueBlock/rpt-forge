@@ -38,14 +38,23 @@ pub(crate) fn riser_3d(
         style,
         rect,
         title,
+        axis_titles,
         show_labels,
         ..
     } = cx;
     let src = || cx.src();
 
     // Frame, projection, and background scenery from the shared 3-D scene setup.
-    let (f, max_val, proj, background, axis_labels) =
-        setup_3d(style, rect, title, categories, series, view_angle, &src);
+    let (f, max_val, proj, background, axis_labels) = setup_3d(
+        style,
+        rect,
+        title,
+        axis_titles,
+        categories,
+        series,
+        view_angle,
+        &src,
+    );
 
     let bar_w = (f.slot * 3 / 5).max(15);
     let plot_left = f.plot_left;
@@ -72,7 +81,7 @@ pub(crate) fn riser_3d(
     let mut labels: Vec<DrawOp> = Vec::new();
     let mut data_faces: Vec<(DrawOp, f64)> = Vec::new();
     for (s, (_, vals)) in series.iter().enumerate() {
-        let cell_center = (s as f64 + 0.5) * cell_depth;
+        let cell_center = 1.0 - (s as f64 + 0.5) * cell_depth;
         let zf = cell_center - bar_depth / 2.0;
         let zb = cell_center + bar_depth / 2.0;
         for (c, val) in vals.iter().enumerate() {
@@ -362,12 +371,12 @@ mod tests {
         // Two series receding in z: every face of the farther (back) series must be emitted before
         // every face of the nearer (front) series, so the nearer boxes overlap the farther ones.
         let cats = vec!["A".to_string()];
-        // Series 0 sits at the FRONT (z-band starting at 0 = nearest the viewer, drawn last); series 1
-        // recedes to the BACK (larger z = farther, drawn first). Colors: series 0 → PALETTE[0],
+        // Series 0 sits at the BACK-LEFT (z near 1.0 = farther, drawn first); series 1 sits at the
+        // FRONT-BOTTOM (z near 0.0 = nearest the viewer, drawn last). Colors: series 0 → PALETTE[0],
         // series 1 → PALETTE[1].
         let series = vec![
-            ("front".to_string(), vec![20.0]),
             ("back".to_string(), vec![20.0]),
+            ("front".to_string(), vec![20.0]),
         ];
         let ops = riser_3d(
             &ChartCtx::test(rect(), "", AxisTitles::default(), false),
@@ -378,9 +387,9 @@ mod tests {
         // Skip the room's faces; the next 6 fills are the two boxes' faces in painter order.
         let data = &fills(&ops)[ROOM_FACES..];
         assert_eq!(data.len(), 6, "3 faces × 2 boxes");
-        // Every BACK-series (series 1, farther) fill must precede every FRONT-series (series 0) fill.
+        // Every BACK-series (series 0, farther) fill must precede every FRONT-series (series 1) fill.
         let shades = |base: Color| [base, shade(base, FRONT_SHADE), shade(base, SIDE_SHADE)];
-        let (front, back) = (shades(PALETTE[0]), shades(PALETTE[1]));
+        let (back, front) = (shades(PALETTE[0]), shades(PALETTE[1]));
         let back_last = data.iter().rposition(|c| back.contains(c)).unwrap();
         let front_first = data.iter().position(|c| front.contains(c)).unwrap();
         assert!(

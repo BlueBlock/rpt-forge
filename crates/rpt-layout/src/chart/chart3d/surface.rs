@@ -5,7 +5,7 @@
 //! rather than per-facet normal shading, and the ribbons are globally painter-sorted
 //! back-to-front over the same scenery walls/floor.
 
-use super::projection::{face, face_edge, p3};
+use super::projection::{face, p3};
 use super::scene::{compose, setup_3d};
 #[cfg(test)]
 use crate::chart::common::AxisTitles;
@@ -31,13 +31,25 @@ pub(crate) fn surface_3d(
         return Vec::new();
     }
     let &ChartCtx {
-        style, rect, title, ..
+        style,
+        rect,
+        title,
+        axis_titles,
+        ..
     } = cx;
     let src = || cx.src();
 
     // Frame, projection, and background scenery from the shared 3-D scene setup (single depth band).
-    let (f, max_val, proj, background, axis_labels) =
-        setup_3d(style, rect, title, categories, series, view_angle, &src);
+    let (f, max_val, proj, background, axis_labels) = setup_3d(
+        style,
+        rect,
+        title,
+        axis_titles,
+        categories,
+        series,
+        view_angle,
+        &src,
+    );
 
     let plot_left = f.plot_left;
     let plot_bottom = f.plot_bottom;
@@ -47,14 +59,42 @@ pub(crate) fn surface_3d(
     let x_at = |c: usize| (plot_left + c as i32 * slot + slot / 2) as f64;
     let y_at = |v: f64| (plot_bottom - ((v.max(0.0) / max_val) * f.plot_h as f64) as i32) as f64;
 
-    // Each series is a top ribbon over its z-band; a small back-gap separates adjacent series' slabs.
-    let band = 1.0 / s_count as f64;
-    let gap = band * 0.15;
+    // When two or more series are present, connect adjacent series (s → s+1) into a continuous
+    // 3-D surface mesh (no inter-band gap, no black quad outlines), matching the native surface
+    // chart. Series 0 sits at the far-left (z near 1.0) and series S-1 at the front-bottom (z near
+    // 0.0), matching the series axis order. A single series falls back to a flat ribbon.
     let mut data_faces: Vec<(DrawOp, f64)> = Vec::new();
-    for (s, (_, vals)) in series.iter().enumerate() {
-        let zf = s as f64 * band;
-        let zb = (s + 1) as f64 * band - gap;
-        let color = PALETTE[s % PALETTE.len()];
+    if s_count >= 2 {
+        let z_at = |s: usize| 1.0 - (s as f64 + 0.5) / s_count as f64;
+        for s in 0..s_count - 1 {
+            let z0 = z_at(s);
+            let z1 = z_at(s + 1);
+            let color = PALETTE[(s + 1) % PALETTE.len()];
+            let vals0 = &series[s].1;
+            let vals1 = &series[s + 1].1;
+            for c in 0..c_count - 1 {
+                let (x0, x1) = (x_at(c), x_at(c + 1));
+                let y00 = y_at(vals0.get(c).copied().unwrap_or(0.0));
+                let y01 = y_at(vals0.get(c + 1).copied().unwrap_or(0.0));
+                let y10 = y_at(vals1.get(c).copied().unwrap_or(0.0));
+                let y11 = y_at(vals1.get(c + 1).copied().unwrap_or(0.0));
+                data_faces.push(face(
+                    &proj,
+                    &[
+                        p3(x0, y00, z0),
+                        p3(x1, y01, z0),
+                        p3(x1, y11, z1),
+                        p3(x0, y10, z1),
+                    ],
+                    color,
+                    None,
+                    &src,
+                ));
+            }
+        }
+    } else {
+        let vals = &series[0].1;
+        let color = PALETTE[0];
         for c in 0..c_count - 1 {
             let (v0, v1) = (
                 vals.get(c).copied().unwrap_or(0.0),
@@ -62,17 +102,16 @@ pub(crate) fn surface_3d(
             );
             let (x0, x1) = (x_at(c), x_at(c + 1));
             let (y0, y1) = (y_at(v0), y_at(v1));
-            // A flat quad joining the two category heights across the series' z-band (front → back).
             data_faces.push(face(
                 &proj,
                 &[
-                    p3(x0, y0, zf),
-                    p3(x1, y1, zf),
-                    p3(x1, y1, zb),
-                    p3(x0, y0, zb),
+                    p3(x0, y0, 0.25),
+                    p3(x1, y1, 0.25),
+                    p3(x1, y1, 0.75),
+                    p3(x0, y0, 0.75),
                 ],
                 color,
-                Some(face_edge()),
+                None,
                 &src,
             ));
         }
@@ -122,11 +161,12 @@ mod tests {
     }
 
     #[test]
-    fn face_count_is_planes_plus_s_times_c_minus_one() {
+    fn face_count_is_planes_plus_s_minus_one_times_c_minus_one() {
         let cats: Vec<String> = (0..10).map(|c| format!("c{c}")).collect();
         let series = vec![
             ("s1".to_string(), (0..10).map(|c| c as f64 + 1.0).collect()),
             ("s2".to_string(), (0..10).map(|c| (10 - c) as f64).collect()),
+            ("s3".to_string(), (0..10).map(|c| (c % 5) as f64).collect()),
         ];
         let ops = surface_3d(
             &ChartCtx::test(rect(), "Surf", AxisTitles::default(), false),
@@ -135,36 +175,17 @@ mod tests {
             rpt_model::ChartViewAngle::Standard,
         );
         let polys = fills(&ops).len();
-        // The room's faces + S×(C−1) ribbon quads.
+        // The room's faces + (S−1)×(C−1) continuous surface mesh quads.
         assert_eq!(
             polys,
             ROOM_FACES + 2 * 9,
-            "room + S×(C−1) ribbon quads, got {polys}"
+            "room + (S−1)×(C−1) mesh quads, got {polys}"
         );
     }
 
     #[test]
-    fn every_face_is_outlined_in_the_face_ink() {
-        // The engine strokes each mesh quad with the same black hairline it strokes the room's
-        // scenery with, so the surface reads as a wireframed mesh rather than a flat color field.
+    fn surface_mesh_quads_are_borderless_while_room_faces_keep_outlines() {
         use super::super::projection::FACE_INK;
-        let cats: Vec<String> = (0..4).map(|c| format!("c{c}")).collect();
-        let series = vec![("s".to_string(), vec![1.0, 5.0, 3.0, 7.0])];
-        let ops = surface_3d(
-            &ChartCtx::test(rect(), "", AxisTitles::default(), false),
-            &cats,
-            &series,
-            rpt_model::ChartViewAngle::Standard,
-        );
-        assert!(
-            ops.iter().all(|o| !matches!(o, DrawOp::Polygon(p)
-                if p.stroke.as_ref().is_none_or(|s| s.color != FACE_INK))),
-            "every filled face carries the black outline"
-        );
-    }
-
-    #[test]
-    fn each_series_is_a_single_flat_palette_color() {
         let cats: Vec<String> = (0..4).map(|c| format!("c{c}")).collect();
         let series = vec![
             ("s1".to_string(), vec![1.0, 5.0, 3.0, 7.0]),
@@ -176,16 +197,47 @@ mod tests {
             &series,
             rpt_model::ChartViewAngle::Standard,
         );
-        // Skip the room's faces; every ribbon quad is its series' flat palette color (no shading,
-        // unlike the riser's shade ladder). Painter-sorting interleaves the series, so count colors.
-        let data = &fills(&ops)[ROOM_FACES..];
-        assert_eq!(data.len(), 2 * 3, "S×(C−1) ribbon quads");
+        let polys: Vec<_> = ops
+            .iter()
+            .filter_map(|o| match o {
+                DrawOp::Polygon(p) => Some(p),
+                _ => None,
+            })
+            .collect();
         assert!(
-            data.iter().all(|&c| c == PALETTE[0] || c == PALETTE[1]),
-            "only the two series' flat palette colors appear (no shaded variants)"
+            polys[..ROOM_FACES]
+                .iter()
+                .all(|p| p.stroke.as_ref().is_some_and(|s| s.color == FACE_INK)),
+            "room faces carry the black outline"
         );
-        let n0 = data.iter().filter(|&&c| c == PALETTE[0]).count();
+        assert!(
+            polys[ROOM_FACES..].iter().all(|p| p.stroke.is_none()),
+            "surface mesh quads are borderless"
+        );
+    }
+
+    #[test]
+    fn each_surface_band_uses_its_palette_color() {
+        let cats: Vec<String> = (0..4).map(|c| format!("c{c}")).collect();
+        let series = vec![
+            ("s1".to_string(), vec![1.0, 5.0, 3.0, 7.0]),
+            ("s2".to_string(), vec![2.0, 4.0, 6.0, 1.0]),
+            ("s3".to_string(), vec![3.0, 2.0, 4.0, 5.0]),
+        ];
+        let ops = surface_3d(
+            &ChartCtx::test(rect(), "", AxisTitles::default(), false),
+            &cats,
+            &series,
+            rpt_model::ChartViewAngle::Standard,
+        );
+        let data = &fills(&ops)[ROOM_FACES..];
+        assert_eq!(data.len(), 2 * 3, "(S−1)×(C−1) mesh quads");
+        assert!(
+            data.iter().all(|&c| c == PALETTE[1] || c == PALETTE[2]),
+            "bands use PALETTE[1] and PALETTE[2]"
+        );
         let n1 = data.iter().filter(|&&c| c == PALETTE[1]).count();
-        assert_eq!((n0, n1), (3, 3), "each series contributes C−1 flat quads");
+        let n2 = data.iter().filter(|&&c| c == PALETTE[2]).count();
+        assert_eq!((n1, n2), (3, 3), "each band contributes C−1 quads");
     }
 }
