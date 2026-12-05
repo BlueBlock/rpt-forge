@@ -103,6 +103,7 @@ impl Formatter<'_> {
         let axis_titles = chart::AxisTitles {
             value: &chart.definition.data_axis_title,
             category: &chart.definition.group_axis_title,
+            series: "",
         };
         // Dispatch on the decoded visual type. Bar and Line have renderers; other types fall back to
         // a bar chart with a type-specific diagnostic rather than silently drawing the wrong shape.
@@ -261,11 +262,24 @@ impl Formatter<'_> {
         // Riser3D draws shaded boxes; Surface3D draws a flat-shaded top-ribbon mesh over the same
         // scenery and perspective. Both recede their data series along Z.
         let view_angle = chart.definition.view_angle;
+        let series_axis_title = chart
+            .category_refs
+            .get(1)
+            .or_else(|| chart.definition.category_refs.get(1))
+            .map(|r| {
+                let inner = r.trim().trim_start_matches('{').trim_end_matches('}');
+                inner.rsplit('.').next().unwrap_or(inner)
+            })
+            .unwrap_or("");
         let cx = chart::ChartCtx {
             style,
             rect: body,
             title,
-            axis_titles: chart::AxisTitles::default(),
+            axis_titles: chart::AxisTitles {
+                value: &chart.definition.data_axis_title,
+                category: &chart.definition.group_axis_title,
+                series: series_axis_title,
+            },
             section_name,
             obj_name: &obj.name,
             show_labels,
@@ -346,6 +360,7 @@ impl Formatter<'_> {
             axis_titles: chart::AxisTitles {
                 value: &chart.definition.data_axis_title,
                 category: &chart.definition.group_axis_title,
+                series: "",
             },
             section_name,
             obj_name: &obj.name,
@@ -386,6 +401,7 @@ impl Formatter<'_> {
         let axis_titles = chart::AxisTitles {
             value: &chart.definition.data_axis_title,
             category: &chart.definition.group_axis_title,
+            series: "",
         };
         let title = chart.definition.title.clone();
         let src = || Some(ObjectRef::new(section_name, ObjectKind::Chart).named(&obj.name));
@@ -472,6 +488,7 @@ impl Formatter<'_> {
         let axis_titles = chart::AxisTitles {
             value: &chart.definition.data_axis_title,
             category: &chart.definition.group_axis_title,
+            series: "",
         };
         let src = || Some(ObjectRef::new(section_name, ObjectKind::Chart).named(&obj.name));
         let (caption_ops, rect, title) =
@@ -532,6 +549,7 @@ impl Formatter<'_> {
         let axis_titles = chart::AxisTitles {
             value: &chart.definition.data_axis_title,
             category: &chart.definition.group_axis_title,
+            series: "",
         };
         let src = || Some(ObjectRef::new(section_name, ObjectKind::Chart).named(&obj.name));
         let (caption_ops, rect, title) =
@@ -629,6 +647,7 @@ impl Formatter<'_> {
         let axis_titles = chart::AxisTitles {
             value: &chart.definition.data_axis_title,
             category: &chart.definition.group_axis_title,
+            series: "",
         };
         let src = || Some(ObjectRef::new(section_name, ObjectKind::Chart).named(&obj.name));
         let (caption_ops, rect, title) =
@@ -707,6 +726,7 @@ impl Formatter<'_> {
         let axis_titles = chart::AxisTitles {
             value: "",
             category: &chart.definition.group_axis_title,
+            series: "",
         };
         let src = || Some(ObjectRef::new(section_name, ObjectKind::Chart).named(&obj.name));
         let (caption_ops, rect, title) =
@@ -787,6 +807,7 @@ impl Formatter<'_> {
         let axis_titles = chart::AxisTitles {
             value: "",
             category: &chart.definition.group_axis_title,
+            series: "",
         };
         let src = || Some(ObjectRef::new(section_name, ObjectKind::Chart).named(&obj.name));
         let (caption_ops, rect, title) =

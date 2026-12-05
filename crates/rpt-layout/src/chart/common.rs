@@ -656,6 +656,8 @@ pub(crate) struct AxisTitles<'a> {
     pub(crate) value: &'a str,
     /// Category-axis (X) title, drawn horizontally centered below the category labels.
     pub(crate) category: &'a str,
+    /// Series-axis (Z) title for 3-D charts, drawn beside the front-left floor edge.
+    pub(crate) series: &'a str,
 }
 
 /// The shared context every chart renderer draws from: the chart's [`ChartStyle`] (its decoded
@@ -1454,6 +1456,7 @@ mod tests {
             AxisTitles {
                 value: "",
                 category: "",
+                series: "",
             },
             &[(long.to_string(), 1.0), ("B".to_string(), 2.0)],
         );
@@ -1495,6 +1498,7 @@ mod tests {
         let titles = AxisTitles {
             value: "Sum of id",
             category: "created_at",
+            series: "",
         };
         let def = ChartDefinition::default();
         let mut whole: Vec<DrawOp> = Vec::new();

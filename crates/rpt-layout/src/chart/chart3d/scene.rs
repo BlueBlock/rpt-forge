@@ -10,7 +10,7 @@
 
 use super::projection::{face, face_edge, p3, PlotBox, Projection, Vec3, ViewAngle};
 use crate::chart::common::{
-    compute_frame, fmt_val, nice_scale, AxisTitles, ChartStyle, Frame, LABEL,
+    compute_frame, fmt_val, nice_scale, title_op, AxisTitles, ChartStyle, Frame, LABEL,
 };
 use rpt_model::{Color, Rect, Twips};
 use rpt_pages::{DrawOp, FontSpec, LineOp, ObjectRef, TextAlign, TextRun};
@@ -50,10 +50,12 @@ fn chart_box(rect: Rect) -> PlotBox {
 /// angle's own viewport — and the assembled background scenery (the room's nine faces plus the value
 /// gridlines). Returns `(frame, value-scale max, projection, background ops, axis labels)`; each
 /// renderer then emits only its own geometry.
+#[allow(clippy::too_many_arguments)]
 pub(super) fn setup_3d(
     style: ChartStyle,
     rect: Rect,
     title: &str,
+    axis_titles: AxisTitles<'_>,
     categories: &[String],
     series: &[(String, Vec<f64>)],
     view_angle: rpt_model::ChartViewAngle,
@@ -85,7 +87,31 @@ pub(super) fn setup_3d(
     let va = ViewAngle::for_preset(view_angle);
     // The frame supplies the scene's coordinate space; the chart box supplies where the room lands.
     let proj = Projection::perspective(PlotBox::new(pl, pr, pt, pb), chart_box(rect), va);
-    let (grid, axis_labels) = axes_3d(style, &proj, va, &f, categories, src);
+    let (grid, mut axis_labels) = axes_3d(
+        style,
+        rect,
+        &proj,
+        va,
+        &f,
+        axis_titles,
+        categories,
+        series,
+        src,
+    );
+    if !title.is_empty() {
+        axis_labels.insert(
+            0,
+            title_op(
+                style,
+                rect.left.0,
+                rect.top.0,
+                rect.width.0,
+                320,
+                title,
+                src,
+            ),
+        );
+    }
     let mut background = room(&proj, va, pl, pr, pt, pb, src);
     background.extend(grid);
     (f, max_val, proj, background, axis_labels)
@@ -270,18 +296,56 @@ fn rotated_axis_text(
     })
 }
 
-/// Draw the 3-D value axes and category labels for the corner room: horizontal value gridlines wrapping
-/// both back walls — across each wall's inner face and on around its near end-cap — with a tick label
-/// off each wall's outer edge (the engine's twin value columns), and the category labels stepping along
-/// the front floor edge. Returns `(gridlines, labels)` — the gridlines belong behind the data (drawn
-/// with the background), the labels on top. Value ticks come from `f`'s scale; categories are centred
-/// in their floor slots.
+/// A bold axis-title text run for the 3-D chart's value, category, and series axes.
+fn axis_title_text(
+    style: ChartStyle,
+    left: i32,
+    top: i32,
+    width: i32,
+    align: TextAlign,
+    text: &str,
+    src: &dyn Fn() -> Option<ObjectRef>,
+) -> DrawOp {
+    DrawOp::Text(TextRun {
+        bounds: Rect {
+            left: Twips(left),
+            top: Twips(top),
+            width: Twips(width),
+            height: Twips(240),
+        },
+        text: text.to_string(),
+        font: FontSpec {
+            family: "Arial".into(),
+            size_pt: style.scaled_pt(7.5),
+            bold: true,
+            ..Default::default()
+        },
+        color: LABEL,
+        align,
+        rotation: 0.0,
+        metrics: None,
+        character_spacing: Twips(0),
+        source: src(),
+    })
+}
+
+/// Draw the 3-D value axes and category/series labels for the corner room: horizontal value gridlines
+/// wrapping both back walls — across each wall's inner face and on around its near end-cap — with a
+/// tick label off each wall's outer edge (the engine's twin value columns), the category labels
+/// stepping along the front-right floor edge, the series labels stepping along the front-left floor
+/// edge, and the bold axis titles. Returns `(gridlines, labels)` — the gridlines belong behind the
+/// data (drawn with the background), the labels on top. Value ticks come from `f`'s scale; categories
+/// and series are centred in their floor slots.
+#[allow(clippy::too_many_arguments)]
 pub(super) fn axes_3d(
     style: ChartStyle,
+    rect: Rect,
     proj: &Projection,
     va: ViewAngle,
     f: &Frame,
+    axis_titles: AxisTitles<'_>,
     categories: &[String],
+    series: &[(String, Vec<f64>)],
     src: &dyn Fn() -> Option<ObjectRef>,
 ) -> (Vec<DrawOp>, Vec<DrawOp>) {
     const LBL_W: i32 = 780;
@@ -367,6 +431,81 @@ pub(super) fn axes_3d(
                 src,
             ));
         }
+    }
+
+    // Twin value-axis titles above the left and right Y-axis tick columns.
+    if !axis_titles.value.is_empty() {
+        const TITLE_W: i32 = 1600;
+        let l_top = proj.project(p3(pl, pt, 1.0));
+        labels.push(axis_title_text(
+            style,
+            (l_top.x.0 - TITLE_W / 2).max(rect.left.0),
+            l_top.y.0 - 280,
+            TITLE_W,
+            TextAlign::Center,
+            axis_titles.value,
+            src,
+        ));
+        let r_top = proj.project(p3(pr, pt, 0.0));
+        labels.push(axis_title_text(
+            style,
+            (r_top.x.0 - TITLE_W / 2).min(rect.left.0 + rect.width.0 - TITLE_W),
+            r_top.y.0 - 280,
+            TITLE_W,
+            TextAlign::Center,
+            axis_titles.value,
+            src,
+        ));
+    }
+
+    // Series labels along the front-left floor edge (x = pl, y = pb, z from 1.0 → 0.0).
+    let s_count = series.len();
+    if s_count > 0 {
+        for (s, (name, _)) in series.iter().enumerate() {
+            if name.is_empty() {
+                continue;
+            }
+            let z = 1.0 - (s as f64 + 0.5) / s_count as f64;
+            let a = proj.project(p3(pl, pb, z));
+            labels.push(axis_text(
+                style,
+                a.x.0 - LBL_W - 60,
+                a.y.0 + 40,
+                LBL_W,
+                TextAlign::Right,
+                name,
+                src,
+            ));
+        }
+    }
+
+    // Series-axis title near the front-left bottom corner, and category-axis title near the
+    // front-right bottom corner.
+    let front_corner = proj.project(p3(pl, pb, 0.0));
+    let title_y = (front_corner.y.0 + 200).min(rect.top.0 + rect.height.0 - 240);
+    if !axis_titles.series.is_empty() {
+        const TITLE_W: i32 = 1800;
+        labels.push(axis_title_text(
+            style,
+            rect.left.0 + 40,
+            title_y,
+            TITLE_W,
+            TextAlign::Left,
+            axis_titles.series,
+            src,
+        ));
+    }
+    if !axis_titles.category.is_empty() {
+        const TITLE_W: i32 = 1800;
+        labels.push(axis_title_text(
+            style,
+            rect.left.0 + rect.width.0 - TITLE_W - 40,
+            title_y,
+            TITLE_W,
+            TextAlign::Right,
+            axis_titles.category,
+            src,
+        ));
     }
 
     (grid, labels)
@@ -466,6 +605,7 @@ mod tests {
                 },
                 rect,
                 title,
+                AxisTitles::default(),
                 &categories,
                 &series,
                 rpt_model::ChartViewAngle::Standard,
@@ -496,5 +636,56 @@ mod tests {
             tx < 6000.0 && ty < 4000.0,
             "slabs are thin next to the room"
         );
+    }
+
+    #[test]
+    fn setup_3d_emits_title_axis_titles_and_series_labels() {
+        let rect = Rect {
+            left: Twips(0),
+            top: Twips(0),
+            width: Twips(7200),
+            height: Twips(4320),
+        };
+        let def = rpt_model::ChartDefinition::default();
+        let cats = vec!["1/2024".to_string(), "2/2024".to_string()];
+        let series = vec![
+            ("1".to_string(), vec![10.0, 20.0]),
+            ("2".to_string(), vec![15.0, 25.0]),
+        ];
+        let titles = AxisTitles {
+            value: "Sum of id",
+            category: "created_at",
+            series: "parking_lot_id",
+        };
+        let (_, _, _, _, labels) = setup_3d(
+            ChartStyle {
+                def: &def,
+                height: rect.height,
+            },
+            rect,
+            "Sum of id / created_at & parking_lot_id",
+            titles,
+            &cats,
+            &series,
+            rpt_model::ChartViewAngle::Standard,
+            &|| None,
+        );
+        let texts: Vec<&str> = labels
+            .iter()
+            .filter_map(|o| match o {
+                DrawOp::Text(t) => Some(t.text.as_str()),
+                _ => None,
+            })
+            .collect();
+        assert!(texts.contains(&"Sum of id / created_at & parking_lot_id"));
+        assert_eq!(
+            texts.iter().filter(|&&t| t == "Sum of id").count(),
+            2,
+            "twin value-axis titles on left and right"
+        );
+        assert!(texts.contains(&"created_at"));
+        assert!(texts.contains(&"parking_lot_id"));
+        assert!(texts.contains(&"1"));
+        assert!(texts.contains(&"2"));
     }
 }
