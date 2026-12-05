@@ -272,7 +272,9 @@ impl Formatter<'_> {
             // and unlinked subreports still fall back to a placeholder box carrying identity.
             ReportObjectKind::Chart(c) => {
                 let rect = self.page_rect(&obj.bounds, origin_y);
+                self.push_object_fill(obj, rect, section_name, instance);
                 self.emit_chart(c, rect, section_name, obj);
+                self.push_border(obj, rect, section_name, instance);
                 self.push_object_link(obj, rect, None, &at, ObjectKind::Chart);
             }
             ReportObjectKind::CrossTab(ct) => {
@@ -557,6 +559,7 @@ impl Formatter<'_> {
     /// its scaled size; interpret an EMF vector stream into draw-ops; otherwise draw a placeholder.
     fn emit_picture(&mut self, obj: &ReportObject, p: &PictureObject, at: &Placement) {
         let rect = self.page_rect(&obj.bounds, at.origin_y);
+        self.push_object_fill(obj, rect, at.section_name, at.instance);
         // Collect the picture's decoded bytes as a page-document asset (keyed by the same
         // name the ImageOp references), so any backend can inline it without the caller
         // gathering images separately — only a browser-renderable raster is kept; anything
@@ -662,6 +665,7 @@ impl Formatter<'_> {
                 source: at.src(obj, ObjectKind::Image),
             }));
         }
+        self.push_border(obj, rect, at.section_name, at.instance);
         self.push_object_link(obj, rect, None, at, ObjectKind::Image);
     }
 
@@ -676,6 +680,7 @@ impl Formatter<'_> {
         at: &Placement,
     ) {
         let rect = self.page_rect(&obj.bounds, at.origin_y);
+        self.push_object_fill(obj, rect, at.section_name, at.instance);
         // The blob's bytes come from the current row: resolve the bound field, decode it to
         // image bytes, and register a per-instance asset so every row's picture is distinct
         // (`Name#instance`). A null value, or bytes that aren't a browser-renderable raster,
@@ -711,6 +716,7 @@ impl Formatter<'_> {
                 }));
             }
         }
+        self.push_border(obj, rect, at.section_name, at.instance);
         self.push_object_link(obj, rect, None, at, ObjectKind::Image);
     }
 
@@ -792,7 +798,9 @@ impl Formatter<'_> {
     ) {
         // On-demand: emit the caption placeholder only; never execute the subreport.
         if sr_obj.on_demand {
+            self.push_object_fill(obj, rect, section_name, instance);
             self.emit_subreport_caption(sr_obj, obj, rect, section_name, instance);
+            self.push_border(obj, rect, section_name, instance);
             return;
         }
         // Cache hit: the subreport was formatted ahead of pagination and the band grown to fit it, so
@@ -800,17 +808,25 @@ impl Formatter<'_> {
         // atomic (fits-on-the-page) path — the cross-page-flow path places the subreport itself and
         // never routes it through here (see [`Formatter::emit_band`]), so a single chunk is expected.
         if let Some(render) = cached {
+            let frame = Rect {
+                height: Twips(rect.height.0.max(render.used_height())),
+                ..rect
+            };
+            self.push_object_fill(obj, frame, section_name, instance);
             if let Some(first) = render.chunks.first() {
                 self.place_subreport_ops(first, rect, None);
             }
+            self.push_border(obj, frame, section_name, instance);
             return;
         }
         // Cache miss (fixed / multi-column bands, not grown): format once here and clip to the box.
+        self.push_object_fill(obj, rect, section_name, instance);
         if let Some(render) = self.format_subreport(sr_obj, obj.bounds.height.0, false) {
             if let Some(first) = render.chunks.first() {
                 self.place_subreport_ops(first, rect, Some(rect.height.0));
             }
         }
+        self.push_border(obj, rect, section_name, instance);
     }
 
     /// Place a subreport's box-local ops (printable top-left at `0,0`) into its box at `rect`: shift
