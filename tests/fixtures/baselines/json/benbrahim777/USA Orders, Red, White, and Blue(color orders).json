@@ -2163,6 +2163,21 @@
                           "time_base": "TwelveHour"
                         }
                       },
+                      "highlights": [
+                        {
+                          "background_color": null,
+                          "border_style": "NoLine",
+                          "font_color": {
+                            "a": 255,
+                            "b": 0,
+                            "g": 128,
+                            "r": 0
+                          },
+                          "operator": "GreaterOrEqual",
+                          "value1": "100000.00",
+                          "value2": "0.00"
+                        }
+                      ],
                       "ref_kind": "Summary",
                       "summary_code": 1,
                       "value_type": "Currency"

@@ -73,6 +73,7 @@ fn field_node(name: &str, bounds: &Rect, f: &FieldObject) -> Node {
         font_color,
         format,
         summary_code,
+        highlights,
     } = f;
     let mut n = xywh(Node::new("field").arg(name), bounds)
         .prop("src", data_source.as_str())
@@ -101,7 +102,41 @@ fn field_node(name: &str, bounds: &Rect, f: &FieldObject) -> Node {
             .flag("use-system-defaults", *use_system_defaults)
             .children(format::field_format_nodes(fmt));
     }
-    n.child_opt(format::font_node(font_color))
+    n = n
+        .child_opt(format::font_node(font_color))
+        .children(highlights.iter().map(highlight_node));
+    n
+}
+
+/// One Highlighting Expert rule (`0x00bf`) as a `highlight` child of its field node.
+fn highlight_node(h: &rpt_model::HighlightCondition) -> Node {
+    let rpt_model::HighlightCondition {
+        operator,
+        value1,
+        value2,
+        font_color,
+        background_color,
+        border_style,
+    } = h;
+    Node::new("highlight")
+        .arg(enums::highlight_operator(*operator))
+        .str_if("value", value1)
+        .str_if("value2", value2)
+        .prop_if(
+            font_color.is_some(),
+            "font-color",
+            color(font_color.unwrap_or_default()),
+        )
+        .prop_if(
+            background_color.is_some(),
+            "background-color",
+            color(background_color.unwrap_or_default()),
+        )
+        .prop_if(
+            *border_style != rpt_model::LineStyle::NoLine,
+            "border-style",
+            enums::line_style(*border_style),
+        )
 }
 
 fn text_node(name: &str, bounds: &Rect, t: &TextObject) -> Node {

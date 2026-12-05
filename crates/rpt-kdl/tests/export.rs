@@ -104,6 +104,71 @@ report version=700 {
 }
 
 #[test]
+fn field_highlights_export_as_children() {
+    // Highlighting Expert rules must survive the KDL export: the first rule carries every surface,
+    // the second only its operands, so the sparse emission of colors/border/value2 is pinned too.
+    let mut report = empty_report();
+    let mut section = Section::default();
+    section.objects.push(ReportObject {
+        name: "Price".into(),
+        kind: ReportObjectKind::Field(Box::new(FieldObject {
+            data_source: "{orders.price}".into(),
+            ref_kind: FieldRefKind::DatabaseField,
+            highlights: vec![
+                HighlightCondition {
+                    operator: HighlightOperator::GreaterThan,
+                    value1: "100".into(),
+                    font_color: Some(Color {
+                        a: 255,
+                        r: 200,
+                        g: 0,
+                        b: 0,
+                    }),
+                    background_color: Some(Color {
+                        a: 255,
+                        r: 255,
+                        g: 255,
+                        b: 0,
+                    }),
+                    border_style: LineStyle::DashLine,
+                    ..Default::default()
+                },
+                HighlightCondition {
+                    operator: HighlightOperator::Between,
+                    value1: "10".into(),
+                    value2: "20".into(),
+                    ..Default::default()
+                },
+            ],
+            ..Default::default()
+        })),
+        ..Default::default()
+    });
+    report.report_definition.areas.push(Area {
+        sections: vec![section],
+        ..Default::default()
+    });
+
+    let out = rpt_kdl::to_kdl_string(&report);
+    let expected = "\
+report version=700 {
+    page
+    layout {
+        area report-header kind=report-header {
+            section \"\" {
+                field Price x=0 y=0 w=0 h=0 src=\"{orders.price}\" {
+                    highlight greater-than value=\"100\" font-color=\"#c80000\" background-color=\"#ffff00\" border-style=dash
+                    highlight between value=\"10\" value2=\"20\"
+                }
+            }
+        }
+    }
+}
+";
+    assert_eq!(out, expected);
+}
+
+#[test]
 fn default_field_format_emits_no_children() {
     let mut report = empty_report();
     let mut section = Section::default();

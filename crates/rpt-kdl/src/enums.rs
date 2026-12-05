@@ -11,7 +11,8 @@ use rpt_model::{
     ConnectionInfoKind, CurrencyPosition, CurrencySymbolFormat, DateOrder, DateSystemDefaultType,
     DateTimeOrder, DayFormat, DayOfWeekEnclosure, DayOfWeekFormat, DayOfWeekPosition, EraFormat,
     EvaluationConditionType, FieldRefKind, FieldValueType, FormulaSyntax, FormulaVariableScope,
-    HourFormat, HyperlinkType, LineStyle, LovSourceKind, MinuteFormat, MonthFormat, NegativeFormat,
+    HighlightOperator, HourFormat, HyperlinkType, LineStyle, LovSourceKind, MinuteFormat,
+    MonthFormat, NegativeFormat,
     PaperOrientation, PaperSize, PaperSource, ParameterDisplayType, ParameterSortOrder,
     ParameterType, ParameterValueKind, PictureType, PrinterDuplex, RangeBoundType, ReadingOrder,
     ReportKind, ReportStyle, ResetConditionType, RoundingFormat, SecondFormat, SortDirection,
@@ -106,6 +107,20 @@ pub(crate) fn field_ref_kind(v: FieldRefKind) -> KdlValue {
         FieldRefKind::Parameter => tok("parameter"),
         FieldRefKind::SqlExpression => tok("sql-expression"),
         FieldRefKind::Unknown => tok("unknown"),
+    }
+}
+
+/// [`HighlightOperator`] — the comparison of a Highlighting Expert rule.
+pub(crate) fn highlight_operator(v: HighlightOperator) -> KdlValue {
+    match v {
+        HighlightOperator::Equal => tok("equal"),
+        HighlightOperator::NotEqual => tok("not-equal"),
+        HighlightOperator::LessThan => tok("less-than"),
+        HighlightOperator::LessOrEqual => tok("less-or-equal"),
+        HighlightOperator::GreaterThan => tok("greater-than"),
+        HighlightOperator::GreaterOrEqual => tok("greater-or-equal"),
+        HighlightOperator::Between => tok("between"),
+        HighlightOperator::NotBetween => tok("not-between"),
     }
 }
 
