@@ -952,15 +952,20 @@ fn legend_reserves_a_band_on_each_side() {
         "Bottom shrinks height, keeps top"
     );
 
-    // One color swatch (Rect) + one label (Text) per series entry.
+    // One enclosing border box + one color swatch (filled Rect) + one label (Text) per entry.
+    let borders = ops_r
+        .iter()
+        .filter(|op| matches!(op, DrawOp::Rect(r) if r.fill.is_none() && r.stroke.is_some()))
+        .count();
     let swatches = ops_r
         .iter()
-        .filter(|op| matches!(op, DrawOp::Rect(_)))
+        .filter(|op| matches!(op, DrawOp::Rect(r) if r.fill.is_some()))
         .count();
     let labels = ops_r
         .iter()
         .filter(|op| matches!(op, DrawOp::Text(_)))
         .count();
+    assert_eq!(borders, 1, "one border box around the legend");
     assert_eq!(swatches, 3, "one swatch per entry");
     assert_eq!(labels, 3, "one label per entry");
 }

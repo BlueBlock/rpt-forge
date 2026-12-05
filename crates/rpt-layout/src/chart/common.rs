@@ -588,7 +588,27 @@ pub(crate) fn legend(
                     },
                 ),
             };
-            let mut y = rt + (rh - total_h).max(0) / 2;
+            let start_y = rt + (rh - total_h).max(0) / 2;
+            let mut y = start_y;
+            if !series.is_empty() {
+                let box_pad = pad / 2;
+                ops.push(DrawOp::Rect(RectOp {
+                    bounds: Rect {
+                        left: Twips(band_left + box_pad),
+                        top: Twips((start_y - box_pad).max(rt)),
+                        width: Twips((band_w - box_pad * 2).max(1)),
+                        height: Twips((total_h + box_pad * 2).min(rh)),
+                    },
+                    fill: None,
+                    stroke: Some(Stroke {
+                        color: AXIS,
+                        width: Twips(12),
+                        style: rpt_pages::LineStyle::Single,
+                    }),
+                    corner_radius: Twips(0),
+                    source: src(),
+                }));
+            }
             for (i, (label, _)) in series.iter().enumerate() {
                 let sy = y + (entry_h - sw) / 2;
                 swatch_op(&mut ops, band_left + pad, sy, sw, i);
@@ -1049,6 +1069,7 @@ pub(super) fn emit_value_axis_styled(
         stroke: axis_stroke,
         source: src(),
     }));
+<<<<<<< HEAD
     if chrome.box_frame {
         ops.push(DrawOp::Line(LineOp {
             from: Point {
@@ -1075,6 +1096,33 @@ pub(super) fn emit_value_axis_styled(
             source: src(),
         }));
     }
+=======
+    // Top and right edges close the 4-sided plot frame to match the native 2-D chart box.
+    ops.push(DrawOp::Line(LineOp {
+        from: Point {
+            x: Twips(f.plot_left),
+            y: Twips(plot_top),
+        },
+        to: Point {
+            x: Twips(f.plot_right),
+            y: Twips(plot_top),
+        },
+        stroke: axis_stroke,
+        source: src(),
+    }));
+    ops.push(DrawOp::Line(LineOp {
+        from: Point {
+            x: Twips(f.plot_right),
+            y: Twips(plot_top),
+        },
+        to: Point {
+            x: Twips(f.plot_right),
+            y: Twips(f.plot_bottom),
+        },
+        stroke: axis_stroke,
+        source: src(),
+    }));
+>>>>>>> fix/layout-chart-legend-box-and-plot-frame
 }
 
 /// Emit the shared axis-chart frame (title, value scale, the two axes, the max-value label) into
