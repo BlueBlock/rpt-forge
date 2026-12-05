@@ -853,7 +853,7 @@ impl Default for AxisChrome<'_> {
         Self {
             plot_fill: None,
             grid_color: GRID,
-            box_frame: false,
+            box_frame: true,
             tick_prefix: "",
         }
     }
@@ -1069,7 +1069,6 @@ pub(super) fn emit_value_axis_styled(
         stroke: axis_stroke,
         source: src(),
     }));
-<<<<<<< HEAD
     if chrome.box_frame {
         ops.push(DrawOp::Line(LineOp {
             from: Point {
@@ -1096,33 +1095,6 @@ pub(super) fn emit_value_axis_styled(
             source: src(),
         }));
     }
-=======
-    // Top and right edges close the 4-sided plot frame to match the native 2-D chart box.
-    ops.push(DrawOp::Line(LineOp {
-        from: Point {
-            x: Twips(f.plot_left),
-            y: Twips(plot_top),
-        },
-        to: Point {
-            x: Twips(f.plot_right),
-            y: Twips(plot_top),
-        },
-        stroke: axis_stroke,
-        source: src(),
-    }));
-    ops.push(DrawOp::Line(LineOp {
-        from: Point {
-            x: Twips(f.plot_right),
-            y: Twips(plot_top),
-        },
-        to: Point {
-            x: Twips(f.plot_right),
-            y: Twips(f.plot_bottom),
-        },
-        stroke: axis_stroke,
-        source: src(),
-    }));
->>>>>>> fix/layout-chart-legend-box-and-plot-frame
 }
 
 /// Emit the shared axis-chart frame (title, value scale, the two axes, the max-value label) into
