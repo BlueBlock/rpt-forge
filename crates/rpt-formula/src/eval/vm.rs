@@ -101,6 +101,11 @@ enum Op {
     ChooseJump { branches: Vec<usize>, end: usize },
     /// Discard the top of stack.
     Pop,
+    /// Pop a value, require [`Value::as_number`] to accept it (Number or Currency), and push it back
+    /// unchanged. A non-numeric value (including `Null`) raises the same [`EvalError::TypeMismatch`]
+    /// the tree-walker's `For`-bound checks raise, labelled by the carried construct name
+    /// (`"For start"` / `"For limit"` / `"For step"`).
+    ExpectNumber(&'static str),
     /// Enter a loop: record the value/guard-stack depths and the loop's exit target (patched) so a
     /// `Break` can unwind to it.
     LoopEnter(usize),
@@ -523,10 +528,14 @@ impl Compiler {
         let up_var = format!("#for_up_{id}");
 
         let enter = self.emit(Op::LoopEnter(0));
-        self.store_expr(from, &v);
-        self.store_expr(to, &to_var);
+        // Evaluate the bounds in the tree-walker's order (start, limit, step) and require each to be
+        // numeric before the loop condition runs. Without this, a `Null`/non-numeric limit makes the
+        // `v <= to` comparison false (`apply_binary` treats null comparisons as false), silently
+        // skipping the loop instead of raising the tree-walker's `TypeMismatch`.
+        self.store_bound(from, &v, "For start");
+        self.store_bound(to, &to_var, "For limit");
         match step {
-            Some(s) => self.store_expr(s, &step_var),
+            Some(s) => self.store_bound(s, &step_var, "For step"),
             None => {
                 self.emit(Op::Push(Value::Number(1.0)));
                 self.emit(Op::StoreVar(step_var.clone()));
@@ -573,10 +582,15 @@ impl Compiler {
         self.emit(Op::Push(Value::Null));
     }
 
-    /// Emit `<expr>; StoreVar name; Pop` — evaluate `expr` and stash it in `name` with no net stack
-    /// effect.
-    fn store_expr(&mut self, expr: &Node, name: &str) {
+    /// Emit `<expr>; ExpectNumber(label); StoreVar name; Pop` — evaluate a `For` bound, require it to
+    /// be numeric (Number/Currency, exactly as the tree-walker's `as_number` check does), and stash it
+    /// in `name` with no net stack effect. `label` is the tree-walker's per-bound construct name, so a
+    /// non-numeric bound reports the identical [`EvalError::TypeMismatch`].
+    fn store_bound(&mut self, expr: &Node, name: &str, label: &'static str) {
         self.node(expr);
+        // Attribute the check (and the store) to the bound expression's own span for `run_spanned`.
+        self.cur_span = expr.span;
+        self.emit(Op::ExpectNumber(label));
         self.emit(Op::StoreVar(name.to_string()));
         self.emit(Op::Pop);
     }
@@ -953,6 +967,13 @@ fn exec_op(
         }
         Op::Pop => {
             stack.pop();
+        }
+        Op::ExpectNumber(label) => {
+            let v = stack.pop().ok_or_else(underflow)?;
+            // `Value::as_number` accepts Number and Currency and rejects Null/string/bool/etc.,
+            // matching the tree-walker's `For`-bound validation exactly.
+            v.as_number().ok_or_else(|| type_mismatch(label, &v))?;
+            stack.push(v);
         }
         Op::LoopEnter(exit) => loops.push(LoopFrame {
             exit: *exit,
