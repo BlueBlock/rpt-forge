@@ -171,6 +171,12 @@ pub(super) fn apply_index(b: Value, i: Value) -> Result<Value, EvalError> {
             .filter(|_| idx >= 1)
             .cloned()
             .ok_or_else(|| EvalError::BadArg(format!("subscript {idx} out of bounds"))),
+        Value::Str(s) => s
+            .chars()
+            .nth((idx - 1).max(0) as usize)
+            .filter(|_| idx >= 1)
+            .map(|c| Value::Str(c.to_string()))
+            .ok_or_else(|| EvalError::BadArg(format!("subscript {idx} out of bounds"))),
         v => Err(type_mismatch("subscript base", &v)),
     }
 }
@@ -552,4 +558,31 @@ fn month_from_name(s: &str) -> Option<u8> {
         .iter()
         .position(|full| *full == s || (s.len() == 3 && full.starts_with(s)))
         .map(|i| i as u8 + 1)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn string_subscript_is_one_based_and_unicode_safe() {
+        assert_eq!(
+            apply_index(Value::Str("abc".into()), Value::Number(1.0)).unwrap(),
+            Value::Str("a".into())
+        );
+        assert_eq!(
+            apply_index(Value::Str("abc".into()), Value::Number(3.0)).unwrap(),
+            Value::Str("c".into())
+        );
+        assert_eq!(
+            apply_index(Value::Str("αβγ".into()), Value::Number(2.0)).unwrap(),
+            Value::Str("β".into())
+        );
+        assert!(apply_index(Value::Str("abc".into()), Value::Number(0.0)).is_err());
+        assert!(apply_index(Value::Str("abc".into()), Value::Number(4.0)).is_err());
+        assert_eq!(
+            apply_index(Value::Null, Value::Number(1.0)).unwrap(),
+            Value::Null
+        );
+    }
 }
