@@ -484,8 +484,9 @@ fn convert(value_type: FieldValueType, cell: Option<&Cell>) -> Value {
             .and_then(|t| parse_datetime_cell(t))
             .map(|(d, t)| Value::DateTime(d, t))
             .unwrap_or_else(|| str_or_null(cell)),
-        // String / memo / blob stored as text: absent = empty string.
-        _ => Value::Str(cell.cloned().unwrap_or_default()),
+        // String / memo / other text columns: preserve SQL/saved-data NULL as `Value::Null`
+        // (distinct from an explicit empty string `Some(Cell::Text(""))`).
+        _ => str_or_null(cell),
     }
 }
 
@@ -1221,6 +1222,83 @@ mod tests {
         assert_eq!(
             typed.rows()[1].get("created_at"),
             Some(&Value::DateTime(Date::new(2024, 1, 5), Time::new(0, 0, 0)))
+        );
+    }
+
+    #[test]
+    fn absent_string_and_memo_cells_preserve_null_without_coercion() {
+        use FieldValueType as T;
+        assert_eq!(
+            cell_to_value_reporting(T::String, None),
+            (Value::Null, None)
+        );
+        assert_eq!(
+            cell_to_value_reporting(T::PersistentMemo, None),
+            (Value::Null, None)
+        );
+        assert_eq!(
+            cell_to_value_reporting(T::String, Some(&Cell::Text(String::new()))),
+            (Value::Str(String::new()), None)
+        );
+    }
+
+    #[test]
+    fn saved_data_null_string_evaluates_isnull_true_and_empty_string_false() {
+        use crate::context::DataContext;
+        use crate::pipeline::compile_formulas;
+        use rpt_formula::eval::EvalContext;
+        use rpt_formula::RefKind;
+        use rpt_model::{DataDefinition, FieldDef, FieldKindData, Formula, FormulaField};
+
+        let saved = SavedData {
+            record_count: 3,
+            columns: vec![SavedColumn {
+                name: "t.s".to_string(),
+                value_type: FieldValueType::String,
+            }],
+            rows: vec![
+                vec![Some(String::new())],
+                vec![None],
+                vec![Some("xl".into())],
+            ],
+        };
+        let src = SavedDataSource::new(&saved);
+        assert_eq!(src.rows()[0].get("t.s"), Some(&Value::Str(String::new())));
+        assert_eq!(src.rows()[1].get("t.s"), Some(&Value::Null));
+        assert_eq!(src.rows()[2].get("t.s"), Some(&Value::Str("xl".into())));
+
+        let field = FieldDef {
+            name: "t.s".to_string(),
+            value_type: FieldValueType::String,
+            ..Default::default()
+        };
+
+        let is_null_formula = FieldDef {
+            name: "IsNullS".to_string(),
+            value_type: FieldValueType::Boolean,
+            kind: FieldKindData::Formula(FormulaField {
+                text: Formula("IsNull ({t.s})".to_string()),
+                ..Default::default()
+            }),
+            ..Default::default()
+        };
+
+        let dd = DataDefinition {
+            field_definitions: vec![field, is_null_formula],
+            ..Default::default()
+        };
+        let formulas = compile_formulas(&dd);
+
+        let rows = src.rows();
+        let ctx_empty = DataContext::new(&rows[0], &formulas);
+        let ctx_null = DataContext::new(&rows[1], &formulas);
+        assert_eq!(
+            ctx_empty.resolve(RefKind::Formula, "IsNullS"),
+            Some(Value::Bool(false))
+        );
+        assert_eq!(
+            ctx_null.resolve(RefKind::Formula, "IsNullS"),
+            Some(Value::Bool(true))
         );
     }
 }
