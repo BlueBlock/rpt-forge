@@ -52,6 +52,16 @@ impl Formatter<'_> {
             self.emit_chart_multi(chart, rect, section_name, obj);
             return;
         }
+        // A 2-D line chart bound to more than one data series, or carrying a second category
+        // dimension ("on change of" on the series axis), takes the multi-series path: one polyline per
+        // series in its own palette color. Every other chart — including all single-series ones — keeps
+        // the single-series path below, byte-for-byte unchanged.
+        if chart.definition.graph_type == rpt_model::ChartGraphType::Line
+            && (chart.data_refs.len() > 1 || chart.category_refs.len() >= 2)
+        {
+            self.emit_chart_line_multi(chart, rect, section_name, obj);
+            return;
+        }
         // Scatter/bubble/stock/histogram bind their data differently from the (category → value)
         // series the other 2-D families share (XY point pairs / XY + a size value / per-category
         // hi-lo ranges / a binned value distribution), so each has its own builder + renderer rather
@@ -419,6 +429,80 @@ impl Formatter<'_> {
             show_labels,
         };
         let mut ops = chart::bar_chart_multi(
+            &cx,
+            &categories,
+            &series_names,
+            &values,
+            chart.definition.arrangement(),
+        );
+        ops.extend(legend_ops);
+        self.cur.extend(caption_ops);
+        self.cur.extend(ops);
+    }
+
+    /// Render a multi-series line chart: one polyline series per data binding (or per distinct value of
+    /// the chart's second category dimension), each colored by its palette index. The legend lists the
+    /// series names (not the categories), and the chart body draws into the reduced rect the legend
+    /// leaves. Mirrors [`Self::emit_chart_multi`] for the Line family.
+    fn emit_chart_line_multi(
+        &mut self,
+        chart: &rpt_model::ChartObject,
+        rect: Rect,
+        section_name: &str,
+        obj: &ReportObject,
+    ) {
+        // Chart text scales with the chart's own height, so take it before a band reduces `rect`.
+        let style = chart::ChartStyle {
+            def: &chart.definition,
+            height: rect.height,
+        };
+        let (categories, series) = aggregate::chart_series_multi(self.dataset, &self.locale, chart);
+        if categories.is_empty() || series.is_empty() {
+            self.chart_empty(
+                rect,
+                section_name,
+                obj,
+                "chart has no group series to plot; rendered as an empty placeholder",
+            );
+            return;
+        }
+        // The chart title alone tops the plot; the group-axis title moves to the X-axis position.
+        let axis_titles = chart::AxisTitles {
+            value: &chart.definition.data_axis_title,
+            category: &chart.definition.group_axis_title,
+        };
+        let title = chart.definition.title.clone();
+        let src = || Some(ObjectRef::new(section_name, ObjectKind::Chart).named(&obj.name));
+        let (caption_ops, rect, title) = reserve_captions(style, rect, &title, &src);
+        let series_names: Vec<String> = series.iter().map(|(n, _)| n.clone()).collect();
+        // The legend entries are the series names (each a distinct palette color), so compose it from
+        // a synthetic series list carrying those labels.
+        let legend_series: Vec<(String, f64)> =
+            series_names.iter().map(|n| (n.clone(), 0.0)).collect();
+        let (legend_ops, body) = resolve_legend(
+            style,
+            rect,
+            LegendKind::Categories,
+            &legend_series,
+            false,
+            section_name,
+            &obj.name,
+        );
+        let show_labels = chart.definition.data_labels_show_value;
+        // Transpose the series-major values into the category-major layout the renderer places from.
+        let values: Vec<Vec<f64>> = (0..categories.len())
+            .map(|ci| series.iter().map(|(_, vals)| vals[ci]).collect())
+            .collect();
+        let cx = chart::ChartCtx {
+            style,
+            rect: body,
+            title,
+            axis_titles,
+            section_name,
+            obj_name: &obj.name,
+            show_labels,
+        };
+        let mut ops = chart::line_chart_multi(
             &cx,
             &categories,
             &series_names,

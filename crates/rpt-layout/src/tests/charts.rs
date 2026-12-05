@@ -625,6 +625,102 @@ fn line_chart_draws_a_connecting_polyline() {
 }
 
 #[test]
+fn multi_series_line_chart_draws_one_polyline_per_binding() {
+    use rpt_model::{ChartGraphType, ChartObject};
+    // A 2-D line chart bound to two data series must take the multi-series path: one polyline per
+    // binding (two segments for two categories → ≥ 4 line ops beyond nothing) with a marker per
+    // series·category and a legend naming each series. No "not yet supported" / "no group series"
+    // diagnostic.
+    let mut report = Report::default();
+    report.print_options.content_width = Twips(12240);
+    report.print_options.content_height = Twips(15840);
+
+    let mut cdef = ChartObject::default();
+    cdef.data_refs = vec!["t.a".into(), "t.b".into()];
+    cdef.category_refs = vec!["t.region".into()];
+    cdef.definition.graph_type = ChartGraphType::Line;
+    cdef.definition.data_axis_title = "Sum of a".into();
+    let mut chart = ReportObject::default();
+    chart.name = "Graph1".into();
+    chart.bounds = Rect {
+        left: Twips(100),
+        top: Twips(0),
+        width: Twips(8000),
+        height: Twips(4000),
+    };
+    chart.kind = ReportObjectKind::Chart(Box::new(cdef));
+    report.report_definition.areas = vec![
+        area(
+            AreaSectionKind::ReportHeader,
+            vec![section(
+                AreaSectionKind::ReportHeader,
+                "RH",
+                4000,
+                vec![chart],
+            )],
+        ),
+        area(
+            AreaSectionKind::Detail,
+            vec![section(AreaSectionKind::Detail, "D", 240, vec![])],
+        ),
+    ];
+    let saved = saved_data(
+        &[
+            ("t.region", FieldValueType::String),
+            ("t.a", FieldValueType::Number),
+            ("t.b", FieldValueType::Number),
+        ],
+        &[&["A", "10", "1"], &["B", "20", "2"]],
+    );
+    let doc = rendered(&report, &saved);
+
+    assert!(
+        !doc.diagnostics
+            .iter()
+            .any(|d| d.message.contains("no group series")
+                || d.message.contains("not yet supported")),
+        "multi-series line should build its own series and be supported: {:?}",
+        doc.diagnostics
+    );
+    // Two series each with one segment across the two categories, plus the value-axis baseline (X)
+    // and category axis (Y): ≥ 2 segments + axes.
+    let lines = doc.pages[0]
+        .ops
+        .iter()
+        .filter(|op| matches!(op, DrawOp::Line(_)))
+        .count();
+    assert!(
+        lines >= 4,
+        "expected axes + one segment per series: {lines}"
+    );
+    // One marker (rect) per series·category = 4.
+    let markers = doc.pages[0]
+        .ops
+        .iter()
+        .filter(|op| matches!(op, DrawOp::Rect(_)))
+        .count();
+    assert!(
+        markers >= 4,
+        "expected a marker per series·category: {markers}"
+    );
+    // Two independent series cycle two palette colors (a single-series chart uses one). Adjacent
+    // markers share a color (same series); the boundary between series changes the fill.
+    let fills: Vec<_> = doc.pages[0]
+        .ops
+        .iter()
+        .filter_map(|op| match op {
+            DrawOp::Rect(r) => r.fill.clone(),
+            _ => None,
+        })
+        .collect();
+    assert!(fills.len() >= 4, "markers carry fills: {fills:?}");
+    assert!(
+        fills.windows(2).any(|w| w[0] != w[1]),
+        "two series use two palette colors"
+    );
+}
+
+#[test]
 fn pie_chart_draws_filled_polygon_slices() {
     use rpt_model::{ChartGraphType, ChartObject, Group};
     // A Pie chart over the grouped data: one filled polygon wedge per category, no axes, and no
