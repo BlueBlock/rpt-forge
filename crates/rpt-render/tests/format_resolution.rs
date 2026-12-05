@@ -71,10 +71,13 @@ fn explicit_date_order_survives_a_day_month_year_locale() {
     );
 }
 
-/// Both currency fields here store their own `$` and opt out of system defaults, so the symbol is a
-/// per-field fact and does not follow the render locale. (A *system-default* currency field does
-/// follow it — the engine ignores the stored numeric attributes wholesale when `EnableSystemDefault`
-/// is set — which is why one report can legitimately show two symbols on a non-en-US host.)
+/// Both currency fields here opt out of system defaults and store their own `$` symbol *and* their
+/// own `.`/`,` separators, so the whole number is a per-field fact and does not follow the render
+/// locale. (A *system-default* currency field does follow it — the engine ignores the stored numeric
+/// attributes wholesale when `EnableSystemDefault` is set — which is why one report can legitimately
+/// show two symbols on a non-en-US host.) An explicit field stores its separators verbatim, so the
+/// stored `.` survives a de-DE render; the locale only ever supplies separators for a system-default
+/// field.
 #[test]
 fn explicit_currency_symbol_is_locale_invariant() {
     let path = fixture("tests/fixtures/reports/benbrahim777/China Orders, with running totals.rpt");
@@ -90,12 +93,12 @@ fn explicit_currency_symbol_is_locale_invariant() {
         ))
     };
 
-    // The separators do follow the locale (`$40.50` vs `$40,50`); only the symbol is stored. The
-    // trailing space is the cell this field's bracketed negative form reserves.
+    // The symbol AND the stored separators are both per-field, so the rendered amount is identical
+    // in every locale. The trailing space is the cell this field's bracketed negative form reserves.
     for (tag, amount) in [
         ("en-US", "$40.50 "),
         ("en-GB", "$40.50 "),
-        ("de-DE", "$40,50 "),
+        ("de-DE", "$40.50 "),
     ] {
         let text = render_in(Locale::from_tag(tag));
         assert!(
