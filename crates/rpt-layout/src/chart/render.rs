@@ -954,7 +954,7 @@ fn chart_captions(
     footnote: &str,
     src: &dyn Fn() -> Option<ObjectRef>,
 ) -> Option<(Vec<DrawOp>, Rect)> {
-    if subtitle.is_empty() && footnote.is_empty() {
+    if top_title.is_empty() && subtitle.is_empty() && footnote.is_empty() {
         return None;
     }
     let (rl, rt, rw, rh) = (rect.left.0, rect.top.0, rect.width.0, rect.height.0);
@@ -1081,13 +1081,13 @@ mod tests {
     }
 
     /// With neither a subtitle nor a footnote (the common case), no bands are reserved and the
-    /// per-type renderer keeps drawing its own title into the full rect — so existing output is
-    /// byte-identical.
+    /// When title, subtitle, and footnote are all empty, `chart_captions` returns `None` and leaves
+    /// the rect untouched.
     #[test]
     fn no_captions_leaves_the_rect_untouched() {
         let src = || None;
         let def = rpt_model::ChartDefinition::default();
-        assert!(chart_captions(style(&def), rect(), "Title", "", "", &src).is_none());
+        assert!(chart_captions(style(&def), rect(), "", "", "", &src).is_none());
     }
 
     /// A chart with a subtitle and footnote draws both as text ops (the title centrally above the
@@ -1143,10 +1143,18 @@ mod tests {
         let src = || None;
         let mut def = rpt_model::ChartDefinition::default();
 
-        let (ops, body, title) = reserve_captions(style(&def), rect(), "Sales", &src);
-        assert!(ops.is_empty(), "no captions reserves nothing");
+        let (ops, body, title) = reserve_captions(style(&def), rect(), "", &src);
+        assert!(ops.is_empty(), "no title/captions reserves nothing");
         assert_eq!(body, rect());
-        assert_eq!(title, "Sales", "the renderer still draws its own title");
+        assert!(title.is_empty());
+
+        let (ops, body, title) = reserve_captions(style(&def), rect(), "Sales", &src);
+        assert_eq!(ops.len(), 1, "title drawn centrally over full width");
+        assert!(title.is_empty(), "the caption band drew the title");
+        assert!(
+            body.top.0 > rect().top.0,
+            "body pushed below the title band"
+        );
 
         def.subtitle = "By region".to_string();
         def.footnote = "Source: ledger".to_string();
