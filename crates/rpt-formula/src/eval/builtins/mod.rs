@@ -360,6 +360,7 @@ const TABLE: &[(&str, Kind)] = &[
     ("nextisnull", Kind::RecordNav),
     ("nextvalue", Kind::RecordNav),
     func("npv", Builtin::Financial(FinancialFn::Npv)),
+    func("numerictext", Builtin::String(StringFn::NumericText)),
     ("onfirstrecord", Kind::Special),
     ("onlastrecord", Kind::Special),
     ("over90days", Kind::DateRange(DateRange::Over90Days)),
@@ -429,6 +430,8 @@ const TABLE: &[(&str, Kind)] = &[
     func("ubound", Builtin::Math(MathFn::UBound)),
     func("ucase", Builtin::String(StringFn::UpperCase)),
     func("uppercase", Builtin::String(StringFn::UpperCase)),
+    func("urldecode", Builtin::String(StringFn::URLDecode)),
+    func("urlencode", Builtin::String(StringFn::URLEncode)),
     func("val", Builtin::Conversion(ConversionFn::Val)),
     func("variance", Builtin::Statistical(StatisticalFn::Variance)),
     func("weekday", Builtin::DateTime(DateTimeFn::Weekday)),
@@ -649,6 +652,16 @@ fn opt_num(args: &[Value], i: usize) -> Option<f64> {
 fn arg<'a>(name: &str, args: &'a [Value], i: usize) -> Result<&'a Value, EvalError> {
     args.get(i)
         .ok_or_else(|| EvalError::BadArg(format!("{name}: missing argument {}", i + 1)))
+}
+
+/// True when `v` holds a number, a currency, or a string that reads as one — the shared test behind
+/// `IsNumeric` and its Crystal-syntax equivalent `NumericText`, so the two cannot drift.
+fn is_numeric_value(v: &Value) -> bool {
+    match v {
+        Value::Number(_) | Value::Currency(_) => true,
+        Value::Str(s) => s.trim().parse::<f64>().is_ok(),
+        _ => false,
+    }
 }
 
 /// Number-or-Currency map over the `i`-th argument that preserves the currency-ness of the input.
