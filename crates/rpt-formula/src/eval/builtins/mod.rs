@@ -146,8 +146,16 @@ const TABLE: &[(&str, Kind)] = &[
     func("chr", Builtin::String(StringFn::Chr)),
     func("chrw", Builtin::String(StringFn::Chr)),
     func("color", Builtin::Misc(MiscFn::Color)),
+    func(
+        "correlation",
+        Builtin::Statistical(StatisticalFn::Correlation),
+    ),
     func("cos", Builtin::Math(MathFn::Cos)),
     func("count", Builtin::Math(MathFn::Count)),
+    func(
+        "covariance",
+        Builtin::Statistical(StatisticalFn::Covariance),
+    ),
     ("crampmafter", Kind::Const(1.0)),
     ("crampmbefore", Kind::Const(0.0)),
     ("craqua", Kind::Color(16776960.0)),
