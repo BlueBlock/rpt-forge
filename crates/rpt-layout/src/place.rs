@@ -311,7 +311,11 @@ impl Formatter<'_> {
         // Background fill goes *behind* the text; the border stroke on top. Drawing them in one
         // rect after the text would paint the fill over the glyphs (a black header bar with
         // white text would render as a solid black bar).
-        self.push_object_fill(obj, rect, at.section_name, at.instance);
+        if let Some(bg) = plan.and_then(|p| p.highlight_bg) {
+            self.push_fill_rect(obj, rect, bg, at.section_name, at.instance);
+        } else {
+            self.push_object_fill(obj, rect, at.section_name, at.instance);
+        }
         if let Some(plan) = plan {
             // Text rotation (0 / 90 / 270°, CCW) is applied by the backends as a transform about
             // the run's top-left; the layout metrics and box are unaffected.
@@ -422,7 +426,24 @@ impl Formatter<'_> {
                 }
             }
         }
-        self.push_border(obj, rect, at.section_name, at.instance);
+        if let Some(style) = plan.and_then(|p| p.highlight_border) {
+            let color = obj.border.border_color.unwrap_or(DEFAULT_BORDER);
+            if let Some(stroke) = stroke_of(style, color, HAIRLINE_W) {
+                self.push_op(DrawOp::Rect(RectOp {
+                    bounds: rect,
+                    fill: None,
+                    stroke: Some(stroke),
+                    corner_radius: Twips(0),
+                    source: Some(
+                        ObjectRef::new(at.section_name, ObjectKind::Box)
+                            .named(&obj.name)
+                            .with_instance(at.instance),
+                    ),
+                }));
+            }
+        } else {
+            self.push_border(obj, rect, at.section_name, at.instance);
+        }
         let link_rect = if let Some(plan) = plan {
             if obj.format.text_rotation.degrees() % 180 != 90 && obj.format.can_grow {
                 let total_h: i32 = plan.lines.iter().map(|l| l.line_height.0).sum();
@@ -1336,6 +1357,17 @@ impl Formatter<'_> {
         let Some(fill) = obj.border.background_color else {
             return;
         };
+        self.push_fill_rect(obj, rect, fill, section_name, instance);
+    }
+
+    fn push_fill_rect(
+        &mut self,
+        obj: &ReportObject,
+        rect: Rect,
+        fill: Color,
+        section_name: &str,
+        instance: u32,
+    ) {
         self.push_op(DrawOp::Rect(RectOp {
             bounds: rect,
             fill: Some(fill.into()),

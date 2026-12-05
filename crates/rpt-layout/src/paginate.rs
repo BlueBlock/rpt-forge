@@ -148,7 +148,7 @@ impl<'a> Formatter<'a> {
     ) -> Option<TextPlan> {
         use crate::resolve::{
             cond, cond_alignment, cond_bool, cond_color, cond_font_style, cond_number, cond_string,
-            field_text_marked, text_display,
+            eval_highlights, field_text_marked, text_display,
         };
         let apply_cond_font = |f: &mut FontSpec, conds: &[(String, String)]| {
             if let Some(name) = cond_string(conds, cond::FONT_NAME, ctx).filter(|s| !s.is_empty()) {
@@ -165,6 +165,8 @@ impl<'a> Formatter<'a> {
         // Set by the `Field` arm below when the field prints one currency symbol per page; the plan
         // carries it so the emit path can record a fixup without resolving the value again.
         let mut currency = None;
+        let mut highlight_bg = None;
+        let mut highlight_border = None;
         // `reading_order` (Text/FieldHeading only) sets the paragraph's base direction; `paragraphs`
         // carries per-paragraph indentation for a text object (fields/headings have none).
         let (raw, font, color, kind, reading_order, paragraphs): (
@@ -176,7 +178,7 @@ impl<'a> Formatter<'a> {
             Option<Cow<'_, [Paragraph]>>,
         ) = match &obj.kind {
             ReportObjectKind::Field(f) => {
-                let (text, mark) =
+                let (text, mark, value) =
                     field_text_marked(self.report, f, ctx, state, &self.locale, &self.diagnostics);
                 currency = mark;
                 let text_fmt = f.format.as_ref().map(|ff| ff.string.text_format);
@@ -193,11 +195,19 @@ impl<'a> Formatter<'a> {
                 };
                 let mut fspec = font_of(&f.font_color.font);
                 apply_cond_font(&mut fspec, &f.font_color.condition_formulas);
+                let mut color = cond_color(&f.font_color.condition_formulas, cond::FONT_COLOR, ctx)
+                    .unwrap_or(f.font_color.color);
+                if let Some(hl) = eval_highlights(&f.highlights, &value) {
+                    if let Some(fc) = hl.font_color {
+                        color = fc;
+                    }
+                    highlight_bg = hl.background_color;
+                    highlight_border = hl.border_style;
+                }
                 (
                     plain,
                     fspec,
-                    cond_color(&f.font_color.condition_formulas, cond::FONT_COLOR, ctx)
-                        .unwrap_or(f.font_color.color),
+                    color,
                     ObjectKind::Field,
                     ReadingOrder::LeftToRight,
                     rich_paras,
@@ -371,6 +381,8 @@ impl<'a> Formatter<'a> {
             color,
             kind,
             currency,
+            highlight_bg,
+            highlight_border,
         })
     }
 
@@ -626,6 +638,8 @@ impl<'a> Formatter<'a> {
                     } else {
                         None
                     },
+                    highlight_bg: p.highlight_bg,
+                    highlight_border: p.highlight_border,
                 }));
             }
 
