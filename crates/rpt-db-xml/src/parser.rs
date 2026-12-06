@@ -24,6 +24,17 @@ impl Element {
             local.eq_ignore_ascii_case("nil") && (v.eq_ignore_ascii_case("true") || v == "1")
         })
     }
+
+    /// Look up an attribute value by exact or local name (case-insensitive).
+    pub(crate) fn attr(&self, name: &str) -> Option<&str> {
+        self.attrs
+            .iter()
+            .find(|(k, _)| {
+                let local = k.rsplit(':').next().unwrap_or(k);
+                k.eq_ignore_ascii_case(name) || local.eq_ignore_ascii_case(name)
+            })
+            .map(|(_, v)| v.as_str())
+    }
 }
 
 pub(crate) fn parse_document(input: &str) -> Result<Element, XmlError> {

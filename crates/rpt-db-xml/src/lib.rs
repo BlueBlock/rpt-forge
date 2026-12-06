@@ -5,17 +5,19 @@
 //! pipeline.
 //!
 //! - Handles XML declarations, comments, `<![CDATA[...]]>`, XML entities (`&amp;`, `&lt;`, `&gt;`,
-//!   `&quot;`, `&apos;`, `&#N;`, `&#xH;`), `xsi:nil="true"` nulls, and skips embedded `<xs:schema>`
-//!   blocks automatically.
+//!   `&quot;`, `&apos;`, `&#N;`, `&#xH;`), `xsi:nil="true"` nulls, and embedded `<xs:schema>` or
+//!   external `.xsd` schema definitions (`XmlSchema`).
 //! - Supports multi-table ADO.NET DataSets via [`XmlDataSet`] and single-table convenience loading
-//!   via [`XmlRowSource::from_xml`].
+//!   via [`XmlRowSource::from_xml`] / [`XmlRowSource::from_xml_with_xsd`].
 //! - Resolves `QESession`-decoded [`rpt_model::Database`] schemas (table names, aliases, column
 //!   types, and `0x000a` joins) via [`XmlDataSet::source_for_database`] and implements
 //!   [`rpt_data::ScopeData`] for subreport scopes.
 //! - Infers column types (`Boolean`, `Number`, `Date`, `DateTime`, `String`) automatically, or
-//!   coerces cells to an explicit schema.
+//!   coerces cells to an explicit XSD / `QESession` schema.
 
 mod parser;
 mod source;
+mod xsd;
 
 pub use source::{XmlDataSet, XmlError, XmlRowSource};
+pub use xsd::XmlSchema;

@@ -12,6 +12,7 @@ use rpt_model::{
 use thiserror::Error;
 
 use crate::parser::parse_document;
+use crate::xsd::XmlSchema;
 
 type RawRow = BTreeMap<String, Option<String>>;
 
@@ -34,22 +35,51 @@ pub enum XmlError {
 pub struct XmlDataSet {
     tables: BTreeMap<String, XmlRowSource>,
     raw_tables: BTreeMap<String, Vec<RawRow>>,
+    schema: XmlSchema,
 }
 
 impl XmlDataSet {
-    /// Parse an XML or ADO.NET `DataSet.WriteXml` string into named [`XmlRowSource`] tables.
+    /// Parse an XML or ADO.NET `DataSet.WriteXml` string into named [`XmlRowSource`] tables,
+    /// applying any embedded `<xs:schema>` column types.
     ///
     /// # Errors
     ///
     /// Returns [`XmlError::Parse`] if the XML is malformed.
     pub fn parse(xml: &str) -> Result<Self, XmlError> {
+        Self::parse_internal(xml, None)
+    }
+
+    /// Parse an XML / ADO.NET DataSet together with a standalone `.xsd` schema document.
+    ///
+    /// Table/column types in `xsd` augment and override any embedded `<xs:schema>`.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`XmlError::Parse`] if either the XML or XSD document is malformed.
+    pub fn parse_with_xsd(xml: &str, xsd: &str) -> Result<Self, XmlError> {
+        let schema = XmlSchema::parse(xsd)?;
+        Self::parse_internal(xml, Some(&schema))
+    }
+
+    /// Parse an XML / ADO.NET DataSet together with a pre-parsed [`XmlSchema`].
+    ///
+    /// # Errors
+    ///
+    /// Returns [`XmlError::Parse`] if the XML is malformed.
+    pub fn parse_with_schema(xml: &str, schema: &XmlSchema) -> Result<Self, XmlError> {
+        Self::parse_internal(xml, Some(schema))
+    }
+
+    fn parse_internal(xml: &str, external_xsd: Option<&XmlSchema>) -> Result<Self, XmlError> {
         let root = parse_document(xml)?;
         let mut raw_tables: BTreeMap<String, Vec<RawRow>> = BTreeMap::new();
+        let mut schema = XmlSchema::default();
 
         for child in &root.children {
             let local = child.local_name();
-            // Skip embedded ADO.NET XSD schemas (`<xs:schema>` / `<schema>`).
+            // Extract embedded ADO.NET XSD schemas (`<xs:schema>` / `<schema>`).
             if local.eq_ignore_ascii_case("schema") {
+                schema.merge(XmlSchema::from_schema_element(child));
                 continue;
             }
             let mut fields: RawRow = BTreeMap::new();
@@ -79,11 +109,38 @@ impl XmlDataSet {
                 .push(fields);
         }
 
+        if let Some(ext) = external_xsd {
+            schema.merge(ext.clone());
+        }
+
+        // Ensure tables declared in XSD with 0 rows still materialize with typed columns.
+        for schema_table in schema.table_names() {
+            if !raw_tables
+                .keys()
+                .any(|k| k.eq_ignore_ascii_case(schema_table))
+            {
+                raw_tables.insert(schema_table.to_string(), Vec::new());
+            }
+        }
+
         let mut tables = BTreeMap::new();
         for (table_name, raw_rows) in &raw_tables {
-            tables.insert(table_name.clone(), build_row_source(table_name, raw_rows));
+            let xsd_cols = schema.table_columns(table_name).unwrap_or(&[]);
+            tables.insert(
+                table_name.clone(),
+                materialize_table(table_name, raw_rows, &[], xsd_cols),
+            );
         }
-        Ok(Self { tables, raw_tables })
+        Ok(Self {
+            tables,
+            raw_tables,
+            schema,
+        })
+    }
+
+    /// The merged XSD schema (embedded `<xs:schema>` plus any external XSD) for this dataset.
+    pub fn schema(&self) -> &XmlSchema {
+        &self.schema
     }
 
     /// Look up a table by name (case-insensitive).
@@ -124,11 +181,21 @@ impl XmlDataSet {
 
         let mut remaining: Vec<(String, XmlRowSource)> = Vec::with_capacity(db.tables.len());
         for table in &db.tables {
-            let raw_rows = self
+            let (raw_name, raw_rows) = self
                 .find_raw_table(table)
                 .ok_or_else(|| XmlError::TableNotFound(table.name.clone()))?;
             let alias = effective_alias(table);
-            let src = materialize_table(alias, raw_rows, &table.data_fields);
+            let xsd_cols = self
+                .schema
+                .table_columns(raw_name)
+                .or_else(|| self.schema.table_columns(&table.name))
+                .or_else(|| {
+                    (!table.alias.is_empty())
+                        .then(|| self.schema.table_columns(&table.alias))
+                        .flatten()
+                })
+                .unwrap_or(&[]);
+            let src = materialize_table(alias, raw_rows, &table.data_fields, xsd_cols);
             remaining.push((alias.to_string(), src));
         }
 
@@ -158,7 +225,7 @@ impl XmlDataSet {
         self.source_for_database(&report.database)
     }
 
-    fn find_raw_table(&self, table: &Table) -> Option<&[RawRow]> {
+    fn find_raw_table(&self, table: &Table) -> Option<(&str, &[RawRow])> {
         self.lookup_raw_table(&table.name).or_else(|| {
             (!table.alias.is_empty())
                 .then(|| self.lookup_raw_table(&table.alias))
@@ -166,16 +233,14 @@ impl XmlDataSet {
         })
     }
 
-    fn lookup_raw_table(&self, name: &str) -> Option<&[RawRow]> {
+    fn lookup_raw_table(&self, name: &str) -> Option<(&str, &[RawRow])> {
+        if let Some((k, v)) = self.raw_tables.get_key_value(name) {
+            return Some((k.as_str(), v.as_slice()));
+        }
         self.raw_tables
-            .get(name)
-            .or_else(|| {
-                self.raw_tables
-                    .iter()
-                    .find(|(k, _)| k.eq_ignore_ascii_case(name))
-                    .map(|(_, v)| v)
-            })
-            .map(Vec::as_slice)
+            .iter()
+            .find(|(k, _)| k.eq_ignore_ascii_case(name))
+            .map(|(k, v)| (k.as_str(), v.as_slice()))
     }
 }
 
@@ -205,7 +270,20 @@ impl XmlRowSource {
     /// Returns [`XmlError::Parse`] on malformed XML, [`XmlError::TableNotFound`] when `table` is
     /// `Some` and missing, or [`XmlError::EmptyDataSet`] when the XML has no row elements.
     pub fn from_xml(xml: &str, table: Option<&str>) -> Result<Self, XmlError> {
-        let ds = XmlDataSet::parse(xml)?;
+        Self::select_from_dataset(XmlDataSet::parse(xml)?, table)
+    }
+
+    /// Parse `xml` with a standalone `xsd` schema and return either `table` or the first table.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`XmlError::Parse`] on malformed XML/XSD, [`XmlError::TableNotFound`] when `table`
+    /// is `Some` and missing, or [`XmlError::EmptyDataSet`] when the XML has no row elements.
+    pub fn from_xml_with_xsd(xml: &str, xsd: &str, table: Option<&str>) -> Result<Self, XmlError> {
+        Self::select_from_dataset(XmlDataSet::parse_with_xsd(xml, xsd)?, table)
+    }
+
+    fn select_from_dataset(ds: XmlDataSet, table: Option<&str>) -> Result<Self, XmlError> {
         if let Some(name) = table {
             ds.table(name)
                 .cloned()
@@ -234,12 +312,14 @@ fn effective_alias(table: &Table) -> &str {
     }
 }
 
-fn build_row_source(table_name: &str, raw_rows: &[RawRow]) -> XmlRowSource {
-    materialize_table(table_name, raw_rows, &[])
-}
-
-fn materialize_table(alias: &str, raw_rows: &[RawRow], declared: &[DbFieldDef]) -> XmlRowSource {
+fn materialize_table(
+    alias: &str,
+    raw_rows: &[RawRow],
+    declared: &[DbFieldDef],
+    xsd_cols: &[(String, FieldValueType)],
+) -> XmlRowSource {
     let mut declared_types: HashMap<String, FieldValueType> = HashMap::new();
+    let mut xsd_types: HashMap<String, FieldValueType> = HashMap::new();
     let mut col_names: Vec<String> = Vec::new();
     let mut seen_lower: HashSet<String> = HashSet::new();
 
@@ -248,6 +328,14 @@ fn materialize_table(alias: &str, raw_rows: &[RawRow], declared: &[DbFieldDef]) 
         declared_types.insert(lower.clone(), field.value_type);
         if seen_lower.insert(lower) {
             col_names.push(field.name.clone());
+        }
+    }
+
+    for (name, ty) in xsd_cols {
+        let lower = name.to_ascii_lowercase();
+        xsd_types.insert(lower.clone(), *ty);
+        if seen_lower.insert(lower) {
+            col_names.push(name.clone());
         }
     }
 
@@ -265,7 +353,10 @@ fn materialize_table(alias: &str, raw_rows: &[RawRow], declared: &[DbFieldDef]) 
         let lower = col.to_ascii_lowercase();
         let vtype = match declared_types.get(&lower).copied() {
             Some(ty) if ty != FieldValueType::Unknown => ty,
-            _ => infer_column_type(raw_rows, col),
+            _ => match xsd_types.get(&lower).copied() {
+                Some(ty) if ty != FieldValueType::Unknown => ty,
+                _ => infer_column_type(raw_rows, col),
+            },
         };
         columns.push(Column {
             name: format!("{alias}.{col}"),

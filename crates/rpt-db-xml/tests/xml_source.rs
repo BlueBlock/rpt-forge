@@ -330,3 +330,112 @@ fn scope_data_resolves_subreport_and_falls_back_when_table_absent() {
     };
     assert!(ds.rows_for(&missing).is_none());
 }
+
+#[test]
+fn parses_embedded_adonet_xsd_schema_and_empty_tables() {
+    let xml = r#"<?xml version="1.0" encoding="utf-8"?>
+<NewDataSet>
+  <xs:schema id="NewDataSet" xmlns="" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xs:element name="NewDataSet" msdata:IsDataSet="true" msdata:UseCurrentLocale="true">
+      <xs:complexType>
+        <xs:choice minOccurs="0" maxOccurs="unbounded">
+          <xs:element name="Invoices">
+            <xs:complexType>
+              <xs:sequence>
+                <xs:element name="Code" minOccurs="0">
+                  <xs:simpleType>
+                    <xs:restriction base="xs:string">
+                      <xs:maxLength value="16"/>
+                    </xs:restriction>
+                  </xs:simpleType>
+                </xs:element>
+                <xs:element name="Qty" type="xs:int" minOccurs="0"/>
+                <xs:element name="Total" type="xs:decimal" minOccurs="0"/>
+                <xs:element name="IssuedOn" type="xs:date" minOccurs="0"/>
+                <xs:element name="IssuedAt" type="xs:time" minOccurs="0"/>
+                <xs:element name="Paid" type="xs:boolean" minOccurs="0"/>
+              </xs:sequence>
+            </xs:complexType>
+          </xs:element>
+          <xs:element name="EmptyLog">
+            <xs:complexType>
+              <xs:sequence>
+                <xs:element name="EventId" type="xs:int"/>
+                <xs:element name="Message" type="xs:string"/>
+              </xs:sequence>
+            </xs:complexType>
+          </xs:element>
+        </xs:choice>
+      </xs:complexType>
+    </xs:element>
+  </xs:schema>
+  <Invoices>
+    <Code>00123</Code>
+    <Qty>4</Qty>
+    <Total>89.50</Total>
+    <IssuedOn>2026-12-05</IssuedOn>
+    <IssuedAt>09:15:30</IssuedAt>
+    <Paid>true</Paid>
+  </Invoices>
+</NewDataSet>"#;
+
+    let ds = XmlDataSet::parse(xml).expect("embedded xsd parses");
+    assert_eq!(ds.table_names(), vec!["EmptyLog", "Invoices"]);
+
+    let invoices = ds.table("Invoices").expect("Invoices table");
+    let rows = invoices.rows();
+    assert_eq!(rows.len(), 1);
+    assert_eq!(rows[0].get("Code"), Some(&Value::Str("00123".into())));
+    assert_eq!(rows[0].get("Qty"), Some(&Value::Number(4.0)));
+    assert_eq!(rows[0].get("Total"), Some(&Value::Number(89.5)));
+    assert_eq!(
+        rows[0].get("IssuedOn"),
+        Some(&Value::Date(Date::new(2026, 12, 5)))
+    );
+    assert_eq!(
+        rows[0].get("IssuedAt"),
+        Some(&Value::Time(Time::new(9, 15, 30)))
+    );
+    assert_eq!(rows[0].get("Paid"), Some(&Value::Bool(true)));
+
+    let empty_log = ds
+        .table("EmptyLog")
+        .expect("0-row table in XSD still registers");
+    assert!(empty_log.rows().is_empty());
+    assert_eq!(empty_log.columns().len(), 2);
+    assert_eq!(empty_log.columns()[0].value_type, FieldValueType::Int32s);
+    assert_eq!(empty_log.columns()[1].value_type, FieldValueType::String);
+}
+
+#[test]
+fn parse_with_xsd_applies_external_xsd_schema() {
+    let xsd = r#"<?xml version="1.0" encoding="utf-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <xs:element name="Accounts">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="ZipCode" type="xs:string"/>
+        <xs:element name="OpenedAt" type="xs:dateTime"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+</xs:schema>"#;
+    let xml = r#"<NewDataSet>
+  <Accounts>
+    <ZipCode>00456</ZipCode>
+    <OpenedAt>2026-11-01T12:30:00Z</OpenedAt>
+  </Accounts>
+</NewDataSet>"#;
+
+    let src = XmlRowSource::from_xml_with_xsd(xml, xsd, Some("Accounts")).expect("external xsd");
+    let rows = src.rows();
+    assert_eq!(rows.len(), 1);
+    assert_eq!(rows[0].get("ZipCode"), Some(&Value::Str("00456".into())));
+    assert_eq!(
+        rows[0].get("OpenedAt"),
+        Some(&Value::DateTime(
+            Date::new(2026, 11, 1),
+            Time::new(12, 30, 0),
+        ))
+    );
+}

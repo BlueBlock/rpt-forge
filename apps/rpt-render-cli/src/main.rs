@@ -18,6 +18,7 @@
 //!   (none) is the report's saved data if present, else empty (only static bands render).
 //! - `--xml-table <name>` — select a specific table from the `--xml` dataset (optional; overrides
 //!   `QESession` table/join resolution).
+//! - `--xsd <path>` — optional standalone XSD schema file augmenting/overriding `--xml` column types.
 //! - `--list-fonts` — print the font library a render would use (face count, origins, searched
 //!   directories, generic mappings) and exit; needs no report. `-v` lists every face with its path.
 //! - `--list-sources` — print the report's live data sources and the exact env var to set for each,
@@ -164,6 +165,8 @@ DATASOURCE (default: the report's saved data if present, else empty):
                            resolving tables and joins from QESession when declared.
         --xml-table <name> select a single table from --xml by name instead of QESession join/table
                            resolution.
+        --xsd <path>       apply a standalone .xsd schema to --xml (augments/overrides embedded
+                           <xs:schema>).
         --list-sources     print the report's live data sources and the exact env var to set for
                            each, then exit (no render). Use this to discover what `--db` needs.
         --list-fonts       print the font library a render would use — how many faces, where they
@@ -350,8 +353,12 @@ enum DataMode {
     Saved,
     /// `--db`: live fetch from the database URL in the environment (scheme selects the driver).
     Db,
-    /// `--xml <path>`: XML / ADO.NET DataSet file (optional `--xml-table` override).
-    Xml { path: String, table: Option<String> },
+    /// `--xml <path>`: XML / ADO.NET DataSet file (optional `--xsd` and `--xml-table`).
+    Xml {
+        path: String,
+        xsd: Option<String>,
+        table: Option<String>,
+    },
 }
 
 /// A `--paper` value: a paper name, case-insensitive, with or without the SDK's `Paper` prefix.
@@ -681,6 +688,7 @@ fn parse_args(args: impl Iterator<Item = String>) -> Result<Option<Cli>, String>
     let mut mode_saved = false;
     let mut mode_db = false;
     let mut xml_path: Option<String> = None;
+    let mut xml_xsd: Option<String> = None;
     let mut xml_table: Option<String> = None;
     let mut list_sources = false;
     let mut list_fonts = false;
@@ -716,6 +724,7 @@ fn parse_args(args: impl Iterator<Item = String>) -> Result<Option<Cli>, String>
             "--saved" => mode_saved = true,
             "--db" => mode_db = true,
             "--xml" => xml_path = Some(take("--xml")?),
+            "--xsd" => xml_xsd = Some(take("--xsd")?),
             "--xml-table" => xml_table = Some(take("--xml-table")?),
             "--list-sources" => list_sources = true,
             "--list-fonts" => list_fonts = true,
@@ -782,6 +791,9 @@ fn parse_args(args: impl Iterator<Item = String>) -> Result<Option<Cli>, String>
     if xml_table.is_some() && xml_path.is_none() {
         return Err("--xml-table requires --xml".to_string());
     }
+    if xml_xsd.is_some() && xml_path.is_none() {
+        return Err("--xsd requires --xml".to_string());
+    }
     if verbose && quiet {
         return Err("--verbose and --quiet are mutually exclusive".to_string());
     }
@@ -803,6 +815,7 @@ fn parse_args(args: impl Iterator<Item = String>) -> Result<Option<Cli>, String>
         (_, true, _) => DataMode::Saved,
         (_, _, Some(path)) => DataMode::Xml {
             path,
+            xsd: xml_xsd,
             table: xml_table,
         },
         (false, false, None) => DataMode::Auto,
@@ -1239,11 +1252,20 @@ fn resolve_rows(
                 ))
             }
         }
-        DataMode::Xml { path, table } => {
+        DataMode::Xml { path, xsd, table } => {
             let xml = std::fs::read_to_string(path)
                 .map_err(|e| RenderError::Io(format!("reading XML dataset {path:?}"), e))?;
-            let ds = rpt_db_xml::XmlDataSet::parse(&xml)
-                .map_err(|e| RenderError::Datasource(e.to_string()))?;
+            let ds = match xsd {
+                Some(xsd_path) => {
+                    let xsd_str = std::fs::read_to_string(xsd_path).map_err(|e| {
+                        RenderError::Io(format!("reading XSD schema {xsd_path:?}"), e)
+                    })?;
+                    rpt_db_xml::XmlDataSet::parse_with_xsd(&xml, &xsd_str)
+                        .map_err(|e| RenderError::Datasource(e.to_string()))?
+                }
+                None => rpt_db_xml::XmlDataSet::parse(&xml)
+                    .map_err(|e| RenderError::Datasource(e.to_string()))?,
+            };
             let src = if let Some(name) = table {
                 ds.table(name).cloned().ok_or_else(|| {
                     RenderError::Datasource(format!(
@@ -1259,8 +1281,13 @@ fn resolve_rows(
                     ))
                 })?
             } else {
-                rpt_db_xml::XmlRowSource::from_xml(&xml, None)
-                    .map_err(|e| RenderError::Datasource(e.to_string()))?
+                ds.table_names()
+                    .first()
+                    .and_then(|name| ds.table(name))
+                    .cloned()
+                    .ok_or_else(|| {
+                        RenderError::Datasource("XML dataset contains no tables".to_string())
+                    })?
             };
             let row_count = src.rows().len();
             log.info(
