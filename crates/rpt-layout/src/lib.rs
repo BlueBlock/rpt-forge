@@ -51,8 +51,8 @@ use rpt_data::{
 };
 use rpt_formula::eval::Value;
 use rpt_model::{
-    field_object_value_type, Alignment, AreaSectionKind, Color, Font, GroupAreaFormat, ImageFormat,
-    ReadingOrder, Report, ReportObject, ReportObjectKind, Section, Twips,
+    field_object_value_type, Alignment, Area, AreaSectionKind, Color, Font, GroupAreaFormat,
+    ImageFormat, ReadingOrder, Report, ReportObject, ReportObjectKind, Section, Twips,
 };
 use rpt_pages::{
     Diagnostic, DrawOp, FontSpec, ImageAsset, LinkAnnotation, ObjectKind, Page, PageCheckpoint,
@@ -267,24 +267,50 @@ pub(crate) fn run_schedule(
     schedule.run(&read_rows, formulas, state_vars, &dataset.params)
 }
 
+/// Area-level pagination flags and conditional-format formulas extracted from an [`Area`].
+#[derive(Clone, Copy, Default)]
+pub(crate) struct AreaPaging<'a> {
+    pub(crate) new_page_before: bool,
+    pub(crate) new_page_after: bool,
+    pub(crate) reset_page_number_after: bool,
+    pub(crate) condition_formulas: &'a [(String, String)],
+}
+
+impl<'a> AreaPaging<'a> {
+    fn from_area(area: &'a Area) -> Self {
+        Self {
+            new_page_before: area.format.base.new_page_before,
+            new_page_after: area.format.base.new_page_after,
+            reset_page_number_after: area.format.base.reset_page_number_after,
+            condition_formulas: &area.condition_formulas,
+        }
+    }
+}
+
 /// Sections grouped by their role in the emit sequence.
 struct Bands<'a> {
     report_header: Vec<&'a Section>,
+    report_header_paging: AreaPaging<'a>,
     page_header: Vec<&'a Section>,
     group_headers: Vec<Vec<&'a Section>>, // by group level
+    group_header_paging: Vec<AreaPaging<'a>>,
     detail: Vec<&'a Section>,
+    detail_paging: AreaPaging<'a>,
     group_footers: Vec<Vec<&'a Section>>, // by group level
     /// Whether each group-footer area (parallel to `group_footers`) stores "Print at Bottom of Page" on the
     /// **area**: the area's sections then print as one block pinned to the bottom of the page body.
     group_footer_pinned: Vec<bool>,
+    group_footer_paging: Vec<AreaPaging<'a>>,
     report_footer: Vec<&'a Section>,
     /// The same area-level "Print at Bottom of Page" for the report footer.
     report_footer_pinned: bool,
+    report_footer_paging: AreaPaging<'a>,
     page_footer: Vec<&'a Section>,
     /// Whether the PageFooter area sets "Clamp Page Footer" (`AreaFormat::clamp_page_footer`):
     /// on partial pages, pull the page footer directly up below the last body band instead of
     /// pinning it at `body_bottom`.
     page_footer_clamped: bool,
+    page_footer_paging: AreaPaging<'a>,
     /// The `GroupAreaFormat` for each group level (parallel to `group_headers`), carrying
     /// `keep_group_together` and `visible_groups_per_page` — the group-header area's format, since
     /// the section vectors drop it.
@@ -331,22 +357,34 @@ impl<'a> Bands<'a> {
     fn collect(report: &'a Report) -> Bands<'a> {
         let mut b = Bands {
             report_header: Vec::new(),
+            report_header_paging: AreaPaging::default(),
             page_header: Vec::new(),
             group_headers: Vec::new(),
+            group_header_paging: Vec::new(),
             detail: Vec::new(),
+            detail_paging: AreaPaging::default(),
             group_footers: Vec::new(),
             group_footer_pinned: Vec::new(),
+            group_footer_paging: Vec::new(),
             report_footer: Vec::new(),
             report_footer_pinned: false,
+            report_footer_paging: AreaPaging::default(),
             page_footer: Vec::new(),
             page_footer_clamped: false,
+            page_footer_paging: AreaPaging::default(),
             group_formats: Vec::new(),
             records_per_page: 0,
         };
+        #[derive(Clone)]
+        struct GroupFooterEntry<'a> {
+            sections: Vec<&'a Section>,
+            pinned: bool,
+            paging: AreaPaging<'a>,
+        }
         // Group headers appear in group-level order (outermost first); record each level's matching
         // key so its footer can be paired back to it by name, not by position.
         let mut header_keys: Vec<String> = Vec::new();
-        let mut footer_entries: Vec<(String, (Vec<&Section>, bool))> = Vec::new();
+        let mut footer_entries: Vec<(String, GroupFooterEntry<'a>)> = Vec::new();
         for area in &report.report_definition.areas {
             // "Hide (Drill-Down OK)" hides the whole area in the normal (non-drill-down) render, so it
             // contributes no bands — but its structural bookkeeping (group level, header/footer key,
@@ -356,39 +394,52 @@ impl<'a> Bands<'a> {
             } else {
                 area.sections.iter().collect()
             };
+            let paging = AreaPaging::from_area(area);
             match area.kind {
-                AreaSectionKind::ReportHeader => b.report_header.extend(sections),
+                AreaSectionKind::ReportHeader => {
+                    b.report_header.extend(sections);
+                    b.report_header_paging = paging;
+                }
                 AreaSectionKind::PageHeader => b.page_header.extend(sections),
                 AreaSectionKind::GroupHeader => {
                     b.group_formats.push(area.format.group.unwrap_or_default());
                     header_keys.push(group_area_key(&area.name, "Header"));
                     b.group_headers.push(sections);
+                    b.group_header_paging.push(paging);
                 }
                 AreaSectionKind::Detail => {
                     b.records_per_page = area.format.visible_records_per_page;
                     b.detail.extend(sections);
+                    b.detail_paging = paging;
                 }
                 AreaSectionKind::GroupFooter => {
                     footer_entries.push((
                         group_area_key(&area.name, "Footer"),
-                        (sections, area.format.base.print_at_bottom_of_page),
+                        GroupFooterEntry {
+                            sections,
+                            pinned: area.format.base.print_at_bottom_of_page,
+                            paging,
+                        },
                     ));
                 }
                 AreaSectionKind::ReportFooter => {
                     b.report_footer.extend(sections);
                     b.report_footer_pinned |= area.format.base.print_at_bottom_of_page;
+                    b.report_footer_paging = paging;
                 }
                 AreaSectionKind::PageFooter => {
                     b.page_footer.extend(sections);
+                    b.page_footer_paging = paging;
                     b.page_footer_clamped |= area.format.clamp_page_footer;
                 }
                 _ => {}
             }
         }
-        (b.group_footers, b.group_footer_pinned) =
-            order_group_footers(&header_keys, footer_entries)
-                .into_iter()
-                .unzip();
+        for entry in order_group_footers(&header_keys, footer_entries) {
+            b.group_footers.push(entry.sections);
+            b.group_footer_pinned.push(entry.pinned);
+            b.group_footer_paging.push(entry.paging);
+        }
         b
     }
 }
@@ -431,6 +482,10 @@ pub(crate) struct Formatter<'a> {
     /// on a page for the header, the last for the footer) — this tracks that record, updated as each
     /// detail row is emitted. `None` before the first record prints.
     current_row: Option<&'a Row>,
+    /// First and last detail rows in dataset print order, used to evaluate `OnFirstRecord` and
+    /// `OnLastRecord` in conditional formulas.
+    first_detail_row: Option<&'a Row>,
+    last_detail_row: Option<&'a Row>,
     /// Text metrics + line-breaking (default: [`ApproxLayout`]; inject a font-accurate impl for
     /// engine parity and international scripts). Borrowed so nested subreport layouts share it.
     text_layout: &'a dyn TextLayout,
@@ -746,6 +801,8 @@ impl<'a> Formatter<'a> {
         let mut cur = Page::new(1, page_size);
         cur.origin = origin;
         let print_rows = dataset.iter_detail_rows();
+        let first_detail_row = print_rows.first().copied();
+        let last_detail_row = print_rows.last().copied();
         let diagnostics: DiagSink = RefCell::new(Vec::new());
         let alerts = compile_alerts(report, &diagnostics);
         Formatter {
@@ -768,6 +825,8 @@ impl<'a> Formatter<'a> {
             group_number: 0,
             hierarchy_depth: 0,
             current_row: None,
+            first_detail_row,
+            last_detail_row,
             text_layout,
             multi_column: po.multi_column,
             col_offset: 0,
@@ -883,7 +942,8 @@ impl<'a> Formatter<'a> {
         rf_state.summaries = Rc::new(dataset.grand_total.clone());
         let last = dataset.iter_detail_rows().last().copied();
         let pinned = self.bands.report_footer_pinned;
-        self.emit_footer_area(&rf, pinned, last, &rf_state);
+        let rf_paging = self.bands.report_footer_paging;
+        self.emit_footer_area(&rf, pinned, &rf_paging, last, &rf_state);
         if !self.pending_page_break {
             self.flush_pending_page_header();
         }
@@ -1123,6 +1183,12 @@ impl<'a> Formatter<'a> {
             ),
             None => (None, None),
         };
+        let on_first = self
+            .first_detail_row
+            .is_some_and(|first| std::ptr::eq(row, first));
+        let on_last = self
+            .last_detail_row
+            .is_some_and(|last| std::ptr::eq(row, last));
         context(
             row,
             self.formulas,
@@ -1133,6 +1199,8 @@ impl<'a> Formatter<'a> {
             self.scheduled,
         )
         .with_adjacent_rows(prev, next)
+        .with_special("onfirstrecord", Value::Bool(on_first))
+        .with_special("onlastrecord", Value::Bool(on_last))
     }
 }
 

@@ -878,3 +878,23 @@ fn prompt_groups_and_cascading_prompts_are_emitted() {
     );
     assert!(prompts[1].get("nullable").is_none(), "false flag omitted");
 }
+
+#[test]
+fn area_condition_formulas_are_emitted() {
+    let mut report = empty_report();
+    report.report_definition.areas.push(Area {
+        kind: AreaSectionKind::GroupHeader,
+        name: "GroupHeaderArea1".into(),
+        condition_formulas: vec![("New_Page_Before".into(), "Not OnFirstRecord".into())],
+        ..Default::default()
+    });
+    let text = rpt_kdl::to_kdl_string(&report);
+    assert!(
+        text.contains("New_Page_Before"),
+        "expected area condition formula in KDL:\n{text}"
+    );
+    assert!(
+        text.contains("Not OnFirstRecord"),
+        "expected area condition formula body in KDL:\n{text}"
+    );
+}

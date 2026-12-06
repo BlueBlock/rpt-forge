@@ -555,6 +555,12 @@ pub mod cond {
     pub const OBJECT_VISIBILITY: &str = "Object_Visibility";
     /// Section visibility / suppress flag (`@Section_Visibility`).
     pub const SECTION_VISIBILITY: &str = "Section_Visibility";
+    /// Start a new page before this section/area (`@New_Page_Before`).
+    pub const NEW_PAGE_BEFORE: &str = "New_Page_Before";
+    /// Start a new page after this section/area (`@New_Page_After`).
+    pub const NEW_PAGE_AFTER: &str = "New_Page_After";
+    /// Reset the page number to 1 after this section/area (`@Reset_Page_Number_After`).
+    pub const RESET_PAGE_NUMBER_AFTER: &str = "Reset_Page_Number_After";
     /// A section's own background-fill color, stored under one of several reserved names across
     /// engine versions. All map to the same section-background condition.
     pub const SECTION_BACK_COLORS: &[&str] =
@@ -1100,6 +1106,8 @@ fn special_value(
                 Value::Null
             }
         }
+        "onfirstrecord" => Value::Bool(state.on_first_record),
+        "onlastrecord" => Value::Bool(state.on_last_record),
         "pagenofm" => Value::Str(format!(
             "Page {} of {}",
             state.page_number, state.total_pages

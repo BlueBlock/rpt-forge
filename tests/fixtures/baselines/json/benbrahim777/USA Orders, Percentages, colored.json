@@ -679,6 +679,7 @@
     "report_definition": {
       "areas": [
         {
+          "condition_formulas": [],
           "format": {
             "base": {
               "keep_together": false,
@@ -833,6 +834,7 @@
           ]
         },
         {
+          "condition_formulas": [],
           "format": {
             "base": {
               "keep_together": false,
@@ -1184,6 +1186,12 @@
           ]
         },
         {
+          "condition_formulas": [
+            [
+              "New_Page_Before",
+              "Not OnFirstRecord"
+            ]
+          ],
           "format": {
             "base": {
               "keep_together": false,
@@ -1397,6 +1405,7 @@
           ]
         },
         {
+          "condition_formulas": [],
           "format": {
             "base": {
               "keep_together": false,
@@ -1765,6 +1774,7 @@
           ]
         },
         {
+          "condition_formulas": [],
           "format": {
             "base": {
               "keep_together": false,
@@ -1974,6 +1984,7 @@
           ]
         },
         {
+          "condition_formulas": [],
           "format": {
             "base": {
               "keep_together": false,
@@ -2287,6 +2298,7 @@
           ]
         },
         {
+          "condition_formulas": [],
           "format": {
             "base": {
               "keep_together": false,
