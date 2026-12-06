@@ -31,12 +31,72 @@
   },
   "ops": [
     {
+      "op": "Text",
+      "bounds": {
+        "left": 2535,
+        "top": 255,
+        "width": 7200,
+        "height": 360
+      },
+      "text": "Order total by month",
+      "font": {
+        "family": "Arial",
+        "size_pt": 13.5,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 34,
+        "g": 34,
+        "b": 34
+      },
+      "align": "Center",
+      "rotation": 0.0,
+      "metrics": null,
+      "source": {
+        "section": "Section1",
+        "object_name": "Graph1",
+        "kind": "Chart",
+        "instance": null
+      }
+    },
+    {
+      "op": "Rect",
+      "bounds": {
+        "left": 7980,
+        "top": 600,
+        "width": 1710,
+        "height": 3930
+      },
+      "fill": null,
+      "stroke": {
+        "color": {
+          "a": 255,
+          "r": 85,
+          "g": 85,
+          "b": 85
+        },
+        "width": 12,
+        "style": "Single"
+      },
+      "corner_radius": 0,
+      "source": {
+        "section": "Section1",
+        "object_name": "Graph1",
+        "kind": "Chart",
+        "instance": null
+      }
+    },
+    {
       "op": "Rect",
       "bounds": {
         "left": 8025,
-        "top": 305,
-        "width": 100,
-        "height": 100
+        "top": 663,
+        "width": 91,
+        "height": 91
       },
       "fill": {
         "Solid": {
@@ -58,15 +118,15 @@
     {
       "op": "Text",
       "bounds": {
-        "left": 8185,
-        "top": 305,
-        "width": 1460,
+        "left": 8176,
+        "top": 663,
+        "width": 1469,
         "height": 140
       },
       "text": "1",
       "font": {
         "family": "Arial",
-        "size_pt": 4.5,
+        "size_pt": 4.114286,
         "bold": false,
         "italic": false,
         "underline": false,
@@ -92,9 +152,9 @@
       "op": "Rect",
       "bounds": {
         "left": 8025,
-        "top": 445,
-        "width": 100,
-        "height": 100
+        "top": 791,
+        "width": 91,
+        "height": 91
       },
       "fill": {
         "Solid": {
@@ -116,15 +176,15 @@
     {
       "op": "Text",
       "bounds": {
-        "left": 8185,
-        "top": 445,
-        "width": 1460,
+        "left": 8176,
+        "top": 791,
+        "width": 1469,
         "height": 140
       },
       "text": "2",
       "font": {
         "family": "Arial",
-        "size_pt": 4.5,
+        "size_pt": 4.114286,
         "bold": false,
         "italic": false,
         "underline": false,
@@ -150,9 +210,9 @@
       "op": "Rect",
       "bounds": {
         "left": 8025,
-        "top": 585,
-        "width": 100,
-        "height": 100
+        "top": 919,
+        "width": 91,
+        "height": 91
       },
       "fill": {
         "Solid": {
@@ -174,15 +234,15 @@
     {
       "op": "Text",
       "bounds": {
-        "left": 8185,
-        "top": 585,
-        "width": 1460,
+        "left": 8176,
+        "top": 919,
+        "width": 1469,
         "height": 140
       },
       "text": "3",
       "font": {
         "family": "Arial",
-        "size_pt": 4.5,
+        "size_pt": 4.114286,
         "bold": false,
         "italic": false,
         "underline": false,
@@ -208,9 +268,9 @@
       "op": "Rect",
       "bounds": {
         "left": 8025,
-        "top": 725,
-        "width": 100,
-        "height": 100
+        "top": 1047,
+        "width": 91,
+        "height": 91
       },
       "fill": {
         "Solid": {
@@ -232,15 +292,15 @@
     {
       "op": "Text",
       "bounds": {
-        "left": 8185,
-        "top": 725,
-        "width": 1460,
+        "left": 8176,
+        "top": 1047,
+        "width": 1469,
         "height": 140
       },
       "text": "4",
       "font": {
         "family": "Arial",
-        "size_pt": 4.5,
+        "size_pt": 4.114286,
         "bold": false,
         "italic": false,
         "underline": false,
@@ -266,9 +326,9 @@
       "op": "Rect",
       "bounds": {
         "left": 8025,
-        "top": 865,
-        "width": 100,
-        "height": 100
+        "top": 1175,
+        "width": 91,
+        "height": 91
       },
       "fill": {
         "Solid": {
@@ -290,15 +350,15 @@
     {
       "op": "Text",
       "bounds": {
-        "left": 8185,
-        "top": 865,
-        "width": 1460,
+        "left": 8176,
+        "top": 1175,
+        "width": 1469,
         "height": 140
       },
       "text": "5",
       "font": {
         "family": "Arial",
-        "size_pt": 4.5,
+        "size_pt": 4.114286,
         "bold": false,
         "italic": false,
         "underline": false,
@@ -324,9 +384,9 @@
       "op": "Rect",
       "bounds": {
         "left": 8025,
-        "top": 1005,
-        "width": 100,
-        "height": 100
+        "top": 1303,
+        "width": 91,
+        "height": 91
       },
       "fill": {
         "Solid": {
@@ -348,15 +408,15 @@
     {
       "op": "Text",
       "bounds": {
-        "left": 8185,
-        "top": 1005,
-        "width": 1460,
+        "left": 8176,
+        "top": 1303,
+        "width": 1469,
         "height": 140
       },
       "text": "6",
       "font": {
         "family": "Arial",
-        "size_pt": 4.5,
+        "size_pt": 4.114286,
         "bold": false,
         "italic": false,
         "underline": false,
@@ -382,9 +442,9 @@
       "op": "Rect",
       "bounds": {
         "left": 8025,
-        "top": 1145,
-        "width": 100,
-        "height": 100
+        "top": 1431,
+        "width": 91,
+        "height": 91
       },
       "fill": {
         "Solid": {
@@ -406,15 +466,15 @@
     {
       "op": "Text",
       "bounds": {
-        "left": 8185,
-        "top": 1145,
-        "width": 1460,
+        "left": 8176,
+        "top": 1431,
+        "width": 1469,
         "height": 140
       },
       "text": "7",
       "font": {
         "family": "Arial",
-        "size_pt": 4.5,
+        "size_pt": 4.114286,
         "bold": false,
         "italic": false,
         "underline": false,
@@ -440,9 +500,9 @@
       "op": "Rect",
       "bounds": {
         "left": 8025,
-        "top": 1285,
-        "width": 100,
-        "height": 100
+        "top": 1559,
+        "width": 91,
+        "height": 91
       },
       "fill": {
         "Solid": {
@@ -464,15 +524,15 @@
     {
       "op": "Text",
       "bounds": {
-        "left": 8185,
-        "top": 1285,
-        "width": 1460,
+        "left": 8176,
+        "top": 1559,
+        "width": 1469,
         "height": 140
       },
       "text": "8",
       "font": {
         "family": "Arial",
-        "size_pt": 4.5,
+        "size_pt": 4.114286,
         "bold": false,
         "italic": false,
         "underline": false,
@@ -498,9 +558,9 @@
       "op": "Rect",
       "bounds": {
         "left": 8025,
-        "top": 1425,
-        "width": 100,
-        "height": 100
+        "top": 1687,
+        "width": 91,
+        "height": 91
       },
       "fill": {
         "Solid": {
@@ -522,15 +582,15 @@
     {
       "op": "Text",
       "bounds": {
-        "left": 8185,
-        "top": 1425,
-        "width": 1460,
+        "left": 8176,
+        "top": 1687,
+        "width": 1469,
         "height": 140
       },
       "text": "9",
       "font": {
         "family": "Arial",
-        "size_pt": 4.5,
+        "size_pt": 4.114286,
         "bold": false,
         "italic": false,
         "underline": false,
@@ -556,9 +616,9 @@
       "op": "Rect",
       "bounds": {
         "left": 8025,
-        "top": 1565,
-        "width": 100,
-        "height": 100
+        "top": 1815,
+        "width": 91,
+        "height": 91
       },
       "fill": {
         "Solid": {
@@ -580,15 +640,15 @@
     {
       "op": "Text",
       "bounds": {
-        "left": 8185,
-        "top": 1565,
-        "width": 1460,
+        "left": 8176,
+        "top": 1815,
+        "width": 1469,
         "height": 140
       },
       "text": "10",
       "font": {
         "family": "Arial",
-        "size_pt": 4.5,
+        "size_pt": 4.114286,
         "bold": false,
         "italic": false,
         "underline": false,
@@ -614,9 +674,9 @@
       "op": "Rect",
       "bounds": {
         "left": 8025,
-        "top": 1705,
-        "width": 100,
-        "height": 100
+        "top": 1943,
+        "width": 91,
+        "height": 91
       },
       "fill": {
         "Solid": {
@@ -638,15 +698,15 @@
     {
       "op": "Text",
       "bounds": {
-        "left": 8185,
-        "top": 1705,
-        "width": 1460,
+        "left": 8176,
+        "top": 1943,
+        "width": 1469,
         "height": 140
       },
       "text": "11",
       "font": {
         "family": "Arial",
-        "size_pt": 4.5,
+        "size_pt": 4.114286,
         "bold": false,
         "italic": false,
         "underline": false,
@@ -672,9 +732,9 @@
       "op": "Rect",
       "bounds": {
         "left": 8025,
-        "top": 1845,
-        "width": 100,
-        "height": 100
+        "top": 2071,
+        "width": 91,
+        "height": 91
       },
       "fill": {
         "Solid": {
@@ -696,15 +756,15 @@
     {
       "op": "Text",
       "bounds": {
-        "left": 8185,
-        "top": 1845,
-        "width": 1460,
+        "left": 8176,
+        "top": 2071,
+        "width": 1469,
         "height": 140
       },
       "text": "12",
       "font": {
         "family": "Arial",
-        "size_pt": 4.5,
+        "size_pt": 4.114286,
         "bold": false,
         "italic": false,
         "underline": false,
@@ -730,9 +790,9 @@
       "op": "Rect",
       "bounds": {
         "left": 8025,
-        "top": 1985,
-        "width": 100,
-        "height": 100
+        "top": 2199,
+        "width": 91,
+        "height": 91
       },
       "fill": {
         "Solid": {
@@ -754,15 +814,15 @@
     {
       "op": "Text",
       "bounds": {
-        "left": 8185,
-        "top": 1985,
-        "width": 1460,
+        "left": 8176,
+        "top": 2199,
+        "width": 1469,
         "height": 140
       },
       "text": "13",
       "font": {
         "family": "Arial",
-        "size_pt": 4.5,
+        "size_pt": 4.114286,
         "bold": false,
         "italic": false,
         "underline": false,
@@ -788,9 +848,9 @@
       "op": "Rect",
       "bounds": {
         "left": 8025,
-        "top": 2125,
-        "width": 100,
-        "height": 100
+        "top": 2327,
+        "width": 91,
+        "height": 91
       },
       "fill": {
         "Solid": {
@@ -812,15 +872,15 @@
     {
       "op": "Text",
       "bounds": {
-        "left": 8185,
-        "top": 2125,
-        "width": 1460,
+        "left": 8176,
+        "top": 2327,
+        "width": 1469,
         "height": 140
       },
       "text": "14",
       "font": {
         "family": "Arial",
-        "size_pt": 4.5,
+        "size_pt": 4.114286,
         "bold": false,
         "italic": false,
         "underline": false,
@@ -846,9 +906,9 @@
       "op": "Rect",
       "bounds": {
         "left": 8025,
-        "top": 2265,
-        "width": 100,
-        "height": 100
+        "top": 2455,
+        "width": 91,
+        "height": 91
       },
       "fill": {
         "Solid": {
@@ -870,15 +930,15 @@
     {
       "op": "Text",
       "bounds": {
-        "left": 8185,
-        "top": 2265,
-        "width": 1460,
+        "left": 8176,
+        "top": 2455,
+        "width": 1469,
         "height": 140
       },
       "text": "15",
       "font": {
         "family": "Arial",
-        "size_pt": 4.5,
+        "size_pt": 4.114286,
         "bold": false,
         "italic": false,
         "underline": false,
@@ -904,9 +964,9 @@
       "op": "Rect",
       "bounds": {
         "left": 8025,
-        "top": 2405,
-        "width": 100,
-        "height": 100
+        "top": 2583,
+        "width": 91,
+        "height": 91
       },
       "fill": {
         "Solid": {
@@ -928,15 +988,15 @@
     {
       "op": "Text",
       "bounds": {
-        "left": 8185,
-        "top": 2405,
-        "width": 1460,
+        "left": 8176,
+        "top": 2583,
+        "width": 1469,
         "height": 140
       },
       "text": "16",
       "font": {
         "family": "Arial",
-        "size_pt": 4.5,
+        "size_pt": 4.114286,
         "bold": false,
         "italic": false,
         "underline": false,
@@ -962,9 +1022,9 @@
       "op": "Rect",
       "bounds": {
         "left": 8025,
-        "top": 2545,
-        "width": 100,
-        "height": 100
+        "top": 2711,
+        "width": 91,
+        "height": 91
       },
       "fill": {
         "Solid": {
@@ -986,15 +1046,15 @@
     {
       "op": "Text",
       "bounds": {
-        "left": 8185,
-        "top": 2545,
-        "width": 1460,
+        "left": 8176,
+        "top": 2711,
+        "width": 1469,
         "height": 140
       },
       "text": "17",
       "font": {
         "family": "Arial",
-        "size_pt": 4.5,
+        "size_pt": 4.114286,
         "bold": false,
         "italic": false,
         "underline": false,
@@ -1020,9 +1080,9 @@
       "op": "Rect",
       "bounds": {
         "left": 8025,
-        "top": 2685,
-        "width": 100,
-        "height": 100
+        "top": 2839,
+        "width": 91,
+        "height": 91
       },
       "fill": {
         "Solid": {
@@ -1044,15 +1104,15 @@
     {
       "op": "Text",
       "bounds": {
-        "left": 8185,
-        "top": 2685,
-        "width": 1460,
+        "left": 8176,
+        "top": 2839,
+        "width": 1469,
         "height": 140
       },
       "text": "18",
       "font": {
         "family": "Arial",
-        "size_pt": 4.5,
+        "size_pt": 4.114286,
         "bold": false,
         "italic": false,
         "underline": false,
@@ -1078,9 +1138,9 @@
       "op": "Rect",
       "bounds": {
         "left": 8025,
-        "top": 2825,
-        "width": 100,
-        "height": 100
+        "top": 2967,
+        "width": 91,
+        "height": 91
       },
       "fill": {
         "Solid": {
@@ -1102,15 +1162,15 @@
     {
       "op": "Text",
       "bounds": {
-        "left": 8185,
-        "top": 2825,
-        "width": 1460,
+        "left": 8176,
+        "top": 2967,
+        "width": 1469,
         "height": 140
       },
       "text": "19",
       "font": {
         "family": "Arial",
-        "size_pt": 4.5,
+        "size_pt": 4.114286,
         "bold": false,
         "italic": false,
         "underline": false,
@@ -1136,9 +1196,9 @@
       "op": "Rect",
       "bounds": {
         "left": 8025,
-        "top": 2965,
-        "width": 100,
-        "height": 100
+        "top": 3095,
+        "width": 91,
+        "height": 91
       },
       "fill": {
         "Solid": {
@@ -1160,15 +1220,15 @@
     {
       "op": "Text",
       "bounds": {
-        "left": 8185,
-        "top": 2965,
-        "width": 1460,
+        "left": 8176,
+        "top": 3095,
+        "width": 1469,
         "height": 140
       },
       "text": "20",
       "font": {
         "family": "Arial",
-        "size_pt": 4.5,
+        "size_pt": 4.114286,
         "bold": false,
         "italic": false,
         "underline": false,
@@ -1194,9 +1254,9 @@
       "op": "Rect",
       "bounds": {
         "left": 8025,
-        "top": 3105,
-        "width": 100,
-        "height": 100
+        "top": 3223,
+        "width": 91,
+        "height": 91
       },
       "fill": {
         "Solid": {
@@ -1218,15 +1278,15 @@
     {
       "op": "Text",
       "bounds": {
-        "left": 8185,
-        "top": 3105,
-        "width": 1460,
+        "left": 8176,
+        "top": 3223,
+        "width": 1469,
         "height": 140
       },
       "text": "21",
       "font": {
         "family": "Arial",
-        "size_pt": 4.5,
+        "size_pt": 4.114286,
         "bold": false,
         "italic": false,
         "underline": false,
@@ -1252,9 +1312,9 @@
       "op": "Rect",
       "bounds": {
         "left": 8025,
-        "top": 3245,
-        "width": 100,
-        "height": 100
+        "top": 3351,
+        "width": 91,
+        "height": 91
       },
       "fill": {
         "Solid": {
@@ -1276,15 +1336,15 @@
     {
       "op": "Text",
       "bounds": {
-        "left": 8185,
-        "top": 3245,
-        "width": 1460,
+        "left": 8176,
+        "top": 3351,
+        "width": 1469,
         "height": 140
       },
       "text": "22",
       "font": {
         "family": "Arial",
-        "size_pt": 4.5,
+        "size_pt": 4.114286,
         "bold": false,
         "italic": false,
         "underline": false,
@@ -1310,9 +1370,9 @@
       "op": "Rect",
       "bounds": {
         "left": 8025,
-        "top": 3385,
-        "width": 100,
-        "height": 100
+        "top": 3479,
+        "width": 91,
+        "height": 91
       },
       "fill": {
         "Solid": {
@@ -1334,15 +1394,15 @@
     {
       "op": "Text",
       "bounds": {
-        "left": 8185,
-        "top": 3385,
-        "width": 1460,
+        "left": 8176,
+        "top": 3479,
+        "width": 1469,
         "height": 140
       },
       "text": "23",
       "font": {
         "family": "Arial",
-        "size_pt": 4.5,
+        "size_pt": 4.114286,
         "bold": false,
         "italic": false,
         "underline": false,
@@ -1368,9 +1428,9 @@
       "op": "Rect",
       "bounds": {
         "left": 8025,
-        "top": 3525,
-        "width": 100,
-        "height": 100
+        "top": 3607,
+        "width": 91,
+        "height": 91
       },
       "fill": {
         "Solid": {
@@ -1392,15 +1452,15 @@
     {
       "op": "Text",
       "bounds": {
-        "left": 8185,
-        "top": 3525,
-        "width": 1460,
+        "left": 8176,
+        "top": 3607,
+        "width": 1469,
         "height": 140
       },
       "text": "24",
       "font": {
         "family": "Arial",
-        "size_pt": 4.5,
+        "size_pt": 4.114286,
         "bold": false,
         "italic": false,
         "underline": false,
@@ -1426,9 +1486,9 @@
       "op": "Rect",
       "bounds": {
         "left": 8025,
-        "top": 3665,
-        "width": 100,
-        "height": 100
+        "top": 3735,
+        "width": 91,
+        "height": 91
       },
       "fill": {
         "Solid": {
@@ -1450,15 +1510,15 @@
     {
       "op": "Text",
       "bounds": {
-        "left": 8185,
-        "top": 3665,
-        "width": 1460,
+        "left": 8176,
+        "top": 3735,
+        "width": 1469,
         "height": 140
       },
       "text": "25",
       "font": {
         "family": "Arial",
-        "size_pt": 4.5,
+        "size_pt": 4.114286,
         "bold": false,
         "italic": false,
         "underline": false,
@@ -1484,9 +1544,9 @@
       "op": "Rect",
       "bounds": {
         "left": 8025,
-        "top": 3805,
-        "width": 100,
-        "height": 100
+        "top": 3863,
+        "width": 91,
+        "height": 91
       },
       "fill": {
         "Solid": {
@@ -1508,15 +1568,15 @@
     {
       "op": "Text",
       "bounds": {
-        "left": 8185,
-        "top": 3805,
-        "width": 1460,
+        "left": 8176,
+        "top": 3863,
+        "width": 1469,
         "height": 140
       },
       "text": "26",
       "font": {
         "family": "Arial",
-        "size_pt": 4.5,
+        "size_pt": 4.114286,
         "bold": false,
         "italic": false,
         "underline": false,
@@ -1542,9 +1602,9 @@
       "op": "Rect",
       "bounds": {
         "left": 8025,
-        "top": 3945,
-        "width": 100,
-        "height": 100
+        "top": 3991,
+        "width": 91,
+        "height": 91
       },
       "fill": {
         "Solid": {
@@ -1566,15 +1626,15 @@
     {
       "op": "Text",
       "bounds": {
-        "left": 8185,
-        "top": 3945,
-        "width": 1460,
+        "left": 8176,
+        "top": 3991,
+        "width": 1469,
         "height": 140
       },
       "text": "27",
       "font": {
         "family": "Arial",
-        "size_pt": 4.5,
+        "size_pt": 4.114286,
         "bold": false,
         "italic": false,
         "underline": false,
@@ -1600,9 +1660,9 @@
       "op": "Rect",
       "bounds": {
         "left": 8025,
-        "top": 4085,
-        "width": 100,
-        "height": 100
+        "top": 4119,
+        "width": 91,
+        "height": 91
       },
       "fill": {
         "Solid": {
@@ -1624,15 +1684,15 @@
     {
       "op": "Text",
       "bounds": {
-        "left": 8185,
-        "top": 4085,
-        "width": 1460,
+        "left": 8176,
+        "top": 4119,
+        "width": 1469,
         "height": 140
       },
       "text": "28",
       "font": {
         "family": "Arial",
-        "size_pt": 4.5,
+        "size_pt": 4.114286,
         "bold": false,
         "italic": false,
         "underline": false,
@@ -1658,9 +1718,9 @@
       "op": "Rect",
       "bounds": {
         "left": 8025,
-        "top": 4225,
-        "width": 100,
-        "height": 100
+        "top": 4247,
+        "width": 91,
+        "height": 91
       },
       "fill": {
         "Solid": {
@@ -1682,15 +1742,15 @@
     {
       "op": "Text",
       "bounds": {
-        "left": 8185,
-        "top": 4225,
-        "width": 1460,
+        "left": 8176,
+        "top": 4247,
+        "width": 1469,
         "height": 140
       },
       "text": "29",
       "font": {
         "family": "Arial",
-        "size_pt": 4.5,
+        "size_pt": 4.114286,
         "bold": false,
         "italic": false,
         "underline": false,
@@ -1716,9 +1776,9 @@
       "op": "Rect",
       "bounds": {
         "left": 8025,
-        "top": 4365,
-        "width": 100,
-        "height": 100
+        "top": 4375,
+        "width": 91,
+        "height": 91
       },
       "fill": {
         "Solid": {
@@ -1740,15 +1800,15 @@
     {
       "op": "Text",
       "bounds": {
-        "left": 8185,
-        "top": 4365,
-        "width": 1460,
+        "left": 8176,
+        "top": 4375,
+        "width": 1469,
         "height": 140
       },
       "text": "30",
       "font": {
         "family": "Arial",
-        "size_pt": 4.5,
+        "size_pt": 4.114286,
         "bold": false,
         "italic": false,
         "underline": false,
@@ -1761,39 +1821,6 @@
         "b": 34
       },
       "align": "Left",
-      "rotation": 0.0,
-      "metrics": null,
-      "source": {
-        "section": "Section1",
-        "object_name": "Graph1",
-        "kind": "Chart",
-        "instance": null
-      }
-    },
-    {
-      "op": "Text",
-      "bounds": {
-        "left": 2535,
-        "top": 255,
-        "width": 5400,
-        "height": 360
-      },
-      "text": "Order total by month",
-      "font": {
-        "family": "Arial",
-        "size_pt": 13.5,
-        "bold": true,
-        "italic": false,
-        "underline": false,
-        "strikethrough": false
-      },
-      "color": {
-        "a": 255,
-        "r": 34,
-        "g": 34,
-        "b": 34
-      },
-      "align": "Center",
       "rotation": 0.0,
       "metrics": null,
       "source": {

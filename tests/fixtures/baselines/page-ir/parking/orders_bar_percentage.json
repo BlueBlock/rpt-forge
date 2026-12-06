@@ -463,6 +463,60 @@
       }
     },
     {
+      "op": "Line",
+      "from": {
+        "x": 2655,
+        "y": 645
+      },
+      "to": {
+        "x": 7320,
+        "y": 645
+      },
+      "stroke": {
+        "color": {
+          "a": 255,
+          "r": 85,
+          "g": 85,
+          "b": 85
+        },
+        "width": 15,
+        "style": "Single"
+      },
+      "source": {
+        "section": "Section1",
+        "object_name": "Graph1",
+        "kind": "Chart",
+        "instance": null
+      }
+    },
+    {
+      "op": "Line",
+      "from": {
+        "x": 7320,
+        "y": 645
+      },
+      "to": {
+        "x": 7320,
+        "y": 4585
+      },
+      "stroke": {
+        "color": {
+          "a": 255,
+          "r": 85,
+          "g": 85,
+          "b": 85
+        },
+        "width": 15,
+        "style": "Single"
+      },
+      "source": {
+        "section": "Section1",
+        "object_name": "Graph1",
+        "kind": "Chart",
+        "instance": null
+      }
+    },
+    {
       "op": "Rect",
       "bounds": {
         "left": 2810,
@@ -953,6 +1007,33 @@
       "align": "Center",
       "rotation": 0.0,
       "metrics": null,
+      "source": {
+        "section": "Section1",
+        "object_name": "Graph1",
+        "kind": "Chart",
+        "instance": null
+      }
+    },
+    {
+      "op": "Rect",
+      "bounds": {
+        "left": 7425,
+        "top": 2490,
+        "width": 1710,
+        "height": 510
+      },
+      "fill": null,
+      "stroke": {
+        "color": {
+          "a": 255,
+          "r": 85,
+          "g": 85,
+          "b": 85
+        },
+        "width": 12,
+        "style": "Single"
+      },
+      "corner_radius": 0,
       "source": {
         "section": "Section1",
         "object_name": "Graph1",

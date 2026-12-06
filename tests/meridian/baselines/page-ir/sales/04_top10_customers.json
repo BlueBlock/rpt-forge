@@ -674,6 +674,60 @@
       }
     },
     {
+      "op": "Line",
+      "from": {
+        "x": 900,
+        "y": 1520
+      },
+      "to": {
+        "x": 10407,
+        "y": 1520
+      },
+      "stroke": {
+        "color": {
+          "a": 255,
+          "r": 85,
+          "g": 85,
+          "b": 85
+        },
+        "width": 15,
+        "style": "Single"
+      },
+      "source": {
+        "section": "ReportHeaderSection1",
+        "object_name": "RevenueChart",
+        "kind": "Chart",
+        "instance": null
+      }
+    },
+    {
+      "op": "Line",
+      "from": {
+        "x": 10407,
+        "y": 1520
+      },
+      "to": {
+        "x": 10407,
+        "y": 3245
+      },
+      "stroke": {
+        "color": {
+          "a": 255,
+          "r": 85,
+          "g": 85,
+          "b": 85
+        },
+        "width": 15,
+        "style": "Single"
+      },
+      "source": {
+        "section": "ReportHeaderSection1",
+        "object_name": "RevenueChart",
+        "kind": "Chart",
+        "instance": null
+      }
+    },
+    {
       "op": "Rect",
       "bounds": {
         "left": 1090,

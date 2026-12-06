@@ -76,23 +76,56 @@
       }
     },
     {
+      "op": "Text",
+      "bounds": {
+        "left": 1980,
+        "top": 615,
+        "width": 7200,
+        "height": 360
+      },
+      "text": "Sum of id / created_at & parking_lot_id",
+      "font": {
+        "family": "Arial",
+        "size_pt": 13.5,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 34,
+        "g": 34,
+        "b": 34
+      },
+      "align": "Center",
+      "rotation": 0.0,
+      "metrics": null,
+      "source": {
+        "section": "Section1",
+        "object_name": "Graph1",
+        "kind": "Chart",
+        "instance": null
+      }
+    },
+    {
       "op": "Polygon",
       "points": [
         {
           "x": 3057,
-          "y": 3266
+          "y": 3403
         },
         {
           "x": 5749,
-          "y": 4397
+          "y": 4439
         },
         {
           "x": 5751,
-          "y": 4238
+          "y": 4294
         },
         {
           "x": 3021,
-          "y": 3116
+          "y": 3265
         }
       ],
       "closed": true,
@@ -126,19 +159,19 @@
       "points": [
         {
           "x": 5751,
-          "y": 4238
+          "y": 4294
         },
         {
           "x": 8172,
-          "y": 3044
+          "y": 3199
         },
         {
           "x": 5511,
-          "y": 2239
+          "y": 2461
         },
         {
           "x": 3021,
-          "y": 3116
+          "y": 3265
         }
       ],
       "closed": true,
@@ -172,19 +205,19 @@
       "points": [
         {
           "x": 5751,
-          "y": 4238
+          "y": 4294
         },
         {
           "x": 8172,
-          "y": 3044
+          "y": 3199
         },
         {
           "x": 8137,
-          "y": 3193
+          "y": 3336
         },
         {
           "x": 5749,
-          "y": 4397
+          "y": 4439
         }
       ],
       "closed": true,
@@ -218,19 +251,19 @@
       "points": [
         {
           "x": 3021,
-          "y": 3116
+          "y": 3265
         },
         {
           "x": 3169,
-          "y": 3177
+          "y": 3321
         },
         {
           "x": 2912,
-          "y": 2055
+          "y": 2293
         },
         {
           "x": 2750,
-          "y": 2000
+          "y": 2242
         }
       ],
       "closed": true,
@@ -264,19 +297,19 @@
       "points": [
         {
           "x": 2750,
-          "y": 2000
+          "y": 2242
         },
         {
           "x": 2912,
-          "y": 2055
+          "y": 2293
         },
         {
           "x": 5663,
-          "y": 1258
+          "y": 1562
         },
         {
           "x": 5502,
-          "y": 1219
+          "y": 1526
         }
       ],
       "closed": true,
@@ -310,19 +343,19 @@
       "points": [
         {
           "x": 3169,
-          "y": 3177
+          "y": 3321
         },
         {
           "x": 5659,
-          "y": 2284
+          "y": 2502
         },
         {
           "x": 5663,
-          "y": 1258
+          "y": 1562
         },
         {
           "x": 2912,
-          "y": 2055
+          "y": 2293
         }
       ],
       "closed": true,
@@ -356,19 +389,19 @@
       "points": [
         {
           "x": 5498,
-          "y": 2341
+          "y": 2555
         },
         {
           "x": 8019,
-          "y": 3119
+          "y": 3268
         },
         {
           "x": 8271,
-          "y": 2003
+          "y": 2245
         },
         {
           "x": 5488,
-          "y": 1309
+          "y": 1609
         }
       ],
       "closed": true,
@@ -402,19 +435,19 @@
       "points": [
         {
           "x": 5488,
-          "y": 1309
+          "y": 1609
         },
         {
           "x": 8271,
-          "y": 2003
+          "y": 2245
         },
         {
           "x": 8436,
-          "y": 1935
+          "y": 2182
         },
         {
           "x": 5663,
-          "y": 1258
+          "y": 1562
         }
       ],
       "closed": true,
@@ -448,19 +481,19 @@
       "points": [
         {
           "x": 8019,
-          "y": 3119
+          "y": 3268
         },
         {
           "x": 8172,
-          "y": 3044
+          "y": 3199
         },
         {
           "x": 8436,
-          "y": 1935
+          "y": 2182
         },
         {
           "x": 8271,
-          "y": 2003
+          "y": 2245
         }
       ],
       "closed": true,
@@ -493,11 +526,11 @@
       "op": "Line",
       "from": {
         "x": 3169,
-        "y": 3177
+        "y": 3321
       },
       "to": {
         "x": 5659,
-        "y": 2284
+        "y": 2502
       },
       "stroke": {
         "color": {
@@ -520,11 +553,11 @@
       "op": "Line",
       "from": {
         "x": 3021,
-        "y": 3116
+        "y": 3265
       },
       "to": {
         "x": 3169,
-        "y": 3177
+        "y": 3321
       },
       "stroke": {
         "color": {
@@ -547,11 +580,11 @@
       "op": "Line",
       "from": {
         "x": 5498,
-        "y": 2341
+        "y": 2555
       },
       "to": {
         "x": 8019,
-        "y": 3119
+        "y": 3268
       },
       "stroke": {
         "color": {
@@ -574,11 +607,11 @@
       "op": "Line",
       "from": {
         "x": 8019,
-        "y": 3119
+        "y": 3268
       },
       "to": {
         "x": 8172,
-        "y": 3044
+        "y": 3199
       },
       "stroke": {
         "color": {
@@ -601,11 +634,11 @@
       "op": "Line",
       "from": {
         "x": 3130,
-        "y": 3005
+        "y": 3163
       },
       "to": {
         "x": 5660,
-        "y": 2125
+        "y": 2356
       },
       "stroke": {
         "color": {
@@ -628,11 +661,11 @@
       "op": "Line",
       "from": {
         "x": 2979,
-        "y": 2945
+        "y": 3108
       },
       "to": {
         "x": 3130,
-        "y": 3005
+        "y": 3163
       },
       "stroke": {
         "color": {
@@ -655,11 +688,11 @@
       "op": "Line",
       "from": {
         "x": 5496,
-        "y": 2181
+        "y": 2408
       },
       "to": {
         "x": 8058,
-        "y": 2948
+        "y": 3111
       },
       "stroke": {
         "color": {
@@ -682,11 +715,11 @@
       "op": "Line",
       "from": {
         "x": 8058,
-        "y": 2948
+        "y": 3111
       },
       "to": {
         "x": 8213,
-        "y": 2873
+        "y": 3043
       },
       "stroke": {
         "color": {
@@ -709,11 +742,11 @@
       "op": "Line",
       "from": {
         "x": 3089,
-        "y": 2827
+        "y": 3001
       },
       "to": {
         "x": 5660,
-        "y": 1961
+        "y": 2206
       },
       "stroke": {
         "color": {
@@ -736,11 +769,11 @@
       "op": "Line",
       "from": {
         "x": 2936,
-        "y": 2768
+        "y": 2946
       },
       "to": {
         "x": 3089,
-        "y": 2827
+        "y": 3001
       },
       "stroke": {
         "color": {
@@ -763,11 +796,11 @@
       "op": "Line",
       "from": {
         "x": 5495,
-        "y": 2017
+        "y": 2257
       },
       "to": {
         "x": 8098,
-        "y": 2771
+        "y": 2949
       },
       "stroke": {
         "color": {
@@ -790,11 +823,11 @@
       "op": "Line",
       "from": {
         "x": 8098,
-        "y": 2771
+        "y": 2949
       },
       "to": {
         "x": 8255,
-        "y": 2698
+        "y": 2882
       },
       "stroke": {
         "color": {
@@ -817,11 +850,11 @@
       "op": "Line",
       "from": {
         "x": 3047,
-        "y": 2644
+        "y": 2832
       },
       "to": {
         "x": 5661,
-        "y": 1793
+        "y": 2052
       },
       "stroke": {
         "color": {
@@ -844,11 +877,11 @@
       "op": "Line",
       "from": {
         "x": 2892,
-        "y": 2585
+        "y": 2779
       },
       "to": {
         "x": 3047,
-        "y": 2644
+        "y": 2832
       },
       "stroke": {
         "color": {
@@ -871,11 +904,11 @@
       "op": "Line",
       "from": {
         "x": 5493,
-        "y": 1847
+        "y": 2102
       },
       "to": {
         "x": 8139,
-        "y": 2589
+        "y": 2782
       },
       "stroke": {
         "color": {
@@ -898,11 +931,11 @@
       "op": "Line",
       "from": {
         "x": 8139,
-        "y": 2589
+        "y": 2782
       },
       "to": {
         "x": 8298,
-        "y": 2516
+        "y": 2715
       },
       "stroke": {
         "color": {
@@ -925,11 +958,11 @@
       "op": "Line",
       "from": {
         "x": 3003,
-        "y": 2454
+        "y": 2659
       },
       "to": {
         "x": 5662,
-        "y": 1620
+        "y": 1893
       },
       "stroke": {
         "color": {
@@ -952,11 +985,11 @@
       "op": "Line",
       "from": {
         "x": 2847,
-        "y": 2397
+        "y": 2606
       },
       "to": {
         "x": 3003,
-        "y": 2454
+        "y": 2659
       },
       "stroke": {
         "color": {
@@ -979,11 +1012,11 @@
       "op": "Line",
       "from": {
         "x": 5491,
-        "y": 1673
+        "y": 1942
       },
       "to": {
         "x": 8181,
-        "y": 2400
+        "y": 2609
       },
       "stroke": {
         "color": {
@@ -1006,11 +1039,11 @@
       "op": "Line",
       "from": {
         "x": 8181,
-        "y": 2400
+        "y": 2609
       },
       "to": {
         "x": 8342,
-        "y": 2329
+        "y": 2544
       },
       "stroke": {
         "color": {
@@ -1033,11 +1066,11 @@
       "op": "Line",
       "from": {
         "x": 2958,
-        "y": 2258
+        "y": 2479
       },
       "to": {
         "x": 5663,
-        "y": 1441
+        "y": 1730
       },
       "stroke": {
         "color": {
@@ -1060,11 +1093,11 @@
       "op": "Line",
       "from": {
         "x": 2799,
-        "y": 2202
+        "y": 2427
       },
       "to": {
         "x": 2958,
-        "y": 2258
+        "y": 2479
       },
       "stroke": {
         "color": {
@@ -1087,11 +1120,11 @@
       "op": "Line",
       "from": {
         "x": 5490,
-        "y": 1494
+        "y": 1778
       },
       "to": {
         "x": 8225,
-        "y": 2205
+        "y": 2430
       },
       "stroke": {
         "color": {
@@ -1114,11 +1147,11 @@
       "op": "Line",
       "from": {
         "x": 8225,
-        "y": 2205
+        "y": 2430
       },
       "to": {
         "x": 8388,
-        "y": 2135
+        "y": 2366
       },
       "stroke": {
         "color": {
@@ -1141,11 +1174,11 @@
       "op": "Line",
       "from": {
         "x": 2912,
-        "y": 2055
+        "y": 2293
       },
       "to": {
         "x": 5663,
-        "y": 1258
+        "y": 1562
       },
       "stroke": {
         "color": {
@@ -1168,11 +1201,11 @@
       "op": "Line",
       "from": {
         "x": 2750,
-        "y": 2000
+        "y": 2242
       },
       "to": {
         "x": 2912,
-        "y": 2055
+        "y": 2293
       },
       "stroke": {
         "color": {
@@ -1195,11 +1228,11 @@
       "op": "Line",
       "from": {
         "x": 5488,
-        "y": 1309
+        "y": 1609
       },
       "to": {
         "x": 8271,
-        "y": 2003
+        "y": 2245
       },
       "stroke": {
         "color": {
@@ -1222,11 +1255,11 @@
       "op": "Line",
       "from": {
         "x": 8271,
-        "y": 2003
+        "y": 2245
       },
       "to": {
         "x": 8436,
-        "y": 1935
+        "y": 2182
       },
       "stroke": {
         "color": {
@@ -1249,112 +1282,20 @@
       "op": "Polygon",
       "points": [
         {
-          "x": 5773,
-          "y": 2308
+          "x": 5335,
+          "y": 2046
         },
         {
-          "x": 6184,
-          "y": 1552
+          "x": 5734,
+          "y": 1762
         },
         {
-          "x": 5433,
-          "y": 1362
+          "x": 6611,
+          "y": 2435
         },
         {
-          "x": 5056,
-          "y": 2092
-        }
-      ],
-      "closed": true,
-      "fill": {
-        "Solid": {
-          "a": 255,
-          "r": 0,
-          "g": 148,
-          "b": 112
-        }
-      },
-      "stroke": {
-        "color": {
-          "a": 255,
-          "r": 0,
-          "g": 0,
-          "b": 0
-        },
-        "width": 15,
-        "style": "Single"
-      },
-      "source": {
-        "section": "Section1",
-        "object_name": "Graph1",
-        "kind": "Chart",
-        "instance": null
-      }
-    },
-    {
-      "op": "Polygon",
-      "points": [
-        {
-          "x": 5363,
-          "y": 2201
-        },
-        {
-          "x": 5773,
-          "y": 2308
-        },
-        {
-          "x": 5056,
-          "y": 2092
-        },
-        {
-          "x": 4629,
-          "y": 1979
-        }
-      ],
-      "closed": true,
-      "fill": {
-        "Solid": {
-          "a": 255,
-          "r": 0,
-          "g": 148,
-          "b": 112
-        }
-      },
-      "stroke": {
-        "color": {
-          "a": 255,
-          "r": 0,
-          "g": 0,
-          "b": 0
-        },
-        "width": 15,
-        "style": "Single"
-      },
-      "source": {
-        "section": "Section1",
-        "object_name": "Graph1",
-        "kind": "Chart",
-        "instance": null
-      }
-    },
-    {
-      "op": "Polygon",
-      "points": [
-        {
-          "x": 6740,
-          "y": 2139
-        },
-        {
-          "x": 7086,
-          "y": 2344
-        },
-        {
-          "x": 6293,
-          "y": 2120
-        },
-        {
-          "x": 5917,
-          "y": 1911
+          "x": 6247,
+          "y": 2244
         }
       ],
       "closed": true,
@@ -1366,16 +1307,7 @@
           "b": 82
         }
       },
-      "stroke": {
-        "color": {
-          "a": 255,
-          "r": 0,
-          "g": 0,
-          "b": 0
-        },
-        "width": 15,
-        "style": "Single"
-      },
+      "stroke": null,
       "source": {
         "section": "Section1",
         "object_name": "Graph1",
@@ -1387,20 +1319,57 @@
       "op": "Polygon",
       "points": [
         {
-          "x": 4952,
-          "y": 2786
+          "x": 4926,
+          "y": 2338
         },
         {
-          "x": 5363,
-          "y": 2201
+          "x": 5335,
+          "y": 2046
         },
         {
-          "x": 4629,
-          "y": 1979
+          "x": 6247,
+          "y": 2244
         },
         {
-          "x": 4243,
-          "y": 2542
+          "x": 5820,
+          "y": 2872
+        }
+      ],
+      "closed": true,
+      "fill": {
+        "Solid": {
+          "a": 255,
+          "r": 239,
+          "g": 162,
+          "b": 82
+        }
+      },
+      "stroke": null,
+      "source": {
+        "section": "Section1",
+        "object_name": "Graph1",
+        "kind": "Chart",
+        "instance": null
+      }
+    },
+    {
+      "op": "Polygon",
+      "points": [
+        {
+          "x": 6247,
+          "y": 2244
+        },
+        {
+          "x": 6611,
+          "y": 2435
+        },
+        {
+          "x": 7682,
+          "y": 2179
+        },
+        {
+          "x": 7197,
+          "y": 2918
         }
       ],
       "closed": true,
@@ -1412,16 +1381,7 @@
           "b": 112
         }
       },
-      "stroke": {
-        "color": {
-          "a": 255,
-          "r": 0,
-          "g": 0,
-          "b": 0
-        },
-        "width": 15,
-        "style": "Single"
-      },
+      "stroke": null,
       "source": {
         "section": "Section1",
         "object_name": "Graph1",
@@ -1433,20 +1393,20 @@
       "op": "Polygon",
       "points": [
         {
-          "x": 6293,
-          "y": 2840
+          "x": 4507,
+          "y": 2636
         },
         {
-          "x": 6740,
-          "y": 2139
+          "x": 4926,
+          "y": 2338
         },
         {
-          "x": 5917,
-          "y": 1911
+          "x": 5820,
+          "y": 2872
         },
         {
-          "x": 5503,
-          "y": 2585
+          "x": 5395,
+          "y": 2873
         }
       ],
       "closed": true,
@@ -1458,16 +1418,7 @@
           "b": 82
         }
       },
-      "stroke": {
-        "color": {
-          "a": 255,
-          "r": 0,
-          "g": 0,
-          "b": 0
-        },
-        "width": 15,
-        "style": "Single"
-      },
+      "stroke": null,
       "source": {
         "section": "Section1",
         "object_name": "Graph1",
@@ -1479,20 +1430,20 @@
       "op": "Polygon",
       "points": [
         {
-          "x": 4501,
-          "y": 2882
+          "x": 5820,
+          "y": 2872
         },
         {
-          "x": 4952,
-          "y": 2786
+          "x": 6247,
+          "y": 2244
         },
         {
-          "x": 4243,
-          "y": 2542
+          "x": 7197,
+          "y": 2918
         },
         {
-          "x": 3787,
-          "y": 2625
+          "x": 6830,
+          "y": 2834
         }
       ],
       "closed": true,
@@ -1504,16 +1455,7 @@
           "b": 112
         }
       },
-      "stroke": {
-        "color": {
-          "a": 255,
-          "r": 0,
-          "g": 0,
-          "b": 0
-        },
-        "width": 15,
-        "style": "Single"
-      },
+      "stroke": null,
       "source": {
         "section": "Section1",
         "object_name": "Graph1",
@@ -1525,66 +1467,20 @@
       "op": "Polygon",
       "points": [
         {
-          "x": 7805,
-          "y": 2476
+          "x": 4078,
+          "y": 2941
         },
         {
-          "x": 8228,
-          "y": 2113
+          "x": 4507,
+          "y": 2636
         },
         {
-          "x": 7305,
-          "y": 1877
+          "x": 5395,
+          "y": 2873
         },
         {
-          "x": 6890,
-          "y": 2221
-        }
-      ],
-      "closed": true,
-      "fill": {
-        "Solid": {
-          "a": 255,
-          "r": 58,
-          "g": 101,
-          "b": 152
-        }
-      },
-      "stroke": {
-        "color": {
-          "a": 255,
-          "r": 0,
-          "g": 0,
-          "b": 0
-        },
-        "width": 15,
-        "style": "Single"
-      },
-      "source": {
-        "section": "Section1",
-        "object_name": "Graph1",
-        "kind": "Chart",
-        "instance": null
-      }
-    },
-    {
-      "op": "Polygon",
-      "points": [
-        {
-          "x": 5877,
-          "y": 2847
-        },
-        {
-          "x": 6293,
-          "y": 2840
-        },
-        {
-          "x": 5503,
-          "y": 2585
-        },
-        {
-          "x": 5072,
-          "y": 2582
+          "x": 4962,
+          "y": 3346
         }
       ],
       "closed": true,
@@ -1596,16 +1492,7 @@
           "b": 82
         }
       },
-      "stroke": {
-        "color": {
-          "a": 255,
-          "r": 0,
-          "g": 0,
-          "b": 0
-        },
-        "width": 15,
-        "style": "Single"
-      },
+      "stroke": null,
       "source": {
         "section": "Section1",
         "object_name": "Graph1",
@@ -1617,20 +1504,20 @@
       "op": "Polygon",
       "points": [
         {
-          "x": 4064,
-          "y": 3304
+          "x": 5395,
+          "y": 2873
         },
         {
-          "x": 4501,
-          "y": 2882
+          "x": 5820,
+          "y": 2872
         },
         {
-          "x": 3787,
-          "y": 2625
+          "x": 6830,
+          "y": 2834
         },
         {
-          "x": 3365,
-          "y": 3027
+          "x": 6369,
+          "y": 3411
         }
       ],
       "closed": true,
@@ -1642,16 +1529,7 @@
           "b": 112
         }
       },
-      "stroke": {
-        "color": {
-          "a": 255,
-          "r": 0,
-          "g": 0,
-          "b": 0
-        },
-        "width": 15,
-        "style": "Single"
-      },
+      "stroke": null,
       "source": {
         "section": "Section1",
         "object_name": "Graph1",
@@ -1663,66 +1541,20 @@
       "op": "Polygon",
       "points": [
         {
-          "x": 7370,
-          "y": 2849
+          "x": 3639,
+          "y": 3254
         },
         {
-          "x": 7805,
-          "y": 2476
+          "x": 4078,
+          "y": 2941
         },
         {
-          "x": 6890,
-          "y": 2221
+          "x": 4962,
+          "y": 3346
         },
         {
-          "x": 6463,
-          "y": 2573
-        }
-      ],
-      "closed": true,
-      "fill": {
-        "Solid": {
-          "a": 255,
-          "r": 58,
-          "g": 101,
-          "b": 152
-        }
-      },
-      "stroke": {
-        "color": {
-          "a": 255,
-          "r": 0,
-          "g": 0,
-          "b": 0
-        },
-        "width": 15,
-        "style": "Single"
-      },
-      "source": {
-        "section": "Section1",
-        "object_name": "Graph1",
-        "kind": "Chart",
-        "instance": null
-      }
-    },
-    {
-      "op": "Polygon",
-      "points": [
-        {
-          "x": 5432,
-          "y": 3378
-        },
-        {
-          "x": 5877,
-          "y": 2847
-        },
-        {
-          "x": 5072,
-          "y": 2582
-        },
-        {
-          "x": 4648,
-          "y": 3089
+          "x": 4499,
+          "y": 3534
         }
       ],
       "closed": true,
@@ -1734,16 +1566,7 @@
           "b": 82
         }
       },
-      "stroke": {
-        "color": {
-          "a": 255,
-          "r": 0,
-          "g": 0,
-          "b": 0
-        },
-        "width": 15,
-        "style": "Single"
-      },
+      "stroke": null,
       "source": {
         "section": "Section1",
         "object_name": "Graph1",
@@ -1755,41 +1578,32 @@
       "op": "Polygon",
       "points": [
         {
-          "x": 6923,
-          "y": 3233
+          "x": 4962,
+          "y": 3346
         },
         {
-          "x": 7370,
-          "y": 2849
+          "x": 5395,
+          "y": 2873
         },
         {
-          "x": 6463,
-          "y": 2573
+          "x": 6369,
+          "y": 3411
         },
         {
-          "x": 6026,
-          "y": 2935
+          "x": 5933,
+          "y": 3523
         }
       ],
       "closed": true,
       "fill": {
         "Solid": {
           "a": 255,
-          "r": 58,
-          "g": 101,
-          "b": 152
+          "r": 0,
+          "g": 148,
+          "b": 112
         }
       },
-      "stroke": {
-        "color": {
-          "a": 255,
-          "r": 0,
-          "g": 0,
-          "b": 0
-        },
-        "width": 15,
-        "style": "Single"
-      },
+      "stroke": null,
       "source": {
         "section": "Section1",
         "object_name": "Graph1",
@@ -1801,133 +1615,32 @@
       "op": "Polygon",
       "points": [
         {
-          "x": 4968,
-          "y": 3593
+          "x": 4499,
+          "y": 3534
         },
         {
-          "x": 5432,
-          "y": 3378
+          "x": 4962,
+          "y": 3346
         },
         {
-          "x": 4648,
-          "y": 3089
+          "x": 5933,
+          "y": 3523
         },
         {
-          "x": 4185,
-          "y": 3286
+          "x": 5467,
+          "y": 3947
         }
       ],
       "closed": true,
       "fill": {
         "Solid": {
           "a": 255,
-          "r": 239,
-          "g": 162,
-          "b": 82
-        }
-      },
-      "stroke": {
-        "color": {
-          "a": 255,
           "r": 0,
-          "g": 0,
-          "b": 0
-        },
-        "width": 15,
-        "style": "Single"
-      },
-      "source": {
-        "section": "Section1",
-        "object_name": "Graph1",
-        "kind": "Chart",
-        "instance": null
-      }
-    },
-    {
-      "op": "Polygon",
-      "points": [
-        {
-          "x": 6464,
-          "y": 3626
-        },
-        {
-          "x": 6923,
-          "y": 3233
-        },
-        {
-          "x": 6026,
-          "y": 2935
-        },
-        {
-          "x": 5577,
-          "y": 3305
-        }
-      ],
-      "closed": true,
-      "fill": {
-        "Solid": {
-          "a": 255,
-          "r": 58,
-          "g": 101,
-          "b": 152
+          "g": 148,
+          "b": 112
         }
       },
-      "stroke": {
-        "color": {
-          "a": 255,
-          "r": 0,
-          "g": 0,
-          "b": 0
-        },
-        "width": 15,
-        "style": "Single"
-      },
-      "source": {
-        "section": "Section1",
-        "object_name": "Graph1",
-        "kind": "Chart",
-        "instance": null
-      }
-    },
-    {
-      "op": "Polygon",
-      "points": [
-        {
-          "x": 5992,
-          "y": 4031
-        },
-        {
-          "x": 6464,
-          "y": 3626
-        },
-        {
-          "x": 5577,
-          "y": 3305
-        },
-        {
-          "x": 5116,
-          "y": 3686
-        }
-      ],
-      "closed": true,
-      "fill": {
-        "Solid": {
-          "a": 255,
-          "r": 58,
-          "g": 101,
-          "b": 152
-        }
-      },
-      "stroke": {
-        "color": {
-          "a": 255,
-          "r": 0,
-          "g": 0,
-          "b": 0
-        },
-        "width": 15,
-        "style": "Single"
-      },
+      "stroke": null,
       "source": {
         "section": "Section1",
         "object_name": "Graph1",
@@ -1939,7 +1652,7 @@
       "op": "Text",
       "bounds": {
         "left": 2201,
-        "top": 3016,
+        "top": 3165,
         "width": 780,
         "height": 200
       },
@@ -1972,7 +1685,7 @@
       "op": "Text",
       "bounds": {
         "left": 8212,
-        "top": 2944,
+        "top": 3099,
         "width": 780,
         "height": 200
       },
@@ -2005,7 +1718,7 @@
       "op": "Text",
       "bounds": {
         "left": 2159,
-        "top": 2845,
+        "top": 3008,
         "width": 780,
         "height": 200
       },
@@ -2038,7 +1751,7 @@
       "op": "Text",
       "bounds": {
         "left": 8253,
-        "top": 2773,
+        "top": 2943,
         "width": 780,
         "height": 200
       },
@@ -2071,7 +1784,7 @@
       "op": "Text",
       "bounds": {
         "left": 2116,
-        "top": 2668,
+        "top": 2846,
         "width": 780,
         "height": 200
       },
@@ -2104,7 +1817,7 @@
       "op": "Text",
       "bounds": {
         "left": 8295,
-        "top": 2598,
+        "top": 2782,
         "width": 780,
         "height": 200
       },
@@ -2137,7 +1850,7 @@
       "op": "Text",
       "bounds": {
         "left": 2072,
-        "top": 2485,
+        "top": 2679,
         "width": 780,
         "height": 200
       },
@@ -2170,7 +1883,7 @@
       "op": "Text",
       "bounds": {
         "left": 8338,
-        "top": 2416,
+        "top": 2615,
         "width": 780,
         "height": 200
       },
@@ -2203,7 +1916,7 @@
       "op": "Text",
       "bounds": {
         "left": 2027,
-        "top": 2297,
+        "top": 2506,
         "width": 780,
         "height": 200
       },
@@ -2236,7 +1949,7 @@
       "op": "Text",
       "bounds": {
         "left": 8382,
-        "top": 2229,
+        "top": 2444,
         "width": 780,
         "height": 200
       },
@@ -2269,7 +1982,7 @@
       "op": "Text",
       "bounds": {
         "left": 1979,
-        "top": 2102,
+        "top": 2327,
         "width": 780,
         "height": 200
       },
@@ -2302,7 +2015,7 @@
       "op": "Text",
       "bounds": {
         "left": 8428,
-        "top": 2035,
+        "top": 2266,
         "width": 780,
         "height": 200
       },
@@ -2335,7 +2048,7 @@
       "op": "Text",
       "bounds": {
         "left": 1930,
-        "top": 1900,
+        "top": 2142,
         "width": 780,
         "height": 200
       },
@@ -2368,7 +2081,7 @@
       "op": "Text",
       "bounds": {
         "left": 8476,
-        "top": 1835,
+        "top": 2082,
         "width": 780,
         "height": 200
       },
@@ -2401,7 +2114,7 @@
       "op": "Text",
       "bounds": {
         "left": 5598,
-        "top": 4161,
+        "top": 4226,
         "width": 780,
         "height": 200
       },
@@ -2434,7 +2147,7 @@
       "op": "Text",
       "bounds": {
         "left": 6051,
-        "top": 3937,
+        "top": 4021,
         "width": 780,
         "height": 200
       },
@@ -2467,7 +2180,7 @@
       "op": "Text",
       "bounds": {
         "left": 6477,
-        "top": 3728,
+        "top": 3829,
         "width": 780,
         "height": 200
       },
@@ -2500,7 +2213,7 @@
       "op": "Text",
       "bounds": {
         "left": 6877,
-        "top": 3530,
+        "top": 3648,
         "width": 780,
         "height": 200
       },
@@ -2533,7 +2246,7 @@
       "op": "Text",
       "bounds": {
         "left": 7255,
-        "top": 3344,
+        "top": 3477,
         "width": 780,
         "height": 200
       },
@@ -2566,7 +2279,7 @@
       "op": "Text",
       "bounds": {
         "left": 7611,
-        "top": 3168,
+        "top": 3316,
         "width": 780,
         "height": 200
       },
@@ -2586,6 +2299,237 @@
         "b": 34
       },
       "align": "Center",
+      "rotation": 0.0,
+      "metrics": null,
+      "source": {
+        "section": "Section1",
+        "object_name": "Graph1",
+        "kind": "Chart",
+        "instance": null
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 1980,
+        "top": 1962,
+        "width": 1600,
+        "height": 240
+      },
+      "text": "Sum of id",
+      "font": {
+        "family": "Arial",
+        "size_pt": 6.75,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 34,
+        "g": 34,
+        "b": 34
+      },
+      "align": "Center",
+      "rotation": 0.0,
+      "metrics": null,
+      "source": {
+        "section": "Section1",
+        "object_name": "Graph1",
+        "kind": "Chart",
+        "instance": null
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 7580,
+        "top": 1902,
+        "width": 1600,
+        "height": 240
+      },
+      "text": "Sum of id",
+      "font": {
+        "family": "Arial",
+        "size_pt": 6.75,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 34,
+        "g": 34,
+        "b": 34
+      },
+      "align": "Center",
+      "rotation": 0.0,
+      "metrics": null,
+      "source": {
+        "section": "Section1",
+        "object_name": "Graph1",
+        "kind": "Chart",
+        "instance": null
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 2576,
+        "top": 3454,
+        "width": 780,
+        "height": 200
+      },
+      "text": "1.00",
+      "font": {
+        "family": "Arial",
+        "size_pt": 6.75,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 34,
+        "g": 34,
+        "b": 34
+      },
+      "align": "Right",
+      "rotation": 0.0,
+      "metrics": null,
+      "source": {
+        "section": "Section1",
+        "object_name": "Graph1",
+        "kind": "Chart",
+        "instance": null
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 3432,
+        "top": 3776,
+        "width": 780,
+        "height": 200
+      },
+      "text": "2.00",
+      "font": {
+        "family": "Arial",
+        "size_pt": 6.75,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 34,
+        "g": 34,
+        "b": 34
+      },
+      "align": "Right",
+      "rotation": 0.0,
+      "metrics": null,
+      "source": {
+        "section": "Section1",
+        "object_name": "Graph1",
+        "kind": "Chart",
+        "instance": null
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 4389,
+        "top": 4137,
+        "width": 780,
+        "height": 200
+      },
+      "text": "3.00",
+      "font": {
+        "family": "Arial",
+        "size_pt": 6.75,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 34,
+        "g": 34,
+        "b": 34
+      },
+      "align": "Right",
+      "rotation": 0.0,
+      "metrics": null,
+      "source": {
+        "section": "Section1",
+        "object_name": "Graph1",
+        "kind": "Chart",
+        "instance": null
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 2020,
+        "top": 4494,
+        "width": 1800,
+        "height": 240
+      },
+      "text": "parking_lot_id",
+      "font": {
+        "family": "Arial",
+        "size_pt": 6.75,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 34,
+        "g": 34,
+        "b": 34
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": null,
+      "source": {
+        "section": "Section1",
+        "object_name": "Graph1",
+        "kind": "Chart",
+        "instance": null
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 7340,
+        "top": 4494,
+        "width": 1800,
+        "height": 240
+      },
+      "text": "created_at",
+      "font": {
+        "family": "Arial",
+        "size_pt": 6.75,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 34,
+        "g": 34,
+        "b": 34
+      },
+      "align": "Right",
       "rotation": 0.0,
       "metrics": null,
       "source": {

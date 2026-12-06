@@ -853,6 +853,33 @@
       }
     },
     {
+      "op": "Rect",
+      "bounds": {
+        "left": 0,
+        "top": 8582,
+        "width": 10467,
+        "height": 700
+      },
+      "fill": null,
+      "stroke": {
+        "color": {
+          "a": 255,
+          "r": 0,
+          "g": 0,
+          "b": 0
+        },
+        "width": 10,
+        "style": "Single"
+      },
+      "corner_radius": 0,
+      "source": {
+        "section": "SubHost",
+        "object_name": "Subreport1",
+        "kind": "Box",
+        "instance": 22
+      }
+    },
+    {
       "op": "Text",
       "bounds": {
         "left": 0,
@@ -1219,6 +1246,33 @@
         "section": "SubHost",
         "object_name": "Subreport1",
         "kind": "Subreport",
+        "instance": 32
+      }
+    },
+    {
+      "op": "Rect",
+      "bounds": {
+        "left": 0,
+        "top": 9582,
+        "width": 10467,
+        "height": 700
+      },
+      "fill": null,
+      "stroke": {
+        "color": {
+          "a": 255,
+          "r": 0,
+          "g": 0,
+          "b": 0
+        },
+        "width": 10,
+        "style": "Single"
+      },
+      "corner_radius": 0,
+      "source": {
+        "section": "SubHost",
+        "object_name": "Subreport1",
+        "kind": "Box",
         "instance": 32
       }
     },
@@ -1593,6 +1647,33 @@
       }
     },
     {
+      "op": "Rect",
+      "bounds": {
+        "left": 0,
+        "top": 10582,
+        "width": 10467,
+        "height": 700
+      },
+      "fill": null,
+      "stroke": {
+        "color": {
+          "a": 255,
+          "r": 0,
+          "g": 0,
+          "b": 0
+        },
+        "width": 10,
+        "style": "Single"
+      },
+      "corner_radius": 0,
+      "source": {
+        "section": "SubHost",
+        "object_name": "Subreport1",
+        "kind": "Box",
+        "instance": 42
+      }
+    },
+    {
       "op": "Text",
       "bounds": {
         "left": 0,
@@ -1963,6 +2044,33 @@
       }
     },
     {
+      "op": "Rect",
+      "bounds": {
+        "left": 0,
+        "top": 11582,
+        "width": 10467,
+        "height": 700
+      },
+      "fill": null,
+      "stroke": {
+        "color": {
+          "a": 255,
+          "r": 0,
+          "g": 0,
+          "b": 0
+        },
+        "width": 10,
+        "style": "Single"
+      },
+      "corner_radius": 0,
+      "source": {
+        "section": "SubHost",
+        "object_name": "Subreport1",
+        "kind": "Box",
+        "instance": 52
+      }
+    },
+    {
       "op": "Text",
       "bounds": {
         "left": 0,
@@ -2329,6 +2437,33 @@
         "section": "SubHost",
         "object_name": "Subreport1",
         "kind": "Subreport",
+        "instance": 62
+      }
+    },
+    {
+      "op": "Rect",
+      "bounds": {
+        "left": 0,
+        "top": 12582,
+        "width": 10467,
+        "height": 700
+      },
+      "fill": null,
+      "stroke": {
+        "color": {
+          "a": 255,
+          "r": 0,
+          "g": 0,
+          "b": 0
+        },
+        "width": 10,
+        "style": "Single"
+      },
+      "corner_radius": 0,
+      "source": {
+        "section": "SubHost",
+        "object_name": "Subreport1",
+        "kind": "Box",
         "instance": 62
       }
     }

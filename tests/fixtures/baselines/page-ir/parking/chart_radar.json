@@ -35,7 +35,7 @@
       "bounds": {
         "left": 2535,
         "top": 255,
-        "width": 5624,
+        "width": 7200,
         "height": 360
       },
       "text": "Sum of total / created_at",
@@ -3429,7 +3429,7 @@
       "op": "Rect",
       "bounds": {
         "left": 8279,
-        "top": 2205,
+        "top": 2385,
         "width": 1341,
         "height": 360
       },
@@ -3463,7 +3463,7 @@
       "op": "Rect",
       "bounds": {
         "left": 8399,
-        "top": 2325,
+        "top": 2505,
         "width": 135,
         "height": 120
       },
@@ -3488,7 +3488,7 @@
       "op": "Text",
       "bounds": {
         "left": 8616,
-        "top": 2307,
+        "top": 2487,
         "width": 804,
         "height": 155
       },

@@ -432,6 +432,60 @@
       }
     },
     {
+      "op": "Rect",
+      "bounds": {
+        "left": 4800,
+        "top": 740,
+        "width": 5667,
+        "height": 2620
+      },
+      "fill": null,
+      "stroke": {
+        "color": {
+          "a": 255,
+          "r": 0,
+          "g": 0,
+          "b": 0
+        },
+        "width": 10,
+        "style": "Single"
+      },
+      "corner_radius": 0,
+      "source": {
+        "section": "DetailSection1",
+        "object_name": "Subreport1",
+        "kind": "Box",
+        "instance": 8
+      }
+    },
+    {
+      "op": "Rect",
+      "bounds": {
+        "left": 4800,
+        "top": 740,
+        "width": 5667,
+        "height": 2620
+      },
+      "fill": null,
+      "stroke": {
+        "color": {
+          "a": 255,
+          "r": 0,
+          "g": 0,
+          "b": 0
+        },
+        "width": 10,
+        "style": "Single"
+      },
+      "corner_radius": 0,
+      "source": {
+        "section": "DetailSection1",
+        "object_name": "Subreport1",
+        "kind": "Box",
+        "instance": 8
+      }
+    },
+    {
       "op": "Text",
       "bounds": {
         "left": 0,
@@ -614,6 +668,60 @@
         "object_name": "SubRunningAcc",
         "kind": "Field",
         "instance": 17
+      }
+    },
+    {
+      "op": "Rect",
+      "bounds": {
+        "left": 4800,
+        "top": 3360,
+        "width": 5667,
+        "height": 2620
+      },
+      "fill": null,
+      "stroke": {
+        "color": {
+          "a": 255,
+          "r": 0,
+          "g": 0,
+          "b": 0
+        },
+        "width": 10,
+        "style": "Single"
+      },
+      "corner_radius": 0,
+      "source": {
+        "section": "DetailSection1",
+        "object_name": "Subreport1",
+        "kind": "Box",
+        "instance": 14
+      }
+    },
+    {
+      "op": "Rect",
+      "bounds": {
+        "left": 4800,
+        "top": 3360,
+        "width": 5667,
+        "height": 2620
+      },
+      "fill": null,
+      "stroke": {
+        "color": {
+          "a": 255,
+          "r": 0,
+          "g": 0,
+          "b": 0
+        },
+        "width": 10,
+        "style": "Single"
+      },
+      "corner_radius": 0,
+      "source": {
+        "section": "DetailSection1",
+        "object_name": "Subreport1",
+        "kind": "Box",
+        "instance": 14
       }
     },
     {
@@ -1468,6 +1576,60 @@
       }
     },
     {
+      "op": "Rect",
+      "bounds": {
+        "left": 4800,
+        "top": 5980,
+        "width": 5667,
+        "height": 3940
+      },
+      "fill": null,
+      "stroke": {
+        "color": {
+          "a": 255,
+          "r": 0,
+          "g": 0,
+          "b": 0
+        },
+        "width": 10,
+        "style": "Single"
+      },
+      "corner_radius": 0,
+      "source": {
+        "section": "DetailSection1",
+        "object_name": "Subreport1",
+        "kind": "Box",
+        "instance": 20
+      }
+    },
+    {
+      "op": "Rect",
+      "bounds": {
+        "left": 4800,
+        "top": 5980,
+        "width": 5667,
+        "height": 3940
+      },
+      "fill": null,
+      "stroke": {
+        "color": {
+          "a": 255,
+          "r": 0,
+          "g": 0,
+          "b": 0
+        },
+        "width": 10,
+        "style": "Single"
+      },
+      "corner_radius": 0,
+      "source": {
+        "section": "DetailSection1",
+        "object_name": "Subreport1",
+        "kind": "Box",
+        "instance": 20
+      }
+    },
+    {
       "op": "Text",
       "bounds": {
         "left": 0,
@@ -1650,6 +1812,60 @@
         "object_name": "SubRunningAcc",
         "kind": "Field",
         "instance": 47
+      }
+    },
+    {
+      "op": "Rect",
+      "bounds": {
+        "left": 4800,
+        "top": 9920,
+        "width": 5667,
+        "height": 2620
+      },
+      "fill": null,
+      "stroke": {
+        "color": {
+          "a": 255,
+          "r": 0,
+          "g": 0,
+          "b": 0
+        },
+        "width": 10,
+        "style": "Single"
+      },
+      "corner_radius": 0,
+      "source": {
+        "section": "DetailSection1",
+        "object_name": "Subreport1",
+        "kind": "Box",
+        "instance": 44
+      }
+    },
+    {
+      "op": "Rect",
+      "bounds": {
+        "left": 4800,
+        "top": 9920,
+        "width": 5667,
+        "height": 2620
+      },
+      "fill": null,
+      "stroke": {
+        "color": {
+          "a": 255,
+          "r": 0,
+          "g": 0,
+          "b": 0
+        },
+        "width": 10,
+        "style": "Single"
+      },
+      "corner_radius": 0,
+      "source": {
+        "section": "DetailSection1",
+        "object_name": "Subreport1",
+        "kind": "Box",
+        "instance": 44
       }
     }
   ]
@@ -2518,6 +2734,60 @@
       }
     },
     {
+      "op": "Rect",
+      "bounds": {
+        "left": 4800,
+        "top": 340,
+        "width": 5667,
+        "height": 3720
+      },
+      "fill": null,
+      "stroke": {
+        "color": {
+          "a": 255,
+          "r": 0,
+          "g": 0,
+          "b": 0
+        },
+        "width": 10,
+        "style": "Single"
+      },
+      "corner_radius": 0,
+      "source": {
+        "section": "DetailSection1",
+        "object_name": "Subreport1",
+        "kind": "Box",
+        "instance": 53
+      }
+    },
+    {
+      "op": "Rect",
+      "bounds": {
+        "left": 4800,
+        "top": 340,
+        "width": 5667,
+        "height": 3720
+      },
+      "fill": null,
+      "stroke": {
+        "color": {
+          "a": 255,
+          "r": 0,
+          "g": 0,
+          "b": 0
+        },
+        "width": 10,
+        "style": "Single"
+      },
+      "corner_radius": 0,
+      "source": {
+        "section": "DetailSection1",
+        "object_name": "Subreport1",
+        "kind": "Box",
+        "instance": 53
+      }
+    },
+    {
       "op": "Text",
       "bounds": {
         "left": 0,
@@ -2589,6 +2859,60 @@
         "object_name": "DetAccount",
         "kind": "Field",
         "instance": 73
+      }
+    },
+    {
+      "op": "Rect",
+      "bounds": {
+        "left": 4800,
+        "top": 4060,
+        "width": 5667,
+        "height": 2400
+      },
+      "fill": null,
+      "stroke": {
+        "color": {
+          "a": 255,
+          "r": 0,
+          "g": 0,
+          "b": 0
+        },
+        "width": 10,
+        "style": "Single"
+      },
+      "corner_radius": 0,
+      "source": {
+        "section": "DetailSection1",
+        "object_name": "Subreport1",
+        "kind": "Box",
+        "instance": 74
+      }
+    },
+    {
+      "op": "Rect",
+      "bounds": {
+        "left": 4800,
+        "top": 4060,
+        "width": 5667,
+        "height": 2400
+      },
+      "fill": null,
+      "stroke": {
+        "color": {
+          "a": 255,
+          "r": 0,
+          "g": 0,
+          "b": 0
+        },
+        "width": 10,
+        "style": "Single"
+      },
+      "corner_radius": 0,
+      "source": {
+        "section": "DetailSection1",
+        "object_name": "Subreport1",
+        "kind": "Box",
+        "instance": 74
       }
     },
     {
@@ -2777,6 +3101,60 @@
       }
     },
     {
+      "op": "Rect",
+      "bounds": {
+        "left": 4800,
+        "top": 6460,
+        "width": 5667,
+        "height": 2620
+      },
+      "fill": null,
+      "stroke": {
+        "color": {
+          "a": 255,
+          "r": 0,
+          "g": 0,
+          "b": 0
+        },
+        "width": 10,
+        "style": "Single"
+      },
+      "corner_radius": 0,
+      "source": {
+        "section": "DetailSection1",
+        "object_name": "Subreport1",
+        "kind": "Box",
+        "instance": 77
+      }
+    },
+    {
+      "op": "Rect",
+      "bounds": {
+        "left": 4800,
+        "top": 6460,
+        "width": 5667,
+        "height": 2620
+      },
+      "fill": null,
+      "stroke": {
+        "color": {
+          "a": 255,
+          "r": 0,
+          "g": 0,
+          "b": 0
+        },
+        "width": 10,
+        "style": "Single"
+      },
+      "corner_radius": 0,
+      "source": {
+        "section": "DetailSection1",
+        "object_name": "Subreport1",
+        "kind": "Box",
+        "instance": 77
+      }
+    },
+    {
       "op": "Text",
       "bounds": {
         "left": 0,
@@ -2962,6 +3340,60 @@
       }
     },
     {
+      "op": "Rect",
+      "bounds": {
+        "left": 4800,
+        "top": 9080,
+        "width": 5667,
+        "height": 2620
+      },
+      "fill": null,
+      "stroke": {
+        "color": {
+          "a": 255,
+          "r": 0,
+          "g": 0,
+          "b": 0
+        },
+        "width": 10,
+        "style": "Single"
+      },
+      "corner_radius": 0,
+      "source": {
+        "section": "DetailSection1",
+        "object_name": "Subreport1",
+        "kind": "Box",
+        "instance": 83
+      }
+    },
+    {
+      "op": "Rect",
+      "bounds": {
+        "left": 4800,
+        "top": 9080,
+        "width": 5667,
+        "height": 2620
+      },
+      "fill": null,
+      "stroke": {
+        "color": {
+          "a": 255,
+          "r": 0,
+          "g": 0,
+          "b": 0
+        },
+        "width": 10,
+        "style": "Single"
+      },
+      "corner_radius": 0,
+      "source": {
+        "section": "DetailSection1",
+        "object_name": "Subreport1",
+        "kind": "Box",
+        "instance": 83
+      }
+    },
+    {
       "op": "Text",
       "bounds": {
         "left": 0,
@@ -3033,6 +3465,60 @@
         "object_name": "DetAccount",
         "kind": "Field",
         "instance": 88
+      }
+    },
+    {
+      "op": "Rect",
+      "bounds": {
+        "left": 4800,
+        "top": 11700,
+        "width": 5667,
+        "height": 2400
+      },
+      "fill": null,
+      "stroke": {
+        "color": {
+          "a": 255,
+          "r": 0,
+          "g": 0,
+          "b": 0
+        },
+        "width": 10,
+        "style": "Single"
+      },
+      "corner_radius": 0,
+      "source": {
+        "section": "DetailSection1",
+        "object_name": "Subreport1",
+        "kind": "Box",
+        "instance": 89
+      }
+    },
+    {
+      "op": "Rect",
+      "bounds": {
+        "left": 4800,
+        "top": 11700,
+        "width": 5667,
+        "height": 2400
+      },
+      "fill": null,
+      "stroke": {
+        "color": {
+          "a": 255,
+          "r": 0,
+          "g": 0,
+          "b": 0
+        },
+        "width": 10,
+        "style": "Single"
+      },
+      "corner_radius": 0,
+      "source": {
+        "section": "DetailSection1",
+        "object_name": "Subreport1",
+        "kind": "Box",
+        "instance": 89
       }
     }
   ]
@@ -3232,6 +3718,60 @@
         "object_name": "DetAccount",
         "kind": "Field",
         "instance": 94
+      }
+    },
+    {
+      "op": "Rect",
+      "bounds": {
+        "left": 4800,
+        "top": 340,
+        "width": 5667,
+        "height": 2400
+      },
+      "fill": null,
+      "stroke": {
+        "color": {
+          "a": 255,
+          "r": 0,
+          "g": 0,
+          "b": 0
+        },
+        "width": 10,
+        "style": "Single"
+      },
+      "corner_radius": 0,
+      "source": {
+        "section": "DetailSection1",
+        "object_name": "Subreport1",
+        "kind": "Box",
+        "instance": 95
+      }
+    },
+    {
+      "op": "Rect",
+      "bounds": {
+        "left": 4800,
+        "top": 340,
+        "width": 5667,
+        "height": 2400
+      },
+      "fill": null,
+      "stroke": {
+        "color": {
+          "a": 255,
+          "r": 0,
+          "g": 0,
+          "b": 0
+        },
+        "width": 10,
+        "style": "Single"
+      },
+      "corner_radius": 0,
+      "source": {
+        "section": "DetailSection1",
+        "object_name": "Subreport1",
+        "kind": "Box",
+        "instance": 95
       }
     },
     {

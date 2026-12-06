@@ -164,7 +164,7 @@
       "bounds": {
         "left": 0,
         "top": 30,
-        "width": 3733,
+        "width": 5133,
         "height": 360
       },
       "text": "Orders by pipeline stage",
@@ -196,20 +196,20 @@
       "op": "Polygon",
       "points": [
         {
-          "x": 1519,
+          "x": 356,
           "y": 420
         },
         {
-          "x": 2213,
+          "x": 2976,
           "y": 420
         },
         {
-          "x": 3672,
-          "y": 856
+          "x": 2897,
+          "y": 575
         },
         {
-          "x": 60,
-          "y": 856
+          "x": 435,
+          "y": 575
         }
       ],
       "closed": true,
@@ -221,16 +221,7 @@
           "b": 152
         }
       },
-      "stroke": {
-        "color": {
-          "a": 255,
-          "r": 255,
-          "g": 255,
-          "b": 255
-        },
-        "width": 20,
-        "style": "Single"
-      },
+      "stroke": null,
       "source": {
         "section": "ReportHeaderSection1",
         "object_name": "FunnelChart",
@@ -242,20 +233,20 @@
       "op": "Polygon",
       "points": [
         {
-          "x": 60,
-          "y": 856
+          "x": 435,
+          "y": 575
         },
         {
-          "x": 3672,
-          "y": 856
+          "x": 2897,
+          "y": 575
         },
         {
-          "x": 2966,
-          "y": 1292
+          "x": 2488,
+          "y": 1384
         },
         {
-          "x": 766,
-          "y": 1292
+          "x": 844,
+          "y": 1384
         }
       ],
       "closed": true,
@@ -267,16 +258,7 @@
           "b": 82
         }
       },
-      "stroke": {
-        "color": {
-          "a": 255,
-          "r": 255,
-          "g": 255,
-          "b": 255
-        },
-        "width": 20,
-        "style": "Single"
-      },
+      "stroke": null,
       "source": {
         "section": "ReportHeaderSection1",
         "object_name": "FunnelChart",
@@ -288,20 +270,20 @@
       "op": "Polygon",
       "points": [
         {
-          "x": 766,
-          "y": 1292
+          "x": 844,
+          "y": 1384
         },
         {
-          "x": 2966,
-          "y": 1292
+          "x": 2488,
+          "y": 1384
         },
         {
-          "x": 2728,
-          "y": 1728
+          "x": 2239,
+          "y": 1876
         },
         {
-          "x": 1004,
-          "y": 1728
+          "x": 1093,
+          "y": 1876
         }
       ],
       "closed": true,
@@ -313,16 +295,7 @@
           "b": 112
         }
       },
-      "stroke": {
-        "color": {
-          "a": 255,
-          "r": 255,
-          "g": 255,
-          "b": 255
-        },
-        "width": 20,
-        "style": "Single"
-      },
+      "stroke": null,
       "source": {
         "section": "ReportHeaderSection1",
         "object_name": "FunnelChart",
@@ -334,20 +307,20 @@
       "op": "Polygon",
       "points": [
         {
-          "x": 1004,
-          "y": 1728
+          "x": 1093,
+          "y": 1876
         },
         {
-          "x": 2728,
-          "y": 1728
+          "x": 2239,
+          "y": 1876
         },
         {
-          "x": 2334,
-          "y": 2164
+          "x": 2044,
+          "y": 2262
         },
         {
-          "x": 1398,
-          "y": 2164
+          "x": 1288,
+          "y": 2262
         }
       ],
       "closed": true,
@@ -359,16 +332,7 @@
           "b": 31
         }
       },
-      "stroke": {
-        "color": {
-          "a": 255,
-          "r": 255,
-          "g": 255,
-          "b": 255
-        },
-        "width": 20,
-        "style": "Single"
-      },
+      "stroke": null,
       "source": {
         "section": "ReportHeaderSection1",
         "object_name": "FunnelChart",
@@ -380,20 +344,20 @@
       "op": "Polygon",
       "points": [
         {
-          "x": 1398,
-          "y": 2164
+          "x": 1288,
+          "y": 2262
         },
         {
-          "x": 2334,
-          "y": 2164
+          "x": 2044,
+          "y": 2262
         },
         {
-          "x": 3134,
-          "y": 2600
+          "x": 1938,
+          "y": 2472
         },
         {
-          "x": 598,
-          "y": 2600
+          "x": 1394,
+          "y": 2472
         }
       ],
       "closed": true,
@@ -405,16 +369,7 @@
           "b": 98
         }
       },
-      "stroke": {
-        "color": {
-          "a": 255,
-          "r": 255,
-          "g": 255,
-          "b": 255
-        },
-        "width": 20,
-        "style": "Single"
-      },
+      "stroke": null,
       "source": {
         "section": "ReportHeaderSection1",
         "object_name": "FunnelChart",
@@ -426,20 +381,28 @@
       "op": "Polygon",
       "points": [
         {
-          "x": 598,
-          "y": 2600
+          "x": 1394,
+          "y": 2472
         },
         {
-          "x": 3134,
-          "y": 2600
+          "x": 1938,
+          "y": 2472
         },
         {
-          "x": 2626,
-          "y": 3036
+          "x": 1810,
+          "y": 2725
         },
         {
-          "x": 1106,
-          "y": 3036
+          "x": 1810,
+          "y": 3040
+        },
+        {
+          "x": 1522,
+          "y": 3040
+        },
+        {
+          "x": 1522,
+          "y": 2725
         }
       ],
       "closed": true,
@@ -451,16 +414,7 @@
           "b": 96
         }
       },
-      "stroke": {
-        "color": {
-          "a": 255,
-          "r": 255,
-          "g": 255,
-          "b": 255
-        },
-        "width": 20,
-        "style": "Single"
-      },
+      "stroke": null,
       "source": {
         "section": "ReportHeaderSection1",
         "object_name": "FunnelChart",
@@ -471,8 +425,35 @@
     {
       "op": "Rect",
       "bounds": {
-        "left": 3823,
+        "left": 3378,
         "top": 950,
+        "width": 1710,
+        "height": 1560
+      },
+      "fill": null,
+      "stroke": {
+        "color": {
+          "a": 255,
+          "r": 85,
+          "g": 85,
+          "b": 85
+        },
+        "width": 12,
+        "style": "Single"
+      },
+      "corner_radius": 0,
+      "source": {
+        "section": "ReportHeaderSection1",
+        "object_name": "FunnelChart",
+        "kind": "Chart",
+        "instance": null
+      }
+    },
+    {
+      "op": "Rect",
+      "bounds": {
+        "left": 3423,
+        "top": 1025,
         "width": 150,
         "height": 150
       },
@@ -496,9 +477,9 @@
     {
       "op": "Text",
       "bounds": {
-        "left": 4033,
-        "top": 950,
-        "width": 1010,
+        "left": 3633,
+        "top": 1025,
+        "width": 835,
         "height": 140
       },
       "text": "Cancelled",
@@ -527,10 +508,43 @@
       }
     },
     {
+      "op": "Text",
+      "bounds": {
+        "left": 4508,
+        "top": 1025,
+        "width": 535,
+        "height": 140
+      },
+      "text": "5.9%",
+      "font": {
+        "family": "Arial",
+        "size_pt": 4.5,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 34,
+        "g": 34,
+        "b": 34
+      },
+      "align": "Right",
+      "rotation": 0.0,
+      "metrics": null,
+      "source": {
+        "section": "ReportHeaderSection1",
+        "object_name": "FunnelChart",
+        "kind": "Chart",
+        "instance": null
+      }
+    },
+    {
       "op": "Rect",
       "bounds": {
-        "left": 3823,
-        "top": 1160,
+        "left": 3423,
+        "top": 1235,
         "width": 150,
         "height": 150
       },
@@ -554,9 +568,9 @@
     {
       "op": "Text",
       "bounds": {
-        "left": 4033,
-        "top": 1160,
-        "width": 1010,
+        "left": 3633,
+        "top": 1235,
+        "width": 835,
         "height": 140
       },
       "text": "Closed",
@@ -585,10 +599,43 @@
       }
     },
     {
+      "op": "Text",
+      "bounds": {
+        "left": 4508,
+        "top": 1235,
+        "width": 535,
+        "height": 140
+      },
+      "text": "30.9%",
+      "font": {
+        "family": "Arial",
+        "size_pt": 4.5,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 34,
+        "g": 34,
+        "b": 34
+      },
+      "align": "Right",
+      "rotation": 0.0,
+      "metrics": null,
+      "source": {
+        "section": "ReportHeaderSection1",
+        "object_name": "FunnelChart",
+        "kind": "Chart",
+        "instance": null
+      }
+    },
+    {
       "op": "Rect",
       "bounds": {
-        "left": 3823,
-        "top": 1370,
+        "left": 3423,
+        "top": 1445,
         "width": 150,
         "height": 150
       },
@@ -612,9 +659,9 @@
     {
       "op": "Text",
       "bounds": {
-        "left": 4033,
-        "top": 1370,
-        "width": 1010,
+        "left": 3633,
+        "top": 1445,
+        "width": 835,
         "height": 140
       },
       "text": "Confirmed",
@@ -643,10 +690,43 @@
       }
     },
     {
+      "op": "Text",
+      "bounds": {
+        "left": 4508,
+        "top": 1445,
+        "width": 535,
+        "height": 140
+      },
+      "text": "18.8%",
+      "font": {
+        "family": "Arial",
+        "size_pt": 4.5,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 34,
+        "g": 34,
+        "b": 34
+      },
+      "align": "Right",
+      "rotation": 0.0,
+      "metrics": null,
+      "source": {
+        "section": "ReportHeaderSection1",
+        "object_name": "FunnelChart",
+        "kind": "Chart",
+        "instance": null
+      }
+    },
+    {
       "op": "Rect",
       "bounds": {
-        "left": 3823,
-        "top": 1580,
+        "left": 3423,
+        "top": 1655,
         "width": 150,
         "height": 150
       },
@@ -670,9 +750,9 @@
     {
       "op": "Text",
       "bounds": {
-        "left": 4033,
-        "top": 1580,
-        "width": 1010,
+        "left": 3633,
+        "top": 1655,
+        "width": 835,
         "height": 140
       },
       "text": "Picking",
@@ -701,10 +781,43 @@
       }
     },
     {
+      "op": "Text",
+      "bounds": {
+        "left": 4508,
+        "top": 1655,
+        "width": 535,
+        "height": 140
+      },
+      "text": "14.7%",
+      "font": {
+        "family": "Arial",
+        "size_pt": 4.5,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 34,
+        "g": 34,
+        "b": 34
+      },
+      "align": "Right",
+      "rotation": 0.0,
+      "metrics": null,
+      "source": {
+        "section": "ReportHeaderSection1",
+        "object_name": "FunnelChart",
+        "kind": "Chart",
+        "instance": null
+      }
+    },
+    {
       "op": "Rect",
       "bounds": {
-        "left": 3823,
-        "top": 1790,
+        "left": 3423,
+        "top": 1865,
         "width": 150,
         "height": 150
       },
@@ -728,9 +841,9 @@
     {
       "op": "Text",
       "bounds": {
-        "left": 4033,
-        "top": 1790,
-        "width": 1010,
+        "left": 3633,
+        "top": 1865,
+        "width": 835,
         "height": 140
       },
       "text": "Quotation",
@@ -759,10 +872,43 @@
       }
     },
     {
+      "op": "Text",
+      "bounds": {
+        "left": 4508,
+        "top": 1865,
+        "width": 535,
+        "height": 140
+      },
+      "text": "8.0%",
+      "font": {
+        "family": "Arial",
+        "size_pt": 4.5,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 34,
+        "g": 34,
+        "b": 34
+      },
+      "align": "Right",
+      "rotation": 0.0,
+      "metrics": null,
+      "source": {
+        "section": "ReportHeaderSection1",
+        "object_name": "FunnelChart",
+        "kind": "Chart",
+        "instance": null
+      }
+    },
+    {
       "op": "Rect",
       "bounds": {
-        "left": 3823,
-        "top": 2000,
+        "left": 3423,
+        "top": 2075,
         "width": 150,
         "height": 150
       },
@@ -786,9 +932,9 @@
     {
       "op": "Text",
       "bounds": {
-        "left": 4033,
-        "top": 2000,
-        "width": 1010,
+        "left": 3633,
+        "top": 2075,
+        "width": 835,
         "height": 140
       },
       "text": "Shipped",
@@ -819,9 +965,108 @@
     {
       "op": "Text",
       "bounds": {
+        "left": 4508,
+        "top": 2075,
+        "width": 535,
+        "height": 140
+      },
+      "text": "21.7%",
+      "font": {
+        "family": "Arial",
+        "size_pt": 4.5,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 34,
+        "g": 34,
+        "b": 34
+      },
+      "align": "Right",
+      "rotation": 0.0,
+      "metrics": null,
+      "source": {
+        "section": "ReportHeaderSection1",
+        "object_name": "FunnelChart",
+        "kind": "Chart",
+        "instance": null
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 3633,
+        "top": 2285,
+        "width": 835,
+        "height": 140
+      },
+      "text": "Total:",
+      "font": {
+        "family": "Arial",
+        "size_pt": 4.5,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 34,
+        "g": 34,
+        "b": 34
+      },
+      "align": "Right",
+      "rotation": 0.0,
+      "metrics": null,
+      "source": {
+        "section": "ReportHeaderSection1",
+        "object_name": "FunnelChart",
+        "kind": "Chart",
+        "instance": null
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 4508,
+        "top": 2285,
+        "width": 535,
+        "height": 140
+      },
+      "text": "100.0%",
+      "font": {
+        "family": "Arial",
+        "size_pt": 4.5,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 34,
+        "g": 34,
+        "b": 34
+      },
+      "align": "Right",
+      "rotation": 0.0,
+      "metrics": null,
+      "source": {
+        "section": "ReportHeaderSection1",
+        "object_name": "FunnelChart",
+        "kind": "Chart",
+        "instance": null
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
         "left": 5333,
         "top": 30,
-        "width": 3733,
+        "width": 5133,
         "height": 360
       },
       "text": "Orders vs. stage target",
@@ -5352,8 +5597,35 @@
     {
       "op": "Rect",
       "bounds": {
+        "left": 9111,
+        "top": 1475,
+        "width": 1310,
+        "height": 510
+      },
+      "fill": null,
+      "stroke": {
+        "color": {
+          "a": 255,
+          "r": 85,
+          "g": 85,
+          "b": 85
+        },
+        "width": 12,
+        "style": "Single"
+      },
+      "corner_radius": 0,
+      "source": {
+        "section": "ReportHeaderSection1",
+        "object_name": "GaugeChart",
+        "kind": "Chart",
+        "instance": null
+      }
+    },
+    {
+      "op": "Rect",
+      "bounds": {
         "left": 9156,
-        "top": 1370,
+        "top": 1550,
         "width": 150,
         "height": 150
       },
@@ -5378,7 +5650,7 @@
       "op": "Text",
       "bounds": {
         "left": 9366,
-        "top": 1370,
+        "top": 1550,
         "width": 1010,
         "height": 140
       },
@@ -5411,7 +5683,7 @@
       "op": "Rect",
       "bounds": {
         "left": 9156,
-        "top": 1580,
+        "top": 1760,
         "width": 150,
         "height": 150
       },
@@ -5436,7 +5708,7 @@
       "op": "Text",
       "bounds": {
         "left": 9366,
-        "top": 1580,
+        "top": 1760,
         "width": 1010,
         "height": 140
       },

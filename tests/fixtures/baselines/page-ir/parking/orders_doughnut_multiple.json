@@ -80,7 +80,7 @@
       "bounds": {
         "left": 1980,
         "top": 615,
-        "width": 5400,
+        "width": 7200,
         "height": 360
       },
       "text": "Sum of id / created_at & partner_id",
@@ -6549,8 +6549,35 @@
     {
       "op": "Rect",
       "bounds": {
+        "left": 7425,
+        "top": 2460,
+        "width": 1710,
+        "height": 930
+      },
+      "fill": null,
+      "stroke": {
+        "color": {
+          "a": 255,
+          "r": 85,
+          "g": 85,
+          "b": 85
+        },
+        "width": 12,
+        "style": "Single"
+      },
+      "corner_radius": 0,
+      "source": {
+        "section": "Section1",
+        "object_name": "Graph1",
+        "kind": "Chart",
+        "instance": null
+      }
+    },
+    {
+      "op": "Rect",
+      "bounds": {
         "left": 7470,
-        "top": 2355,
+        "top": 2535,
         "width": 150,
         "height": 150
       },
@@ -6575,7 +6602,7 @@
       "op": "Text",
       "bounds": {
         "left": 7680,
-        "top": 2355,
+        "top": 2535,
         "width": 1410,
         "height": 202
       },
@@ -6608,7 +6635,7 @@
       "op": "Rect",
       "bounds": {
         "left": 7470,
-        "top": 2565,
+        "top": 2745,
         "width": 150,
         "height": 150
       },
@@ -6633,7 +6660,7 @@
       "op": "Text",
       "bounds": {
         "left": 7680,
-        "top": 2565,
+        "top": 2745,
         "width": 1410,
         "height": 202
       },
@@ -6666,7 +6693,7 @@
       "op": "Rect",
       "bounds": {
         "left": 7470,
-        "top": 2775,
+        "top": 2955,
         "width": 150,
         "height": 150
       },
@@ -6691,7 +6718,7 @@
       "op": "Text",
       "bounds": {
         "left": 7680,
-        "top": 2775,
+        "top": 2955,
         "width": 1410,
         "height": 202
       },
@@ -6724,7 +6751,7 @@
       "op": "Rect",
       "bounds": {
         "left": 7470,
-        "top": 2985,
+        "top": 3165,
         "width": 150,
         "height": 150
       },
@@ -6749,7 +6776,7 @@
       "op": "Text",
       "bounds": {
         "left": 7680,
-        "top": 2985,
+        "top": 3165,
         "width": 1410,
         "height": 202
       },

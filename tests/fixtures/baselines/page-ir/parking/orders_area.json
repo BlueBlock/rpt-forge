@@ -80,7 +80,7 @@
       "bounds": {
         "left": 1980,
         "top": 615,
-        "width": 5825,
+        "width": 7200,
         "height": 360
       },
       "text": "Sum of id / created_at",
@@ -622,6 +622,60 @@
       }
     },
     {
+      "op": "Line",
+      "from": {
+        "x": 3008,
+        "y": 1005
+      },
+      "to": {
+        "x": 7745,
+        "y": 1005
+      },
+      "stroke": {
+        "color": {
+          "a": 255,
+          "r": 85,
+          "g": 85,
+          "b": 85
+        },
+        "width": 15,
+        "style": "Single"
+      },
+      "source": {
+        "section": "Section1",
+        "object_name": "Graph1",
+        "kind": "Chart",
+        "instance": null
+      }
+    },
+    {
+      "op": "Line",
+      "from": {
+        "x": 7745,
+        "y": 1005
+      },
+      "to": {
+        "x": 7745,
+        "y": 3947
+      },
+      "stroke": {
+        "color": {
+          "a": 255,
+          "r": 85,
+          "g": 85,
+          "b": 85
+        },
+        "width": 15,
+        "style": "Single"
+      },
+      "source": {
+        "section": "Section1",
+        "object_name": "Graph1",
+        "kind": "Chart",
+        "instance": null
+      }
+    },
+    {
       "op": "Polygon",
       "points": [
         {
@@ -737,9 +791,9 @@
       "fill": {
         "Solid": {
           "a": 255,
-          "r": 205,
-          "g": 216,
-          "b": 229
+          "r": 58,
+          "g": 101,
+          "b": 152
         }
       },
       "stroke": null,
@@ -1831,7 +1885,7 @@
       "op": "Rect",
       "bounds": {
         "left": 7925,
-        "top": 2565,
+        "top": 2745,
         "width": 1140,
         "height": 360
       },
@@ -1865,7 +1919,7 @@
       "op": "Rect",
       "bounds": {
         "left": 8045,
-        "top": 2685,
+        "top": 2865,
         "width": 135,
         "height": 120
       },
@@ -1890,7 +1944,7 @@
       "op": "Text",
       "bounds": {
         "left": 8262,
-        "top": 2667,
+        "top": 2847,
         "width": 603,
         "height": 155
       },

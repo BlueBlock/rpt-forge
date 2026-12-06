@@ -85,6 +85,33 @@
       }
     },
     {
+      "op": "Rect",
+      "bounds": {
+        "left": 20,
+        "top": 360,
+        "width": 3300,
+        "height": 1740
+      },
+      "fill": null,
+      "stroke": {
+        "color": {
+          "a": 255,
+          "r": 192,
+          "g": 192,
+          "b": 192
+        },
+        "width": 10,
+        "style": "Single"
+      },
+      "corner_radius": 0,
+      "source": {
+        "section": "ReportHeaderSection1",
+        "object_name": "Picture1",
+        "kind": "Box",
+        "instance": 1
+      }
+    },
+    {
       "op": "Line",
       "from": {
         "x": 0,

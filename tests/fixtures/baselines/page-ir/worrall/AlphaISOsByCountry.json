@@ -93,14 +93,15 @@
       }
     },
     {
-      "op": "Rect",
-      "bounds": {
-        "left": 80,
-        "top": 80,
-        "width": 11340,
-        "height": 600
+      "op": "Line",
+      "from": {
+        "x": 80,
+        "y": 80
       },
-      "fill": null,
+      "to": {
+        "x": 11420,
+        "y": 80
+      },
       "stroke": {
         "color": {
           "a": 255,
@@ -109,9 +110,89 @@
           "b": 255
         },
         "width": 10,
-        "style": "Single"
+        "style": "Double"
       },
-      "corner_radius": 0,
+      "source": {
+        "section": "ReportHeaderSection1",
+        "object_name": "Text7",
+        "kind": "Box",
+        "instance": 0
+      }
+    },
+    {
+      "op": "Line",
+      "from": {
+        "x": 80,
+        "y": 680
+      },
+      "to": {
+        "x": 11420,
+        "y": 680
+      },
+      "stroke": {
+        "color": {
+          "a": 255,
+          "r": 0,
+          "g": 255,
+          "b": 255
+        },
+        "width": 10,
+        "style": "Double"
+      },
+      "source": {
+        "section": "ReportHeaderSection1",
+        "object_name": "Text7",
+        "kind": "Box",
+        "instance": 0
+      }
+    },
+    {
+      "op": "Line",
+      "from": {
+        "x": 80,
+        "y": 80
+      },
+      "to": {
+        "x": 80,
+        "y": 680
+      },
+      "stroke": {
+        "color": {
+          "a": 255,
+          "r": 0,
+          "g": 255,
+          "b": 255
+        },
+        "width": 10,
+        "style": "Double"
+      },
+      "source": {
+        "section": "ReportHeaderSection1",
+        "object_name": "Text7",
+        "kind": "Box",
+        "instance": 0
+      }
+    },
+    {
+      "op": "Line",
+      "from": {
+        "x": 11420,
+        "y": 80
+      },
+      "to": {
+        "x": 11420,
+        "y": 680
+      },
+      "stroke": {
+        "color": {
+          "a": 255,
+          "r": 0,
+          "g": 255,
+          "b": 255
+        },
+        "width": 10,
+        "style": "Double"
+      },
       "source": {
         "section": "ReportHeaderSection1",
         "object_name": "Text7",
@@ -5535,7 +5616,7 @@
         "width": 960,
         "height": 840
       },
-      "text": "-",
+      "text": "",
       "font": {
         "family": "Rubik",
         "size_pt": 12.0,
@@ -5553,7 +5634,7 @@
       "align": "Left",
       "rotation": 0.0,
       "metrics": {
-        "advance": 120,
+        "advance": 0,
         "ascent": 192,
         "line_height": 288
       },
