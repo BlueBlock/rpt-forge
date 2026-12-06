@@ -115,7 +115,7 @@ rpt-render-util = { path = "crates/rpt-render-util" }
 rpt-test-support = { path = "crates/rpt-test-support" }
 cfb = "0.16"
 # kdl 6.6.0+ require rustc 1.95; cap at 6.5.x to stay within the workspace MSRV (1.92).
-kdl = ">=6.5.0, <6.6.0"
+kdl = ">=6.5.0, <6.8.0"
 miniz_oxide = "0.9"
 thiserror = "2"
 serde = { version = "1", features = ["derive"] }
