@@ -138,9 +138,8 @@ pub(crate) fn funnel_chart(cx: &ChartCtx, series: &[(String, f64)]) -> Vec<DrawO
         let mid_y = (ty + by) / 2;
         let label_text: Option<String> = match (style.show_slice_labels(), show_labels) {
             (true, true) => Some(format!("{}  {}", label, fmt_val(*val))),
-            (true, false) => Some(label.clone()),
             (false, true) => Some(fmt_val(*val)),
-            (false, false) => None,
+            (_, false) => None,
         };
         if let Some(text) = label_text {
             ops.push(DrawOp::Text(TextRun {

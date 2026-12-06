@@ -1524,7 +1524,7 @@ fn stacked_second_group_bar_plots_secondary_series_while_clustered_stays_single_
             .collect();
         let rects = ops
             .iter()
-            .filter(|op| matches!(op, DrawOp::Rect(_)))
+            .filter(|op| matches!(op, DrawOp::Rect(r) if r.fill.is_some()))
             .count();
         (texts, rects)
     };
