@@ -22,9 +22,11 @@
 //! combination renders (a left outer `>=` join is expressible).
 
 mod selection;
+mod stored_proc;
 mod used_fields;
 
 pub use selection::{push_down_selection_for, push_down_selection_with_params, PushDown};
+pub use stored_proc::build_stored_proc_call;
 pub use used_fields::{prune_database, used_database_fields};
 
 /// Re-exported so callers can name the parameter-value type used by [`build_query_full`] /
@@ -357,7 +359,7 @@ pub fn build_query_full(
     let mut not_pushed: Vec<String> = Vec::new();
     let where_sql: Option<String> = if matches!(
         dialect,
-        Dialect::Postgres | Dialect::MsSql | Dialect::Sqlite | Dialect::Odbc
+        Dialect::Postgres | Dialect::MsSql | Dialect::Sqlite | Dialect::Odbc | Dialect::Mysql
     ) {
         selection.and_then(|formula| {
             let pushed = push_down_selection_for(formula, &columns, params, dialect);
@@ -365,8 +367,7 @@ pub fn build_query_full(
             pushed.where_sql
         })
     } else {
-        // Only Postgres, SQL Server, SQLite, and ODBC translate predicates, so on any other
-        // dialect the whole selection is applied locally.
+        // Any dialect without SQL predicate translation applies the whole selection locally.
         not_pushed = selection
             .filter(|f| !f.trim().is_empty())
             .map(|f| vec![f.to_string()])

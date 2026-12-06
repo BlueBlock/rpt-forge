@@ -947,7 +947,7 @@ mod tests {
     /// rows a non-Postgres fetch returns.
     #[cfg(feature = "db")]
     #[test]
-    fn a_dialect_without_push_down_reports_the_selection_without_changing_the_sql() {
+    fn an_untranslatable_selection_reports_not_pushed_without_changing_the_sql() {
         use rpt_query::{build_query_full, Dialect};
         let database = rpt_reader::model::Database {
             tables: vec![rpt_reader::model::Table {
@@ -962,7 +962,7 @@ mod tests {
             ..Default::default()
         };
         let without = build_query_full(&database, &[], None, &[], Dialect::Mysql).unwrap();
-        let with = build_query_full(
+        let pushed = build_query_full(
             &database,
             &[],
             Some("{countries.id} > 1"),
@@ -970,16 +970,27 @@ mod tests {
             Dialect::Mysql,
         )
         .unwrap();
+        assert!(pushed.sql.contains("WHERE `countries`.`id` > 1"));
+        assert!(pushed.not_pushed.is_empty());
+
+        let with = build_query_full(
+            &database,
+            &[],
+            Some("Next({countries.id}) > 1"),
+            &[],
+            Dialect::Mysql,
+        )
+        .unwrap();
 
         assert_eq!(
             with.sql, without.sql,
-            "the selection must not reach the SQL"
+            "an untranslatable selection must not reach the SQL"
         );
         assert!(without.not_pushed.is_empty());
         assert_eq!(
             with.not_pushed,
-            vec!["{countries.id} > 1".to_string()],
-            "the whole selection is applied locally, and the log must be able to say so"
+            vec!["Next({countries.id}) > 1".to_string()],
+            "the untranslatable selection is applied locally, and the log must be able to say so"
         );
     }
 
