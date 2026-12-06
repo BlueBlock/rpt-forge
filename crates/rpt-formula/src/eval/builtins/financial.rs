@@ -152,20 +152,21 @@ pub(super) fn call(b: FinancialFn, name: &str, args: &[Value]) -> Result<Value, 
         B::DollarDe => {
             let (number, fraction) = (num_arg(name, args, 0)?, num_arg(name, args, 1)?);
             let f = dollar_denominator(name, fraction)?;
-            // Read the digits after the decimal point as a numerator over `fraction`:
-            // `1.02` with a 16ths denominator is 1 + 2/16.
+            // Read the digits after the decimal point as a numerator over `fraction`,
+            // then place it by the denominator's size: `1.02` in 16ths is 1 + 2/16.
             let whole = number.trunc();
             Ok(Value::Number(
-                whole + ((number - whole) * 100.0).round() / f,
+                whole + (number - whole) / f * dollar_scale(f),
             ))
         }
         B::DollarFr => {
             let (number, fraction) = (num_arg(name, args, 0)?, num_arg(name, args, 1)?);
             let f = dollar_denominator(name, fraction)?;
-            // The inverse: express the fractional part as `fraction`-ths written as two digits.
+            // The inverse: take the fractional part and write it as a numerator over
+            // `fraction`, shifted back by the same amount.
             let whole = number.trunc();
             Ok(Value::Number(
-                whole + ((number - whole) * f).round() / 100.0,
+                whole + (number - whole) * f / dollar_scale(f),
             ))
         }
     }
@@ -262,6 +263,18 @@ fn dollar_denominator(name: &str, fraction: f64) -> Result<f64, EvalError> {
         return Err(EvalError::DivideByZero);
     }
     Ok(f)
+}
+
+/// How far the fractional digits are shifted by: `10^ceil(log10(fraction))`, so eighths
+/// move one place, sixteenths two and one hundred twenty-eightths three. Counted as whole
+/// tens rather than with `log10`/`ceil` because the boundary is exactly a power of ten —
+/// a rounded logarithm puts `fraction = 100` one place too far.
+fn dollar_scale(fraction: f64) -> f64 {
+    let mut scale = 1.0;
+    while scale < fraction {
+        scale *= 10.0;
+    }
+    scale
 }
 
 /// Newton's method (with a numeric derivative) for the rate at which `f` is zero — the engine used
@@ -389,6 +402,56 @@ mod tests {
         // The digits over the denominator are not capped at one: 12/16 is 0.75, and the
         // two functions undo each other when the numerator fits the denominator.
         assert_abs_eq("DOLLARFR(DOLLARDE(2.12, 16), 16)", 2.12);
+    }
+
+    #[test]
+    fn dollar_scales_follow_the_denominator() {
+        // The number of places the numerator is shifted by is set by the denominator's
+        // magnitude — `10^ceil(log10(fraction))` — not fixed at two. LibreOffice Calc's
+        // own regression suite (sc/qa/unit/data/functions/financial/fods/dollarde.fods)
+        // and its Analysis add-in, which is the Excel-compatible path, both publish the
+        // sub-ten denominator that makes this visible: 1.1 in eighths is 1 + 1/8, so one
+        // place, not two. 16ths and 32ths happen to need two places, which is why a
+        // fixed `× 100` reads right for the documented examples and wrong everywhere else.
+        assert_abs_eq("DOLLARDE(1.1, 8)", 1.125);
+        assert_abs_eq("DOLLARFR(1.1, 8)", 1.08);
+        // The suite's other published rows: the denominator is truncated first, so 6.1
+        // reads as six, and one place under the point still holds the whole numerator.
+        assert_abs_eq("DOLLARDE(1.1, 6.1)", 1.1666666666666667);
+        assert_abs_eq("DOLLARFR(1.1, 6.1)", 1.06);
+        // A denominator of one changes nothing on either side.
+        assert_abs_eq("DOLLARDE(1.1, 1)", 1.1);
+        assert_abs_eq("DOLLARFR(1.1, 1)", 1.1);
+        // Three places for the denominators above a hundred; T-bill quotes are still
+        // written in 128ths, which is the real reason this branch exists.
+        assert_abs_eq("DOLLARDE(1.1, 128)", 1.78125);
+        assert_abs_eq("DOLLARFR(1.78125, 128)", 1.1);
+    }
+
+    #[test]
+    fn dollar_conversions_undo_each_other_at_every_scale() {
+        // Whatever the scale, one digit or three, DOLLARFR is the inverse of DOLLARDE.
+        // The two published examples are only a slice of this identity; a numerator that
+        // overflows the denominator (2.12 in 16ths) still round-trips because both
+        // directions work on the fractional part alone.
+        for fraction in [1.0, 4.0, 8.0, 16.0, 32.0, 100.0, 128.0] {
+            assert_abs_eq(
+                &format!("DOLLARFR(DOLLARDE(2.12, {fraction}), {fraction})"),
+                2.12,
+            );
+            assert_abs_eq(
+                &format!("DOLLARDE(DOLLARFR(2.12, {fraction}), {fraction})"),
+                2.12,
+            );
+        }
+    }
+
+    #[test]
+    fn dollar_conversions_are_signed_toward_zero() {
+        // The whole part is truncated toward zero, so a negative quote keeps its sign on
+        // both sides of the point rather than borrowing one.
+        assert_abs_eq("DOLLARDE(-1.02, 16)", -1.125);
+        assert_abs_eq("DOLLARFR(-1.02, 16)", -1.0032);
     }
 
     #[test]
