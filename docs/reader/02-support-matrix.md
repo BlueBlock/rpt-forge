@@ -62,15 +62,15 @@ registry; the rest are unread. Because the stream is written in its own **`Catal
 saved-data path rather than through the record walk, none of that appears as an unknown record or an uncovered byte in
 `rpt streams`.
 
-**`SavedRecordsStream` / `MemoValuesStream`.** Two stored row layouts decode — the memo-heap class (variable-length
-values in an external `MemoValuesStream`, resolved per row through the memo descriptors) and the memo-less class
-(strings inline, in fixed slots or packed per batch). **Excluded:** a record that is packed *and* carries a memo column,
-which neither path handles; any batch whose stored metadata does not yield a valid decryption IV, which surfaces as
-`saved_data: null` on the model and is told apart from a report with no saved data by
-`Rpt::saved_data_status` (also printed by `rpt streams` and `rpt saved`); and a subreport's own saved batch, which is
-never read. What *is* decoded is the **stored** rowset rather than the engine's presented one — no projection, ordering,
-grouping, formula evaluation or formatting, and dates and times stay raw serials.
-See [saved data](../format/05-saved-data.md).
+**`SavedRecordsStream` / `MemoValuesStream`.** All three stored row layouts decode — the **memo-heap** class
+(variable-length values in an external `MemoValuesStream`, resolved per row through the memo descriptors), the
+**memo-less** class (strings inline, in fixed slots or packed per batch), and **packed records carrying memo/blob
+columns** (where packed inline columns coexist with memo-heap descriptors). **Excluded:** any batch whose stored
+metadata does not yield a valid decryption IV, which surfaces as `saved_data: null` on the model and is told apart from
+a report with no saved data by `Rpt::saved_data_status` (also printed by `rpt streams` and `rpt saved`); and a
+subreport's own saved batch, which is never read. What *is* decoded is the **stored** rowset rather than the engine's
+presented one — no projection, ordering, grouping, formula evaluation or formatting, and dates and times stay raw
+serials. See [saved data](../format/05-saved-data.md).
 
 ## Record types
 

@@ -1,0 +1,61 @@
+name: Bug Report
+description: Report a crash, panic, incorrect output, or regression in rpt-forge.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a bug! **Do not attach private `.rpt` files, database credentials, or PII.**
+        Use `rpt anonymize input.rpt clean.rpt` or provide a minimal sanitized reproduction.
+  - type: dropdown
+    id: component
+    attributes:
+      label: Affected binary or crate
+      options:
+        - rpt (rpt-cli)
+        - rpt-render (rpt-render-cli)
+        - rpt-viewer
+        - rpt-mcp
+        - rpt-reader / rpt-model
+        - rpt-formula
+        - rpt-data / rpt-query / rpt-db-*
+        - rpt-layout / rpt-text / metafile
+        - rpt-render-pdf / svg / xlsx / csv / winprint
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version or commit
+      placeholder: e.g. v0.5.0 or commit SHA (`rpt --version`)
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: Operating system & Rust toolchain
+      placeholder: e.g. Windows 11 x86_64, Rust 1.92.0 / Linux musl / macOS arm64
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Describe the bug, expected behavior, and actual behavior.
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Reproduction steps / command
+      description: Exact command, formula snippet, or minimal Rust snippet.
+      render: shell
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Error output / diagnostics
+      description: Paste stderr, `-v` output, or `rpt inspect` / `rpt streams` summary.
+      render: text

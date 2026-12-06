@@ -11,18 +11,24 @@ rpt-render <file.rpt> [OPTIONS]
 DATASOURCE (default: the report's saved data if present, else empty)
     --saved            use the report's embedded saved data
     --db               fetch rows live from the database URL(s) in the environment
+    --xml <path>       load rows from an XML / ADO.NET DataSet file
+    --xml-table <name> select a specific table from the --xml dataset (overrides QESession resolution)
+    --xsd <path>       optional standalone XSD schema augmenting/overriding --xml column types
     --list-sources     print the report's live sources + the env var to set for each, then exit
     --list-fonts       print the font library a render would use, then exit (needs no <file.rpt>);
                        -v lists every face, --system-fonts lists the host's library instead
 
-PARAMETERS
+PARAMETERS & FILTERING
     -p, --param Name=Value   repeatable; repeat a name for a multi-value parameter
+    --selection <formula>    AND a Crystal record-selection formula onto the report's own
+    --paper <size>           override default paper size (a3..a5, b4, b5, letter, legal, tabloid, ...)
 
 LOCALE
     --locale <tag>     e.g. en-US, de-DE (default: the host locale, else en-US)
 
 FONTS (default: the bundled faces, so the render is reproducible on any machine)
-    --system-fonts     lay out and embed the host's installed faces instead
+    --system-fonts        lay out and embed the host's installed faces instead
+    --crystal-font-scale  scale non-chart text by Crystal SP40's ForceLargerFonts=0 cell-height factor
 
 OUTPUT
     -o, --output <path>  output file; '-' or omitted writes to stdout
@@ -43,10 +49,12 @@ LOGGING
     -V, --version      show the version and exit
 ```
 
-PDF is a single self-contained file, safe to pipe to stdout, and it always overwrites. There is no `--format` flag:
-PDF is the only output, so `-o` just names a path and any name is accepted. The one exception is a `.html`, `.svg` or
-`.png` path, which is refused — those formats existed in 0.3.0, so such a command was written against the old CLI and
-its extension says what the caller expected.
+PDF is a single self-contained file, safe to pipe to stdout, and it always overwrites. `rpt-render` itself targets PDF
+only (there is no `--format` flag), so `-o` just names a path and any name is accepted — except `.html`, `.svg`, or
+`.png`, which are refused with a clear hint so old scripts aren't silently written PDF bytes under a mismatched
+extension. For **SVG, HTML, CSV, TSV, JSON rows, or Excel (`.xlsx`)** output, use the in-tree library backends
+(`rpt-render-svg`, `rpt-render-csv`, `rpt-render-xlsx`), the Windows desktop viewer (`rpt-viewer`), or the MCP server's
+`render_report` tool (`rpt-mcp`).
 
 ## Parameters
 
@@ -160,6 +168,18 @@ rpt-render report.rpt --list-sources
 
 # Render from a live database (URL from the environment), verbose
 RPT_DB_URL='postgres://user:pass@host:5432/dbname' rpt-render report.rpt --db -o out.pdf -v
+```
+
+## XML / ADO.NET DataSet (`--xml`)
+
+`--xml <path>` feeds rows from a local XML or ADO.NET `DataSet` file through `rpt-db-xml` (no database server needed).
+When the XML embeds an inline `<xs:schema>` it is parsed automatically; pass `--xsd <path>` to supply or override column
+types from a standalone XSD file, and `--xml-table <name>` to select a specific table instead of resolving the report's
+`QESession` table/join graph:
+
+```sh
+rpt-render report.rpt --xml data.xml --xsd schema.xsd -o out.pdf
+rpt-render report.rpt --xml dataset.xml --xml-table Orders -o out.pdf
 ```
 
 ## Archival output (`--pdfa`)

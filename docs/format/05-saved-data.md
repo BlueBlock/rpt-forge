@@ -168,11 +168,12 @@ $ rpt saved report.rpt
   Crystal engine's result rowset wherever the engine projects, reorders, groups or evaluates formulas. The *values* are
   stored ones too: a date or time cell is the serial the engine wrote (a day number, or seconds past midnight) rather
   than a calendar value, and a `DateTime` keeps only its day half.
-- **Batch class.** Two stored layouts decode. The **memo-heap** class keeps variable-length values in an external
+- **Batch class.** All three stored layouts decode. The **memo-heap** class keeps variable-length values in an external
   `MemoValuesStream`, resolved per-row via the memo descriptors (a multi-batch `MemoValuesStream` is decoded in full —
   reports are memo-cell-exact). The **memo-less** class stores string columns inline in the record, either in fixed
-  slots or compacted per batch to each column's per-batch maximum width, and is decoded from the record index alone. A
-  record that is packed *and* carries a memo column is handled by neither.
+  slots or compacted per batch to each column's per-batch maximum width, and is decoded from the record index alone.
+  **Packed records carrying memo/blob columns** also decode, combining the packed inline columns with memo-heap
+  descriptors for the variable-length/image fields.
 - **A decode failure is off the model, not invisible.** A batch whose metadata does not yield a valid decryption IV
   still emits `"saved_data": null` — the dump carries stored facts only, and why a decode gave up is not one. The reason
   is a decode diagnostic: `Rpt::saved_data_status` names it, `rpt streams` prints it, `rpt saved` reports it in place of

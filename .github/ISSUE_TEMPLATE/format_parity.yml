@@ -1,0 +1,43 @@
+name: Format or Render Parity Gap
+description: Report an undecoded .rpt record/property, formula difference, or Crystal Reports render mismatch.
+labels: ["parity"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use this template for `.rpt` binary decode gaps, formula behavior differences, or layout/render mismatches
+        compared to Crystal Reports. **Never upload private reports or credentials.**
+  - type: dropdown
+    id: area
+    attributes:
+      label: Parity area
+      options:
+        - Binary decoding / record field (rpt-reader)
+        - Saved data decoding
+        - Formula syntax / builtin / evaluation (rpt-formula)
+        - Grouping / sorting / summaries / SQL generation (rpt-data / rpt-query)
+        - Pagination / conditional formatting / typography (rpt-layout / rpt-text)
+        - Charts / cross-tabs / maps / subreports
+        - Output backend (PDF / SVG / HTML / XLSX / CSV / WinPrint)
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected Crystal Reports behavior
+      description: What does Crystal Reports display/export or store? Screenshots of non-sensitive sample output are welcome.
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual rpt-forge behavior
+      description: What does `rpt-forge` currently emit or render?
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Diagnostic details
+      description: Output of `rpt inspect`, `rpt streams`, `rpt dump`, or minimal formula/report details.
+      render: text

@@ -1,6 +1,6 @@
 [package]
 name = "rpt-viewer"
-description = "Interactive Windows desktop Crystal Reports (.rpt) viewer with Win32 GDI rendering, thumbnails, group-tree outline, object inspector, zoom, live search, PDF export, and native Windows printing"
+description = "Interactive Windows desktop Crystal Reports (.rpt) viewer with Win32 GDI rendering, thumbnails, group-tree outline, object inspector, zoom, live search, print preview, native printing, and PDF/SVG/HTML/CSV/JSON/XLSX export"
 version.workspace = true
 edition.workspace = true
 license.workspace = true

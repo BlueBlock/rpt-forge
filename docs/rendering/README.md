@@ -1,8 +1,9 @@
 # Rendering
 
-The render pipeline: a decoded report model plus a data source in, paginated PDF out. Read this if you are rendering
-reports, supplying rows from your own datasource, or working on the layout engine or the PDF backend. It is built on
-[the reader](../reader/README.md), and is pure, WASM-safe Rust.
+The render pipeline: a decoded report model plus a data source in, paginated output out (PDF, SVG, standalone HTML,
+Excel `.xlsx`, CSV/TSV/JSON rows, or native Windows GDI printing). Read this if you are rendering reports, supplying
+rows from your own datasource, or working on the layout engine or any output backend. It is built on
+[the reader](../reader/README.md), and the core pipeline plus portable file/export backends are pure, WASM-safe Rust.
 
 Read front to back:
 

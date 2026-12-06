@@ -51,7 +51,7 @@ This folder documents the engine as it ships, in five parts:
 | [02 — Language reference](02-language.md)    | Both dialects (Crystal & Basic syntax): lexis, operators/precedence, expressions, statement bodies, literals, comments — with an EBNF sketch and examples. |
 | [03 — Builtin functions](03-builtins.md)     | The builtin library by family (string / math / date-time / conversion / …): signatures, semantics, Crystal-specific rules, and implementation status.      |
 | [04 — Validation](04-validation.md)          | The semantic diagnostics pass: diagnostic categories, the injected `ValidationContext`, span sourcing, and how it feeds a formula language server.         |
-| [05 — Host functions](05-host-functions.md) | Supplying application-specific functions through `EvalContext`, validation declarations, and the runtime contract. |
+| [05 — Host functions & UFLs](05-host-functions.md) | Supplying application-specific functions through `EvalContext` and the `UflRegistry` / `UflContext` adapter, validation declarations, and the runtime contract. |
 
 The grammar `rpt-formula` implements — token codes, the 17-level precedence ladder, statement productions, and the
 Crystal-vs-Basic split — has no published specification; this documentation describes what the crate actually
@@ -73,6 +73,7 @@ implements.
 | `eval/tree.rs`                  | The tree-walking `Evaluator` — the differential-test reference for the VM, gated behind `cfg(test)` / the `differential` feature, so a normal build never compiles it.                                                    |
 | `eval/ops.rs`                   | The value-level semantics (unary/binary operators, comparisons, date literals, default values) that **both** evaluators call, so the two agree byte for byte.                                                             |
 | `eval/context.rs`               | The public error/context surface: `EvalError` / `SpannedEvalError`, `NullTreatment`, the `EvalContext` resolution trait, and the ready-made `EmptyContext` / `MapContext`.                                                |
+| `eval/ufl.rs`                   | User Function Library (UFL) registry (`UflRegistry`), `EvalContext` adapter (`UflContext`), and built-in pure-Rust example UFLs (`UflRegistry::with_common_ufls`).                                                          |
 | `eval/lazy.rs`                  | The non-eager call forms — the lazy conditionals (`LazyForm`) and the summary-function reference form (`SummaryCall`) — classified by name once, so the VM compiler and the tree-walker share one source of truth.        |
 | `eval/value.rs`                 | The runtime `Value` union and its default text coercion.                                                                                                                                                                  |
 | `eval/builtins/`                | The builtin library, split by family (`string`, `math`, `datetime`, `daterange`, `conversion`, `financial`, `statistical`, `numeral`), with the null-propagation rule and the name→variant router in `mod.rs`.            |

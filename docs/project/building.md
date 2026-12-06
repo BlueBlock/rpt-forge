@@ -47,7 +47,8 @@ as two font databases disagreeing.
 
 ## Docker
 
-A multistage build produces a `scratch` image containing the two statically linked binaries and, under
+A multistage build produces a `scratch` image containing the **three** statically linked Linux binaries (`rpt`,
+`rpt-render`, and `rpt-mcp`), a CA certificate bundle for PostgreSQL/SQL Server TLS verification, and, under
 `/usr/local/share/licenses/rpt-forge/`, the `LICENSE` and `THIRD-PARTY-NOTICES.md` the image redistributes on their
 behalf (there is no shell to read them with — extract them with `docker cp`):
 
@@ -55,11 +56,12 @@ behalf (there is no shell to read them with — extract them with `docker cp`):
 docker build -t rpt-forge .
 ```
 
-Mount the directory holding the report as `/data` and run either of them:
+Mount the directory holding the report as `/data` and run any of them:
 
 ```sh
 docker run --rm -v "$PWD:/data" rpt-forge rpt inspect report.rpt
 docker run --rm -v "$PWD:/data" rpt-forge rpt-render report.rpt -o out.pdf
+docker run --rm -i -v "$PWD:/data" rpt-forge rpt-mcp
 ```
 
 The image has no system fonts, and it does not need any: a render uses the metric-compatible Liberation faces bundled in
@@ -86,16 +88,32 @@ explicitly to `render_dataset_with`. It is chosen at the call site, never fallen
 
 ## Targets
 
-`wasm32-unknown-unknown` is a first-class target for the pipeline, and CI builds 13 crates for it on every push: the
-whole render/data path plus its dependency-free leaves. Two crates are excluded **by design**
-rather than by defect — `rpt-db-postgres`, `rpt-db-sqlite` and `rpt-db-mssql`. Native database clients live behind the
-`RowSource` trait precisely so the portable core never links them.
+### WebAssembly (`wasm32-unknown-unknown`)
+
+`wasm32-unknown-unknown` is a first-class target for the pipeline, and CI's `wasm` job builds **13 core pipeline crates**
+for it on every push: the render/data path plus its dependency-free leaves (`rpt-model`, `rpt-pages`, `rpt-layout`,
+`rpt-data`, `rpt-query`, `rpt-format-value`, `rpt-kdl`, `rpt-formula`, `metafile`, `rpt-text`, `rpt-render`,
+`rpt-render-pdf`, `rpt-render-util`). The pure-Rust file/export crates (`rpt-render-svg`, `rpt-render-csv`,
+`rpt-render-xlsx`, `rpt-db-xml`, `rpt-db-json`) are also WASM-portable with zero platform dependencies.
+
+Native-only crates are excluded **by design** rather than by defect — the live database drivers (`rpt-db-postgres`,
+`rpt-db-sqlite`, `rpt-db-mssql`, `rpt-db-odbc`) and Windows-native crates (`rpt-render-winprint`,
+`rpt-text-directwrite`, `rpt-viewer`). Platform and database clients live behind traits (`RowSource`, `TextLayout`,
+`PageBackend`) precisely so the portable core never links them.
 
 Font handling needs no filesystem: the Liberation faces are compiled in with `include_bytes!`, and the bundled set is
 the default source. A WASM host gets real shaping and real metrics, not an approximation.
 
 `rpt-reader` and `rpt-json` happen to compile for wasm32 today but are **not** gated, because they are reader-side and
 their portability is not a promise — gating them would turn an accident into a contract.
+
+### Windows-native crates
+
+Four workspace members target native Windows APIs: `rpt-viewer` (Win32 GDI GUI), `rpt-render-winprint` (Win32 printing
+and offscreen HDC rendering), `rpt-db-odbc` (ODBC 3.8 driver manager), and `rpt-text-directwrite` (DirectWrite text
+shaping). All four target-gate their `windows`/`odbc-api` dependencies so `cargo check` / `cargo clippy` / `cargo test`
+across the workspace stay clean on Linux and macOS, while Windows CI runs the full native tests (including Win32 GUI
+automation tests for `rpt-viewer`).
 
 ## Fonts, and why a render can differ between machines
 
@@ -179,10 +197,11 @@ attestation is signed with an OIDC identity tied to this workflow and commit, so
 was built:
 
 ```sh
-gh attestation verify rpt-forge-vX.Y.Z-<target>.tar.gz --repo <owner>/<repo>
+gh attestation verify rpt-forge-vX.Y.Z-<target>.tar.gz --repo BlueBlock/rpt-forge
 ```
 
-A tagged release builds the binaries, splits their debug symbols into a sidecar, and uploads the symbols as a **separate
+A tagged release builds the binaries (`rpt`, `rpt-render`, and `rpt-mcp` on all five targets, plus `rpt-viewer.exe` on
+`x86_64-pc-windows-msvc`), splits their debug symbols into a sidecar, and uploads the symbols as a **separate
 asset** — so the ordinary download is small and symbols are fetched only to decode a trace. Drop the sidecar next to the
 binary and backtraces resolve names and source lines again; delete it and the binary still runs, still reporting the
 panic message and where it was raised (that much comes from `#[track_caller]` data compiled in, not from debug info). To
