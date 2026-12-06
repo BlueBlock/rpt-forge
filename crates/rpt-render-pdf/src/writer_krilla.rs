@@ -455,6 +455,7 @@ fn render_with_fonts(
             assets,
             images: &mut images,
             interpolate,
+            crystal_font_scale: opts.crystal_font_scale,
         };
         let band_nodes = if tagged {
             Some(tag_and_draw(
@@ -543,6 +544,7 @@ struct DrawCtx<'a> {
     assets: &'a BTreeMap<String, ImageAsset>,
     images: &'a mut HashMap<u64, Option<Image>>,
     interpolate: bool,
+    crystal_font_scale: bool,
 }
 
 /// Paint one draw-op onto the surface.
@@ -552,7 +554,7 @@ fn draw_op(surface: &mut Surface, ctx: &mut DrawCtx, op: &DrawOp) {
         DrawOp::Ellipse(e) => draw_ellipse(surface, e),
         DrawOp::Line(l) => draw_line(surface, l),
         DrawOp::Polygon(p) => draw_polygon(surface, p),
-        DrawOp::Text(t) => draw_text(surface, ctx.fonts, t),
+        DrawOp::Text(t) => draw_text(surface, ctx.fonts, t, ctx.crystal_font_scale),
         DrawOp::Image(i) => draw_image(surface, ctx.assets, ctx.images, i, ctx.interpolate),
     }
 }
@@ -1102,7 +1104,7 @@ fn clip_rect_path(x: f32, y: f32, w: f32, h: f32) -> Option<krilla::geom::Path> 
     pb.finish()
 }
 
-fn draw_text(surface: &mut Surface, fonts: &mut FontCache, t: &TextRun) {
+fn draw_text(surface: &mut Surface, fonts: &mut FontCache, t: &TextRun, crystal_font_scale: bool) {
     if t.text.is_empty() {
         return;
     }
@@ -1113,13 +1115,27 @@ fn draw_text(surface: &mut Surface, fonts: &mut FontCache, t: &TextRun) {
     if segments.is_empty() {
         return; // no usable face on this host — skip rather than emit nothing-glyphs
     }
-    let size = t.font.size_pt.max(1.0);
+    // When enabled, scale text runs by Crystal SP40's `ForceLargerFonts=0` cell-height factor,
+    // keeping native Chart and EMF Image text at its authored size.
+    let scale = if crystal_font_scale
+        && !matches!(
+            t.source.as_ref().map(|s| s.kind),
+            Some(ObjectKind::Chart | ObjectKind::Image)
+        ) {
+        fonts
+            .face(segments[0].face)
+            .map(|f| f.crystal_scale)
+            .unwrap_or(1.0)
+    } else {
+        1.0
+    };
+    let size = t.font.size_pt.max(1.0) * scale;
     // Baseline = top + ascent (krilla places the run at its baseline; y-down, no flip). The
     // metrics-present ascent is the shared `baseline_offset_twips`, scaled from twips to points;
     // the no-metrics fallback stays in the surface's point/f32 space (its rounding differs from the
     // twips heuristic, and krilla output must be byte-stable), so only that arm is kept local.
     let ascent_pt = match &t.metrics {
-        Some(_) => (baseline_offset_twips(t) / TWIPS_PER_PT) as f32,
+        Some(_) => (baseline_offset_twips(t) / TWIPS_PER_PT) as f32 * scale,
         None => size * 0.8,
     };
     let box_x = pt(t.bounds.left.0);
@@ -1134,7 +1150,7 @@ fn draw_text(surface: &mut Surface, fonts: &mut FontCache, t: &TextRun) {
     // measured `metrics.advance`; the estimate has to add it itself to anchor a spaced run correctly.
     let spacing_pt = pt(t.character_spacing.0);
     let text_w = match &t.metrics {
-        Some(m) => pt(m.advance.0),
+        Some(m) => pt(m.advance.0) * scale as f64,
         None => {
             approx_text_width(&t.text, size as f64) + spacing_pt * t.text.chars().count() as f64
         }
@@ -1319,6 +1335,7 @@ struct LoadedFace {
     data: Rc<Vec<u8>>,
     index: u32,
     upem: f32,
+    crystal_scale: f32,
     shaper_data: harfrust::ShaperData,
 }
 
@@ -1348,6 +1365,7 @@ impl FontCache {
         if let Some(cached) = self.faces.get(&id) {
             return cached.clone();
         }
+        let crystal_scale = self.db.crystal_scale(id);
         let loaded = self
             .db
             .with_face_data(id, |data, index| {
@@ -1363,6 +1381,7 @@ impl FontCache {
                     data: bytes,
                     index,
                     upem,
+                    crystal_scale,
                     shaper_data,
                 }))
             })
