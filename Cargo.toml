@@ -27,6 +27,7 @@ members = [
     "crates/rpt-db-sqlite",
     "crates/rpt-db-mssql",
     "crates/rpt-db-odbc",
+    "crates/rpt-db-xml",
     "crates/rpt-render-util",
     "crates/rpt-test-support",
     "apps/meridian-seed",
@@ -96,6 +97,7 @@ rpt-query = { path = "crates/rpt-query" }
 rpt-db-postgres = { path = "crates/rpt-db-postgres" }
 rpt-db-sqlite = { path = "crates/rpt-db-sqlite" }
 rpt-db-mssql = { path = "crates/rpt-db-mssql" }
+rpt-db-xml = { path = "crates/rpt-db-xml" }
 rpt-layout = { path = "crates/rpt-layout" }
 rpt-text = { path = "crates/rpt-text", default-features = false }
 rpt-render = { path = "crates/rpt-render" }

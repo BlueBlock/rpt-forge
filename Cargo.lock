@@ -1395,6 +1395,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "rpt-db-xml"
+version = "0.4.0"
+dependencies = [
+ "rpt-data",
+ "rpt-formula",
+ "rpt-model",
+ "thiserror",
+]
+
+[[package]]
 name = "rpt-format-value"
 version = "0.4.0"
 dependencies = [
@@ -1506,6 +1516,7 @@ dependencies = [
  "rpt-db-mssql",
  "rpt-db-postgres",
  "rpt-db-sqlite",
+ "rpt-db-xml",
  "rpt-formula",
  "rpt-pages",
  "rpt-query",
