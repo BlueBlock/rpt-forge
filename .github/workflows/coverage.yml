@@ -1,0 +1,93 @@
+name: coverage
+
+on:
+  schedule:
+    # Weekly coverage snapshot without blocking PR merges or requiring third-party accounts.
+    - cron: "29 5 * * 0"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  coverage:
+    name: Workspace line coverage
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # master
+        with:
+          toolchain: stable
+          components: llvm-tools-preview
+
+      - uses: taiki-e/install-action@ba5e746c23a7afe3397118297613968c6e2d46e6 # v2.90.16
+        with:
+          tool: cargo-llvm-cov
+
+      - name: Install qpdf for PDF artifact tests
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends qpdf
+
+      - name: Run tests with LLVM coverage instrumentation
+        env:
+          RPT_REQUIRE_QPDF: "1"
+        run: cargo llvm-cov --no-report --all-features --workspace
+
+      - name: Generate LCOV and JSON coverage reports
+        run: |
+          set -euo pipefail
+          cargo llvm-cov report --lcov --output-path lcov.info
+          cargo llvm-cov report --json --summary-only --output-path coverage.json
+
+      - name: Write per-crate summary to GitHub Actions job summary
+        run: |
+          python3 - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import json, os
+          from collections import defaultdict
+
+          with open("coverage.json", encoding="utf-8") as f:
+              data = json.load(f)["data"][0]
+
+          root = os.getcwd() + os.sep
+          by_crate = defaultdict(lambda: [0, 0])
+          for entry in data.get("files", []):
+              rel = entry["filename"]
+              if rel.startswith(root):
+                  rel = rel[len(root):]
+              parts = rel.split(os.sep)
+              if len(parts) >= 2 and parts[0] in ("crates", "apps"):
+                  crate = f"{parts[0]}/{parts[1]}"
+              else:
+                  crate = "(other)"
+              lines = entry["summary"]["lines"]
+              by_crate[crate][0] += lines["covered"]
+              by_crate[crate][1] += lines["count"]
+
+          totals = data["totals"]["lines"]
+          print("## Workspace Line Coverage (`cargo-llvm-cov`)\n")
+          print(f"**Total:** {totals['covered']:,} / {totals['count']:,} lines (**{totals['percent']:.1f}%**)\n")
+          print("| Crate | Covered | Total | Line % |")
+          print("|---|---:|---:|---:|")
+          for crate in sorted(by_crate):
+              cov, cnt = by_crate[crate]
+              pct = (100.0 * cov / cnt) if cnt else 100.0
+              print(f"| `{crate}` | {cov:,} | {cnt:,} | {pct:.1f}% |")
+          PY
+
+      - name: Upload LCOV report artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: coverage-lcov
+          path: lcov.info
+          retention-days: 30
