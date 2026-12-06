@@ -295,6 +295,8 @@ const TABLE: &[(&str, Kind)] = &[
     ("cryorn", Kind::Const(3.0)),
     func("cstr", Builtin::Conversion(ConversionFn::ToText)),
     func("ctime", Builtin::DateTime(DateTimeFn::TimeValue)),
+    func("cumipmt", Builtin::Financial(FinancialFn::CumIpmt)),
+    func("cumprinc", Builtin::Financial(FinancialFn::CumPrinc)),
     ("currentdate", Kind::Special),
     ("currentdatetime", Kind::Special),
     ("currentfieldvalue", Kind::Special),

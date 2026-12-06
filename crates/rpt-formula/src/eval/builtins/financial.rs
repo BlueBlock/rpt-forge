@@ -27,6 +27,8 @@ pub(super) enum FinancialFn {
     Ipmt,
     Ppmt,
     Ispmt,
+    CumIpmt,
+    CumPrinc,
 }
 
 /// Handle a financial builtin (routed here from [`super::call`]).
@@ -244,6 +246,8 @@ pub(super) fn call(b: FinancialFn, name: &str, args: &[Value]) -> Result<Value, 
             // leaves `1 − per/nper` of it still outstanding when period `per` is paid.
             Ok(Value::Number(-pv * rate * (1.0 - per / nper)))
         }
+        B::CumIpmt => Ok(Value::Number(cumulative(name, args)?.0)),
+        B::CumPrinc => Ok(Value::Number(cumulative(name, args)?.1)),
     }
 }
 
@@ -328,6 +332,61 @@ fn pv(rate: f64, nper: f64, pmt: f64, fv: f64, typ: f64) -> f64 {
         let p = (1.0 + rate).powf(nper);
         -(fv + pmt * (1.0 + rate * typ) * (p - 1.0) / rate) / p
     }
+}
+
+/// Cumulative interest and principal paid between two periods of an annuity that pays off to zero
+/// — Excel's `CUMIPMT` and `CUMPRINC`, which take the same six arguments and read the same
+/// schedule. Both halves are negative when `pv` is positive, per the cash-out convention, and
+/// together they are exactly what was paid over the range.
+///
+/// The balance carried into period `k` is `−fv(rate, k−1, payment, pv, type)`, a geometric series
+/// in `k`, so the range sums in closed form instead of walking one period at a time: interest is
+/// `−rate · (pv·G + payment·(1+rate·type)·(G − m)/rate + payment·m·type)`, where `G` is
+/// `(1+rate)^(start−1)·((1+rate)^m − 1)/rate` over the `m = end − start + 1` periods. The extra
+/// `payment·m` for type 1 is what a beginning-of-period payment takes off the balance before
+/// interest is charged. `rate` is positive by the guard above, so it never divides zero here.
+fn cumulative(name: &str, args: &[Value]) -> Result<(f64, f64), EvalError> {
+    let (rate, nper, pv, start, end, typ) = (
+        num_arg(name, args, 0)?,
+        num_arg(name, args, 1)?,
+        num_arg(name, args, 2)?,
+        num_arg(name, args, 3)?,
+        num_arg(name, args, 4)?,
+        num_arg(name, args, 5)?,
+    );
+    // Excel's `#NUM!` cases: outside these the schedule has nothing to amortize or runs backwards.
+    if rate <= 0.0 {
+        return Err(bad_arg(name, "rate must be positive"));
+    }
+    if nper <= 0.0 {
+        return Err(bad_arg(name, "nper must be positive"));
+    }
+    if pv <= 0.0 {
+        return Err(bad_arg(name, "pv must be positive"));
+    }
+    if start < 1.0 || end < 1.0 {
+        return Err(bad_arg(
+            name,
+            "start_period and end_period must be at least 1",
+        ));
+    }
+    if start > end {
+        return Err(bad_arg(name, "end_period must be at least start_period"));
+    }
+    if typ != 0.0 && typ != 1.0 {
+        return Err(bad_arg(name, "type must be 0 or 1"));
+    }
+
+    let payment = pmt(rate, nper, pv, 0.0, typ);
+    let spans = end - start + 1.0;
+    let growth = (1.0 + rate).powf(start - 1.0);
+    let g = growth * ((1.0 + rate).powf(spans) - 1.0) / rate;
+    let mut balances = pv * g + payment * (1.0 + rate * typ) * (g - spans) / rate;
+    if typ == 1.0 {
+        balances += payment * spans;
+    }
+    let interest = -(rate * balances);
+    Ok((interest, payment * spans - interest))
 }
 
 /// Double-declining-balance depreciation for a single `period`: each period takes the lesser of the
@@ -482,12 +541,51 @@ mod tests {
     }
 
     #[test]
+    fn cumulative_interest_and_principal() {
+        // Excel's documented example: 10 000 borrowed over 60 months at 5% a year, all of it.
+        approx("CumIPmt(0.05/12, 60, 10000, 1, 60, 0)", -1322.74);
+        // Running the whole term must amortize exactly what was borrowed, no more and no less.
+        approx("CumPrinc(0.05/12, 60, 10000, 1, 60, 0)", -10000.0);
+        // A 100 000 mortgage at 5% a year (536.82 a month, 416.67 of it interest in the first
+        // month). These come from walking the balance period by period, not from the closed form,
+        // so a shifted range or a sign flip shows up as a gap of a whole payment.
+        approx("CumIPmt(0.05/12, 360, 100000, 1, 12, 0)", -4966.49);
+        approx("CumPrinc(0.05/12, 360, 100000, 1, 12, 0)", -1475.37);
+        approx("CumIPmt(0.05/12, 360, 100000, 13, 24, 0)", -4891.01);
+        // Type 1 pays at the start of the period, so the first month of 1000 at 5% a year charges
+        // interest on 914.75, not on 1000: 3.81 against an 85.25 payment.
+        approx("CumIPmt(0.05/12, 12, 1000, 1, 1, 1)", -3.81);
+        approx("CumPrinc(0.05/12, 12, 1000, 1, 1, 1)", -81.44);
+    }
+
+    #[test]
     fn error_and_null_cases() {
         assert_eq!(run("SLN(1000, 100, 0)"), Err(EvalError::DivideByZero));
         // NPV/IRR need an array of cash flows, not a scalar.
         assert!(matches!(
             run("NPV(0.1, 5)"),
             Err(EvalError::TypeMismatch { .. })
+        ));
+        // CUMIPMT/CUMPRINC reject the schedules Excel does, including a zero rate, which the
+        // other time-value functions solve instead of refusing.
+        for src in [
+            "CumIPmt(0, 12, 1000, 1, 6, 0)",
+            "CumIPmt(-0.01, 12, 1000, 1, 6, 0)",
+            "CumIPmt(0.05/12, 0, 1000, 1, 6, 0)",
+            "CumPrinc(0.05/12, 12, -1000, 1, 6, 0)",
+            "CumIPmt(0.05/12, 12, 1000, 0, 6, 0)",
+            "CumIPmt(0.05/12, 12, 1000, 4, 2, 0)",
+            "CumIPmt(0.05/12, 12, 1000, 1, 6, 2)",
+        ] {
+            assert!(
+                matches!(run(src), Err(EvalError::BadArg(_))),
+                "`{src}` should be a bad argument"
+            );
+        }
+        // The tightened signature in the type table gates the count before the family module.
+        assert!(matches!(
+            run("CumIPmt(0.05/12, 12, 1000, 1, 6)"),
+            Err(EvalError::Arity { .. })
         ));
     }
 
