@@ -72,9 +72,13 @@ streams, `MoveTo`/`LineTo`, `Polyline`/`Polygon`/`PolyPolygon`, `Rectangle`/`Rou
 lowest-free-slot object table, window/viewport origin/extent/offset/scale transforms, `SaveDC`/`RestoreDC`,
 and inline DIB blits (`StretchDIB`/`DIBStretchBlt`/`DIBBitBlt`/`SetDIBToDev`).
 
-Embedded **EMF+** (GDI+) content is detected — reported through `MetafileSink::unsupported` — but not
-yet interpreted. Clipping, GDI path brackets, native arcs, and gradient fills are skipped by length;
-**EMF+** rendering is planned.
+Embedded **EMF+** (GDI+) records inside `EMR_COMMENT` blocks are played natively (brushes, pens,
+paths with flattened Béziers, fonts, compressed bitmap images, `FillRects`/`DrawRects`,
+`FillPolygon`/`DrawLines`, `FillEllipse`/`DrawEllipse`, `FillPath`/`DrawPath`, `DrawImage`,
+`DrawString`/`DrawDriverString`, world/page transforms, `Save`/`Restore`, and `EmfPlusDual`
+deduplication). Unrecognized EMF+ constructs still report `Feature::EmfPlus` through
+`MetafileSink::unsupported`. Clipping, GDI path brackets, native arcs, and gradient fills are
+skipped by length.
 
 ## License
 
