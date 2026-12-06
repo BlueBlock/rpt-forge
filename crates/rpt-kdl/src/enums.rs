@@ -12,12 +12,11 @@ use rpt_model::{
     DateTimeOrder, DayFormat, DayOfWeekEnclosure, DayOfWeekFormat, DayOfWeekPosition, EraFormat,
     EvaluationConditionType, FieldRefKind, FieldValueType, FormulaSyntax, FormulaVariableScope,
     HighlightOperator, HourFormat, HyperlinkType, LineStyle, LovSourceKind, MinuteFormat,
-    MonthFormat, NegativeFormat,
-    PaperOrientation, PaperSize, PaperSource, ParameterDisplayType, ParameterSortOrder,
-    ParameterType, ParameterValueKind, PictureType, PrinterDuplex, RangeBoundType, ReadingOrder,
-    ReportKind, ReportStyle, ResetConditionType, RoundingFormat, SecondFormat, SortDirection,
-    SpecialFieldType, SummaryOperation, TableJoinKind, TableLinkOperator, TextFormat, TimeBase,
-    VerticalAlignment, YearFormat,
+    MonthFormat, NegativeFormat, PaperOrientation, PaperSize, PaperSource, ParameterDisplayType,
+    ParameterSortOrder, ParameterType, ParameterValueKind, PictureType, PrinterDuplex,
+    RangeBoundType, ReadingOrder, ReportKind, ReportStyle, ResetConditionType, RoundingFormat,
+    SecondFormat, SortDirection, SpecialFieldType, SummaryOperation, TableJoinKind,
+    TableLinkOperator, TextFormat, TimeBase, VerticalAlignment, YearFormat,
 };
 
 /// A kebab token as a KDL string value.
