@@ -450,8 +450,9 @@ pub(crate) struct Formatter<'a> {
     /// context so `BeforeReading`/`WhileReading` formulas return their recorded value (single-fire).
     scheduled: &'a ScheduledValues,
     /// The enclosing group instances (outermost first) as the print walk descends, used to reset
-    /// `OnChangeOfGroup` running totals (the key path), to resolve group-scoped 2-argument
-    /// summaries, and to scope group-band cross-tabs to the enclosing group's rows.
+    /// `OnChangeOfGroup` running totals (the key path), resolve group-scoped 2-argument
+    /// summaries, scope group-band cross-tabs to the enclosing group's rows, and repeat active
+    /// group headers on continuation pages.
     group_stack: Vec<GroupScope<'a>>,
     /// The `(condition field, summaries)` projection of [`Self::group_stack`], rebuilt once per
     /// group-stack change (see [`Self::refresh_group_summaries`]) and handed to each per-record
@@ -500,6 +501,9 @@ pub(crate) struct Formatter<'a> {
     /// [`rpt_model::CommonFieldFormat::suppress_if_duplicated`]. Cleared on page breaks and when
     /// entering a group so the first row of every page and group always prints.
     last_field_values: std::collections::HashMap<(String, String), String>,
+    /// Guard preventing recursive re-entry while [`Self::emit_repeated_group_headers`] emits
+    /// enclosing group headers at the top of a continuation page.
+    repeating_group_headers: bool,
     /// The next per-placement instance id to hand out (see [`rpt_pages::ObjectRef::instance`]). One id
     /// per [`Formatter::emit_object`] call, shared by that object's text runs and its border/fill box;
     /// monotonic across the report, with subreport ids remapped into this space on merge.
@@ -596,14 +600,18 @@ enum PageCountFixupKind {
     Embedded(String),
 }
 
-/// One enclosing group's render-time state: its instance subtree, key, condition field, and
+/// One enclosing group's render-time state: its instance subtree, level, key, condition field,
 /// computed summaries (for group-scoped 2-argument summary resolution, `OnChangeOfGroup`
-/// running-total resets, and group-scoped cross-tabs).
+/// running-total resets, and group-scoped cross-tabs), opening record (for repeating its group
+/// header across continuation pages), and whether its initial group header has finished emitting.
 pub(crate) struct GroupScope<'a> {
     pub(crate) instance: &'a GroupInstance,
+    pub(crate) level: usize,
     pub(crate) key: Value,
     pub(crate) condition_field: String,
     pub(crate) summaries: Vec<Summary>,
+    pub(crate) first_row: Option<&'a Row>,
+    pub(crate) header_emitted: bool,
 }
 
 /// A compiled report alert tracked across the print pass.
@@ -775,6 +783,7 @@ impl<'a> Formatter<'a> {
             outline_stack: Vec::new(),
             in_report_header: false,
             last_field_values: std::collections::HashMap::new(),
+            repeating_group_headers: false,
             next_instance_id: 0,
             pending_spans: Vec::new(),
             alerts,
