@@ -1457,11 +1457,16 @@ impl<'a> Formatter<'a> {
         // Record the flow body's final vertical cursor before the page footer pins to `body_bottom`,
         // so inline subreports preserve trailing unsuppressed bands (even empty ones).
         self.page_content_heights.push(self.cursor_y);
-        // Pin the page footer to the bottom. It resolves against the last record printed on this page
-        // (Crystal's page-footer record context).
+        // Pin the page footer to the bottom — unless `clamp_page_footer` is set on the PageFooter
+        // area, in which case partial pages pull the footer directly below the last body band.
+        // Resolves against the last record printed on this page (Crystal's page-footer context).
         let page_row = self.current_row;
         let pf: Vec<&Section> = self.bands.page_footer.clone();
-        self.cursor_y = self.body_bottom;
+        self.cursor_y = if self.bands.page_footer_clamped {
+            self.cursor_y.min(self.body_bottom)
+        } else {
+            self.body_bottom
+        };
         for s in pf {
             let state = self.state(None);
             // Page Footer is a fixed repeating band — can-grow is inert (it must fit the space
