@@ -46,7 +46,7 @@ pub(crate) use funnel::funnel_chart;
 pub(crate) use gantt::{gantt_chart, GanttBar};
 pub(crate) use gauge::gauge_chart;
 pub(crate) use histogram::histogram_chart;
-pub(crate) use line::line_chart;
+pub(crate) use line::{line_chart, line_chart_multi};
 pub(crate) use numeric_axis::numeric_axis_chart;
 pub(crate) use pie::pie_chart;
 pub(crate) use radar::radar_chart;
