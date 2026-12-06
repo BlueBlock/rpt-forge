@@ -7,7 +7,7 @@
 #
 # Targets x86_64 musl so the binaries are statically linked and depend on no
 # system libraries — letting the final image be `scratch` (just the binaries).
-FROM rust:1.92-slim-bookworm AS builder
+FROM rust:1.92-slim-bookworm@sha256:f1f73538ebe623fd3673a35aff3df358ae1084c64c55646516e5b17b321b6c9b AS builder
 WORKDIR /src
 
 RUN rustup target add x86_64-unknown-linux-musl
