@@ -26,9 +26,31 @@ updates:
           - "cosmic-text"
           - "rustybuzz"
           - "krilla"
+      # Roll routine minor/patch Cargo updates into one weekly PR (auto-merged once CI passes),
+      # keeping major updates and `font-stack` separate for manual review.
+      cargo-minor-patch:
+        patterns:
+          - "*"
+        exclude-patterns:
+          - "fontdb"
+          - "ttf-parser"
+          - "cosmic-text"
+          - "rustybuzz"
+          - "krilla"
+        update-types:
+          - "minor"
+          - "patch"
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: weekly
     cooldown:
       default-days: 7
+    groups:
+      # Roll minor/patch SHA-pin refreshes into one weekly PR; major action bumps stay individual.
+      github-actions-minor-patch:
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
+          - "patch"
