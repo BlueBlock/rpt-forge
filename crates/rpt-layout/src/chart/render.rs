@@ -545,7 +545,7 @@ impl Formatter<'_> {
         let (legend_ops, body) = resolve_legend(
             style,
             rect,
-            LegendKind::Categories,
+            LegendKind::Categories(chart::LegendValues::None),
             &legend_series,
             false,
             section_name,
@@ -608,7 +608,7 @@ impl Formatter<'_> {
         let (legend_ops, body) = resolve_legend(
             style,
             rect,
-            LegendKind::Categories,
+            LegendKind::Categories(chart::LegendValues::None),
             &legend_series,
             true,
             section_name,
@@ -673,7 +673,7 @@ impl Formatter<'_> {
         let (legend_ops, body) = resolve_legend(
             style,
             rect,
-            LegendKind::Categories,
+            LegendKind::Categories(chart::LegendValues::None),
             &legend_series,
             false,
             section_name,
@@ -1221,6 +1221,22 @@ fn legend_kind(chart: &rpt_model::ChartObject) -> LegendKind {
 /// chart leaves empty while the engine still legends its series.
 fn series_name(chart: &rpt_model::ChartObject) -> Option<String> {
     let binding = chart.definition.data_refs.first()?.trim();
+    let op = binding
+        .split(['(', ' '])
+        .find(|t| !t.is_empty())
+        .filter(|t| !t.starts_with('{'))?;
+    let field = brace_groups(binding)
+        .next()
+        .map(|g| last_segment(strip_braces(g)))?;
+    if field.is_empty() {
+        return None;
+    }
+    Some(format!("{} of {field}", summary_label(op)?))
+}
+
+/// Format `"Op ({t.f}, ...)"` as `"OpLabel of f"`.
+fn series_name_from_binding(binding: &str) -> Option<String> {
+    let binding = binding.trim();
     let op = binding
         .split(['(', ' '])
         .find(|t| !t.is_empty())

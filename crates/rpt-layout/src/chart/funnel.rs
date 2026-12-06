@@ -64,7 +64,7 @@ pub(crate) fn funnel_chart(cx: &ChartCtx, series: &[(String, f64)]) -> Vec<DrawO
     };
 
     let mut acc = 0.0_f64;
-    for (i, (_, val)) in series.iter().enumerate() {
+    for (i, (label, val)) in series.iter().enumerate() {
         let v = val.max(0.0);
         let dy0 = (acc / total) * side;
         acc += v;
