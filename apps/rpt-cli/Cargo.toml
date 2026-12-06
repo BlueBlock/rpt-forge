@@ -1,6 +1,6 @@
 [package]
 name = "rpt-cli"
-description = "Command-line tool to inspect Crystal Reports .rpt files"
+description = "The `rpt` CLI for Crystal Reports (.rpt) inspection, SQL extraction, formula validation, JSON/KDL export, and byte-level write hygiene"
 version.workspace = true
 edition.workspace = true
 license.workspace = true

@@ -1,9 +1,10 @@
-# Host-provided functions
+# Host-provided functions & UFL registry
 
-A formula may call a function supplied by its original application rather than by Crystal itself.
-An application embedding `rpt-formula` can implement `EvalContext::call_function` to supply its own
-Rust implementation. A call such as `HostDouble({orders.amount})` then evaluates through the host
-without changing the formula or adding a vendor-specific entry to the built-in table.
+A formula may call a function supplied by its original application (such as a Crystal User Function Library / UFL)
+rather than by Crystal itself. An application embedding `rpt-formula` can either use the ready-made
+**`UflRegistry` / `UflContext`** adapter (recommended for registering named functions once) or implement
+`EvalContext::call_function` directly. A call such as `HostDouble({orders.amount})` or `UflCode39({items.sku})` then
+evaluates through the host without changing the formula or adding a vendor-specific entry to the built-in table.
 
 ## Contract
 
@@ -22,10 +23,44 @@ without changing the formula or adding a vendor-specific entry to the built-in t
   methods or fields, and the bytecode VM and reference evaluator use the same dispatch path.
 
 Callbacks are trusted application code, not a sandbox. They must bound their own execution: the
-formula VM's loop limit cannot interrupt a callback. No dynamic DLL loading, UFL binary compatibility,
+formula VM's loop limit cannot interrupt a callback. No dynamic DLL loading, binary UFL ABI loading,
 or automatic execution of function bodies stored in reports is provided by this hook.
 
-## Example
+## Ready-made `UflRegistry` & `UflContext`
+
+Instead of hand-writing a custom `EvalContext` wrapper, register functions once in a `UflRegistry`
+(case-insensitive lookup, thread-safe `Arc` callbacks) and wrap any `EvalContext` in `UflContext`:
+
+```rust
+use rpt_formula::eval::{eval, EvalError, MapContext, UflContext, UflRegistry, Value};
+use rpt_formula::{parse, validate_str, RefKind, Syntax, ValidationContext};
+
+// Start empty (`UflRegistry::new()`) or with the bundled pure-Rust example UFLs
+// (`UflCode39`, `UflFormatPhone`, `UflSlugify`).
+let mut registry = UflRegistry::with_common_ufls();
+registry.register("HostDouble", |args| match args {
+    [Value::Number(v)] => Ok(Value::Number(v * 2.0)),
+    [Value::Null] => Ok(Value::Null),
+    _ => Err(EvalError::Arity {
+        name: "hostdouble".into(),
+        expected: "1 numeric argument".into(),
+        got: args.len(),
+    }),
+});
+
+let source = "HostDouble({orders.amount})";
+let validation = ValidationContext::default().with_functions(registry.names().into_iter().map(str::to_owned));
+assert!(validate_str(source, Syntax::Crystal, &validation).is_empty());
+
+let (ast, diags) = parse(source, Syntax::Crystal);
+assert!(diags.is_empty());
+
+let fields = MapContext::default().with_field(RefKind::Field, "orders.amount", Value::Number(21.0));
+let ctx = UflContext::new(&fields, &registry);
+assert_eq!(eval(&ast, &ctx).unwrap(), Value::Number(42.0));
+```
+
+## Direct `EvalContext::call_function` example
 
 Keep a registry in the embedding application and use its keys for validation as well as execution.
 This example adds a numeric function without adding dependencies or changing the parser:

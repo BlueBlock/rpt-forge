@@ -123,10 +123,10 @@ falls back to the Unix epoch and a host that needs a real date must supply this.
 ## Picking a backend via the Page IR
 
 Every exporter funnels through one seam: [`render`](https://docs.rs/rpt-render) produces a
-[`PagedDocument`](https://docs.rs/rpt-pages) — the backend-agnostic Page IR of positioned draw-ops in twips — and a
-backend consumes it. PDF is the only backend in-tree; [`render_backend`](https://docs.rs/rpt-render) is the seam it
-attaches through, so a caller can hold a backend as a **value**, and an out-of-tree target (a viewer, another file
-format) plugs in the same way without this crate knowing about it:
+[`PagedDocument`](https://docs.rs/rpt-pages) — the backend-agnostic Page IR of positioned draw-ops in twips — and any
+[`PageBackend`](https://docs.rs/rpt-pages) consumes it via [`render_backend`](https://docs.rs/rpt-render). `PdfBackend`
+is re-exported directly from `rpt-render`; the other five in-tree backends live in their own crates and plug into the
+exact same seam:
 
 ```rust
 use rpt_render::{render, render_backend, PdfBackend, PdfOptions};
@@ -141,11 +141,15 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 }
 ```
 
-The backend re-exported from `rpt-render` and its output:
+The in-tree `PageBackend` implementations and their outputs:
 
-| Backend      | Options      | Output                         |
-|--------------|--------------|--------------------------------|
-| `PdfBackend` | `PdfOptions` | `Vec<u8>` (one multi-page PDF) |
+| Crate | Backend | Options | Output |
+|---|---|---|---|
+| `rpt-render-pdf` *(re-exported by `rpt-render`)* | `PdfBackend` | `PdfOptions` | `Vec<u8>` (multi-page PDF, optional PDF/A & PDF/UA-1) |
+| `rpt-render-svg` | `SvgBackend` / `HtmlBackend` | `SvgOptions` / `HtmlOptions` | Per-page SVG strings / self-contained HTML preview |
+| `rpt-render-xlsx` | `XlsxBackend` | `XlsxOptions` | `Vec<u8>` (Office Open XML `.xlsx` workbook) |
+| `rpt-render-csv` | `CsvBackend` / `JsonBackend` | `CsvOptions` / `JsonOptions` | Delimited CSV/TSV text / structured JSON rows |
+| `rpt-render-winprint` *(Windows)* | `WinPrintBackend` | `WinPrintOptions` | Native Win32 GDI print job (`PrintSummary`) |
 
 `render_ir_json(report)` is a further output: the normalized Page-IR JSON, one string per page — not a backend but the
 surface a render regression is diffed at, and the handiest thing to snapshot in a test.
@@ -278,13 +282,15 @@ fn main() {
 }
 ```
 
-## The live-database path
+## The live-database & file-datasource path
 
-When a report has no saved data, its rows come from a live database. The built-in drivers `rpt-db-postgres`,
-`rpt-db-sqlite`, and (behind the opt-in `db-mssql` feature) `rpt-db-mssql` implement `RowSource` over a real database,
-executing the joined `SELECT` that `rpt-query` builds from the report's table/link graph. They are **native-only** and
-isolated behind the trait, so the portable render core never links them (a WASM build simply omits them — see
-[below](#building-for-webassembly)).
+When a report has no saved data, its rows come from a live database or portable dataset file. The built-in native
+drivers `rpt-db-postgres`, `rpt-db-sqlite`, `rpt-db-mssql` (behind the opt-in `db-mssql` feature in `rpt-render-cli`),
+and `rpt-db-odbc` (Windows ODBC 3.8) implement `RowSource` over a real database, executing the joined `SELECT` that
+`rpt-query` builds from the report's table/link graph. For offline or WASM workloads without a database server,
+`rpt-db-xml` (XML / ADO.NET DataSet + optional XSD) and `rpt-db-json` (JSON and CSV) provide pure-Rust `RowSource`
+implementations. Native drivers are isolated behind `RowSource`, so the portable render core never links them (a WASM
+build simply omits them — see [below](#building-for-webassembly)).
 
 ### CLI: `rpt-render --db`
 
@@ -318,8 +324,10 @@ To use a built-in driver directly, construct its `RowSource` (each `rpt-db-*` cr
 The whole decode → data → layout → Page IR → backend chain is portable and compiles to `wasm32-unknown-unknown`. What is
 *not* WASM-safe lives behind a seam:
 
-- The native database drivers (`rpt-db-postgres` / `rpt-db-sqlite` / `rpt-db-mssql`) — a WASM build omits them and supplies its own
-  `RowSource` (fetch rows in JS, wrap them; see [above](#library-your-own-rowsource-over-a-live-connection)).
+- The native database drivers (`rpt-db-postgres` / `rpt-db-sqlite` / `rpt-db-mssql` / `rpt-db-odbc`) and Windows-native
+  crates (`rpt-render-winprint` / `rpt-text-directwrite`) — a WASM build omits them and uses `rpt-db-xml`,
+  `rpt-db-json`, or its own `RowSource` (fetch rows in JS, wrap them; see
+  [above](#library-your-own-rowsource-over-a-live-connection)).
 - `rpt-text`'s system-font scan — cosmic-text can shape on WASM, but scanning OS fonts uses `std::fs`. Nothing scans by
   default (the bundled faces are the default source on both halves of the stack), so this only bites a caller that asks
   for `FontSource::System`; inject host fonts explicitly instead (below).
@@ -420,8 +428,8 @@ since a file claiming a standard it does not meet is worse than no file.
 Infallible does not mean nothing went wrong. Everything the pipeline discovers and works around is collected on the
 document as a **diagnostic**, so the caller decides what to do about it. Two families arrive there:
 
-- **Layout/render fidelity** — a chart with no plottable series, a WMF picture it can only draw as a placeholder, an
-  unimplemented formula builtin, a runtime formula error, a substituted font.
+- **Layout/render fidelity** — a chart with no plottable series, an unsupported metafile construct, an unimplemented
+  formula builtin, a runtime formula error, a substituted font.
 - **Data-pipeline fail-open** — a record-selection formula that errored and **dropped the row**, a `{@formula}` that
   resolved to `Null`, a group-selection failure, an unsupported group condition, or a cell that would not parse as its
   declared type. These are the consequential ones: enough dropped rows and the report renders empty while reporting

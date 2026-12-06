@@ -1,6 +1,6 @@
 [package]
 name = "rpt-render-cli"
-description = "The `rpt-render` command-line renderer: a decoded .rpt + its data (saved or a live DB) → PDF"
+description = "The `rpt-render` command-line renderer: a decoded .rpt + its data (saved data, live DB, or XML/XSD) → PDF / PDF/A / PDF/UA"
 version.workspace = true
 edition.workspace = true
 license.workspace = true

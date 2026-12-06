@@ -32,8 +32,8 @@ Point it at a `.rpt` file and it can:
 | --- | --- | --- |
 | **`rpt`** | [`apps/rpt-cli`](apps/rpt-cli) | Inspection, SQL extraction, formula validation, JSON/KDL export, and byte-level write hygiene (`anonymize`, `reencode`, `patch`) |
 | **`rpt-render`** | [`apps/rpt-render-cli`](apps/rpt-render-cli) | Headless CLI renderer to paginated, archival, and accessible PDF from saved data, live DBs, or XML/XSD datasets |
-| **`rpt-viewer`** | [`apps/rpt-viewer`](apps/rpt-viewer) | Native Windows desktop viewer with Win32 GDI rendering, thumbnails, group-tree outline, object inspector, zoom, live search, printing, and PDF/SVG/HTML/CSV/XLSX export |
-| **`rpt-mcp`** | [`apps/rpt-mcp`](apps/rpt-mcp) | Pure-Rust stdio [Model Context Protocol](https://modelcontextprotocol.io/) server exposing 18 tools for inspecting, checking, evaluating, exporting, rendering, and anonymizing `.rpt` files |
+| **`rpt-viewer`** | [`apps/rpt-viewer`](apps/rpt-viewer/README.md) | Native Windows desktop viewer with Win32 GDI rendering, thumbnails, group-tree outline, object inspector, zoom, live search, print preview, printing, and PDF/SVG/HTML/CSV/JSON/XLSX export |
+| **`rpt-mcp`** | [`apps/rpt-mcp`](apps/rpt-mcp/README.md) | Pure-Rust stdio [Model Context Protocol](https://modelcontextprotocol.io/) server exposing 18 tools for inspecting, checking, evaluating, exporting, rendering, and anonymizing `.rpt` files |
 
 ---
 
@@ -121,7 +121,7 @@ rpt-render report.rpt --xml data.xml --xsd schema.xsd -o out.pdf
 rpt-viewer report.rpt
 ```
 
-Opens the report in a native Win32 window with page thumbnails, a group-tree outline, object inspector, zoom, live search, native printing, and one-click export to PDF, SVG, HTML, CSV, and XLSX.
+Opens the report in a native Win32 window with page thumbnails, a group-tree outline, object inspector, zoom, live search, interactive Print Preview, native printing, and one-click export to PDF, SVG, HTML, CSV, JSON, and XLSX (see [`apps/rpt-viewer/README.md`](apps/rpt-viewer/README.md) for CLI options and shortcuts).
 
 ### AI Assistant Server (`rpt-mcp`)
 
@@ -176,6 +176,7 @@ Full documentation lives under [`docs/`](docs/) — start at the [documentation 
 - **[Rendering](docs/rendering/README.md)** — data pipeline → Page IR → output backends, pagination, typography, `rpt-render` CLI, and verification harnesses.
 - **[Formula engine](docs/formula-engine/README.md)** — Crystal & Basic syntax, 3-pass VM, builtins, UFLs, and static validator.
 - **[Workspace & development](docs/project/README.md)** — crate architecture, module boundaries, building, testing, and releasing.
+- **[Changelog](CHANGELOG.md)** & **[Security policy](SECURITY.md)** — release history and vulnerability reporting.
 
 ---
 

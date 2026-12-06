@@ -1,7 +1,7 @@
 # metafile
 
 A dependency-free, cross-platform Rust parser for **Windows metafiles** — **EMF** (Enhanced
-Metafile) and **WMF** (Windows Metafile, both Aldus placeable and bare), with **EMF+** planned —
+Metafile), embedded **EMF+** (GDI+), and **WMF** (Windows Metafile, both Aldus placeable and bare) —
 that decodes them into device-independent vector primitives.
 
 No Windows, GDI, or native dependency of any kind: `metafile` interprets the metafile's own

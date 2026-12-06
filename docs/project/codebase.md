@@ -1,17 +1,18 @@
 # The codebase
 
-`rpt-forge` is a Cargo workspace of 22 members in two layers: the **reader** (the load-bearing crates below) and a
-**rendering & data pipeline** built on top of it. The split mirrors the decode-then-render flow and enforces two
+`rpt-forge` is a Cargo workspace of **32 members** in two layers: the **reader** (the load-bearing crates below) and a
+**rendering, data, and application layer** built on top of it. The split mirrors the decode-then-render flow and enforces two
 load-bearing boundaries: **stored facts vs. derived values**, and **reader vs. render pipeline**. The latter is
 compiler-enforced: the format-neutral `rpt-model` crate holds the semantic model as pure data, so every pipeline crate
 depends on it and links **no decoder** (no CFB, no inflate). Only the `rpt-render` facade, whose job is to open a file,
 depends on `rpt-reader`. The rendering layer has its own guided walkthrough —
 [Rendering](../rendering/README.md) — covering how the pieces compose and the public API for driving a render.
 
-**Directory layout.** The 19 library crates live under `crates/`; the three binaries live under `apps/` — `rpt-cli`
-(the `rpt` inspector/exporter), `rpt-render-cli` (the `rpt-render` renderer), and the dev-only `meridian-seed` fixture
-generator. Nothing in `crates/` builds a `[[bin]]`, so the publishable libraries stay cleanly separated from the
-deployable tools. The tables below group members by *layer*, not by directory; the three under `apps/` are marked.
+**Directory layout.** The **27 library crates** live under `crates/`; the **5 binaries** live under `apps/` — `rpt-cli`
+(the `rpt` inspector/exporter), `rpt-render-cli` (the `rpt-render` headless renderer), `rpt-viewer` (the native Windows
+desktop viewer), `rpt-mcp` (the stdio MCP server), and the dev-only `meridian-seed` fixture generator. Nothing in
+`crates/` builds a `[[bin]]`, so the publishable libraries stay cleanly separated from the deployable tools. The tables
+below group members by *layer*, not by directory; the five under `apps/` are marked.
 
 ## Reader crates
 
@@ -24,30 +25,42 @@ deployable tools. The tables below group members by *layer*, not by directory; t
 | `rpt-json`    | library                 | The exhaustive JSON export surface (`export_json`) — the decode **regression** contract, callable in-process. Emits the full serde serialization of the model under `model`: every field, including defaults, and the whole subreport tree. **Stored facts only** — nothing inferred, recomputed, or reconstructed, so a change in the output always means a change in the decode. Deterministic by construction: sorted-key maps, two-space indent, trailing newline. Depends on `rpt-reader` alone; reader-side, so **not** WASM-safe by design.                                                                                                                                                                                                                                                                  |
 | `rpt-cli`     | binary (`rpt`), `apps/` | The inspection/export CLI over the `rpt-reader` library: read-only inspectors, the **`rpt json-dump`** subcommand (a thin caller of `rpt-json`), the **`rpt kdl`** subcommand (KDL export via `rpt-kdl`, with picture sidecar files), and the byte-level write-path commands `anonymize` / `reencode` / `patch`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 
-## Rendering & data pipeline
+## Rendering, data & output pipeline
 
-Built on the reader, this layer turns a decoded report + a data source into paginated, rendered output. Every crate here
-is pure, WASM-safe Rust (the exceptions, `rpt-db-postgres`, `rpt-db-sqlite` and `rpt-db-mssql`, are native-only and isolated behind the
-`RowSource` trait).
+Built on the reader, this layer turns a decoded report + a data source into paginated, rendered output across six
+output targets. The core pipeline and portable file/export backends are pure, WASM-safe Rust; native database drivers
+(`rpt-db-postgres`, `rpt-db-sqlite`, `rpt-db-mssql`, `rpt-db-odbc`) and Windows-native crates (`rpt-text-directwrite`,
+`rpt-render-winprint`, `rpt-viewer`) are isolated behind traits (`RowSource`, `TextLayout`, `PageBackend`) so the core
+never links them.
 
-| Crate              | Responsibility                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
-|--------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `rpt-format-value` | Value → string formatting (number / currency / date / time), a dependency-free leaf crate.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| `rpt-data`         | The record pipeline: a `RowSource` → record selection → sort → grouping → summaries, plus the formula evaluation context (`Global`/`Shared` variable persistence, per-record value cache).                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| `rpt-query`        | SQL generation for the live-DB path: builds a joined `SELECT` from the table/link graph, projecting only the fields the report references (`build_query_for_report` prunes unused tables/columns via `used_database_fields`) and pushing the translatable selection-formula subset into `WHERE`.                                                                                                                                                                                                                                                                                                             |
-| `rpt-layout`       | The layout & pagination engine: walks the dataset, places each object, paginates band-by-band, emits the Page IR. Also the bridge between the data pipeline's diagnostics and the Page IR's, which is what keeps `rpt-data` free of an `rpt-pages` dependency.                                                                                                                                                                                                                                                                                                                                               |
-| `rpt-pages`        | The backend-agnostic Page IR (`serde` draw-ops) that every renderer consumes.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
-| `rpt-text`         | The text stack: under the default `cosmic` feature, a cosmic-text `TextLayout` (real font metrics + Unicode/CJK line-breaking); with `cosmic` off, just the fontdb-based `FontDb` face resolver the PDF backend needs. (The dependency-free `ApproxLayout` fallback lives in `rpt-pages`, beside the `TextLayout` trait, and is re-exported by `rpt-layout`.)                                                                                                                                                                                                                                                |
-| `rpt-render`       | Orchestration facade (a `ReportDocument` + free functions) tying decode → data → layout → backend together. A library crate — the `rpt-render` binary lives in `rpt-render-cli`.                                                                                                                                                                                                                                                                                                                                                                                                                             |
-| `rpt-render-cli`   | The `rpt-render` binary (`[[bin]] name = "rpt-render"`, under `apps/`): resolves the five render inputs (report, datasource, locale, parameters, output) and drives the facade.                                                                                                                                                                                                                                                                                                                                                                                                                              |
-| `metafile`         | A standalone **Windows metafile parser** (EMF today; WMF/EMF+ planned): decodes a metafile's command stream into device-independent vector primitives, interpreting its own coordinate machinery (world transform, window/viewport mapping, object table, `SAVEDC`/`RESTOREDC` state stack) and handing the consumer resolved shapes through the `MetafileSink` visitor trait — never pixels. Zero dependencies and no GDI, so it is WASM-safe; `rpt-layout` is its only consumer here (EMF pictures), and it is generic enough to publish on its own (dual MIT/Apache-2.0, unlike the workspace's MPL-2.0). |
-| `rpt-render-util`  | Backend-serialization helpers used by the PDF backend: the twip→point constant, text-placement math (alignment anchor, justification slack, baseline fallback), image content hashing and BMP decoding — kept out of the frozen Page IR. WASM-safe (depends only on `rpt-pages`).                                                                                                                                                                                                                                                                                                                            |
-| `rpt-render-pdf`   | The only output backend, consuming the Page IR: PDF via `krilla` with real font-subset embedding. A new output target attaches to the Page IR through `PageBackend`, not as a variation on this crate.                                                                                                                                                                                                                                                                                                                                                                                                       |
-| `rpt-db-postgres`  | A live PostgreSQL `RowSource` (native-only, rustls TLS via `sslmode`) that executes the `rpt-query` SQL.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
-| `rpt-db-sqlite`    | A live SQLite `RowSource` (native-only); runs in-process, so it needs no server.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
-| `rpt-db-mssql`     | A live SQL Server `RowSource` (native-only); T-SQL over TDS via the pure-Rust `tiberius`, behind the opt-in `db-mssql` feature.                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| Crate                  | Responsibility |
+|------------------------|----------------|
+| `rpt-format-value`     | Value → string formatting (number / currency / date / time / bool), a dependency-free leaf crate. |
+| `rpt-data`             | The record pipeline: a `RowSource` → record selection → sort → grouping → summaries, plus the formula evaluation context (`Global`/`Shared` variable persistence, per-record value cache). |
+| `rpt-query`            | SQL generation for the live-DB path: builds a joined `SELECT` from the table/link graph, projecting only the fields the report references (`build_query_for_report` prunes unused tables/columns via `used_database_fields`) and pushing the translatable selection-formula subset into `WHERE`. |
+| `rpt-layout`           | The layout & pagination engine: walks the dataset, places each object, paginates band-by-band, emits the Page IR. Also the bridge between the data pipeline's diagnostics and the Page IR's, which is what keeps `rpt-data` free of an `rpt-pages` dependency. |
+| `rpt-pages`            | The backend-agnostic Page IR (`serde` draw-ops) and `PageBackend` trait that every output backend consumes. |
+| `rpt-text`             | The cross-platform text stack: under the default `cosmic` feature, a cosmic-text `TextLayout` (real font metrics + Unicode/CJK line-breaking); with `cosmic` off, just the fontdb-based `FontDb` face resolver the PDF backend needs. (The dependency-free `ApproxLayout` fallback lives in `rpt-pages`, beside the `TextLayout` trait, and is re-exported by `rpt-layout`.) |
+| `rpt-text-directwrite` | Optional native Windows DirectWrite `TextLayout` implementation measuring, wrapping, and reporting glyph coverage via the Windows font stack (target-gated on Windows). |
+| `rpt-render`           | Orchestration facade (`ReportDocument` + free functions) tying decode → data → layout → backend together. A library crate — the `rpt-render` binary lives in `rpt-render-cli`. |
+| `metafile`             | A standalone **Windows metafile parser** supporting **EMF**, embedded **EMF+** (GDI+), and **WMF** (Aldus placeable and bare): decodes a metafile's command stream into device-independent vector primitives, interpreting its own coordinate machinery (world transform, window/viewport mapping, object table, `SAVEDC`/`RESTOREDC` state stack) and handing the consumer resolved shapes through the `MetafileSink` visitor trait — never pixels. Zero dependencies and no GDI, so it is WASM-safe; generic enough to publish on its own (dual MIT/Apache-2.0, unlike the workspace's MPL-2.0). |
+| `rpt-render-util`      | Shared backend-serialization helpers (used by PDF, SVG/HTML, and WinPrint): the twip→point constant, text-placement math (alignment anchor, justification slack, baseline fallback), image content hashing, and BMP decoding — kept out of the frozen Page IR. WASM-safe (depends only on `rpt-pages`). |
+| `rpt-render-pdf`       | PDF output backend consuming the Page IR via `krilla`, with font-subset embedding, tagged PDF structure trees, and checked PDF/A (`1b`/`2b`/`3b`/`1a`/`2a`/`3a`) and PDF/UA-1 conformance. |
+| `rpt-render-svg`       | Pure-Rust, WASM-portable SVG (`SvgBackend`) and self-contained HTML preview (`HtmlBackend`) backends for the Page IR. |
+| `rpt-render-csv`       | Pure-Rust, WASM-portable tabular extraction backends (`CsvBackend` for CSV/TSV, `JsonBackend` for structured JSON rows) over the Page IR. |
+| `rpt-render-xlsx`      | Pure-Rust, zero-new-dependency, WASM-portable Office Open XML Excel (`.xlsx`) workbook backend (`XlsxBackend`) for the Page IR. |
+| `rpt-render-winprint`  | Native Windows Win32 GDI printing `PageBackend` (`WinPrintBackend`), printer enumeration, and offscreen HDC page renderer (`paint_page_to_hdc`, `render_page_to_rgba`) used by `rpt-viewer`. |
+| `rpt-db-postgres`      | Live PostgreSQL `RowSource` (native-only, pure-Rust `rustls` TLS + OS trust store) executing `rpt-query` SQL. |
+| `rpt-db-sqlite`        | In-process SQLite `RowSource` (native-only, bundled SQLite) executing `rpt-query` SQL with zero external server. |
+| `rpt-db-mssql`         | Live SQL Server `RowSource` (native-only); T-SQL over TDS via pure-Rust `tiberius` + `rustls`, behind the opt-in `db-mssql` feature in `rpt-render-cli`. |
+| `rpt-db-odbc`          | Native Windows ODBC 3.8 `RowSource` connecting to System/User DSNs, SQL Server (Windows Auth), Access, Oracle, and other ODBC drivers. |
+| `rpt-db-xml`           | Pure-Rust, zero-new-dependency, WASM-portable XML and ADO.NET DataSet `RowSource` with optional standalone XSD schema typing (`XmlSchema`). |
+| `rpt-db-json`          | Pure-Rust, zero-new-dependency, WASM-portable JSON (`JsonRowSource`) and CSV (`CsvRowSource`) adapters for `rpt-data`. |
+| `rpt-render-cli`       | Binary (`rpt-render`), `apps/`: resolves the five render inputs (report, datasource, locale, parameters, output) and drives the facade. |
+| `rpt-viewer`           | Binary (`rpt-viewer`), `apps/`: native Windows desktop viewer built on Win32 GDI (`rpt-render-winprint`) with thumbnails, group-tree outline, object inspector, live search, interactive print preview, and PDF/SVG/HTML/CSV/JSON/XLSX export. |
+| `rpt-mcp`              | Binary (`rpt-mcp`), `apps/`: pure-Rust stdio [Model Context Protocol](https://modelcontextprotocol.io/) server exposing 18 tools for inspecting, searching, validating, evaluating, exporting, rendering, and anonymizing `.rpt` files. |
 
-Two dev-only members round out the workspace to 22. **`rpt-test-support`** is a crate of shared test helpers
+Two dev-only members round out the workspace to **32**. **`rpt-test-support`** is a crate of shared test helpers
 (fixture-path resolution, hand-built saved-data batches), pulled in under `[dev-dependencies]` only. **`meridian-seed`**
 (under `apps/`) is a standalone binary that deterministically generates the synthetic "Meridian Global Logistics"
 render-test seed database — emitting portable PostgreSQL/SQLite SQL (DDL + data) from a single fixed PRNG seed, so the
@@ -166,7 +179,7 @@ crate**, independent of the report reader. The rationale:
   types, never by coupling the formula crate to the model.
 
 Every consumer that needs the formula engine (`rpt-data`, `rpt-layout`, `rpt-query`, `rpt-db-sqlite`, `rpt-render`,
-`rpt-cli`, `rpt-render-cli`) depends on `rpt-formula` directly.
+`rpt-cli`, `rpt-render-cli`, `rpt-viewer`, `rpt-mcp`) depends on `rpt-formula` directly.
 
 ## The binaries
 
@@ -201,9 +214,19 @@ Every consumer that needs the formula engine (`rpt-data`, `rpt-layout`, `rpt-que
   shares the re-encoder's), and the JSON and KDL exports are delegated to the `rpt-json` and `rpt-kdl` libraries rather
   than implemented in the app.
   `rpt <command> --help` prints scoped help.
-- **`rpt-render`** renders a report end-to-end to PDF, from saved data or a live database (`--db`), with `--param`,
-  `--locale`, `--selection`, `--paper`, and file-or-stdout output. See [Rendering](../rendering/README.md) for the pipeline and the live-DB path,
-  and [Render examples](../rendering/10-examples.md) for driving the facade from code.
+- **`rpt-render`** renders a report end-to-end to PDF (including checked PDF/A and PDF/UA-1), from saved data, a live
+  database (`--db`), or an XML/ADO.NET DataSet (`--xml` / `--xsd` / `--xml-table`), with `--param`, `--locale`,
+  `--selection`, `--paper`, `--system-fonts`, `--crystal-font-scale`, and file-or-stdout output. See
+  [Rendering](../rendering/README.md) for the pipeline and data sources, and
+  [Render examples](../rendering/10-examples.md) for driving the facade from code.
+- **`rpt-viewer`** is the native Windows desktop viewer (`apps/rpt-viewer`) with Win32 GDI rendering, HiDPI dark chrome,
+  page thumbnails, Crystal-style Group Tree outline, click-to-inspect object panel, Fit Width / Fit Page zoom, live
+  Find bar, interactive Print Preview, drag-and-drop loading, and one-click export to PDF, SVG, HTML, CSV, JSON, and
+  XLSX (plus headless `--export-pdf` and `--print` CLI modes). See [`apps/rpt-viewer/README.md`](../../apps/rpt-viewer/README.md).
+- **`rpt-mcp`** is the pure-Rust stdio [Model Context Protocol](https://modelcontextprotocol.io/) server (`apps/rpt-mcp`)
+  exposing 18 tools for inspecting, searching, validating, evaluating, exporting, rendering (to PDF, SVG, HTML, CSV,
+  TSV, JSON rows, or XLSX), and anonymizing `.rpt` files with in-process mtime caching. See
+  [`apps/rpt-mcp/README.md`](../../apps/rpt-mcp/README.md).
 
 ## Conventions
 
