@@ -483,9 +483,11 @@ impl Formatter<'_> {
             return;
         }
         // The chart title alone tops the plot; the group-axis title moves to the X-axis position.
+        // A 2-D line chart has no series (Z) axis, so that title reserves no band.
         let axis_titles = chart::AxisTitles {
             value: &chart.definition.data_axis_title,
             category: &chart.definition.group_axis_title,
+            series: "",
         };
         let title = chart.definition.title.clone();
         let src = || Some(ObjectRef::new(section_name, ObjectKind::Chart).named(&obj.name));
