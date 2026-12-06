@@ -400,12 +400,19 @@ fn pv(rate: f64, nper: f64, pmt: f64, fv: f64, typ: f64) -> f64 {
 /// schedule. Both halves are negative when `pv` is positive, per the cash-out convention, and
 /// together they are exactly what was paid over the range.
 ///
-/// The balance carried into period `k` is `−fv(rate, k−1, payment, pv, type)`, a geometric series
-/// in `k`, so the range sums in closed form instead of walking one period at a time: interest is
-/// `−rate · (pv·G + payment·(1+rate·type)·(G − m)/rate + payment·m·type)`, where `G` is
-/// `(1+rate)^(start−1)·((1+rate)^m − 1)/rate` over the `m = end − start + 1` periods. The extra
-/// `payment·m` for type 1 is what a beginning-of-period payment takes off the balance before
-/// interest is charged. `rate` is positive by the guard above, so it never divides zero here.
+/// Each period's interest is the rate on the balance that period stands on, a geometric series in
+/// the period number, so the range sums in closed form instead of walking one period at a time.
+/// The two payment timings stand on different balances: a payment due at the end of a period is
+/// charged on the balance `FV` reports at step `k − 1`, while one due at the start falls due before
+/// its period has run, so it is charged on the balance at step `k − 2` and period 1 — paid when the
+/// loan is taken out, for no time at all — carries nothing. The type-1 sum therefore begins at
+/// `max(start, 2)`, and `count` is one shorter than `spans` whenever the range starts at period 1;
+/// the principal half still counts that first payment, which is why it uses `spans`. With
+/// `G = q^a·(q^count − 1)/rate` over the `count` periods, where `q = 1 + rate` and `a` is the first
+/// exponent the timing uses, interest is
+/// `−rate · (pv·G + payment·q·(G − count)/rate + payment·count)` for type 1, and the same without
+/// the `q` factor and the trailing term for type 0. `rate` is positive by the guard above, so it
+/// never divides zero here, and `count` is never negative because `end ≥ start`.
 fn cumulative(name: &str, args: &[Value]) -> Result<(f64, f64), EvalError> {
     let (rate, nper, pv, start, end, typ) = (
         num_arg(name, args, 0)?,
@@ -440,11 +447,18 @@ fn cumulative(name: &str, args: &[Value]) -> Result<(f64, f64), EvalError> {
 
     let payment = pmt(rate, nper, pv, 0.0, typ);
     let spans = end - start + 1.0;
-    let growth = (1.0 + rate).powf(start - 1.0);
-    let g = growth * ((1.0 + rate).powf(spans) - 1.0) / rate;
-    let mut balances = pv * g + payment * (1.0 + rate * typ) * (g - spans) / rate;
+    // The first period the interest sum covers, and how far behind `FV`'s own step its balance is.
+    let (first, lag) = if typ == 1.0 {
+        (start.max(2.0), 2.0)
+    } else {
+        (start, 1.0)
+    };
+    let count = end - first + 1.0;
+    let growth = (1.0 + rate).powf(first - lag);
+    let g = growth * ((1.0 + rate).powf(count) - 1.0) / rate;
+    let mut balances = pv * g + payment * (1.0 + rate * typ) * (g - count) / rate;
     if typ == 1.0 {
-        balances += payment * spans;
+        balances += payment * count;
     }
     let interest = -(rate * balances);
     Ok((interest, payment * spans - interest))
@@ -841,10 +855,81 @@ mod tests {
         approx("CumIPmt(0.05/12, 360, 100000, 1, 12, 0)", -4966.49);
         approx("CumPrinc(0.05/12, 360, 100000, 1, 12, 0)", -1475.37);
         approx("CumIPmt(0.05/12, 360, 100000, 13, 24, 0)", -4891.01);
-        // Type 1 pays at the start of the period, so the first month of 1000 at 5% a year charges
-        // interest on 914.75, not on 1000: 3.81 against an 85.25 payment.
-        approx("CumIPmt(0.05/12, 12, 1000, 1, 1, 1)", -3.81);
-        approx("CumPrinc(0.05/12, 12, 1000, 1, 1, 1)", -81.44);
+    }
+
+    #[test]
+    fn cumulative_matches_published_values() {
+        // Microsoft's own example (the type-0 rows below are its CUMIPMT worked example), and
+        // LibreOffice Calc's regression suite for these functions, sc/qa/unit/data/functions/
+        // financial/fods/{cumipmt,cumprinc}.fods — the numbers Calc writes into a .xlsx. Both
+        // agree that a payment due at the start of period 1 falls due when the loan is taken out
+        // and carries no interest, so every type-1 row here is smaller in magnitude than the
+        // same call at type 0 by exactly the first month's interest on the outstanding balance.
+        let published = [
+            ("CumIPmt(0.055/12, 24, 5000, 4, 6, 0)", -57.8049722245903),
+            ("CumIPmt(0.055/12, 24, 5000, 4, 6, 1)", -57.5412415342252),
+            ("CumPrinc(0.055/12, 24, 5000, 4, 6, 0)", -603.629870147459),
+            ("CumPrinc(0.055/12, 24, 5000, 4, 6, 1)", -600.875855808337),
+            // The same second year of Microsoft's 125 000 mortgage at the two timings: Microsoft
+            // publishes the type-0 figure on its CUMIPMT page and the type-1 one in its DAX
+            // reference for the identical arguments.
+            (
+                "CumIPmt(0.09/12, 360, 125000, 13, 24, 0)",
+                -11135.2321307508,
+            ),
+            (
+                "CumIPmt(0.09/12, 360, 125000, 13, 24, 1)",
+                -11052.3395838718,
+            ),
+            (
+                "CumPrinc(0.09/12, 360, 125000, 13, 24, 0)",
+                -934.107123420898,
+            ),
+            // A single period at the start of the schedule, where the two timings differ by a
+            // whole month's interest: end of period charges the rate on all of pv, beginning of
+            // period charges it on nothing.
+            ("CumIPmt(0.09/12, 360, 125000, 1, 1, 0)", -937.5),
+            ("CumPrinc(0.09/12, 360, 125000, 1, 1, 0)", -68.2782711809783),
+        ];
+        for (src, expected) in published {
+            let got = num(src);
+            assert!(
+                (got - expected).abs() < 1e-9,
+                "`{src}` → {got}, expected {expected}"
+            );
+        }
+
+        // The first payment of a due-at-the-start schedule is due when the loan is taken out, so
+        // it carries no interest and its whole amount is principal. Summing the range from period
+        // 1 has to leave that period out of the interest half and still count it in the principal
+        // half; charging it one accumulation step earlier instead turns the interest on a payment
+        // that has not been outstanding for any time into the end-of-period answer.
+        assert_eq!(num("CumIPmt(0.05/12, 12, 1000, 1, 1, 1)"), 0.0);
+        assert!(
+            (num("CumPrinc(0.05/12, 12, 1000, 1, 1, 1)") - num("Pmt(0.05/12, 12, 1000, 0, 1)"))
+                .abs()
+                < 1e-9,
+            "the first due-at-start payment must be all principal"
+        );
+        // ... and the second period then charges on the balance left after that first payment.
+        assert!((num("CumIPmt(0.05/12, 12, 1000, 1, 2, 1)") + 3.8114488999095406).abs() < 1e-9);
+        assert!((num("CumIPmt(0.05/12, 12, 1000, 2, 2, 1)") + 3.8114488999095406).abs() < 1e-9);
+
+        // Both halves still account for exactly what was paid over the range, and the principal
+        // half for the whole term is exactly what was borrowed — under either timing.
+        for typ in [0.0, 1.0] {
+            let total = 24.0 * num(&format!("Pmt(0.055/12, 24, 5000, 0, {typ})"));
+            let interest = num(&format!("CumIPmt(0.055/12, 24, 5000, 1, 24, {typ})"));
+            let principal = num(&format!("CumPrinc(0.055/12, 24, 5000, 1, 24, {typ})"));
+            assert!(
+                (interest + principal - total).abs() < 1e-9,
+                "type {typ}: the two halves must account for all 24 payments, got {total}"
+            );
+            assert!(
+                (principal + 5000.0).abs() < 1e-6,
+                "type {typ}: a full term must settle the loan, got {principal}"
+            );
+        }
     }
 
     #[test]
