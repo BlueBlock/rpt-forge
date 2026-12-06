@@ -1,6 +1,6 @@
 # Third-party notices
 
-The `rpt` and `rpt-render` binaries are statically linked, so the crates listed here are compiled
+The `rpt`, `rpt-render`, `rpt-mcp`, and `rpt-viewer` binaries are statically linked, so the crates listed here are compiled
 into them and distributed with them, and the bundled font faces are embedded in the binary itself.
 Their licences are reproduced below to satisfy the notice conditions those licences attach to
 redistribution.
@@ -19,21 +19,20 @@ Regenerate with `scripts/gen-third-party-notices.sh`.
 
 ## Summary
 
-- [`Apache-2.0`](#apache-2.0) — 169 crates
-- [`MIT`](#mit) — 35 crates
-- [`MPL-2.0`](#mpl-2.0) — 21 crates
+- [`Apache-2.0`](#apache-2.0) — 179 crates
+- [`MIT`](#mit) — 38 crates
+- [`MPL-2.0`](#mpl-2.0) — 31 crates
 - [`BSD-3-Clause`](#bsd-3-clause) — 5 crates
 - [`Unicode-3.0`](#unicode-3.0) — 5 crates
 - [`ISC`](#isc) — 4 crates
+- [`Zlib`](#zlib) — 2 crates
 - [`BSD-2-Clause`](#bsd-2-clause) — 1 crate
-- [`Zlib`](#zlib) — 1 crate
 
 ## Apache License 2.0 (`Apache-2.0`)
 
-169 crates are distributed under the terms below:
+179 crates are distributed under the terms below:
 
 - **adler2 2.0.1**
-- **ahash 0.8.12**
 - **arrayvec 0.7.8**
 - **async-trait 0.1.89**
 - **aws-lc-sys 0.47.0**
@@ -82,9 +81,8 @@ Regenerate with `scripts/gen-third-party-notices.sh`.
 - **futures-util 0.3.32** — Copyright (c) 2016 Alex Crichton; Copyright (c) 2017 The Tokio Authors
 - **getrandom 0.4.3**
 - **gif 0.14.2**
-- **hashbrown 0.14.5**
 - **hashbrown 0.17.1**
-- **hashlink 0.9.1**
+- **hashlink 0.12.2**
 - **hmac 0.13.0**
 - **hybrid-array 0.4.13**
 - **image-webp 0.2.4**
@@ -100,7 +98,7 @@ Regenerate with `scripts/gen-third-party-notices.sh`.
 - **log 0.4.33**
 - **md-5 0.11.0**
 - **memmap2 0.9.11** — Copyright [2015] [Dan Burkert]
-- **metafile 0.4.0** — Copyright 2026 Martin Srsen
+- **metafile 0.5.0** — Copyright 2026 Martin Srsen
 - **miette 7.6.0**
 - **miniz_oxide 0.8.9**
 - **miniz_oxide 0.9.1**
@@ -168,8 +166,8 @@ Regenerate with `scripts/gen-third-party-notices.sh`.
 - **syn 2.0.118**
 - **syn 3.0.3**
 - **sys-locale 0.3.2**
-- **thiserror 2.0.18**
-- **thiserror-impl 2.0.18**
+- **thiserror 2.0.21**
+- **thiserror-impl 2.0.21**
 - **tiberius 0.13.0** — Copyright 2021 Tiberius Contributors
 - **tiberius-macros 0.1.0**
 - **tinyvec 1.11.0**
@@ -190,8 +188,20 @@ Regenerate with `scripts/gen-third-party-notices.sh`.
 - **web-time 1.1.0** — Copyright 2023 dAxpeDDa
 - **weezl 0.1.12**
 - **whoami 2.1.2**
+- **widestring 1.2.1**
+- **windows 0.61.3** — Copyright (c) Microsoft Corporation.
+- **windows-collections 0.2.0** — Copyright (c) Microsoft Corporation.
+- **windows-core 0.61.2** — Copyright (c) Microsoft Corporation.
+- **windows-future 0.2.1** — Copyright (c) Microsoft Corporation.
+- **windows-implement 0.60.2** — Copyright (c) Microsoft Corporation.
+- **windows-interface 0.59.3** — Copyright (c) Microsoft Corporation.
+- **windows-link 0.1.3** — Copyright (c) Microsoft Corporation.
 - **windows-link 0.2.1** — Copyright (c) Microsoft Corporation.
+- **windows-numerics 0.2.0** — Copyright (c) Microsoft Corporation.
+- **windows-result 0.3.4** — Copyright (c) Microsoft Corporation.
+- **windows-strings 0.4.2** — Copyright (c) Microsoft Corporation.
 - **windows-sys 0.61.2** — Copyright (c) Microsoft Corporation.
+- **windows-threading 0.1.0** — Copyright (c) Microsoft Corporation.
 - **write-fonts 0.48.1** — Copyright 2019 Colin Rothfels
 - **x509-cert 0.2.5**
 - **xmp-writer 0.3.3**
@@ -410,16 +420,17 @@ Apache License
 
 ## MIT License (`MIT`)
 
-35 crates, under 2 variants of these terms.
+38 crates, under 2 variants of these terms.
 
-32 crates are distributed under the terms below:
+35 crates are distributed under the terms below:
 
 - **asynchronous-codec 0.7.0** — Copyright (c) 2019 - 2020 Matt Hunzinger; Copyright (c) 2021 Max Inden
+- **atoi 3.1.1** — Copyright (c) 2017
 - **aws-lc-sys 0.47.0** — Copyright (c) 2015-2020 the fiat-crypto authors (see
 - **byteorder 1.5.0** — Copyright (c) 2015 Andrew Gallant
 - **byteorder-lite 0.1.0** — Copyright (c) 2015 Andrew Gallant
 - **bytes 1.12.0** — Copyright (c) 2018 Carl Lerche
-- **cfb 0.14.0** — Copyright (c) 2017 Matthew D. Steele
+- **cfb 0.16.0** — Copyright (c) 2017 Matthew D. Steele
 - **color_quant 1.1.0** — Copyright (c) 2016 PistonDevelopers
 - **core_maths 0.1.1** — Copyright (c) 2024 Robert Bastian
 - **float-cmp 0.9.0** — Copyright (c) 2014-2020 Optimal Computing (NZ) Ltd
@@ -428,11 +439,13 @@ Apache License
 - **harfrust 0.5.2**
 - **imagesize 0.14.0** — Copyright (c) 2017 Maiddog
 - **libm 0.2.16**
-- **libsqlite3-sys 0.30.1** — Copyright (c) 2014-2021 The rusqlite developers
+- **libsqlite3-sys 0.40.0** — Copyright (c) 2014 The rusqlite developers
 - **memchr 2.8.2** — Copyright (c) 2015 Andrew Gallant
 - **mio 1.2.1** — Copyright (c) 2014 Carl Lerche and other MIO contributors
+- **odbc-api 30.1.0**
+- **odbc-sys 0.31.3** — Copyright (c) 2017
 - **pretty-hex 0.4.2** — Copyright (c) 2018 Andrei Volnin
-- **rusqlite 0.32.1** — Copyright (c) 2014-2021 The rusqlite developers
+- **rusqlite 0.43.0** — Copyright (c) 2014 The rusqlite developers
 - **schannel 0.1.30** — Copyright (c) 2015 steffengy
 - **simd-adler32 0.3.9** — Copyright (c) [2021] [Marvin Countryman]
 - **slab 0.4.12** — Copyright (c) 2019 Carl Lerche
@@ -503,31 +516,41 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ## Mozilla Public License 2.0 (`MPL-2.0`)
 
-21 crates are distributed under the terms below:
+31 crates are distributed under the terms below:
 
-- **meridian-seed 0.4.0**
-- **rpt-cli 0.4.0**
-- **rpt-data 0.4.0**
-- **rpt-db-mssql 0.4.0**
-- **rpt-db-postgres 0.4.0**
-- **rpt-db-sqlite 0.4.0**
-- **rpt-format-value 0.4.0**
-- **rpt-formula 0.4.0**
-- **rpt-json 0.4.0**
-- **rpt-kdl 0.4.0**
-- **rpt-layout 0.4.0**
-- **rpt-model 0.4.0**
-- **rpt-pages 0.4.0**
-- **rpt-query 0.4.0**
-- **rpt-reader 0.4.0**
-- **rpt-render 0.4.0**
-- **rpt-render-cli 0.4.0**
-- **rpt-render-pdf 0.4.0**
-- **rpt-render-util 0.4.0**
-- **rpt-test-support 0.4.0**
-- **rpt-text 0.4.0**
+- **meridian-seed 0.5.0**
+- **rpt-cli 0.5.0**
+- **rpt-data 0.5.0**
+- **rpt-db-json 0.5.0**
+- **rpt-db-mssql 0.5.0**
+- **rpt-db-odbc 0.5.0**
+- **rpt-db-postgres 0.5.0**
+- **rpt-db-sqlite 0.5.0**
+- **rpt-db-xml 0.5.0**
+- **rpt-format-value 0.5.0**
+- **rpt-formula 0.5.0**
+- **rpt-json 0.5.0**
+- **rpt-kdl 0.5.0**
+- **rpt-layout 0.5.0**
+- **rpt-mcp 0.5.0**
+- **rpt-model 0.5.0**
+- **rpt-pages 0.5.0**
+- **rpt-query 0.5.0**
+- **rpt-reader 0.5.0**
+- **rpt-render 0.5.0**
+- **rpt-render-cli 0.5.0**
+- **rpt-render-csv 0.5.0**
+- **rpt-render-pdf 0.5.0**
+- **rpt-render-svg 0.5.0**
+- **rpt-render-util 0.5.0**
+- **rpt-render-winprint 0.5.0**
+- **rpt-render-xlsx 0.5.0**
+- **rpt-test-support 0.5.0**
+- **rpt-text 0.5.0**
+- **rpt-text-directwrite 0.5.0**
+- **rpt-viewer 0.5.0**
 
-Terms, reproduced from the copy shipped by `meridian-seed 0.4.0`:
+Terms, reproduced from the copy shipped by `meridian-seed 0.5.0`:
 
 ```
 Mozilla Public License Version 2.0
@@ -1232,6 +1255,37 @@ The files under third-party/chromium are licensed as described in
 third-party/chromium/LICENSE.
 ```
 
+## zlib License (`Zlib`)
+
+2 crates are distributed under the terms below:
+
+- **foldhash 0.2.0** — Copyright (c) 2024 Orson Peters
+- **slotmap 1.1.1** — Copyright (c) 2021 Orson Peters <orsonpeters@gmail.com>
+
+Terms, reproduced from the copy shipped by `slotmap 1.1.1`:
+
+```
+Copyright (c) 2021 Orson Peters <orsonpeters@gmail.com>
+
+This software is provided 'as-is', without any express or implied warranty. In
+no event will the authors be held liable for any damages arising from the use of
+this software.
+
+Permission is granted to anyone to use this software for any purpose, including
+commercial applications, and to alter it and redistribute it freely, subject to
+the following restrictions:
+
+ 1. The origin of this software must not be misrepresented; you must not claim
+    that you wrote the original software. If you use this software in a product,
+    an acknowledgment in the product documentation would be appreciated but is
+    not required.
+
+ 2. Altered source versions must be plainly marked as such, and must not be
+    misrepresented as being the original software.
+
+ 3. This notice may not be removed or altered from any source distribution.
+```
+
 ## BSD 2-Clause "Simplified" License (`BSD-2-Clause`)
 
 1 crate is distributed under the terms below:
@@ -1267,36 +1321,6 @@ DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
 THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
-```
-
-## zlib License (`Zlib`)
-
-1 crate is distributed under the terms below:
-
-- **slotmap 1.1.1** — Copyright (c) 2021 Orson Peters <orsonpeters@gmail.com>
-
-Terms, reproduced from the copy shipped by `slotmap 1.1.1`:
-
-```
-Copyright (c) 2021 Orson Peters <orsonpeters@gmail.com>
-
-This software is provided 'as-is', without any express or implied warranty. In
-no event will the authors be held liable for any damages arising from the use of
-this software.
-
-Permission is granted to anyone to use this software for any purpose, including
-commercial applications, and to alter it and redistribute it freely, subject to
-the following restrictions:
-
- 1. The origin of this software must not be misrepresented; you must not claim
-    that you wrote the original software. If you use this software in a product,
-    an acknowledgment in the product documentation would be appreciated but is
-    not required.
-
- 2. Altered source versions must be plainly marked as such, and must not be
-    misrepresented as being the original software.
-
- 3. This notice may not be removed or altered from any source distribution.
 ```
 
 # NOTICE files

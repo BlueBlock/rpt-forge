@@ -85,7 +85,8 @@ def notice_files(metadata_path, shipped):
     filtered — §4(d) does permit dropping notices that pertain to no part of what is distributed,
     but which of them those are is a judgement, not something to decide by pattern.
     """
-    metadata = json.load(open(metadata_path))
+    with open(metadata_path, encoding="utf-8") as fh:
+        metadata = json.load(fh)
     found = []
     for pkg in metadata["packages"]:
         key = (pkg["name"], pkg["version"])

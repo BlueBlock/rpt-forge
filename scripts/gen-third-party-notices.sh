@@ -41,7 +41,7 @@ trap 'rm -rf "$tmp"' EXIT
 cat > "$tmp/notices.md" <<'EOF'
 # Third-party notices
 
-The `rpt` and `rpt-render` binaries are statically linked, so the crates listed here are compiled
+The `rpt`, `rpt-render`, `rpt-mcp`, and `rpt-viewer` binaries are statically linked, so the crates listed here are compiled
 into them and distributed with them, and the bundled font faces are embedded in the binary itself.
 Their licences are reproduced below to satisfy the notice conditions those licences attach to
 redistribution.
@@ -72,8 +72,13 @@ EOF
 # lives — cargo-about reports licence files and nothing else.
 cargo metadata --locked --offline --format-version 1 > "$tmp/metadata.json"
 
-cargo about generate --workspace --fail --locked --offline --format json \
-  | python3 scripts/third-party-notices.py "$tmp/metadata.json" \
+py=python3
+if ! "$py" --version >/dev/null 2>&1; then
+  py=python
+fi
+
+cargo about generate --workspace --fail --locked --offline --format json -o "$tmp/about.json"
+"$py" scripts/third-party-notices.py "$tmp/metadata.json" < "$tmp/about.json" \
   | tr -d '\r' >> "$tmp/notices.md"
 
 {

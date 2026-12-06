@@ -24,16 +24,17 @@ COPY . .
 # binaries out to /out where the final stage can pick them up.
 RUN --mount=type=cache,target=/usr/local/cargo/registry \
     --mount=type=cache,target=/src/target \
-    cargo build --release --target x86_64-unknown-linux-musl -p rpt-cli -p rpt-render-cli \
+    cargo build --release --target x86_64-unknown-linux-musl -p rpt-cli -p rpt-render-cli -p rpt-mcp \
     && mkdir -p /out \
     && cp target/x86_64-unknown-linux-musl/release/rpt \
-          target/x86_64-unknown-linux-musl/release/rpt-render /out/
+          target/x86_64-unknown-linux-musl/release/rpt-render \
+          target/x86_64-unknown-linux-musl/release/rpt-mcp /out/
 
 # Runtime stage: nothing but the binaries.
 FROM scratch AS runtime
 
 # Static binaries, so no libc, shell, or package manager is needed.
-COPY --from=builder /out/rpt /out/rpt-render /usr/local/bin/
+COPY --from=builder /out/rpt /out/rpt-render /out/rpt-mcp /usr/local/bin/
 
 # `scratch` has no trust store, and the PostgreSQL driver verifies the server certificate against the OS
 # roots whenever it uses TLS. Without a CA bundle every TLS connection fails verification, so carry the
@@ -54,9 +55,10 @@ ENV PATH=/usr/local/bin
 WORKDIR /data
 USER 10001:10001
 
-# `rpt` is the inspection/export CLI; `rpt-render` renders a report. Override the
-# command to run either, e.g.:
+# `rpt` is the inspection/export CLI; `rpt-render` renders a report; `rpt-mcp` runs the stdio MCP
+# server. Override the command to run any of them, e.g.:
 #   docker run --rm -v "$PWD:/data" IMAGE rpt inspect report.rpt
 #   docker run --rm -v "$PWD:/data" IMAGE rpt json-dump report.rpt out.json
 #   docker run --rm -v "$PWD:/data" IMAGE rpt-render report.rpt -o out.pdf
+#   docker run --rm -i -v "$PWD:/data" IMAGE rpt-mcp
 CMD ["rpt", "--help"]
