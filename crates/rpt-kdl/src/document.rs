@@ -11,10 +11,10 @@ use rpt_model::{
     DbFieldDef, DiscreteOrRangeKind, DynamicLovBinding, Embed, FieldDef, FieldKindData,
     FieldValueType, FormulaField, FormulaSyntax, FormulaVariable, Group, GroupAreaFormat,
     HierarchicalGroupValue, MultiColumn, PageMargins, ParameterField, ParameterRange,
-    ParameterType, ParameterValue, PrintOptions, RangeBoundType, Report, ReportAlert,
-    ReportDefinition, ReportOptions, RunningTotalField, Section, SectionAreaFormatBase,
-    SectionFormat, Sort, SortKind, SpecialField, SqlExpressionField, Subreport, SubreportLink,
-    SummaryField, SummaryInfo, Table, TableLink, TopBottomNSort,
+    ParameterType, ParameterValue, PrintOptions, PromptDefinition, PromptGroup, RangeBoundType,
+    Report, ReportAlert, ReportDefinition, ReportOptions, RunningTotalField, Section,
+    SectionAreaFormatBase, SectionFormat, Sort, SortKind, SpecialField, SqlExpressionField,
+    Subreport, SubreportLink, SummaryField, SummaryInfo, Table, TableLink, TopBottomNSort,
 };
 
 use crate::build::{color, int, twips, Node};
@@ -366,6 +366,7 @@ fn data_definition_nodes(dd: &DataDefinition) -> Vec<Node> {
         field_manager_census: _,
         custom_functions,
         alerts,
+        prompt_groups,
     } = dd;
 
     let mut out = Vec::new();
@@ -382,6 +383,7 @@ fn data_definition_nodes(dd: &DataDefinition) -> Vec<Node> {
     out.extend(formula_variables.iter().map(formula_variable_node));
     out.extend(custom_functions.iter().map(custom_function_node));
     out.extend(alerts.iter().map(alert_node));
+    out.extend(prompt_groups.iter().map(prompt_group_node));
     out.extend(
         running_total_condition_formulas
             .iter()
@@ -408,6 +410,59 @@ fn alert_node(alert: &ReportAlert) -> Node {
         );
     }
     n
+}
+
+/// One `PromptManager` prompt group (`prompt-group <name> id=… { prompt … }`).
+fn prompt_group_node(pg: &PromptGroup) -> Node {
+    let PromptGroup {
+        id,
+        name,
+        description,
+        hidden,
+        prompts,
+    } = pg;
+    Node::new("prompt-group")
+        .arg(name.as_str())
+        .str_if("id", id)
+        .opt_str("description", description.as_deref())
+        .flag("hidden", *hidden)
+        .children(prompts.iter().map(prompt_definition_node))
+}
+
+fn prompt_definition_node(p: &PromptDefinition) -> Node {
+    let PromptDefinition {
+        name,
+        field_id,
+        description,
+        value_kind,
+        nullable,
+        allow_multiple_values,
+        allow_discrete_values,
+        allow_range_values,
+        allow_custom_values,
+        has_range_limit,
+        min_value,
+        max_value,
+        edit_mask,
+        is_password,
+        value_required,
+    } = p;
+    Node::new("prompt")
+        .arg(name.as_str())
+        .prop("kind", enums::parameter_value_kind(*value_kind))
+        .opt_str("field-id", field_id.as_deref())
+        .opt_str("description", description.as_deref())
+        .opt_str("edit-mask", edit_mask.as_deref())
+        .opt_str("min", min_value.as_deref())
+        .opt_str("max", max_value.as_deref())
+        .flag("nullable", *nullable)
+        .flag("allow-multiple", *allow_multiple_values)
+        .flag("allow-discrete", *allow_discrete_values)
+        .flag("allow-range", *allow_range_values)
+        .flag("allow-custom", *allow_custom_values)
+        .flag("has-range-limit", *has_range_limit)
+        .flag("password", *is_password)
+        .flag("required", *value_required)
 }
 
 /// One custom function: `custom-function <name> syntax=… <body>`.

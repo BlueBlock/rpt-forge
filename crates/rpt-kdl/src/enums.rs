@@ -16,8 +16,8 @@ use rpt_model::{
     PaperSource, ParameterDisplayType, ParameterSortOrder, ParameterType, ParameterValueKind,
     PictureType, PrinterDuplex, RangeBoundType, ReadingOrder, ReportKind, ReportStyle,
     ResetConditionType, RoundingFormat, SecondFormat, SortDirection, SpecialFieldType,
-    SummaryOperation, TableJoinKind,
-    TableLinkOperator, TextFormat, TimeBase, VerticalAlignment, YearFormat,
+    SummaryOperation, TableJoinKind, TableLinkOperator, TextFormat, TimeBase, VerticalAlignment,
+    YearFormat,
 };
 
 /// A kebab token as a KDL string value.

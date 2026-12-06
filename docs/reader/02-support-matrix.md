@@ -38,9 +38,9 @@ unread, so `rpt dump` shows the hex and nothing names it.
 | `QESession`                               |   ✅   | connections, tables, fields, indexes, bind parameters, joins, SQL                                                                                                                                                  |
 | `SummaryInformation`                      |   ✅   | OLE property set (title/author/timestamps/app)                                                                                                                                                                     |
 | `ReportParametersStream`                  |   ✅   | saved parameter current values; a TSLV record stream like `Contents`                                                                                                                                               |
-| `PromptManager`                           |   ◐    | the parameter objects only — [what the ◐ excludes](#the-three-partial-streams)                                                                                                                                     |
-| `DataSourceManager`                       |   ◐    | the saved-data substrate only — [what the ◐ excludes](#the-three-partial-streams)                                                                                                                                  |
-| `SavedRecordsStream` / `MemoValuesStream` |   ◐    | stored rows (saved data) — [what the ◐ excludes](#the-three-partial-streams)                                                                                                                                       |
+| `PromptManager`                           |   ✅   | `Type=Parameter` objects and `Type=PromptGroup` definitions (`DataDefinition.prompt_groups`); `<PickList>` rows remain modelled via `0x007a` (`ParameterField.default_values`)                                  |
+| `DataSourceManager`                       |   ◐    | the saved-data substrate only — [what the ◐ excludes](#the-two-partial-streams)                                                                                                                                    |
+| `SavedRecordsStream` / `MemoValuesStream` |   ◐    | stored rows (saved data) — [what the ◐ excludes](#the-two-partial-streams)                                                                                                                                         |
 | `ReportInfo`                              |   ○    | 58-byte plaintext capability cache (chart/map flags); derivable, not modelled                                                                                                                                      |
 | `CrystalReportDesignerStream`             |   ○    | 114-byte design-time editor state (design-time reports only); not modelled                                                                                                                                         |
 | `Embedding N`                             |   ◐    | the `Ole` stream is digested into `Report.embeds` and `CONTENTS` supplies a picture's image bytes; the OLE payload itself is not parsed                                                                            |
@@ -48,20 +48,10 @@ unread, so `rpt dump` shows the hex and nothing names it.
 | Engine side caches                        |   ○    | `TotallerStream` / `AnalysisGridsStream` / `ConstantRecordsStream` / `FormulaRecordsStream` / `ViewInformationStream` / `DataViewSortIndex` / `DataViewRecordFilter` — derivable from the definition, not modelled |
 | `ExportFormatOptionsStream`               |   ○    | classified by the reader; absent from every report in the corpus                                                                                                                                                   |
 
-### The three partial streams
+### The two partial streams
 
 A `◐` above means the reader reads part of the stream and leaves a known remainder. What that remainder is, per stream:
 
-**`PromptManager`.** The stream inflates to a *sequence* of `<CRMetaObjects>` documents, and only the **first** is
-decrypted and parsed. That first document holds the `Type=Parameter` objects, from which the reader takes the
-parameter's name, value type, prompt-group reference, viewer-panel visibility and the group membership flags, plus the
-initial values; everything else a `ParameterField` carries comes from the `Contents` `0x007a` records and the
-`ReportParametersStream`. **Excluded:** every later document — the `Type=PromptGroup` objects — so the prompt-group
-definitions are entirely unmodelled: the group's own name and hidden flag, the ordered prompt list that expresses a
-cascading prompt, and the per-prompt edit mask, null/custom/discrete-vs-range flags and pick-list mirror. Three
-`ParameterField` fields consequently keep their default on every report — `allow_null_value`,
-`dynamic_lov` and `report_name` — all read from nowhere; `edit_mask` is now decoded into the model off the `0x007a`
-record's own bytes (though its mirror in `PromptGroup` remains unread).
 
 **`DataSourceManager`.** Read only for what saved-data decoding needs: the batch directory (`0x2d` for the persistent
 record width; `0x6d` for a batch's row count, record width, stream span and, for a packed batch, its column boundaries)
@@ -133,7 +123,7 @@ and `QESession` streams of every report, main and subreport alike, are fully nam
 streams walked as records is still `Unknown`**. The last one, `0x32` in the `ReportParametersStream` (2 records in 2
 reports), is named `GroupValueRecord` — see the [block catalog](../format/06-block-catalog.md#0x0032--groupvaluerecord-in-reportparametersstream).
 (The `DataSourceManager` catalog is read by another route and is not measured here — see
-[above](#the-three-partial-streams).) A corpus sweep in `rpt-reader` holds an exception list of unnamed types, now empty,
+[above](#the-two-partial-streams).) A corpus sweep in `rpt-reader` holds an exception list of unnamed types, now empty,
 so a report introducing an unidentified type fails a test rather than widening the gap unnoticed. The named types include the rare codes `0x017e`/`0x017f`
 (`CrossTabCustomMembersBegin`/`CrossTabCustomMembersEnd`, the bracket around a cross-tab's custom-group-members
 collection; the opener states how many members the bracket holds and every one in the corpus states none, which is why
@@ -185,7 +175,7 @@ export defs do **not** occur in the corpus, so those need sample reports authore
 | Feature                                                                           | Status | Notes                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
 |-----------------------------------------------------------------------------------|:------:|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | Data sources / tables / fields                                                    |   ✅   | connections, tables, command (SQL) tables, joins                                                                                                                                                                                                                                                                                                                                                                                                                              |
-| Parameters                                                                        |   ✅   | definitions, types, `DiscreteOrRangeKind` (decoded from `0x007a` `allow_discrete_values` and `allow_range_values`), default/current values; on-panel flags, allow-custom-values, sort order |
+| Parameters                                                                        |   ✅   | definitions, types, `DiscreteOrRangeKind` (decoded from `0x007a` `allow_discrete_values` and `allow_range_values`), default/current values, prompt groups (`prompt_groups`); on-panel flags, allow-custom-values, sort order |
 | Formulas                                                                          |   ✅   | bodies and references; report-level custom functions (main report only)                                                                                                                                                                                                                                                                                                                                                                                                       |
 | Record / group selection formulas                                                 |   ✅   |                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | Groups & sorting                                                                  |   ✅   | groups (with typed date/boolean grouping condition), sort fields, and Top N / Bottom N summary sorts decoded, including both `DiscardOthers` and `WithTies` on `0x00e5` (verified against Crystal Reports SP40 and evaluated by the Top N / Bottom N sort). The per-page group limit is decoded from the group area record (`0x0088`), not the group record |

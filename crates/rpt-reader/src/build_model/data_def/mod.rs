@@ -140,5 +140,6 @@ pub(super) fn build_data_definition(
         field_manager_census: build_field_manager_census(tree, logical),
         custom_functions: formulas.custom_functions,
         alerts: formulas.alerts,
+        prompt_groups: Vec::new(),
     }
 }
