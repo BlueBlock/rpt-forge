@@ -864,7 +864,10 @@ impl Formatter<'_> {
             };
             self.push_object_fill(obj, frame, section_name, instance);
             if let Some(first) = render.chunks.first() {
+                let mut border_rect = rect;
+                border_rect.height = Twips(first.height.max(rect.height.0));
                 self.place_subreport_ops(first, rect, None);
+                self.push_border(obj, border_rect, section_name, instance);
             }
             self.push_border(obj, frame, section_name, instance);
             return;
@@ -874,6 +877,7 @@ impl Formatter<'_> {
         if let Some(render) = self.format_subreport(sr_obj, obj.bounds.height.0, false) {
             if let Some(first) = render.chunks.first() {
                 self.place_subreport_ops(first, rect, Some(rect.height.0));
+                self.push_border(obj, rect, section_name, instance);
             }
         }
         self.push_border(obj, rect, section_name, instance);
