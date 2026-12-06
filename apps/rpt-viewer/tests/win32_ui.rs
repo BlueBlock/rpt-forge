@@ -44,15 +44,26 @@ fn grouped_report_sidebar_tabs_zoom_and_click_to_inspect() {
         return;
     };
     let rpt_str = rpt.to_string_lossy().to_string();
-    let app = ViewerHarness::spawn(&[&rpt_str]);
+    // Pin initial zoom to 100% so sheet geometry is independent of host screen resolution
+    // (headless CI runners use 1024x768 @ 96 DPI, where FitWidth scales the title differently).
+    let app = ViewerHarness::spawn(&[&rpt_str, "--zoom", "100"]);
     assert!(app.title().contains("Page 1/1"), "title={}", app.title());
 
     // Switch to Outline tab (~x=100, y=64), then Inspect tab (~x=224, y=64).
     app.click_logical(100, 64);
     app.click_logical(224, 64);
 
-    // Click the report title on the white paper sheet (~x=540, y=145) to trigger click-to-inspect.
-    app.click_logical(540, 145);
+    // Click the center of the ReportHeader title (`Text5`: x=1560..10680 tw, y=480..1080 tw)
+    // on the 100%-zoom US Letter sheet (816x1056 logical px), derived from actual client size.
+    let (cw, ch) = app.client_size_logical();
+    let vp_left = 264;
+    let vp_top = 46;
+    let margin = 20;
+    let vp_w = cw - vp_left;
+    let vp_h = ch - vp_top - 26;
+    let sheet_x = vp_left + ((vp_w - 816) / 2).max(margin);
+    let sheet_y = vp_top + ((vp_h - 1056) / 2).max(margin);
+    app.click_logical(sheet_x + 408, sheet_y + 52);
     let frame = app.capture();
     // Cyan selection outline (#38bdf8) must appear on the canvas right of the sidebar!
     let sidebar_px = app.sc(264) as u32;
@@ -66,7 +77,7 @@ fn grouped_report_sidebar_tabs_zoom_and_click_to_inspect() {
     );
     assert!(
         cyan_px >= 100,
-        "expected cyan click-to-inspect outline on canvas, got {cyan_px} px"
+        "expected cyan click-to-inspect outline on canvas, got {cyan_px} px (client={cw}x{ch}, sheet=({sheet_x},{sheet_y}))"
     );
 
     // Click Copy Text button inside the Inspect sidebar (~x=130, y=428) -> banner updates!

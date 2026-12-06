@@ -24,7 +24,7 @@ use windows::Win32::UI::HiDpi::{
 };
 use windows::Win32::UI::Input::KeyboardAndMouse::VIRTUAL_KEY;
 use windows::Win32::UI::WindowsAndMessaging::{
-    EnumWindows, FindWindowExW, GetClassNameW, GetWindowRect, GetWindowTextW,
+    EnumWindows, FindWindowExW, GetClassNameW, GetClientRect, GetWindowRect, GetWindowTextW,
     GetWindowThreadProcessId, PostMessageW, SendMessageW, WM_CLOSE, WM_KEYDOWN, WM_LBUTTONDOWN,
     WM_LBUTTONUP, WM_MOUSEWHEEL, WM_SETTEXT,
 };
@@ -162,6 +162,19 @@ impl ViewerHarness {
     /// Convert a 96-DPI logical pixel coordinate to physical window pixels.
     pub fn sc(&self, logical: i32) -> i32 {
         (logical * self.dpi as i32 + 48) / 96
+    }
+
+    /// Current client area `(width, height)` in 96-DPI logical pixels.
+    pub fn client_size_logical(&self) -> (i32, i32) {
+        let mut rc = RECT::default();
+        unsafe {
+            let _ = GetClientRect(self.hwnd, &mut rc);
+        }
+        let dpi = self.dpi as i32;
+        (
+            ((rc.right - rc.left) * 96 + dpi / 2) / dpi,
+            ((rc.bottom - rc.top) * 96 + dpi / 2) / dpi,
+        )
     }
 
     /// Read the current window title bar text.

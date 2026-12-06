@@ -2053,7 +2053,9 @@ unsafe extern "system" fn wnd_proc(
         WM_MOUSEMOVE => {
             let x = lo_i16(lparam);
             let y = hi_i16(lparam);
-            if app.dragging {
+            // Only drag-pan while MK_LBUTTON (0x0001) is actually held; prevents synthetic
+            // cursor-sync WM_MOUSEMOVE events from cancelling a single click-to-inspect.
+            if app.dragging && (wparam.0 & 0x0001) != 0 {
                 let dx = x - app.drag_start_x;
                 let dy = y - app.drag_start_y;
                 if dx.abs() > 4 || dy.abs() > 4 {
