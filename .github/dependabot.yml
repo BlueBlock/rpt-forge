@@ -13,6 +13,11 @@ updates:
     # surface regressions or supply-chain compromises. Security updates bypass this automatically.
     cooldown:
       default-days: 7
+    # kdl 6.6.0+ requires rustc 1.95, which breaks the workspace MSRV (1.92) cap in Cargo.toml.
+    # Remove this ignore when MSRV is raised to >= 1.95.
+    ignore:
+      - dependency-name: "kdl"
+        versions: [">= 6.6.0"]
     # The font/text stack is pinned deliberately (rpt-render-pdf shapes with the same rustybuzz
     # version krilla uses internally — two shapers make justified text drift word by word), and it is
     # the noisiest part of the tree. Group it into one PR so that churn stays reviewable instead of
