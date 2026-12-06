@@ -175,24 +175,31 @@ pub(super) fn call(b: FinancialFn, name: &str, args: &[Value]) -> Result<Value, 
     }
 }
 
-/// The outstanding balance carried into a period of an annuity schedule: the same accumulation
-/// `FV` computes, read with the loan's own sign (positive for money still owed).
+/// The outstanding balance an annuity schedule stands on `periods` payments into it: the same
+/// accumulation `FV` computes, read with the loan's own sign (positive for money still owed).
 fn balance_before(rate: f64, periods: f64, payment: f64, pv: f64, typ: f64) -> f64 {
     -fv(rate, periods, payment, pv, typ)
 }
 
 /// Interest due in period `per` of the schedule that pays `pv` down to `fv`: the period rate on
-/// the balance carried into that period, negated by the cash-out convention. Payments due at the
-/// start of a period (`typ` = 1) accrue interest only after that payment has been made, so it
-/// reduces the balance the rate is applied to.
+/// the balance still outstanding when that period falls due, negated by the cash-out convention.
+///
+/// The two timings differ. A payment due at the end of a period (`typ` = 0) is charged on the
+/// balance after `per - 1` payments have gone in. A payment due at the start (`typ` = 1) falls due
+/// *before* its period has run, so the payment itself never earns interest in the period it is
+/// made: the first one is due when the loan is taken out and carries no interest at all, and every
+/// later one is charged on the balance left after the previous payment, which `FV` reports one
+/// accumulation step earlier. Charging both cases the same step makes period 1 of a
+/// due-at-the-start schedule repeat the end-of-period answer.
 fn interest_payment(rate: f64, per: f64, nper: f64, pv: f64, fv: f64, typ: f64) -> f64 {
     let payment = pmt(rate, nper, pv, fv, typ);
-    let balance = balance_before(rate, per - 1.0, payment, pv, typ);
     if typ == 1.0 {
-        -(balance + payment) * rate
-    } else {
-        -balance * rate
+        if per == 1.0 {
+            return 0.0;
+        }
+        return -(balance_before(rate, per - 2.0, payment, pv, typ) + payment) * rate;
     }
+    -balance_before(rate, per - 1.0, payment, pv, typ) * rate
 }
 
 /// Excel's period-number rule for `IPMT`/`PPMT`: the period must name a real payment of the
@@ -423,33 +430,94 @@ mod tests {
     #[test]
     fn beginning_of_period_interest() {
         // Payments due at the start of each period (type 1) on a 1000 loan at 0.05/12 over 12:
-        // the payment is 85.25, taken out of the balance before it earns interest, so the first
-        // period charges interest on 1000 − 85.25 = 914.75 rather than the full 1000 a type-0
-        // schedule would use.
-        assert!((num("IPMT(0.05/12, 1, 12, 1000, 0, 1)") + 3.8114).abs() < 1e-3);
-        assert!((num("PPMT(0.05/12, 1, 12, 1000, 0, 1)") + 81.4408).abs() < 1e-3);
-        // The second period starts from the balance left after that first payment and its
-        // interest: (1000 − 85.25) × 1.00417 = 918.56, so it charges 3.47.
-        assert!((num("IPMT(0.05/12, 2, 12, 1000, 0, 1)") + 3.4721).abs() < 1e-3);
-        // The whole principal column still repays exactly the amount borrowed.
+        // the first payment is due when the loan is taken out, before it has run for any time,
+        // so the first period carries no interest and its whole payment is principal. The
+        // balance that earns interest is the one left after each payment: 1000 − 85.25 = 914.75
+        // in period 2, then 918.56 once that period's own interest has been added.
+        assert_eq!(num("IPMT(0.05/12, 1, 12, 1000, 0, 1)"), 0.0);
+        assert!(
+            (num("PPMT(0.05/12, 1, 12, 1000, 0, 1)") - num("PMT(0.05/12, 12, 1000, 0, 1)")).abs()
+                < 1e-9,
+            "a first period with no interest must put the whole payment on principal"
+        );
+        assert!((num("IPMT(0.05/12, 2, 12, 1000, 0, 1)") + 3.8114).abs() < 1e-3);
+        assert!((num("PPMT(0.05/12, 2, 12, 1000, 0, 1)") + 81.4408).abs() < 1e-3);
+        assert!((num("IPMT(0.05/12, 3, 12, 1000, 0, 1)") + 3.4721).abs() < 1e-3);
+        // The whole principal column still repays exactly the amount borrowed, and the interest
+        // column accounts for the rest of the twelve payments.
         let mut principal = 0.0;
+        let mut interest = 0.0;
         for k in 1..=12 {
             principal += num(&format!("PPMT(0.05/12, {k}, 12, 1000, 0, 1)"));
+            interest += num(&format!("IPMT(0.05/12, {k}, 12, 1000, 0, 1)"));
         }
         assert!(
             (principal + 1000.0).abs() < 1e-6,
             "a type-1 schedule must still settle the loan, got {principal}"
         );
+        let total_paid = 12.0 * num("PMT(0.05/12, 12, 1000, 0, 1)");
+        assert!(
+            (interest - (total_paid + 1000.0)).abs() < 1e-6,
+            "the interest column must account for the rest, got {interest}"
+        );
+    }
+
+    #[test]
+    fn beginning_of_period_matches_published_values() {
+        // LibreOffice Calc's own regression suite for these functions (sc/qa/unit/data/functions/
+        // financial/fods/ppmt.fods), which is what Calc computes for a .xlsx. Every type-1 row
+        // there puts the whole first payment on principal: a payment due at the start of period 1
+        // falls due before the loan has run for any time. A schedule that charges interest one
+        // accumulation step too early repeats the type-0 answer for period 1, and for a deposit
+        // (negative pv) it turns the interest into a positive number on a payment that is owed.
+        let published = [
+            ("PPMT(0.0875/12, 1, 36, 5000, 8000, 1)", -350.992937038239),
+            ("PPMT(0.0875/12, 1, 36, 5000, 0, 1)", -157.27077007238),
+            ("PPMT(0.0875/12, 1, 36, 0, 8000, 1)", -193.72216696586),
+            ("PPMT(0.0875/12, 1, 36, -5000, 8000, 1)", -36.4513968934796),
+            ("PPMT(0, 1, 36, 5000, 8000, 1)", -361.111111111111),
+            ("PPMT(-0.005, 1, 36, 5000, 8000, 1)", -370.537180629527),
+        ];
+        for (src, expected) in published {
+            let got = num(src);
+            assert!(
+                (got - expected).abs() < 1e-9,
+                "`{src}` → {got}, expected {expected}"
+            );
+        }
+        // The same suite's type-0 row for that first call: timing is the only thing changing.
+        assert!((num("PPMT(0.0875/12, 1, 36, 5000, 8000, 0)") + 317.093927204143).abs() < 1e-9);
+        // The suite's mid-term type-1 row, from a weekly schedule: here the timing error is not
+        // hidden by period 1, and the published interest is still charged on the balance left after
+        // the payment at the start of period 29, one accumulation step before the one period 30
+        // stands on.
+        assert!((num("IPMT(0.06/52, 30, 208, 8000, 0, 1)") + 8.06341136318208).abs() < 1e-9);
+        assert!((num("IPMT(0.06/52, 30, 208, 8000, 0)") + 8.07271529937037).abs() < 1e-9);
     }
 
     #[test]
     fn simple_interest_is_linear_in_periods() {
         // Microsoft's example: ISPMT(5%, 10, 20, 1000000) = -25000.
         assert!((num("ISPMT(0.05, 10, 20, 1000000)") + 25000.0).abs() < 1e-6);
-        // LibreOffice's example: ISPMT(1%, 18, 24, 120000) = -300.
-        assert!((num("ISPMT(0.01, 18, 24, 120000)") + 300.0).abs() < 1e-9);
-        // The last period of a simple-interest loan carries no interest at all.
-        assert_eq!(num("ISPMT(0.05, 20, 20, 1000000)"), 0.0);
+        // LibreOffice's regression suite (fods/ispmt.fods) publishes the neighbouring points on
+        // the same line, including the two ends of the schedule.
+        let published = [
+            ("ISPMT(0.05, 0, 7, 15000)", -750.0),
+            ("ISPMT(0.075/12, 8, 24, 5000)", -20.8333333333333),
+            ("ISPMT(0.0525, 4, 10, 6500)", -204.75),
+            ("ISPMT(0.01, 18, 24, 120000)", -300.0),
+            ("ISPMT(0.06/52, 30, 208, 8000)", -7.89940828402367),
+            // The last period of a simple-interest loan carries no interest at all.
+            ("ISPMT(0.05, 20, 20, 1000000)", 0.0),
+            ("ISPMT(0.05, 7, 7, 15000)", 0.0),
+        ];
+        for (src, expected) in published {
+            let got = num(src);
+            assert!(
+                (got - expected).abs() < 1e-9,
+                "`{src}` → {got}, expected {expected}"
+            );
+        }
     }
 
     #[test]
