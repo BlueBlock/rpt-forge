@@ -1,9 +1,12 @@
 //! Integration tests for `rpt-db-xml`.
 
-use rpt_data::{build_dataset, RowSource};
+use rpt_data::{build_dataset, RowSource, ScopeData};
 use rpt_db_xml::{XmlDataSet, XmlError, XmlRowSource};
 use rpt_formula::eval::{Date, Time, Value};
-use rpt_model::{DataDefinition, FieldValueType};
+use rpt_model::{
+    DataDefinition, Database, DbFieldDef, FieldValueType, Report, Table, TableJoinKind, TableLink,
+    TableLinkOperator,
+};
 
 const ADONET_DATASET: &str = r#"<?xml version="1.0" encoding="utf-8"?>
 <!-- Sample ADO.NET DataSet.WriteXml export -->
@@ -103,4 +106,227 @@ fn from_xml_errors_on_missing_table_or_empty_dataset() {
 
     let err = XmlRowSource::from_xml("<Root><Unclosed></Root>", None).unwrap_err();
     assert!(matches!(err, XmlError::Parse(_)));
+}
+
+#[test]
+fn source_for_database_coerces_declared_schema_and_preserves_string_codes() {
+    let xml = r#"<NewDataSet>
+      <Accounts>
+        <ZipCode>00123</ZipCode>
+        <Balance>199.95</Balance>
+        <CutoffTime>08:45:15</CutoffTime>
+        <OpenedOn>2026-01-15</OpenedOn>
+        <Active>1</Active>
+      </Accounts>
+    </NewDataSet>"#;
+    let ds = XmlDataSet::parse(xml).expect("valid xml");
+    let db = Database {
+        tables: vec![Table {
+            name: "Accounts".into(),
+            alias: "Acct".into(),
+            data_fields: vec![
+                DbFieldDef {
+                    name: "ZipCode".into(),
+                    value_type: FieldValueType::String,
+                    ..Default::default()
+                },
+                DbFieldDef {
+                    name: "Balance".into(),
+                    value_type: FieldValueType::Currency,
+                    ..Default::default()
+                },
+                DbFieldDef {
+                    name: "CutoffTime".into(),
+                    value_type: FieldValueType::Time,
+                    ..Default::default()
+                },
+                DbFieldDef {
+                    name: "OpenedOn".into(),
+                    value_type: FieldValueType::Date,
+                    ..Default::default()
+                },
+                DbFieldDef {
+                    name: "Active".into(),
+                    value_type: FieldValueType::Boolean,
+                    ..Default::default()
+                },
+            ],
+            ..Default::default()
+        }],
+        links: vec![],
+    };
+
+    let src = ds.source_for_database(&db).expect("schema resolution");
+    let rows = src.rows();
+    assert_eq!(rows.len(), 1);
+    assert_eq!(
+        rows[0].get("Acct.ZipCode"),
+        Some(&Value::Str("00123".into()))
+    );
+    assert_eq!(rows[0].get("Acct.Balance"), Some(&Value::Currency(199.95)));
+    assert_eq!(
+        rows[0].get("Acct.CutoffTime"),
+        Some(&Value::Time(Time::new(8, 45, 15)))
+    );
+    assert_eq!(
+        rows[0].get("Acct.OpenedOn"),
+        Some(&Value::Date(Date::new(2026, 1, 15)))
+    );
+    assert_eq!(rows[0].get("Acct.Active"), Some(&Value::Bool(true)));
+}
+
+#[test]
+fn source_for_database_inner_left_right_full_outer_joins() {
+    let xml = r#"<NewDataSet xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+      <Customers><Id>1</Id><Name>Acme</Name></Customers>
+      <Customers><Id>2</Id><Name>Beta</Name></Customers>
+      <Customers><Id xsi:nil="true"/><Name>NoIdCust</Name></Customers>
+      <Orders><OrderId>10</OrderId><CustId>1</CustId></Orders>
+      <Orders><OrderId>11</OrderId><CustId>99</CustId></Orders>
+      <Orders><OrderId>12</OrderId><CustId xsi:nil="true"/></Orders>
+    </NewDataSet>"#;
+    let ds = XmlDataSet::parse(xml).expect("valid xml");
+
+    let mk_db = |join_kind: TableJoinKind| Database {
+        tables: vec![
+            Table {
+                name: "Customers".into(),
+                alias: "Customers".into(),
+                data_fields: vec![
+                    DbFieldDef {
+                        name: "Id".into(),
+                        value_type: FieldValueType::Number,
+                        ..Default::default()
+                    },
+                    DbFieldDef {
+                        name: "Name".into(),
+                        value_type: FieldValueType::String,
+                        ..Default::default()
+                    },
+                ],
+                ..Default::default()
+            },
+            Table {
+                name: "Orders".into(),
+                alias: "Orders".into(),
+                data_fields: vec![
+                    DbFieldDef {
+                        name: "OrderId".into(),
+                        value_type: FieldValueType::Number,
+                        ..Default::default()
+                    },
+                    DbFieldDef {
+                        name: "CustId".into(),
+                        value_type: FieldValueType::Number,
+                        ..Default::default()
+                    },
+                ],
+                ..Default::default()
+            },
+        ],
+        links: vec![TableLink {
+            join_kind,
+            operator: TableLinkOperator::Equal,
+            source_table_alias: "Customers".into(),
+            target_table_alias: "Orders".into(),
+            source_fields: vec!["Id".into()],
+            target_fields: vec!["CustId".into()],
+        }],
+    };
+
+    // Null never joins Null, so only Id=1 <-> CustId=1 matches.
+    let inner = ds
+        .source_for_database(&mk_db(TableJoinKind::Inner))
+        .expect("inner join");
+    assert_eq!(inner.rows().len(), 1);
+    assert_eq!(
+        inner.rows()[0].get("Orders.OrderId"),
+        Some(&Value::Number(10.0))
+    );
+
+    let left = ds
+        .source_for_database(&mk_db(TableJoinKind::LeftOuter))
+        .expect("left join");
+    assert_eq!(left.rows().len(), 3);
+    assert_eq!(left.rows()[1].get("Orders.OrderId"), Some(&Value::Null));
+
+    let right = ds
+        .source_for_database(&mk_db(TableJoinKind::RightOuter))
+        .expect("right join");
+    assert_eq!(right.rows().len(), 3);
+    assert_eq!(right.rows()[1].get("Customers.Name"), Some(&Value::Null));
+
+    let full = ds
+        .source_for_database(&mk_db(TableJoinKind::FullOuter))
+        .expect("full join");
+    assert_eq!(full.rows().len(), 5);
+}
+
+#[test]
+fn source_for_database_self_join_with_aliases_and_non_eq_operator() {
+    let xml = r#"<NewDataSet>
+      <Employees><Id>1</Id><Salary>100</Salary></Employees>
+      <Employees><Id>2</Id><Salary>200</Salary></Employees>
+    </NewDataSet>"#;
+    let ds = XmlDataSet::parse(xml).expect("valid xml");
+    let db = Database {
+        tables: vec![
+            Table {
+                name: "Employees".into(),
+                alias: "Emp".into(),
+                ..Default::default()
+            },
+            Table {
+                name: "Employees".into(),
+                alias: "Peer".into(),
+                ..Default::default()
+            },
+        ],
+        links: vec![TableLink {
+            join_kind: TableJoinKind::Inner,
+            operator: TableLinkOperator::LessThan,
+            source_table_alias: "Emp".into(),
+            target_table_alias: "Peer".into(),
+            source_fields: vec!["Salary".into()],
+            target_fields: vec!["Salary".into()],
+        }],
+    };
+
+    let src = ds.source_for_database(&db).expect("self join");
+    let rows = src.rows();
+    assert_eq!(rows.len(), 1);
+    assert_eq!(rows[0].get("Emp.Id"), Some(&Value::Number(1.0)));
+    assert_eq!(rows[0].get("Peer.Id"), Some(&Value::Number(2.0)));
+}
+
+#[test]
+fn scope_data_resolves_subreport_and_falls_back_when_table_absent() {
+    let ds = XmlDataSet::parse(ADONET_DATASET).expect("valid dataset");
+
+    let matching = Report {
+        database: Database {
+            tables: vec![Table {
+                name: "Orders".into(),
+                alias: "Orders".into(),
+                ..Default::default()
+            }],
+            links: vec![],
+        },
+        ..Default::default()
+    };
+    let sub_src = ds.rows_for(&matching).expect("Orders present in XML");
+    assert_eq!(sub_src.rows().len(), 2);
+
+    let missing = Report {
+        database: Database {
+            tables: vec![Table {
+                name: "Invoices".into(),
+                alias: "Invoices".into(),
+                ..Default::default()
+            }],
+            links: vec![],
+        },
+        ..Default::default()
+    };
+    assert!(ds.rows_for(&missing).is_none());
 }

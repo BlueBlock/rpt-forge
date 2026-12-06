@@ -21,6 +21,7 @@ rpt-formula = { workspace = true }
 rpt-data = { workspace = true }
 rpt-pages = { workspace = true }
 rpt-render = { workspace = true }
+rpt-db-xml = { workspace = true }
 thiserror = { workspace = true }
 # Live-DB path for the CLI (`--db`). Native-only; each driver crate pulls its client. Gated so the
 # default (native) build renders from a live DB while a `--no-default-features` build stays DB-free.

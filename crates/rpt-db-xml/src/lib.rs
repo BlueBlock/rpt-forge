@@ -9,6 +9,9 @@
 //!   blocks automatically.
 //! - Supports multi-table ADO.NET DataSets via [`XmlDataSet`] and single-table convenience loading
 //!   via [`XmlRowSource::from_xml`].
+//! - Resolves `QESession`-decoded [`rpt_model::Database`] schemas (table names, aliases, column
+//!   types, and `0x000a` joins) via [`XmlDataSet::source_for_database`] and implements
+//!   [`rpt_data::ScopeData`] for subreport scopes.
 //! - Infers column types (`Boolean`, `Number`, `Date`, `DateTime`, `String`) automatically, or
 //!   coerces cells to an explicit schema.
 

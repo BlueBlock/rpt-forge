@@ -14,8 +14,10 @@
 //! ```
 //!
 //! ## Flags
-//! - `--saved` / `--db` (mutually exclusive) — datasource selection; default (neither) is the
-//!   report's saved data if present, else empty (only static bands render).
+//! - `--saved` / `--db` / `--xml <path>` (mutually exclusive) — datasource selection; default
+//!   (none) is the report's saved data if present, else empty (only static bands render).
+//! - `--xml-table <name>` — select a specific table from the `--xml` dataset (optional; overrides
+//!   `QESession` table/join resolution).
 //! - `--list-fonts` — print the font library a render would use (face count, origins, searched
 //!   directories, generic mappings) and exit; needs no report. `-v` lists every face with its path.
 //! - `--list-sources` — print the report's live data sources and the exact env var to set for each,
@@ -158,6 +160,10 @@ DATASOURCE (default: the report's saved data if present, else empty):
         --db               fetch rows live (main report + subreports) from the database URL(s) in
                            the environment (see DATABASE CONFIGURATION). The URL scheme selects the
                            backend.
+        --xml <path>       load rows (main report + subreports) from an XML / ADO.NET DataSet file,
+                           resolving tables and joins from QESession when declared.
+        --xml-table <name> select a single table from --xml by name instead of QESession join/table
+                           resolution.
         --list-sources     print the report's live data sources and the exact env var to set for
                            each, then exit (no render). Use this to discover what `--db` needs.
         --list-fonts       print the font library a render would use — how many faces, where they
@@ -344,6 +350,8 @@ enum DataMode {
     Saved,
     /// `--db`: live fetch from the database URL in the environment (scheme selects the driver).
     Db,
+    /// `--xml <path>`: XML / ADO.NET DataSet file (optional `--xml-table` override).
+    Xml { path: String, table: Option<String> },
 }
 
 /// A `--paper` value: a paper name, case-insensitive, with or without the SDK's `Paper` prefix.
@@ -672,6 +680,8 @@ fn parse_args(args: impl Iterator<Item = String>) -> Result<Option<Cli>, String>
     let mut input: Option<String> = None;
     let mut mode_saved = false;
     let mut mode_db = false;
+    let mut xml_path: Option<String> = None;
+    let mut xml_table: Option<String> = None;
     let mut list_sources = false;
     let mut list_fonts = false;
     let mut params: Vec<(String, String)> = Vec::new();
@@ -705,6 +715,8 @@ fn parse_args(args: impl Iterator<Item = String>) -> Result<Option<Cli>, String>
             }
             "--saved" => mode_saved = true,
             "--db" => mode_db = true,
+            "--xml" => xml_path = Some(take("--xml")?),
+            "--xml-table" => xml_table = Some(take("--xml-table")?),
             "--list-sources" => list_sources = true,
             "--list-fonts" => list_fonts = true,
             "-p" | "--param" => {
@@ -761,6 +773,15 @@ fn parse_args(args: impl Iterator<Item = String>) -> Result<Option<Cli>, String>
     if mode_saved && mode_db {
         return Err("--saved and --db are mutually exclusive".to_string());
     }
+    if xml_path.is_some() && mode_saved {
+        return Err("--xml and --saved are mutually exclusive".to_string());
+    }
+    if xml_path.is_some() && mode_db {
+        return Err("--xml and --db are mutually exclusive".to_string());
+    }
+    if xml_table.is_some() && xml_path.is_none() {
+        return Err("--xml-table requires --xml".to_string());
+    }
     if verbose && quiet {
         return Err("--verbose and --quiet are mutually exclusive".to_string());
     }
@@ -777,10 +798,14 @@ fn parse_args(args: impl Iterator<Item = String>) -> Result<Option<Cli>, String>
         (false, Some(level)) => level,
         (false, None) => rpt_render::Conformance::None,
     };
-    let mode = match (mode_db, mode_saved) {
-        (true, _) => DataMode::Db,
-        (false, true) => DataMode::Saved,
-        (false, false) => DataMode::Auto,
+    let mode = match (mode_db, mode_saved, xml_path) {
+        (true, _, _) => DataMode::Db,
+        (_, true, _) => DataMode::Saved,
+        (_, _, Some(path)) => DataMode::Xml {
+            path,
+            table: xml_table,
+        },
+        (false, false, None) => DataMode::Auto,
     };
     let level = if quiet {
         Level::Quiet
@@ -924,25 +949,29 @@ fn run(cli: &Cli, log: &Log) -> Result<(), RenderError> {
     let selected_rows = dataset.iter_detail_rows().len();
     let data_diagnostics = rpt_render::data_diagnostics::from_evals(&data_sink.into_diagnostics());
 
-    // With --db, subreports fetch their rows live too; otherwise they use saved data.
+    // With --db or --xml, subreports fetch/resolve rows from that source; otherwise they use saved data.
     #[cfg(feature = "db")]
     let live_scope;
-    #[cfg(feature = "db")]
-    let scope_data: Option<&dyn rpt_render::ScopeData> = match &rows.resolver {
-        Some(r) => {
-            live_scope = datasource::LiveScopeData {
-                resolver: r,
-                log,
-                params: &dataset.params,
-                report_label: &rows.report_label,
-                cache: Default::default(),
-            };
-            Some(&live_scope)
+    let scope_data: Option<&dyn rpt_render::ScopeData> = if let Some(ds) = &rows.xml_dataset {
+        Some(ds as &dyn rpt_render::ScopeData)
+    } else {
+        #[cfg(feature = "db")]
+        match &rows.resolver {
+            Some(r) => {
+                live_scope = datasource::LiveScopeData {
+                    resolver: r,
+                    log,
+                    params: &dataset.params,
+                    report_label: &rows.report_label,
+                    cache: Default::default(),
+                };
+                Some(&live_scope)
+            }
+            None => None,
         }
-        None => None,
+        #[cfg(not(feature = "db"))]
+        None
     };
-    #[cfg(not(feature = "db"))]
-    let scope_data: Option<&dyn rpt_render::ScopeData> = None;
 
     // The dataset is already built (its rows were fetched/selected above and its params attached), so
     // hand it to the one render entry point as a pre-built source; scope + locale ride along in the
@@ -1119,6 +1148,8 @@ fn report_parameters(
 /// label that also feed each subreport scope its live rows via [`datasource::LiveScopeData`].
 struct ResolvedRows {
     source: Box<dyn RowSource>,
+    /// Parsed XML / ADO.NET DataSet (`Some` on the `--xml` path) for subreport scopes.
+    xml_dataset: Option<rpt_db_xml::XmlDataSet>,
     /// The live-connection resolver, `Some` only on the `--db` path; drives the subreport live fetches.
     #[cfg(feature = "db")]
     resolver: Option<datasource::Resolver>,
@@ -1194,6 +1225,7 @@ fn resolve_rows(
                 )?;
                 Ok(ResolvedRows {
                     source,
+                    xml_dataset: None,
                     resolver: Some(resolver),
                     report_label,
                 })
@@ -1207,11 +1239,52 @@ fn resolve_rows(
                 ))
             }
         }
+        DataMode::Xml { path, table } => {
+            let xml = std::fs::read_to_string(path)
+                .map_err(|e| RenderError::Io(format!("reading XML dataset {path:?}"), e))?;
+            let ds = rpt_db_xml::XmlDataSet::parse(&xml)
+                .map_err(|e| RenderError::Datasource(e.to_string()))?;
+            let src = if let Some(name) = table {
+                ds.table(name).cloned().ok_or_else(|| {
+                    RenderError::Datasource(format!(
+                        "XML table {name:?} not found (available XML tables: {:?})",
+                        ds.table_names()
+                    ))
+                })?
+            } else if !report.database.tables.is_empty() {
+                ds.source_for_report(report).map_err(|e| {
+                    RenderError::Datasource(format!(
+                        "{e} (available XML tables: {:?}; use --xml-table to select explicitly)",
+                        ds.table_names()
+                    ))
+                })?
+            } else {
+                rpt_db_xml::XmlRowSource::from_xml(&xml, None)
+                    .map_err(|e| RenderError::Datasource(e.to_string()))?
+            };
+            let row_count = src.rows().len();
+            log.info(
+                Comp::Data,
+                format!(
+                    "datasource: XML dataset {path:?} ({} table(s), {row_count} row(s))",
+                    ds.table_names().len()
+                ),
+            );
+            Ok(ResolvedRows {
+                source: Box::new(src),
+                xml_dataset: Some(ds),
+                #[cfg(feature = "db")]
+                resolver: None,
+                #[cfg(feature = "db")]
+                report_label,
+            })
+        }
         DataMode::Saved | DataMode::Auto => match &report.saved_data {
             Some(sd) => {
                 log.info(Comp::Data, "datasource: embedded saved data");
                 Ok(ResolvedRows {
                     source: Box::new(SavedDataSource::from_report(sd, report)),
+                    xml_dataset: None,
                     #[cfg(feature = "db")]
                     resolver: None,
                     #[cfg(feature = "db")]
@@ -1235,6 +1308,7 @@ fn resolve_rows(
                 }
                 Ok(ResolvedRows {
                     source: Box::new(EmptySource),
+                    xml_dataset: None,
                     #[cfg(feature = "db")]
                     resolver: None,
                     #[cfg(feature = "db")]
