@@ -8,9 +8,15 @@ changes).
 
 ## [Unreleased]
 
+### Security & CI
+- Added `rustdoc` lint gating (`RUSTDOCFLAGS=-D warnings`), `cargo-deny` license allowlist enforcement, workspace SPDX
+  SBOM release uploads + signed SBOM attestations, `zizmor` workflow linting, OpenSSF Scorecard, and `cargo-fuzz`
+  targets (`fuzz_rpt_reader`, `fuzz_formula`, `fuzz_metafile`).
+- Hardened OOM allocation paths in `metafile` and `rpt-reader` field-table decoding uncovered by fuzzing.
+
 ### Documentation & Repository Hygiene
 - Synced workspace architecture, build, pipeline, CLI, saved-data, and formula-engine documentation across `docs/` and
-  `CONTRIBUTING.md` with the 32-member `rpt-forge` workspace.
+  `CONTRIBUTING.md` with the 32-member `rpt-forge` workspace and new security workflows.
 - Added [`apps/rpt-viewer/README.md`](apps/rpt-viewer/README.md), `CHANGELOG.md`, and GitHub issue/PR templates.
 - Audited crate descriptions and removed leftover machine-specific path comments.
 

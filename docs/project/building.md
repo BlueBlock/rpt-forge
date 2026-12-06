@@ -177,27 +177,34 @@ that being mistaken for coverage — but if you are relying on L3 having run, ch
 
 ## CI
 
-Ten jobs. Eight gate a release: `check`, `test`, `msrv`, `feature-matrix`, `baseline`, `cargo-deny`,
-`render-fixtures` and `wasm` all have to pass before `create-release` runs on a version tag.
+Ten jobs in `ci.yml`. Eight gate a release: `check` (guards, `rustfmt`, `clippy`, build, and `RUSTDOCFLAGS=-D warnings cargo doc --workspace --lib --no-deps --all-features`), `test`, `msrv`, `feature-matrix`, `baseline`, `cargo-deny` (`advisories`, `bans`, `licenses`, `sources`), `render-fixtures`, and `wasm` all have to pass before `create-release` runs on a version tag.
+
+Three companion security workflows run alongside `ci.yml`:
+
+- **`fuzz.yml`** — runs the `cargo-fuzz` libFuzzer targets under `fuzz/` (`fuzz_rpt_reader`, `fuzz_formula`, `fuzz_metafile`) against untrusted binary and formula inputs.
+- **`zizmor.yml`** — static security analysis of all GitHub Actions workflow files.
+- **`scorecard.yml`** — OpenSSF Scorecard supply-chain security checks.
 
 `create-release` first checks that the tag matches the version the binaries carry (`scripts/check-release-version.sh`,
 runnable locally with the tag you are about to push). The version has one source —
 `[workspace.package] version` in the root `Cargo.toml`, inherited by every crate and compiled in as
 `CARGO_PKG_VERSION` — so the tag is verified against the manifest rather than injected into the build, and a mistyped
 tag fails before the release exists instead of shipping binaries whose `--version` names something else. It then
-checks that `THIRD-PARTY-NOTICES.md` still matches the lock file, since every archive ships a copy of it.
+checks that `THIRD-PARTY-NOTICES.md` still matches the lock file (since every archive ships a copy of it) and uploads a
+workspace **SPDX SBOM** (`rpt-forge-vX.Y.Z.spdx.json`) derived from `Cargo.lock`.
 
 `render-fixtures` gating is deliberate despite needing a service container — it already runs on every push, so it costs
 no extra CI time, and for a release whose claim is that the render pipeline is trustworthy it is the most consequential
 of the three that were once ungated.
 
-A tagged release also emits **SLSA build provenance** for every artifact it uploads. The checksum beside an archive is
-computed by the same job that produced it, so it attests to nothing an attacker inside that job could not forge; the
-attestation is signed with an OIDC identity tied to this workflow and commit, so a consumer can verify *where* a binary
-was built:
+A tagged release also emits **SLSA build provenance** and a signed **SPDX SBOM attestation** for every archive it
+uploads. The checksum beside an archive is computed by the same job that produced it, so it attests to nothing an
+attacker inside that job could not forge; the attestations are signed with an OIDC identity tied to this workflow and
+commit, so a consumer can verify *where* a binary was built and its dependency inventory:
 
 ```sh
 gh attestation verify rpt-forge-vX.Y.Z-<target>.tar.gz --repo BlueBlock/rpt-forge
+gh attestation verify rpt-forge-vX.Y.Z-<target>.tar.gz --repo BlueBlock/rpt-forge --predicate-type https://spdx.dev/Document
 ```
 
 A tagged release builds the binaries (`rpt`, `rpt-render`, and `rpt-mcp` on all five targets, plus `rpt-viewer.exe` on
