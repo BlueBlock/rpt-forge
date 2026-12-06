@@ -614,24 +614,33 @@ pub(crate) fn legend_with_values(
 
     match pos {
         LegendPosition::Right | LegendPosition::Left => {
+            const MIN_LEGEND_ENTRY_H: i32 = 95;
+            const MIN_LEGEND_COL_W: i32 = 600;
             let band_w = if show_vals {
                 (rw * 3 / 10).clamp(1800, 3600)
             } else {
                 (rw / 4).clamp(1400, 3200)
             };
             let n = (series.len() + usize::from(show_vals)).max(1) as i32;
-            // Fit entries to the band height: when the natural pitch would overflow the box, compress
-            // the pitch and scale the swatch + font down with it (matching the native legend
-            // auto-fit) so a high-cardinality legend stays inside the chart rect.
+            // Fit entries to the band height: when a single column would compress rows below
+            // `MIN_LEGEND_ENTRY_H`, wrap row-major into multiple columns (`1..=max_cols`) before
+            // scaling the swatch + font, matching Crystal's multi-column dense legends.
             let avail = (rh - 120).max(1);
             let natural = swatch + gap;
-            let entry_h = natural.min(avail / n);
+            let max_cols = (band_w / MIN_LEGEND_COL_W).max(1);
+            let cols = if avail / n >= MIN_LEGEND_ENTRY_H {
+                1
+            } else {
+                ((n * MIN_LEGEND_ENTRY_H + avail - 1) / avail).clamp(1, max_cols)
+            };
+            let rows = (n + cols - 1) / cols;
+            let entry_h = natural.min(avail / rows.max(1));
             let sw = swatch.min((entry_h * 5 / 7).max(40));
             // The auto-fit floor is 4 pt, but never above the label font itself: on a chart short
             // enough that the label is already under 4 pt, the floor is the label size.
             let fs =
                 (font_pt * (entry_h as f32 / natural as f32)).clamp(4.0_f32.min(font_pt), font_pt);
-            let total_h = n * entry_h;
+            let total_h = rows * entry_h;
             let (band_left, body) = match pos {
                 LegendPosition::Right => (
                     rl + rw - band_w,
@@ -652,16 +661,7 @@ pub(crate) fn legend_with_values(
                     },
                 ),
             };
-            let text_left = band_left + pad + sw + gap;
-            let text_w = (band_w - pad * 2 - sw - gap).max(1);
-            let (name_w, val_w) = if show_vals {
-                let vw = (text_w * 38 / 100).clamp(480, 960).min(text_w / 2);
-                ((text_w - vw - 40).max(1), vw)
-            } else {
-                (text_w, 0)
-            };
             let start_y = rt + (rh - total_h).max(0) / 2;
-            let mut y = start_y;
             if !series.is_empty() {
                 let box_pad = pad / 2;
                 ops.push(DrawOp::Rect(RectOp {
@@ -681,44 +681,76 @@ pub(crate) fn legend_with_values(
                     source: src(),
                 }));
             }
-            for (i, (label, v)) in series.iter().enumerate() {
-                let sy = y + (entry_h - sw) / 2;
-                swatch_op(&mut ops, band_left + pad, sy, sw, i);
-                label_op(&mut ops, text_left, sy, name_w, fs, label, TextAlign::Left);
+            if cols == 1 || show_vals {
+                let text_left = band_left + pad + sw + gap;
+                let text_w = (band_w - pad * 2 - sw - gap).max(1);
+                let (name_w, val_w) = if show_vals {
+                    let vw = (text_w * 38 / 100).clamp(480, 960).min(text_w / 2);
+                    ((text_w - vw - 40).max(1), vw)
+                } else {
+                    (text_w, 0)
+                };
+                let mut y = start_y;
+                for (i, (label, v)) in series.iter().enumerate() {
+                    let sy = y + (entry_h - sw) / 2;
+                    swatch_op(&mut ops, band_left + pad, sy, sw, i);
+                    label_op(&mut ops, text_left, sy, name_w, fs, label, TextAlign::Left);
+                    if show_vals {
+                        let val_str = fmt_entry(*v);
+                        label_op(
+                            &mut ops,
+                            text_left + text_w - val_w,
+                            sy,
+                            val_w,
+                            fs,
+                            &val_str,
+                            TextAlign::Right,
+                        );
+                    }
+                    y += entry_h;
+                }
                 if show_vals {
-                    let val_str = fmt_entry(*v);
+                    let sy = y + (entry_h - sw) / 2;
+                    label_op(
+                        &mut ops,
+                        text_left,
+                        sy,
+                        name_w,
+                        fs,
+                        "Total:",
+                        TextAlign::Right,
+                    );
                     label_op(
                         &mut ops,
                         text_left + text_w - val_w,
                         sy,
                         val_w,
                         fs,
-                        &val_str,
+                        &total_text,
                         TextAlign::Right,
                     );
                 }
-                y += entry_h;
-            }
-            if show_vals {
-                let sy = y + (entry_h - sw) / 2;
-                label_op(
-                    &mut ops,
-                    text_left,
-                    sy,
-                    name_w,
-                    fs,
-                    "Total:",
-                    TextAlign::Right,
-                );
-                label_op(
-                    &mut ops,
-                    text_left + text_w - val_w,
-                    sy,
-                    val_w,
-                    fs,
-                    &total_text,
-                    TextAlign::Right,
-                );
+            } else {
+                let col_w = (band_w / cols).max(1);
+                let col_pad = (pad / 2).max(20);
+                let col_gap = (gap / 2).max(20);
+                let lbl_w = (col_w - col_pad * 2 - sw - col_gap).max(1);
+                for (i, (label, _)) in series.iter().enumerate() {
+                    let row = i as i32 / cols;
+                    let col = i as i32 % cols;
+                    let sy = start_y + row * entry_h + (entry_h - sw) / 2;
+                    let cx = band_left + col * col_w;
+                    swatch_op(&mut ops, cx + col_pad, sy, sw, i);
+                    label_op(
+                        &mut ops,
+                        cx + col_pad + sw + col_gap,
+                        sy,
+                        lbl_w,
+                        fs,
+                        label,
+                        TextAlign::Left,
+                    );
+                }
             }
             (ops, body)
         }
@@ -1750,6 +1782,40 @@ mod tests {
                 .all(|&y| y >= body.top.0 + body.height.0),
             "bottom: swatches are below the body"
         );
+    }
+
+    #[test]
+    fn dense_side_legend_wraps_into_multiple_columns() {
+        let rect = Rect {
+            left: Twips(0),
+            top: Twips(0),
+            width: Twips(5200),
+            height: Twips(2200),
+        };
+        let series: Vec<(String, f64)> = (1..=36).map(|i| (format!("{i}.00"), 0.0)).collect();
+        let (ops, body) = legend(
+            ChartStyle::test(rect.height),
+            rect,
+            LegendPosition::Right,
+            &series,
+            false,
+            "S",
+            "G",
+        );
+        assert!(body.width.0 < rect.width.0);
+        let swatch_xs: std::collections::BTreeSet<i32> = ops
+            .iter()
+            .filter_map(|o| match o {
+                DrawOp::Rect(r) => Some(r.bounds.left.0),
+                _ => None,
+            })
+            .collect();
+        assert!(
+            swatch_xs.len() > 1,
+            "36 entries in 2200 twips should wrap into multiple columns: {swatch_xs:?}"
+        );
+        let labels = ops.iter().filter(|o| matches!(o, DrawOp::Text(_))).count();
+        assert_eq!(labels, 36);
     }
 
     /// A label that fits its slot stays upright and every category is labelled; one that does not is
