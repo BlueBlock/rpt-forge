@@ -1205,8 +1205,7 @@ impl Formatter<'_> {
                 let band_breaks: Vec<i32> = sub_band_breaks
                     .get(pi)
                     .map(|bs| {
-                        let mut v: Vec<i32> =
-                            bs.iter().map(|&b| b - my).filter(|&b| b > 0).collect();
+                        let mut v: Vec<i32> = bs.iter().copied().filter(|&b| b > 0).collect();
                         v.sort_unstable();
                         v.dedup();
                         v
