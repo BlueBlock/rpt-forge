@@ -1053,6 +1053,7 @@ impl<'a> Formatter<'a> {
             });
         }
         self.group_stack.push(GroupScope {
+            instance: g,
             key: g.key.clone(),
             condition_field: g.condition_field.clone(),
             summaries: g.summaries.clone(),

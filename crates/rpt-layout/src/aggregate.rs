@@ -19,8 +19,9 @@ type ChartSeries = (String, Vec<f64>);
 type CategorySeries = (Vec<String>, Vec<ChartSeries>);
 
 /// Compute the cross-tab pivot for a single row × column dimension using default numeric
-/// formatting (2 decimals for amounts, whole numbers for counts). See [`crosstab_pivot_multilevel`]
-/// for multi-level nested axes and per-measure format overrides.
+/// formatting (2 decimals for amounts, whole numbers for counts). See
+/// [`crosstab_pivot_multilevel_rows`] for multi-level nested axes, group-scoped rows, and
+/// per-measure format overrides.
 #[cfg(test)]
 pub(crate) fn crosstab_pivot(
     dataset: &Dataset,
@@ -145,8 +146,34 @@ impl AxisNode {
 /// intermediate subtotals are emitted and the resulting [`crosstab::Grid`] is identical to the
 /// single-dimension path.
 #[allow(clippy::too_many_arguments)]
+#[cfg(test)]
 pub(crate) fn crosstab_pivot_multilevel(
     dataset: &Dataset,
+    formulas: &FormulaRegistry,
+    locale: &Locale,
+    row_dims: &[&m::CrossTabDimension],
+    col_dims: &[&m::CrossTabDimension],
+    measures: &[m::CrossTabMeasure],
+    measure_specs: &[Option<rpt_format_value::FormatSpec>],
+    diag: Option<(&crate::DiagSink, &str)>,
+) -> crosstab::Grid {
+    crosstab_pivot_multilevel_rows(
+        dataset.iter_detail_rows(),
+        formulas,
+        locale,
+        row_dims,
+        col_dims,
+        measures,
+        measure_specs,
+        diag,
+    )
+}
+
+/// Compute an `N`-row × `M`-column nested cross-tab pivot over `rows` (either the full dataset for
+/// report-level bands or the enclosing group's rows for group-band cross-tabs).
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn crosstab_pivot_multilevel_rows<'a>(
+    rows: impl IntoIterator<Item = &'a Row>,
     formulas: &FormulaRegistry,
     locale: &Locale,
     row_dims: &[&m::CrossTabDimension],
@@ -186,7 +213,7 @@ pub(crate) fn crosstab_pivot_multilevel(
         Some((sink, label)) => eval_field_ref_reported(reference, ctx, sink, label),
         None => eval_field_ref(reference, ctx),
     };
-    for row in dataset.iter_detail_rows() {
+    for row in rows {
         let ctx = rpt_data::DataContext::new(row, formulas);
         let r_vals: Vec<Value> = row_dims
             .iter()
@@ -786,12 +813,15 @@ fn finite(v: f64) -> f64 {
     }
 }
 
-/// Every detail row under `g`, recursing into subgroups — the flat row set a per-category chart
-/// (e.g. the stock hi-lo range) aggregates its bound fields over.
-fn group_rows(g: &GroupInstance) -> Vec<&Row> {
+/// Every detail row under `g`, recursing into subgroups and hierarchical children — the flat row
+/// set a per-category chart or group-scoped cross-tab aggregates its bound fields over.
+pub(crate) fn group_rows(g: &GroupInstance) -> Vec<&Row> {
     let mut out: Vec<&Row> = g.details.iter().collect();
     for sub in &g.subgroups {
         out.extend(group_rows(sub));
+    }
+    for child in &g.hierarchy_children {
+        out.extend(group_rows(child));
     }
     out
 }
