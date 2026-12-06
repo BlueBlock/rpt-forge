@@ -28,6 +28,7 @@ members = [
     "crates/rpt-db-mssql",
     "crates/rpt-db-odbc",
     "crates/rpt-db-xml",
+    "crates/rpt-db-json",
     "crates/rpt-render-util",
     "crates/rpt-test-support",
     "apps/meridian-seed",
