@@ -515,6 +515,7 @@ fn collect_alt_text(report: &Report, out: &mut std::collections::BTreeMap<String
             ReportObjectKind::Picture(_)
                 | ReportObjectKind::BlobField(_)
                 | ReportObjectKind::Chart(_)
+                | ReportObjectKind::Map(_)
         );
         if !is_figure {
             continue;

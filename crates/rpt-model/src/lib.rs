@@ -59,7 +59,8 @@ pub use objects::{
     CrossTabCellFormat, CrossTabDimension, CrossTabGridFormat, CrossTabGridOptions,
     CrossTabMeasure, CrossTabObject, DrawingShape, FieldHeadingObject, FieldObject, FieldRefKind,
     HighlightCondition, HighlightOperator, IndentAndSpacingFormat, LineShape, LineSpacing,
-    Paragraph, PictureObject, ReportObject, ReportObjectKind, SubreportObject, TextObject, TextRun,
+    MapObject, Paragraph, PictureObject, ReportObject, ReportObjectKind, SubreportObject,
+    TextObject, TextRun,
 };
 pub use primitives::{Color, Conditioned, Formula, RecordRef, Rect, Twips, Version};
 pub use report_def::{area_objects, area_objects_mut};
