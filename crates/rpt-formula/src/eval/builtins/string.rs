@@ -1,6 +1,6 @@
 //! String builtins.
 
-use super::{arg, bad_arg, mismatch, num_arg, opt_num, str_arg};
+use super::{arg, bad_arg, is_numeric_value, mismatch, num_arg, opt_num, str_arg};
 use crate::eval::{EvalError, Value};
 
 /// The string-family builtins. Wrapped by [`super::Builtin::String`] in the dispatch table.
@@ -28,6 +28,9 @@ pub(super) enum StringFn {
     StrCmp,
     Chr,
     Asc,
+    URLEncode,
+    URLDecode,
+    NumericText,
 }
 
 /// Handle a string builtin (routed here from [`super::call`]).
@@ -210,6 +213,15 @@ pub(super) fn call(b: StringFn, name: &str, args: &[Value]) -> Result<Value, Eva
             Some(c) => Ok(Value::Number(c as u32 as f64)),
             None => Err(bad_arg(name, "empty string")),
         },
+        B::URLEncode => Ok(Value::Str(url_encode(&str_arg(name, args, 0)?))),
+        B::URLDecode => Ok(Value::Str(url_decode(&str_arg(name, args, 0)?))),
+        B::NumericText => {
+            // Crystal's `NumericText(text)` is the Crystal-syntax spelling of Basic's `IsNumeric`:
+            // a *test*, not a conversion — True when the text reads as a number, False when any part
+            // of it does not (`"124.23A"` is False). It returns a Boolean, never a number, so it can
+            // guard a field whose content is unvalidated. A `Null` argument is propagated by dispatch.
+            Ok(Value::Bool(is_numeric_value(arg(name, args, 0)?)))
+        }
     }
 }
 
@@ -232,6 +244,67 @@ fn proper_case(s: String) -> String {
     out
 }
 
+/// The percent-encoding "safe" set: RFC 3986 unreserved characters plus a few that Crystal's
+/// `URLEncode` leaves alone. Every other byte is emitted as `%XX` (uppercase hex).
+fn url_safe(c: char) -> bool {
+    c.is_ascii_alphanumeric() || matches!(c, '-' | '_' | '.' | '~')
+}
+
+/// Percent-encode a string for use in a URL: unreserved characters pass through, every other byte
+/// (including the bytes of non-ASCII characters) becomes `%XX` with an uppercase hex pair.
+fn url_encode(s: &str) -> String {
+    let mut out = String::with_capacity(s.len());
+    for b in s.bytes() {
+        if url_safe(b as char) {
+            out.push(b as char);
+        } else {
+            out.push('%');
+            out.push(HEX_DIGITS[(b >> 4) as usize]);
+            out.push(HEX_DIGITS[(b & 0x0f) as usize]);
+        }
+    }
+    out
+}
+
+/// Percent-decode a URL-encoded string: `%XX` becomes the byte `0xXX`; a malformed escape (not two
+/// hex digits, or trailing `%`) is left literal. Decoded bytes that form valid UTF-8 are kept as text;
+/// otherwise they are read lossily so decoding never fails or panics.
+fn url_decode(s: &str) -> String {
+    let bytes = s.as_bytes();
+    let mut out: Vec<u8> = Vec::with_capacity(bytes.len());
+    let mut i = 0;
+    while i < bytes.len() {
+        // A well-formed `%XX` escape consumes three bytes and emits the decoded byte.
+        if bytes[i] == b'%' && i + 2 < bytes.len() {
+            if let (Some(h), Some(l)) = (hex_val(bytes[i + 1]), hex_val(bytes[i + 2])) {
+                out.push(h << 4 | l);
+                i += 3;
+                continue;
+            }
+        }
+        out.push(bytes[i]);
+        i += 1;
+    }
+    match String::from_utf8(out) {
+        Ok(s) => s,
+        Err(e) => String::from_utf8_lossy(e.as_bytes()).into_owned(),
+    }
+}
+
+/// The value of an ASCII hex digit, or `None` for any other byte.
+fn hex_val(b: u8) -> Option<u8> {
+    match b {
+        b'0'..=b'9' => Some(b - b'0'),
+        b'A'..=b'F' => Some(b - b'A' + 10),
+        b'a'..=b'f' => Some(b - b'a' + 10),
+        _ => None,
+    }
+}
+
+const HEX_DIGITS: [char; 16] = [
+    '0', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'A', 'B', 'C', 'D', 'E', 'F',
+];
+
 #[cfg(test)]
 mod tests {
     use crate::eval::{eval, EmptyContext, EvalError, Value};
@@ -251,6 +324,12 @@ mod tests {
     fn text(src: &str) -> String {
         match run(src) {
             Ok(Value::Str(s)) => s,
+            other => panic!("`{src}` → {other:?}"),
+        }
+    }
+    fn boolean(src: &str) -> bool {
+        match run(src) {
+            Ok(Value::Bool(b)) => b,
             other => panic!("`{src}` → {other:?}"),
         }
     }
@@ -340,5 +419,58 @@ mod tests {
             run(r#"Join("notarray", ",")"#),
             Err(EvalError::TypeMismatch { .. })
         ));
+    }
+
+    #[test]
+    fn url_encode_decodes_round_trip() {
+        // A space becomes %20, a reserved byte is escaped, unreserved chars pass through.
+        assert_eq!(text(r#"URLEncode("Hello World")"#), "Hello%20World");
+        assert_eq!(text(r#"URLEncode("a/b?c=d&e")"#), "a%2Fb%3Fc%3Dd%26e");
+        assert_eq!(text(r#"URLEncode("keep-_.~x9")"#), "keep-_.~x9");
+        // A non-ASCII char encodes as its UTF-8 byte pairs and decodes back.
+        assert_eq!(text("URLEncode(\"é\")"), "%C3%A9");
+        assert_eq!(text("URLDecode(\"%C3%A9\")"), "é");
+        // Round-trip is exact for an arbitrary mix.
+        assert_eq!(text("URLDecode(URLEncode(\"a b/c?d=é\"))"), "a b/c?d=é");
+        assert_eq!(text(r#"URLDecode("%41%20b")"#), "A b");
+    }
+
+    #[test]
+    fn url_decode_leaves_malformed_escapes_literal() {
+        // A `%` not followed by two hex digits, and a trailing `%`, pass through unchanged.
+        assert_eq!(text(r#"URLDecode("50%")"#), "50%");
+        assert_eq!(text(r#"URLDecode("%ZZ")"#), "%ZZ");
+        assert_eq!(text(r#"URLDecode("%41")"#), "A");
+    }
+
+    #[test]
+    fn numeric_text_is_a_boolean_test() {
+        // Crystal's `NumericText` answers "is this text a valid number?" with a Boolean, it does not
+        // convert: the whole string has to read as a number.
+        assert!(boolean(r#"NumericText("42")"#));
+        assert!(boolean(r#"NumericText(" 123.456 ")"#));
+        assert!(boolean(r#"NumericText("-7")"#));
+        assert!(!boolean(r#"NumericText("abc")"#));
+        assert!(!boolean(r#"NumericText("")"#));
+        // The reference's own example: a trailing non-numeric part makes the whole thing False.
+        assert!(!boolean(r#"NumericText("124.23A")"#));
+        assert!(!boolean(r#"NumericText("12 34")"#));
+        // A numeric argument is already a number, so the test passes without any text coercion.
+        assert!(boolean("NumericText(5)"));
+    }
+
+    #[test]
+    fn numeric_text_propagates_null() {
+        // A blank text field must not make the guard silently read as False: dispatch short-circuits
+        // to Null, the same answer `Length` and the other string builtins give.
+        let ctx = crate::eval::MapContext::default().with_field(
+            crate::RefKind::Field,
+            "t.x",
+            Value::Null,
+        );
+        assert_eq!(
+            eval(&parse(r#"NumericText({t.x})"#, Syntax::Crystal).0, &ctx),
+            Ok(Value::Null)
+        );
     }
 }

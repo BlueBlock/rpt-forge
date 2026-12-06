@@ -1,6 +1,6 @@
 //! Type-conversion builtins (`Val`/`ToNumber`/`ToText`/`CCur`/`CBool`) and the `IsNumeric` predicate.
 
-use super::{arg, bad_arg, mismatch, opt_num};
+use super::{arg, bad_arg, is_numeric_value, mismatch, opt_num};
 use crate::eval::{EvalContext, EvalError, Value};
 use rpt_format_value::{
     format_currency, format_number, format_picture, parse_number_picture, CurrencyFormat,
@@ -44,11 +44,7 @@ pub(super) fn call(
             }
             Ok(Value::Number(t[..end].parse().unwrap_or(0.0)))
         }
-        B::IsNumeric => Ok(Value::Bool(match arg(name, args, 0)? {
-            Value::Number(_) | Value::Currency(_) => true,
-            Value::Str(s) => s.trim().parse::<f64>().is_ok(),
-            _ => false,
-        })),
+        B::IsNumeric => Ok(Value::Bool(is_numeric_value(arg(name, args, 0)?))),
         B::ToNumber => match arg(name, args, 0)? {
             Value::Number(n) | Value::Currency(n) => Ok(Value::Number(*n)),
             Value::Bool(b) => Ok(Value::Number(f64::from(*b))),
