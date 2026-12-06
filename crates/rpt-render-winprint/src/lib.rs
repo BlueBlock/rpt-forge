@@ -444,7 +444,9 @@ impl PageBackend for WinPrintBackend {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[cfg(windows)]
     use rpt_model::{Color, Rect, Twips};
+    #[cfg(windows)]
     use rpt_pages::{
         DrawOp, EllipseOp, Fill, FontSpec, LineOp, LineStyle, Page, PageSize, Point, PolygonOp,
         RectOp, Stroke, TextAlign, TextRun,

@@ -12,14 +12,15 @@ categories.workspace = true
 rust-version.workspace = true
 
 [dependencies]
-rpt-model = { workspace = true }
 rpt-pages = { workspace = true }
-rpt-render-util = { workspace = true }
 thiserror = { workspace = true }
 
 # Win32 GDI & Print Spooler live in Windows `gdi32.dll` / `winspool.drv`; target-gating keeps
-# Linux/macOS CI (`--all-features`) compiling cleanly with zero Windows SDK dependency.
+# Linux/macOS CI (`--all-features`) compiling cleanly with zero Windows SDK dependency or
+# unused-dependency warnings.
 [target.'cfg(windows)'.dependencies]
+rpt-model = { workspace = true }
+rpt-render-util = { workspace = true }
 windows = { workspace = true, features = [
     "Win32_Foundation",
     "Win32_Graphics_Gdi",
