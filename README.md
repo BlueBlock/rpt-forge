@@ -183,7 +183,8 @@ Full documentation lives under [`docs/`](docs/) — start at the [documentation 
 
 **rpt-forge** builds upon the pioneering work of:
 
-- **[MrSrsen/rpt-rs](https://github.com/MrSrsen/rpt-rs)** by Martin Srsen — the original pure-Rust `.rpt` decoder, formula engine, and PDF renderer foundation from which **rpt-forge** evolved.
+- **[MrSrsen/rpt-rs](https://github.com/MrSrsen/rpt-rs)** by Martin Srsen (and upstream contributors) — the original pure-Rust `.rpt` decoder, formula engine, and PDF renderer foundation from which **rpt-forge** evolved.
+- **[davidkhala/rpt-rs](https://github.com/davidkhala/rpt-rs)** by David Liu — the fork from which **rpt-forge** branched, including PostgreSQL `rustls` TLS support, JSON export additions, and dependency maintenance.
 - **[RptToXml](https://github.com/ajryan/RptToXml)** by ajryan — an early reference for understanding the `.rpt` format.
 
 ---
