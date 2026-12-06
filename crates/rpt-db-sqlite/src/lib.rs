@@ -353,8 +353,8 @@ mod tests {
         let db = one_table_db();
         let q = build_query_in(&db, Dialect::Sqlite)
             .unwrap()
-            .with_comment(r#"rpt-rs report="x.rpt" scope=main"#);
-        assert!(q.sql.starts_with("/* rpt-rs"), "{}", q.sql);
+            .with_comment(r#"rpt-forge report="x.rpt" scope=main"#);
+        assert!(q.sql.starts_with("/* rpt-forge"), "{}", q.sql);
         let src = SqliteSource::run_query(&conn, &q).unwrap();
         assert_eq!(src.rows().len(), 1);
     }

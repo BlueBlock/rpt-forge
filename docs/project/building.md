@@ -48,18 +48,18 @@ as two font databases disagreeing.
 ## Docker
 
 A multistage build produces a `scratch` image containing the two statically linked binaries and, under
-`/usr/local/share/licenses/rpt-rs/`, the `LICENSE` and `THIRD-PARTY-NOTICES.md` the image redistributes on their
+`/usr/local/share/licenses/rpt-forge/`, the `LICENSE` and `THIRD-PARTY-NOTICES.md` the image redistributes on their
 behalf (there is no shell to read them with — extract them with `docker cp`):
 
 ```sh
-docker build -t rpt-rs .
+docker build -t rpt-forge .
 ```
 
 Mount the directory holding the report as `/data` and run either of them:
 
 ```sh
-docker run --rm -v "$PWD:/data" rpt-rs rpt inspect report.rpt
-docker run --rm -v "$PWD:/data" rpt-rs rpt-render report.rpt -o out.pdf
+docker run --rm -v "$PWD:/data" rpt-forge rpt inspect report.rpt
+docker run --rm -v "$PWD:/data" rpt-forge rpt-render report.rpt -o out.pdf
 ```
 
 The image has no system fonts, and it does not need any: a render uses the metric-compatible Liberation faces bundled in
@@ -179,7 +179,7 @@ attestation is signed with an OIDC identity tied to this workflow and commit, so
 was built:
 
 ```sh
-gh attestation verify rpt-rs-vX.Y.Z-<target>.tar.gz --repo <owner>/<repo>
+gh attestation verify rpt-forge-vX.Y.Z-<target>.tar.gz --repo <owner>/<repo>
 ```
 
 A tagged release builds the binaries, splits their debug symbols into a sidecar, and uploads the symbols as a **separate

@@ -1,6 +1,6 @@
 [package]
 name = "rpt-kdl"
-description = "Export the rpt-rs semantic report model to a KDL document — the human-readable, sparse authoring surface"
+description = "Export the rpt-forge semantic report model to a KDL document — the human-readable, sparse authoring surface"
 version.workspace = true
 edition.workspace = true
 license.workspace = true

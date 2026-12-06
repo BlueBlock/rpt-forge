@@ -1,6 +1,6 @@
 # Support matrix
 
-What `rpt-rs` does and does not handle. Everything not decoded is still preserved verbatim in the
+What `rpt-forge` does and does not handle. Everything not decoded is still preserved verbatim in the
 [record layer](../format/04-record-tree.md), so reading is always lossless even where modelling is incomplete.
 
 Legend: ✅ decoded · ◐ partial · ○ recognized but not decoded (passed through).

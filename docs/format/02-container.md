@@ -2,7 +2,7 @@
 
 A `.rpt` file is a **Microsoft Compound File Binary (CFB/OLE2)** — the same structured-storage container used by legacy
 Microsoft Office documents (`.doc`, `.xls`). It is a well-documented, general-purpose format ([MS-CFB]), independent of
-anything Crystal-specific. `rpt-rs` reads it with the [`cfb`] crate, so enumerating, extracting, and replacing whole
+anything Crystal-specific. `rpt-forge` reads it with the [`cfb`] crate, so enumerating, extracting, and replacing whole
 streams is a solved problem.
 
 Every `.rpt` begins with the CFB magic:
@@ -82,7 +82,7 @@ caches, all of them derivable from the report definition: `TotallerStream N` (su
 constant/record caches), `ViewInformationStream N` (preview view state), and `DataViewSortIndex N` /
 `DataViewRecordFilter N` (a browsed view's sort and filter).
 
-## How `rpt-rs` uses the container
+## How `rpt-forge` uses the container
 
 The library opens the compound file, identifies each entry by name (a fixed classification: any unrecognized entry still
 has a stable identity), and hands the report streams to the stream decoder. Streams the library does not model are still

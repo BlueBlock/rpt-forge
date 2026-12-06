@@ -278,7 +278,7 @@ fn collect_baselines(dir: &Path, out: &mut Vec<PathBuf>) {
 /// one coming back unnoticed.
 ///
 /// Adding a key here is cheap; adding a *field* whose value is not in the bytes is the thing to
-/// resist. The four values the engine computes that rpt-rs deliberately does not reconstruct at all
+/// resist. The four values the engine computes that rpt-forge deliberately does not reconstruct at all
 /// (`HasSavedData`, a formula's runtime `NumberOfBytes`, `Field.UseCount`, the effective display
 /// format) are documented in `CLAUDE.md`.
 const DERIVED_KEYS: &[&str] = &[

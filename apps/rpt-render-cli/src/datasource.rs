@@ -383,7 +383,7 @@ fn missing_urls_error(missing: &[DataSource], allow_global: bool) -> String {
 /// issued it. `report_label` is the report's file name; `scope` is `"main"` or a subreport tag.
 #[cfg(feature = "db")]
 pub fn scope_comment(report_label: &str, scope: &str) -> String {
-    format!("rpt-rs report={report_label:?} scope={scope}")
+    format!("rpt-forge report={report_label:?} scope={scope}")
 }
 
 /// The report-derived inputs that shape a scope's fetch query: the record-selection formula (pushed

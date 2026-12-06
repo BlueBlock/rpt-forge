@@ -192,7 +192,7 @@ pub(crate) fn build_report(
 
     // Parameter field definitions live in the `PromptManager` stream (CRMetaObjects XML). Only the
     // stored properties are raised here; the engine's `InUse`/`DataFetching` usage flags are an
-    // aggregation over the whole report, not stored, and rpt-rs does not report them.
+    // aggregation over the whole report, not stored, and rpt-forge does not report them.
     //
     // `HasCurrentValue` is True iff the parameter has a saved current value in the
     // `ReportParametersStream` (`!current_values.is_empty()` per param).

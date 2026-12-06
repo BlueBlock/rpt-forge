@@ -1276,7 +1276,7 @@ pub fn run_window(state: ViewerState) -> Result<(), ViewerError> {
         .map_err(|e| ViewerError::Window(format!("GetModuleHandleW failed: {e}")))?;
     let hinstance = HINSTANCE(hmodule.0);
 
-    let class_name = to_wide_null("RptRsDesktopViewerWindow");
+    let class_name = to_wide_null("RptForgeDesktopViewerWindow");
     let cursor = unsafe { LoadCursorW(None, IDC_ARROW) }.unwrap_or_default();
     let wc = WNDCLASSEXW {
         cbSize: std::mem::size_of::<WNDCLASSEXW>() as u32,

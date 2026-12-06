@@ -441,7 +441,7 @@ pub use rpt_pages::PageBackend;
 pub use rpt_render_pdf::{
     try_render_document, try_render_pages_with_assets, try_render_pages_with_options, ArtifactRole,
     Conformance, FontSource, PdfBackend, PdfError, PdfOptions, Producer, Semantics, Timestamp,
-    RPT_RS_PRODUCER,
+    RPT_FORGE_PRODUCER,
 };
 
 /// The document semantics a tagged or accessible render needs, as far as the **report itself**

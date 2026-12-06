@@ -1,6 +1,6 @@
 [package]
 name = "rpt-model"
-description = "The rpt-rs semantic report model — the format-neutral, pure-data IR of a Crystal Reports report"
+description = "The rpt-forge semantic report model — the format-neutral, pure-data IR of a Crystal Reports report"
 version.workspace = true
 edition.workspace = true
 license.workspace = true

@@ -1,6 +1,6 @@
 # rpt-mcp
 
-Pure-Rust [Model Context Protocol (MCP)](https://modelcontextprotocol.io/) server for Crystal Reports (`.rpt`) files, backed directly by the `rpt-rs` workspace crates.
+Pure-Rust [Model Context Protocol (MCP)](https://modelcontextprotocol.io/) server for Crystal Reports (`.rpt`) files, backed directly by the `rpt-forge` workspace crates.
 
 - **Zero SAP runtime / zero .NET / zero Node.js:** single static Rust binary, works on Linux, macOS, and Windows.
 - **In-process & mtime-cached:** parses each `.rpt` once and reuses the decoded model across faceted tool calls until the file changes on disk.
@@ -21,7 +21,7 @@ Register `rpt-mcp` as a stdio MCP server in your client configuration:
 ```json
 {
   "mcpServers": {
-    "rpt-rs": {
+    "rpt-forge": {
       "command": "/path/to/rpt-mcp",
       "args": []
     }

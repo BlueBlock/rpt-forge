@@ -2,7 +2,7 @@
 
 A Crystal Reports `.rpt` file stores a **report definition**: the data sources it reads, the parameters it prompts for,
 the formulas it computes, and the way it lays everything out on the page. The format is proprietary and undocumented;
-this document describes how it is structured and how `rpt-rs` decodes it.
+this document describes how it is structured and how `rpt-forge` decodes it.
 
 ## The big picture
 

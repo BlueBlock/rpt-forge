@@ -1,6 +1,6 @@
 [package]
 name = "rpt-text"
-description = "Font-accurate text layout for rpt-rs: a cosmic-text-backed TextLayout (real hmtx advances + Unicode/CJK line-breaking + bidi + font fallback) plus a configurable FontProvider (OS fonts + local override dirs)"
+description = "Font-accurate text layout for rpt-forge: a cosmic-text-backed TextLayout (real hmtx advances + Unicode/CJK line-breaking + bidi + font fallback) plus a configurable FontProvider (OS fonts + local override dirs)"
 version.workspace = true
 edition.workspace = true
 license.workspace = true

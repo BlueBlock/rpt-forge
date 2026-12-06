@@ -1,7 +1,7 @@
 # Meridian Global Logistics — the synthetic reporting corpus
 
 > **Everything here is fictional.** Meridian Global Logistics (MGL) is an invented company created solely to give
-> `rpt-rs` a single, coherent, deterministic dataset to build realistic Crystal Reports against. No real companies,
+> `rpt-forge` a single, coherent, deterministic dataset to build realistic Crystal Reports against. No real companies,
 > people, customers, or data are represented. Safe to commit and publish.
 
 This directory documents the synthetic company and its database. It is the reference the report authors bind against and

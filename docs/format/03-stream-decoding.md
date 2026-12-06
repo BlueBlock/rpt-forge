@@ -68,7 +68,7 @@ streams are close variants:
 ## Decompression
 
 The decrypted bytes are a standard zlib deflate stream (it begins with a zlib header such as `78 5E` or `78 9C`).
-Inflating it yields the **logical report bytes**: the uncompressed record stream. `rpt-rs` inflates with
+Inflating it yields the **logical report bytes**: the uncompressed record stream. `rpt-forge` inflates with
 [`miniz_oxide`].
 
 ## Splitting into records

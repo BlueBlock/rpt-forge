@@ -182,7 +182,7 @@ impl DataDefinition {
         })
     }
 
-    /// Special fields (page number, print date, …). NOTE: this is an rpt-rs convenience, **not** an
+    /// Special fields (page number, print date, …). NOTE: this is an rpt-forge convenience, **not** an
     /// SDK `DataDefinition` collection — the SDK reaches special fields only via layout/`FieldObject`
     /// dispatch, not a data-definition-level collection.
     pub fn special_fields(&self) -> impl Iterator<Item = (&FieldDef, &SpecialField)> {

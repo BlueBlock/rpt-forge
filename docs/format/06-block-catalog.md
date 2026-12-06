@@ -1,6 +1,6 @@
 # Block catalog
 
-This is the reference for the record (block) types `rpt-rs` decodes: what each one is, what it means, and how its bytes
+This is the reference for the record (block) types `rpt-forge` decodes: what each one is, what it means, and how its bytes
 are laid out. It assumes you have read [The record tree](04-record-tree.md) for how records nest and mask.
 
 ## Conventions

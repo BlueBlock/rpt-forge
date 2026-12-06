@@ -1,6 +1,6 @@
 # The codebase
 
-`rpt-rs` is a Cargo workspace of 22 members in two layers: the **reader** (the load-bearing crates below) and a
+`rpt-forge` is a Cargo workspace of 22 members in two layers: the **reader** (the load-bearing crates below) and a
 **rendering & data pipeline** built on top of it. The split mirrors the decode-then-render flow and enforces two
 load-bearing boundaries: **stored facts vs. derived values**, and **reader vs. render pipeline**. The latter is
 compiler-enforced: the format-neutral `rpt-model` crate holds the semantic model as pure data, so every pipeline crate

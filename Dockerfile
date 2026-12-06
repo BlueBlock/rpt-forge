@@ -43,11 +43,11 @@ COPY --from=builder /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/ca-certifi
 # The binaries link every dependency and embed the bundled fonts, so the image redistributes them
 # and owes their notices. `scratch` has no shell to read these with — they are here so that whoever
 # redistributes the image can extract them (`docker cp`) and satisfy the same conditions.
-COPY --from=builder /src/LICENSE /src/THIRD-PARTY-NOTICES.md /usr/local/share/licenses/rpt-rs/
+COPY --from=builder /src/LICENSE /src/THIRD-PARTY-NOTICES.md /usr/local/share/licenses/rpt-forge/
 
 # MPL-2.0 §3.2(a) asks that a recipient of the executable form be told how to obtain the source. The
 # image carries no README to say so, so the label says it.
-LABEL org.opencontainers.image.source="https://github.com/MrSrsen/rpt-rs" \
+LABEL org.opencontainers.image.source="https://github.com/BlueBlock/rpt-forge" \
       org.opencontainers.image.licenses="MPL-2.0"
 
 ENV PATH=/usr/local/bin

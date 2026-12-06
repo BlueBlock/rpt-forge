@@ -1,6 +1,6 @@
 //! Pure-Rust Model Context Protocol (MCP) server for Crystal Reports (`.rpt`) files.
 //!
-//! Built directly on the `rpt-rs` workspace crates (`rpt-reader`, `rpt-formula`, `rpt-query`,
+//! Built directly on the `rpt-forge` workspace crates (`rpt-reader`, `rpt-formula`, `rpt-query`,
 //! `rpt-kdl`, `rpt-json`, and `rpt-render-*`), requiring **no SAP Crystal Reports runtime, no
 //! Windows, and no .NET SDK**.
 //!

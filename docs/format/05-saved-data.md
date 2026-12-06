@@ -5,7 +5,7 @@ database. This document covers how those stored rows are laid out and decoded. I
 [Stream decoding](03-stream-decoding.md), whose cipher the saved-data streams reuse.
 
 The stored rows are not the same as the rows the Crystal engine would present at print time: the engine projects a
-result-field subset, reorders columns, evaluates formulas, groups/dedupes rows and formats values. rpt-rs decodes the
+result-field subset, reorders columns, evaluates formulas, groups/dedupes rows and formats values. rpt-forge decodes the
 **stored records** — the raw cached rows as they sit in the bytes.
 
 ## Streams

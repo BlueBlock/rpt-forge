@@ -271,14 +271,14 @@ as the shape of the result rather than a current census; the zero failures is th
 ## Provenance metadata
 
 Every render — archival or not — names the engine that wrote it: `/Producer` and `/Creator` in the info dictionary,
-`pdf:Producer` and `xmp:CreatorTool` in the XMP packet, all holding `rpt-rs <version>` from the same
+`pdf:Producer` and `xmp:CreatorTool` in the XMP packet, all holding `rpt-forge <version>` from the same
 `[workspace.package] version` the binaries report. A PDF/A render additionally cites it as the software agent in the XMP
 provenance record.
 
 The identity is a compile-time constant, so it changes when the version changes and at no other time — nothing here
 reads a clock, a host name or a path, which is what lets the same input keep producing the same bytes. A library caller
 can supply its own name or write none at all through `PdfOptions::producer` (`Producer::Named(…)` /
-`Producer::Anonymous`); the CLI always writes the rpt-rs identity.
+`Producer::Anonymous`); the CLI always writes the rpt-forge identity.
 
 ---
 

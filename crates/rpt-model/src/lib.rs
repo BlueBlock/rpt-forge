@@ -1,4 +1,4 @@
-//! The rpt-rs semantic report model — the format-neutral IR.
+//! The rpt-forge semantic report model — the format-neutral IR.
 //!
 //! Pure data; no I/O. Produced by a reader (`rpt-reader` decodes `.rpt` bytes into it; a serde or
 //! DSL-based reader could too); consumed by the render pipeline, the exporter, and any writer.

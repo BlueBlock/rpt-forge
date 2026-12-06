@@ -39,11 +39,14 @@ members = [
 # The single source of truth for the project version: every crate inherits it with
 # `version.workspace = true`, the binaries read it at compile time via `CARGO_PKG_VERSION`, and a
 # release tag is checked against it by `scripts/check-release-version.sh`.
-version = "0.4.0"
+version = "0.5.0"
 edition = "2021"
 license = "MPL-2.0"
-authors = ["Martin Srsen <martin@srsen.sk>"]
-repository = "https://github.com/MrSrsen/rpt-rs"
+authors = [
+    "BlueBlock <476010+BlueBlock@users.noreply.github.com>",
+    "Martin Srsen <martin@srsen.sk>",
+]
+repository = "https://github.com/BlueBlock/rpt-forge"
 readme = "README.md"
 keywords = ["crystal-reports", "rpt", "parser", "report", "renderer"]
 categories = ["parser-implementations", "encoding"]

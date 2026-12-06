@@ -1,6 +1,6 @@
 //! Shared Win32 GUI automation & pixel-capture harness for `rpt-viewer` integration tests.
 //!
-//! Spawns the real compiled `rpt-viewer.exe` binary, locates its `RptRsDesktopViewerWindow` HWND,
+//! Spawns the real compiled `rpt-viewer.exe` binary, locates its `RptForgeDesktopViewerWindow` HWND,
 //! drives real Win32 mouse/keyboard/child-control messages in DPI-scaled logical coordinates,
 //! captures live `PrintWindow` pixel frames, and guarantees process teardown on `Drop`.
 
@@ -35,7 +35,7 @@ fn to_wide_null(s: &str) -> Vec<u16> {
     s.encode_utf16().chain(std::iter::once(0)).collect()
 }
 
-/// Workspace root (`C:\source\rpt-rs`).
+/// Workspace root (`C:\source\rpt-forge`).
 pub fn repo_root() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR"))
         .parent()
@@ -152,7 +152,7 @@ impl ViewerHarness {
         let pid = child.id();
 
         let hwnd = wait_for_viewer_hwnd(pid, Duration::from_secs(8))
-            .expect("RptRsDesktopViewerWindow did not appear within 8s");
+            .expect("RptForgeDesktopViewerWindow did not appear within 8s");
         let dpi = unsafe { GetDpiForWindow(hwnd) }.max(96);
         // Allow initial WM_PAINT + HiDPI resize to settle.
         thread::sleep(Duration::from_millis(450));
@@ -332,7 +332,7 @@ unsafe extern "system" fn enum_cb(hwnd: HWND, lparam: LPARAM) -> BOOL {
     if win_pid == ctx.pid {
         let mut cls = [0u16; 128];
         let n = unsafe { GetClassNameW(hwnd, &mut cls) }.max(0) as usize;
-        if String::from_utf16_lossy(&cls[..n]) == "RptRsDesktopViewerWindow" {
+        if String::from_utf16_lossy(&cls[..n]) == "RptForgeDesktopViewerWindow" {
             ctx.found = Some(hwnd);
             return BOOL(0);
         }

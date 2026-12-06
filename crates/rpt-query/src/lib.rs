@@ -894,10 +894,10 @@ mod tests {
             sql: "SELECT 1".into(),
             columns: vec![],
         };
-        let out = q.with_comment(r#"rpt-rs report="x.rpt" scope=main"#);
+        let out = q.with_comment(r#"rpt-forge report="x.rpt" scope=main"#);
         assert_eq!(
             out.sql,
-            r#"/* rpt-rs report="x.rpt" scope=main */ SELECT 1"#
+            r#"/* rpt-forge report="x.rpt" scope=main */ SELECT 1"#
         );
     }
 

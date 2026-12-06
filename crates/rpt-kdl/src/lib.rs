@@ -1,4 +1,4 @@
-//! Export the rpt-rs semantic report model ([`rpt_model::Report`]) to a [KDL](https://kdl.dev)
+//! Export the rpt-forge semantic report model ([`rpt_model::Report`]) to a [KDL](https://kdl.dev)
 //! document — the human-readable, sparsely-defaulted authoring surface for a report.
 //!
 //! This is the semantic half of the report-as-source design: a hand-written node mapping (not a

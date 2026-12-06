@@ -1,6 +1,6 @@
 use crate::{
     render_page, render_pages, try_render_pages, try_render_pages_with_options, Conformance,
-    FontSource, PdfError, PdfOptions, Producer, Timestamp, RPT_RS_PRODUCER,
+    FontSource, PdfError, PdfOptions, Producer, Timestamp, RPT_FORGE_PRODUCER,
 };
 use rpt_model::{Color, Twips};
 use rpt_pages::{DrawOp, Fill, Page, TextAlign, TextRun};
@@ -879,10 +879,10 @@ fn the_producer_identity_is_the_name_plus_the_workspace_version() {
     // One source: the version the crate was compiled from, so the tag, `--version` and the string
     // inside a rendered file cannot disagree.
     assert_eq!(
-        RPT_RS_PRODUCER,
-        format!("rpt-rs {}", env!("CARGO_PKG_VERSION"))
+        RPT_FORGE_PRODUCER,
+        format!("rpt-forge {}", env!("CARGO_PKG_VERSION"))
     );
-    assert_eq!(Producer::default().as_str(), Some(RPT_RS_PRODUCER));
+    assert_eq!(Producer::default().as_str(), Some(RPT_FORGE_PRODUCER));
 }
 
 #[test]
@@ -892,20 +892,22 @@ fn every_render_names_the_engine_that_produced_it() {
     let pdf = render_pages(&[sample()]);
     let text = String::from_utf8_lossy(&pdf);
     assert!(
-        text.contains(&format!("/Producer({RPT_RS_PRODUCER})")),
+        text.contains(&format!("/Producer({RPT_FORGE_PRODUCER})")),
         "the info dictionary must name the producer"
     );
     assert!(
-        text.contains(&format!("/Creator({RPT_RS_PRODUCER})")),
+        text.contains(&format!("/Creator({RPT_FORGE_PRODUCER})")),
         "the info dictionary must name the creator"
     );
     assert!(
-        text.contains(&format!("<pdf:Producer>{RPT_RS_PRODUCER}</pdf:Producer>")),
+        text.contains(&format!(
+            "<pdf:Producer>{RPT_FORGE_PRODUCER}</pdf:Producer>"
+        )),
         "the XMP packet must name the producer"
     );
     assert!(
         text.contains(&format!(
-            "<xmp:CreatorTool>{RPT_RS_PRODUCER}</xmp:CreatorTool>"
+            "<xmp:CreatorTool>{RPT_FORGE_PRODUCER}</xmp:CreatorTool>"
         )),
         "the XMP packet must name the creator tool"
     );
@@ -938,7 +940,7 @@ fn a_caller_can_rebrand_or_anonymize_the_document() {
     assert!(named.contains("/Producer(Acme Reports 9.1)"));
     assert!(named.contains("<pdf:Producer>Acme Reports 9.1</pdf:Producer>"));
     assert!(
-        !named.contains("rpt-rs"),
+        !named.contains("rpt-forge"),
         "a rebranded document must not also name this crate"
     );
     let anonymous = render_with_producer(Producer::Anonymous);
@@ -957,12 +959,14 @@ fn an_archival_render_names_its_producer_too() {
     // writes both from the one identity, so agreement is structural rather than checked here.
     let pdf = render_conforming(Conformance::PdfA2b).expect("the sample page conforms to PDF/A-2b");
     let text = String::from_utf8_lossy(&pdf);
-    assert!(text.contains(&format!("/Producer({RPT_RS_PRODUCER})")));
-    assert!(text.contains(&format!("<pdf:Producer>{RPT_RS_PRODUCER}</pdf:Producer>")));
+    assert!(text.contains(&format!("/Producer({RPT_FORGE_PRODUCER})")));
+    assert!(text.contains(&format!(
+        "<pdf:Producer>{RPT_FORGE_PRODUCER}</pdf:Producer>"
+    )));
     // Every archival level records file provenance; the creator is the software agent it cites.
     assert!(
         text.contains(&format!(
-            "<stEvt:softwareAgent>{RPT_RS_PRODUCER}</stEvt:softwareAgent>"
+            "<stEvt:softwareAgent>{RPT_FORGE_PRODUCER}</stEvt:softwareAgent>"
         )),
         "the provenance record must name the converting software"
     );

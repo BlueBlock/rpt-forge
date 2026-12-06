@@ -1,4 +1,4 @@
-//! # rpt-text — the font stack for the rpt-rs render pipeline
+//! # rpt-text — the font stack for the rpt-forge render pipeline
 //!
 //! Two pieces, split by weight:
 //!

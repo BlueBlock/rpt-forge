@@ -84,7 +84,7 @@ fn object_kind_name(kind: &ReportObjectKind) -> &'static str {
         ReportObjectKind::Chart(_) => "ChartObject",
         ReportObjectKind::CrossTab(_) => "CrossTabObject",
         ReportObjectKind::OlapGrid => "OlapGridObject",
-        ReportObjectKind::Map => "MapObject",
+        ReportObjectKind::Map(_) => "MapObject",
         ReportObjectKind::Flash => "FlashObject",
         ReportObjectKind::Deferred(_) => "DeferredObject",
         ReportObjectKind::Unknown => "UnknownObject",

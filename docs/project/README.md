@@ -1,7 +1,7 @@
 # The project
 
-Documentation about rpt-rs itself rather than about the format or a pipeline: where the code lives, and how to build
-and test it. Read this if you are working *on* rpt-rs rather than *with* it.
+Documentation about rpt-forge itself rather than about the format or a pipeline: where the code lives, and how to build
+and test it. Read this if you are working *on* rpt-forge rather than *with* it.
 
 Read front to back:
 

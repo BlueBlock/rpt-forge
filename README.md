@@ -1,30 +1,54 @@
 <div align="center">
-  <img src="docs/assets/rpt-rs.png" alt="rpt-rs logo" width="180" />
+  <img src="docs/assets/rpt-forge-banner.png" alt="rpt-forge" width="820" />
   <p>
+    <a href="https://github.com/BlueBlock/rpt-forge/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/BlueBlock/rpt-forge/actions/workflows/ci.yml/badge.svg"></a>
     <a href="LICENSE"><img alt="License: MPL-2.0" src="https://img.shields.io/badge/license-MPL--2.0-blue.svg"></a>
     <img alt="Rust 1.92+" src="https://img.shields.io/badge/rust-1.92%2B-orange.svg">
+    <img alt="Version 0.5.0" src="https://img.shields.io/badge/version-0.5.0-informational.svg">
   </p>
+  <p><strong>An independent, pure-Rust Crystal Reports (<code>.rpt</code>) engine, multi-format renderer, desktop viewer, and MCP server.</strong></p>
 </div>
 
-# rpt-rs
+---
 
-> ⚠️ This project is still experimental and its API is unstable. Expect major refactorings and breaking changes. If you
-> need stability, pin a commit or fork the repository.
+**rpt-forge** reads, evaluates, renders, views, and inspects **Crystal Reports `.rpt`** files in pure Rust — no SAP Crystal Reports runtime, no Windows dependency, and no .NET SDK.
 
-**rpt-rs** reads and renders **Crystal Reports `.rpt`** files in pure Rust — no Crystal Reports runtime, no Windows, no
-.NET. Point it at a `.rpt` file and it can:
+Point it at a `.rpt` file and it can:
 
-- **Inspect** the report: its data sources, parameters, formulas, groups, sections, and objects.
-- **Export** the full report definition as JSON or KDL — handy for search, review, and diffing reports in version
-  control.
-- **Render** the report to paginated **PDF**, using the data saved inside the file or rows fetched
-  live from a database.
-- **Evaluate and check Crystal formulas** — both formula dialects, usable as a standalone library.
-- **Run anywhere**: Linux, macOS, Windows, and (for the render core) WebAssembly.
+- **Inspect & audit** the entire report: streams, data sources, SQL, parameters, prompt groups, formulas, groups, sections, objects, maps, and recursive subreports.
+- **Export definitions** as deterministic JSON or human-readable KDL — built for search, code review, CI checks, and version-control diffs.
+- **Render to production formats** — tagged **PDF** (with checked **PDF/A** and **PDF/UA-1**), **SVG**, standalone **HTML**, **CSV/TSV/JSON**, **XLSX**, and native **Windows GDI printing** — from embedded saved data, live databases, or portable XML/JSON/CSV files.
+- **Evaluate Crystal & Basic formulas** via a standalone 3-pass VM with financial, date, array, and string builtins plus an extensible **UFL (User Function Library)** registry.
+- **View interactively** on Windows with the native **`rpt-viewer`** desktop app, or integrate with AI assistants via **`rpt-mcp`** (18 stdio MCP tools).
+- **Run anywhere**: Linux, macOS, Windows (with optional DirectWrite text shaping, Win32 printing, and ODBC), and WebAssembly for the render core.
 
-`.rpt` is the native, proprietary file format of SAP Crystal Reports, a trademark of SAP SE. rpt-rs is an independent
-implementation, reverse-engineered from the file format; it is not associated with, endorsed by, or sponsored by SAP SE,
-and requires no SAP software to run.
+> `.rpt` is the native, proprietary file format of SAP Crystal Reports, a trademark of SAP SE. **rpt-forge** is an independent clean-room/reverse-engineered implementation; it is not associated with, endorsed by, or sponsored by SAP SE, and requires no SAP software to run.
+
+---
+
+## Applications
+
+| Binary | Crate | Purpose |
+| --- | --- | --- |
+| **`rpt`** | [`apps/rpt-cli`](apps/rpt-cli) | Inspection, SQL extraction, formula validation, JSON/KDL export, and byte-level write hygiene (`anonymize`, `reencode`, `patch`) |
+| **`rpt-render`** | [`apps/rpt-render-cli`](apps/rpt-render-cli) | Headless CLI renderer to paginated, archival, and accessible PDF from saved data, live DBs, or XML/XSD datasets |
+| **`rpt-viewer`** | [`apps/rpt-viewer`](apps/rpt-viewer) | Native Windows desktop viewer with Win32 GDI rendering, thumbnails, group-tree outline, object inspector, zoom, live search, printing, and PDF/SVG/HTML/CSV/XLSX export |
+| **`rpt-mcp`** | [`apps/rpt-mcp`](apps/rpt-mcp) | Pure-Rust stdio [Model Context Protocol](https://modelcontextprotocol.io/) server exposing 18 tools for inspecting, checking, evaluating, exporting, rendering, and anonymizing `.rpt` files |
+
+---
+
+## Backends & Data Sources
+
+| Render & Export Targets | Data Sources |
+| --- | --- |
+| **PDF** (`rpt-render-pdf`) — tagged PDF, checked PDF/A (`1b`/`2b`/`3b`/`1a`/`2a`/`3a`) & PDF/UA-1 | **Saved Data** (`rpt-data`) — embedded rowsets, packed memo/blob records, saved SQL expressions |
+| **SVG & HTML** (`rpt-render-svg`) — scalable vector pages and self-contained HTML | **PostgreSQL** (`rpt-db-postgres`) — pure-Rust TLS (`rustls` + OS trust store) |
+| **Excel** (`rpt-render-xlsx`) — pure-Rust Office Open XML (`.xlsx`) workbooks | **SQLite** (`rpt-db-sqlite`) — bundled SQLite engine |
+| **Tabular Data** (`rpt-render-csv`) — CSV, TSV, and structured JSON rows | **SQL Server / MSSQL** (`rpt-db-mssql`) — pure-Rust TDS over `rustls` (`--features db-mssql`) |
+| **Native Print** (`rpt-render-winprint`) — Windows Win32 GDI print pipeline | **Windows ODBC** (`rpt-db-odbc`) — native ODBC 3.8 driver manager bridge |
+| **Vector Metafiles** (`metafile`) — WMF, EMF, and EMF+ (GDI+) playback | **XML / XSD** (`rpt-db-xml`) & **JSON / CSV** (`rpt-db-json`) — ADO.NET DataSets & WASM-portable adapters |
+
+---
 
 ## Example
 
@@ -34,118 +58,151 @@ A report carrying its own saved data renders to a print-ready PDF in one command
 rpt-render tests/fixtures/reports/worrall/SportsTeams.rpt -o out.pdf
 ```
 
-Below is the first page of the repository's own [Meridian](tests/meridian/) product catalog — a report stored *without*
-usable saved data, so it takes `--db` and reads its rows from the committed synthetic seed database instead:
+Below is the first page of the repository's own [Meridian](tests/meridian/) product catalog — a report stored *without* usable saved data, rendered with `--db` directly from the committed synthetic seed database:
 
 <div align="center">
-  <img src="docs/assets/example-render.png" alt="A report page rendered by rpt-rs" width="560" />
+  <img src="docs/assets/example-render.png" alt="A report page rendered by rpt-forge" width="560" />
 </div>
 
-Everything on the page comes out of the `.rpt`: the embedded logo, the group hierarchy, the banded rows, per-row image
-fields, the multi-currency prices, the conditional hazard flag, and the `Page 1 of 37` footer that only resolves once
-pagination is done.
+Everything on the page comes directly from the `.rpt`: embedded logo, nested group hierarchy, banded rows, per-row image fields, multi-currency formatting, conditional hazard flags, and the deferred `Page 1 of 37` footer resolved after pagination.
+
+---
 
 ## Installation
 
-The crates are not on crates.io yet — build from source with a Rust toolchain:
+The crates are not published to crates.io yet — build from source with Rust **1.92+**:
 
 ```sh
+# Build the workspace (rpt, rpt-render, rpt-mcp, and on Windows: rpt-viewer)
 cargo build --release
+
+# Optional: include SQL Server (TDS) support in rpt-render
+cargo build --release -p rpt-render-cli --features db-mssql
 ```
 
-The binaries land in `target/release/`: `rpt` (inspect/export), `rpt-render` (render), and `rpt-mcp` (stdio MCP server for AI assistants — see [apps/rpt-mcp/README.md](apps/rpt-mcp/README.md)). Or skip Rust
-entirely and build the [Docker image](docs/project/building.md#docker), which contains the two CLIs,
-statically linked.
+Binaries land in `target/release/`: `rpt`, `rpt-render`, `rpt-mcp`, and (on Windows) `rpt-viewer`.
+
+Prefer containers? Build the static `scratch`-based [Docker image](docs/project/building.md#docker) with zero runtime dependencies.
+
+---
 
 ## Usage
 
-A taste of what the two binaries do; `--help` on either lists the rest.
+### Inspect, Check & Export (`rpt`)
 
 ```sh
-rpt inspect report.rpt              # version, summary info, streams
-rpt json-dump report.rpt out.json   # the whole decoded definition as JSON (or `rpt kdl`)
-rpt sql report.rpt                  # every SQL it can run — generated and stored — with provenance
-rpt formulas report.rpt             # check every formula; exit 1 if any is broken
-
-rpt-render report.rpt -o out.pdf                    # render the saved data
-rpt-render report.rpt -p Region=West > out.pdf      # pass a parameter, write to stdout
-rpt-render report.rpt --pdfa 2b -o archive.pdf      # archival PDF/A — the claim is checked
+rpt inspect report.rpt              # Crystal version, summary info, streams, coverage
+rpt json-dump report.rpt out.json   # exhaustive deterministic JSON export
+rpt kdl report.rpt out.kdl          # sparse, human-readable KDL export
+rpt sql report.rpt                  # generated and stored SQL commands with provenance
+rpt formulas report.rpt             # static check every formula; exits 1 on error
+rpt anonymize report.rpt clean.rpt  # strip authoring metadata into a clean round-tripped .rpt
 ```
 
-To read rows from a live database instead, pass `--db`; the URL comes from the environment rather than a flag, and
-`--list-sources` tells you which variable to set:
+### Render Reports (`rpt-render`)
 
 ```sh
+# Saved data, parameters, and checked archival / accessible PDF
+rpt-render report.rpt -o out.pdf
+rpt-render report.rpt -p Region=West -p Region=East > out.pdf
+rpt-render report.rpt --pdfa 2b -o archive.pdf
+rpt-render report.rpt --pdfua --lang en-US -o accessible.pdf
+
+# Live database (URL read from environment — never a CLI flag; run --list-sources to inspect)
 RPT_DB_URL='postgres://user:pass@host:5432/db' rpt-render report.rpt --db -o out.pdf
+
+# XML / ADO.NET DataSet with optional XSD schema
+rpt-render report.rpt --xml data.xml --xsd schema.xsd -o out.pdf
 ```
 
-## Library
+### Desktop Viewer (`rpt-viewer`, Windows)
 
-The same two capabilities as crates — read the typed model, or render one:
+```sh
+rpt-viewer report.rpt
+```
+
+Opens the report in a native Win32 window with page thumbnails, a group-tree outline, object inspector, zoom, live search, native printing, and one-click export to PDF, SVG, HTML, CSV, and XLSX.
+
+### AI Assistant Server (`rpt-mcp`)
+
+Register `rpt-mcp` as a stdio MCP server (see [`apps/rpt-mcp/README.md`](apps/rpt-mcp/README.md) for all 18 tools):
+
+```json
+{
+  "mcpServers": {
+    "rpt-forge": {
+      "command": "/path/to/rpt-mcp",
+      "args": []
+    }
+  }
+}
+```
+
+---
+
+## Library API
+
+Use the reader and render pipelines directly in Rust applications:
 
 ```rust
 let rpt = rpt_reader::Rpt::open("report.rpt")?;
 println!("{}", rpt.report().summary_info.title);
 
 let doc = rpt_render::ReportDocument::load("report.rpt")?;
-doc.export_pdf_to_disk("out.pdf")?;    // …or `doc.to_pdf()` for bytes; the render itself never fails
+doc.export_pdf_to_disk("out.pdf")?; // or `doc.to_pdf()` for in-memory bytes
 ```
 
-More recipes — a live database, your own rows, WASM — are in the [render examples](docs/rendering/10-examples.md).
+Additional recipes — live databases, custom `RowSource` adapters, multi-format renderers, UFL registration, and WebAssembly — live in the [render examples](docs/rendering/10-examples.md).
 
-## Project state
+---
 
-**Reading is the mature half.** The decode pipeline — container, decryption, decompression, record tree, subreports — is
-lossless on every file in the test corpus, and on top of it sit the report model and its JSON/KDL exports, the formula
-engine, and the render pipeline: layout and pagination, charts, cross-tabs, live PostgreSQL (with rustls TLS), SQLite, and opt-in SQL Server sources, and tagged
-PDF with checked PDF/A and PDF/UA conformance.
+## Project State
 
-**Writing is byte-level only.** Records round-trip and a decoded record's field bytes can be patched, but there is no
-model→records lowering: you cannot yet mutate the semantic model and serialize it back. A few record families — maps,
-OLAP grids, alerts, Flash widgets, XML/XSLT export definitions — are recognized but not decoded, for want of a report
-that uses one.
+> ⚠️ Pre-1.0: internal Rust crate APIs are still evolving and may change between minor releases.
 
-The [support matrix](docs/reader/02-support-matrix.md) is the feature-by-feature account.
+- **Decoding, Formulas & Rendering are mature.** The binary decode pipeline (OLE2/CFBF container, decryption, decompression, record tree, subreports, maps, prompt groups, packed memo saved data) round-trips losslessly across the test corpus. On top of it sit the JSON/KDL exporters, the Crystal/Basic formula engine + UFL registry, dynamic LOVs, banded pagination, conditional formatting & highlighting, 2D/3D charts, cross-tabs, WMF/EMF/EMF+ playback, multiple live/file data sources, 6 render/export targets, `rpt-viewer`, and `rpt-mcp`.
+- **Writing is currently byte-level.** Records round-trip cleanly (`rpt reencode`), single fields can be patched (`rpt patch`), and authoring metadata can be stripped (`rpt anonymize`), while full semantic model → `.rpt` authoring is on the roadmap.
+
+See the [support matrix](docs/reader/02-support-matrix.md) for the feature-by-feature breakdown.
+
+---
 
 ## Documentation
 
-Everything lives in [`docs/`](docs/) — start at the [documentation index](docs/README.md). Five sets, one per domain,
-each with its own index and reading order:
+Full documentation lives under [`docs/`](docs/) — start at the [documentation index](docs/README.md):
 
-- **[What is in the file](docs/format/README.md)** — the `.rpt` binary format: container, cipher, record tree, saved
-  data, block catalog. Language-agnostic.
-- **[Inspecting and exporting reports](docs/reader/README.md)** — the typed report model, what the decoder supports, the
-  `rpt` CLI, and the library API.
-- **[Rendering reports](docs/rendering/README.md)** — the pipeline from data to Page IR to PDF, the render API,
-  pagination and typography, the `rpt-render` CLI, and how the renderer is tested.
-- **[Writing and checking formulas](docs/formula-engine/README.md)** — the Crystal/Basic formula language, its VM, its
-  builtins, and its validator.
-- **[Working on rpt-rs](docs/project/README.md)** — the crate map and its boundaries, and how to build, test and release
-  the workspace.
+- **[Binary format](docs/format/README.md)** — OLE2 container, cipher, record tree, saved data, and block catalog (language-agnostic).
+- **[Inspecting & exporting](docs/reader/README.md)** — typed semantic model, decoder coverage, `rpt` CLI, and library API.
+- **[Rendering](docs/rendering/README.md)** — data pipeline → Page IR → output backends, pagination, typography, `rpt-render` CLI, and verification harnesses.
+- **[Formula engine](docs/formula-engine/README.md)** — Crystal & Basic syntax, 3-pass VM, builtins, UFLs, and static validator.
+- **[Workspace & development](docs/project/README.md)** — crate architecture, module boundaries, building, testing, and releasing.
+
+---
 
 ## Acknowledgments
 
-This project would not have been possible without **[RptToXml](https://github.com/ajryan/RptToXml)** by ajryan, an
-early reference for reading the format.
+**rpt-forge** builds upon the pioneering work of:
 
-This project was developed with the assistance of AI (Claude Opus 4.8/5.0).
+- **[MrSrsen/rpt-rs](https://github.com/MrSrsen/rpt-rs)** by Martin Srsen — the original pure-Rust `.rpt` decoder, formula engine, and PDF renderer foundation from which **rpt-forge** evolved.
+- **[RptToXml](https://github.com/ajryan/RptToXml)** by ajryan — an early reference for understanding the `.rpt` format.
+
+---
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for how to build, test, and structure changes.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for workspace layout, test harnesses, formatting/lint rules, and contribution guidelines.
+
+---
 
 ## License
 
-MPL-2.0, with two exceptions inside the workspace:
+Licensed under **MPL-2.0**, with two exceptions inside the workspace:
 
-- [`metafile`](crates/metafile) is **MIT OR Apache-2.0**, so it is reusable outside this project.
-- The fonts bundled in `rpt-text` keep their own licences — the Liberation family under the SIL Open Font License 1.1,
-  DejaVu under the Bitstream Vera licence. Both texts ship in [`crates/rpt-text/fonts/`](crates/rpt-text/fonts/).
+- [`crates/metafile`](crates/metafile) is dual-licensed under **MIT OR Apache-2.0** so it can be reused independently.
+- Bundled fonts in `rpt-text` retain their own licenses — Liberation under the SIL Open Font License 1.1 and DejaVu under the Bitstream Vera license (included in [`crates/rpt-text/fonts/`](crates/rpt-text/fonts/)).
 
-The binaries are statically linked, so a release archive carries its whole dependency tree and both font families with
-it. [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md) reproduces their licences and ships in every archive and in the
-Docker image.
+Statically linked release archives and Docker images carry [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md) covering all dependencies and bundled font faces.
 
-SAP and SAP Crystal Reports, as well as their respective logos, are trademarks or registered trademarks of SAP SE (or an
-SAP affiliate company) in Germany and other countries. All other product and service names mentioned are the trademarks
-of their respective companies.
+---
+
+SAP and SAP Crystal Reports, as well as their respective logos, are trademarks or registered trademarks of SAP SE (or an SAP affiliate company) in Germany and other countries. All other product and service names mentioned are the trademarks of their respective companies.

@@ -12,7 +12,7 @@ const USAGE: &str = concat!(
     " — pure-Rust MCP server for Crystal Reports (.rpt) files
 
 Serves the Model Context Protocol (MCP) over stdio (newline-delimited JSON-RPC 2.0).
-Backed directly by rpt-rs: no SAP Crystal Reports runtime, no Windows, no .NET SDK.
+Backed directly by rpt-forge: no SAP Crystal Reports runtime, no Windows, no .NET SDK.
 
 USAGE:
     rpt-mcp              start the stdio MCP server
@@ -23,7 +23,7 @@ USAGE:
 MCP CLIENT CONFIG EXAMPLE:
     {
       \"mcpServers\": {
-        \"rpt-rs\": {
+        \"rpt-forge\": {
           \"command\": \"rpt-mcp\",
           \"args\": []
         }

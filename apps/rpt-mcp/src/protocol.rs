@@ -26,7 +26,7 @@ const ERR_INVALID_PARAMS: i64 = -32602;
 
 /// Server instructions advertised during MCP `initialize`.
 const SERVER_INSTRUCTIONS: &str = "\
-Pure-Rust Crystal Reports (.rpt) server backed by rpt-rs (no SAP Crystal Reports runtime required). \
+Pure-Rust Crystal Reports (.rpt) server backed by rpt-forge (no SAP Crystal Reports runtime required). \
 Start with `get_report_summary` or `get_report_structure` for an overview, then drill into focused \
 tools (`get_data_sources`, `get_sql`, `list_formulas`, `list_parameters`, `list_report_objects`, \
 `get_saved_data`, `check_formulas`, `search_reports`). Use `export_report` for KDL/JSON definitions \

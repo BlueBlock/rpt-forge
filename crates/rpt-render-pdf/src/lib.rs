@@ -34,7 +34,7 @@
 //! dictionary, so they are refused on the pages-only entry points — render a whole document with
 //! [`try_render_document`].
 //!
-//! Provenance: every document names its producer ([`RPT_RS_PRODUCER`] by default), so a file can be
+//! Provenance: every document names its producer ([`RPT_FORGE_PRODUCER`] by default), so a file can be
 //! traced back to the engine that wrote it. The identity is a build constant, never a clock or a
 //! host name, which is what keeps a render byte-reproducible — see [`Producer`].
 //!
@@ -365,7 +365,7 @@ impl Default for Timestamp {
 
 /// This crate's own identity, as written into a document it produces: the name plus the workspace
 /// version, from the single source every crate inherits (`[workspace.package] version`).
-pub const RPT_RS_PRODUCER: &str = concat!("rpt-rs ", env!("CARGO_PKG_VERSION"));
+pub const RPT_FORGE_PRODUCER: &str = concat!("rpt-forge ", env!("CARGO_PKG_VERSION"));
 
 /// The software a document names as having produced it — `/Producer` and `/Creator` in the info
 /// dictionary, `pdf:Producer` and `xmp:CreatorTool` in the XMP packet.
@@ -374,9 +374,9 @@ pub const RPT_RS_PRODUCER: &str = concat!("rpt-rs ", env!("CARGO_PKG_VERSION"));
 /// reproducibility: the same input renders the same bytes until the version itself changes.
 #[derive(Debug, Default, Clone, PartialEq, Eq)]
 pub enum Producer {
-    /// [`RPT_RS_PRODUCER`] — this crate produced the file, and says so.
+    /// [`RPT_FORGE_PRODUCER`] — this crate produced the file, and says so.
     #[default]
-    RptRs,
+    RptForge,
     /// The embedding application's own identity instead, for a caller that ships this backend under
     /// its own name.
     Named(std::borrow::Cow<'static, str>),
@@ -388,7 +388,7 @@ impl Producer {
     /// The string to write, or `None` for [`Producer::Anonymous`].
     pub fn as_str(&self) -> Option<&str> {
         match self {
-            Self::RptRs => Some(RPT_RS_PRODUCER),
+            Self::RptForge => Some(RPT_FORGE_PRODUCER),
             Self::Named(name) => Some(name),
             Self::Anonymous => None,
         }

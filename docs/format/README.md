@@ -2,7 +2,7 @@
 
 The on-disk structure of a Crystal Reports `.rpt` file: the compound-file container, the stream cipher and compression,
 the record tree, and the record types themselves. These pages are programming-language-agnostic — they describe the
-format, not this implementation — so they read the same whether you are using `rpt-rs` or writing a reader of your own.
+format, not this implementation — so they read the same whether you are using `rpt-forge` or writing a reader of your own.
 
 Read front to back:
 

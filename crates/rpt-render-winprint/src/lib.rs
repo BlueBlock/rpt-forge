@@ -86,7 +86,7 @@ impl Default for WinPrintOptions {
     fn default() -> Self {
         Self {
             printer_name: None,
-            job_name: "rpt-rs Document".to_string(),
+            job_name: "rpt-forge Document".to_string(),
             output_file: None,
             copies: 1,
             page_range: None,

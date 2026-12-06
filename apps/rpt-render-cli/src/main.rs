@@ -337,9 +337,9 @@ DATABASE CONFIGURATION (--db):
         `export` in a shared shell, and avoid printing the environment in CI logs.
 
 ABOUT:
-    Part of the rpt-rs project — a pure-Rust reader/renderer for the Crystal Reports (.rpt) format.
-    Homepage:     https://github.com/MrSrsen/rpt-rs
-    Report bugs:  https://github.com/MrSrsen/rpt-rs/issues
+    Part of the rpt-forge project — a pure-Rust engine/renderer for the Crystal Reports (.rpt) format.
+    Homepage:     https://github.com/BlueBlock/rpt-forge
+    Report bugs:  https://github.com/BlueBlock/rpt-forge/issues
 "
 );
 

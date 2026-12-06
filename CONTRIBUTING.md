@@ -1,6 +1,6 @@
-# Contributing to rpt-rs
+# Contributing to rpt-forge
 
-Thanks for your interest in improving rpt-rs. This document covers how to build, test, and structure changes.
+Thanks for your interest in improving rpt-forge. This document covers how to build, test, and structure changes.
 
 ## Getting started
 
@@ -97,7 +97,7 @@ To cut a release:
 2. Check the tag you are about to push before you push it:
 
    ```sh
-   bash scripts/check-release-version.sh v0.4.0
+   bash scripts/check-release-version.sh v0.5.0
    ```
 
 3. Commit, then tag the commit `vx.y.z` and push the tag. CI's `create-release` job runs the same check and fails the

@@ -75,9 +75,9 @@ GLOBAL OPTIONS:
     to render it to PDF, use `rpt-render <file.rpt> -o <output>`.
 
 ABOUT:
-    Part of the rpt-rs project — a pure-Rust reader for the Crystal Reports (.rpt) format.
-    Homepage:     https://github.com/MrSrsen/rpt-rs
-    Report bugs:  https://github.com/MrSrsen/rpt-rs/issues
+    Part of the rpt-forge project — a pure-Rust engine for the Crystal Reports (.rpt) format.
+    Homepage:     https://github.com/BlueBlock/rpt-forge
+    Report bugs:  https://github.com/BlueBlock/rpt-forge/issues
 "
 );
 
