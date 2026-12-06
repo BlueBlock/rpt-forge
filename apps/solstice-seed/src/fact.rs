@@ -334,10 +334,18 @@ impl World {
 
             // Right-skewed restoration duration (log-normal around target_days).
             let actual_restore_day = if status == WOS_RESTORED {
-                let dur = self.rng.lognormal(target_days as f64 * 1.4, 0.55).round().max(1.0) as i32;
+                let dur = self
+                    .rng
+                    .lognormal(target_days as f64 * 1.4, 0.55)
+                    .round()
+                    .max(1.0) as i32;
                 Some(actual_dispatch + dur)
             } else if self.rng.chance(0.25) {
-                let dur = self.rng.lognormal(target_days as f64 * 1.6, 0.6).round().max(1.0) as i32;
+                let dur = self
+                    .rng
+                    .lognormal(target_days as f64 * 1.6, 0.6)
+                    .round()
+                    .max(1.0) as i32;
                 Some(actual_dispatch + dur)
             } else {
                 None

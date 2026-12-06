@@ -123,18 +123,8 @@ pub(crate) const CATEGORY_FAMILIES: &[&str] = &[
 
 /// Product qualifiers and nouns (leaf classes + equipment names).
 pub(crate) const PRODUCT_QUALIFIERS: &[&str] = &[
-    "Helios",
-    "GridCore",
-    "Apex",
-    "Vector",
-    "Terra",
-    "Nova",
-    "Pulse",
-    "Stratos",
-    "Omni",
-    "Vanguard",
-    "Titan",
-    "Aurora",
+    "Helios", "GridCore", "Apex", "Vector", "Terra", "Nova", "Pulse", "Stratos", "Omni",
+    "Vanguard", "Titan", "Aurora",
 ];
 
 pub(crate) const PRODUCT_NOUNS: &[&str] = &[
@@ -234,12 +224,8 @@ pub(crate) const CHARGE_TYPES: &[(&str, &str)] = &[
     ("COMPLIANCE", "NERC / Compliance Testing"),
 ];
 
-pub(crate) const SERVICE_UNIT_TYPES: &[&str] = &[
-    "BUCKET_TRUCK",
-    "CRANE",
-    "MOBILE_LAB",
-    "DRONE_KIT",
-];
+pub(crate) const SERVICE_UNIT_TYPES: &[&str] =
+    &["BUCKET_TRUCK", "CRANE", "MOBILE_LAB", "DRONE_KIT"];
 
 pub(crate) const TELEMETRY_EVENT_TYPES: &[&str] = &[
     "ALERT",
@@ -258,12 +244,19 @@ pub(crate) const PROVINCE_ADJ: &[&str] = &[
 ];
 
 pub(crate) const PROVINCE_NOUN: &[&str] = &[
-    "Basin", "Plateau", "Ridge", "Corridor", "Plains", "Coast", "Highlands", "District",
+    "Basin",
+    "Plateau",
+    "Ridge",
+    "Corridor",
+    "Plains",
+    "Coast",
+    "Highlands",
+    "District",
 ];
 
 pub(crate) const CITY_HEADS: &[&str] = &[
-    "Sun", "Clear", "Red", "Cedar", "Silver", "Copper", "Stone", "Pine", "Mesa", "Wind",
-    "River", "Canyon", "Summit", "Crest", "Meadow", "Harbor", "Granite", "Beacon",
+    "Sun", "Clear", "Red", "Cedar", "Silver", "Copper", "Stone", "Pine", "Mesa", "Wind", "River",
+    "Canyon", "Summit", "Crest", "Meadow", "Harbor", "Granite", "Beacon",
 ];
 
 pub(crate) const CITY_BODIES: &[&str] = &[
@@ -287,9 +280,26 @@ pub(crate) const STREET_NAMES: &[&str] = &[
 ];
 
 pub(crate) const COMPANY_HEADS: &[&str] = &[
-    "Sunburst", "Cleargrid", "Redrock", "Cascadia", "Highline", "Cobalt", "Bluepeak",
-    "Ironwood", "Keystone", "Prairie", "Canyon", "Northwind", "Silverline", "Verdant",
-    "Beacon", "Granite", "Mesa", "Aether", "Alpenglow", "Tidewater",
+    "Sunburst",
+    "Cleargrid",
+    "Redrock",
+    "Cascadia",
+    "Highline",
+    "Cobalt",
+    "Bluepeak",
+    "Ironwood",
+    "Keystone",
+    "Prairie",
+    "Canyon",
+    "Northwind",
+    "Silverline",
+    "Verdant",
+    "Beacon",
+    "Granite",
+    "Mesa",
+    "Aether",
+    "Alpenglow",
+    "Tidewater",
 ];
 
 pub(crate) const COMPANY_TAILS: &[&str] = &[
@@ -306,8 +316,18 @@ pub(crate) const COMPANY_TAILS: &[&str] = &[
 ];
 
 pub(crate) const CONTRACTOR_HEADS: &[&str] = &[
-    "Summit", "Voltline", "Apex", "Frontier", "Reliant", "Skyline", "Pinnacle", "Crosswind",
-    "Heliostat", "Basin", "Ironclad", "Crestline",
+    "Summit",
+    "Voltline",
+    "Apex",
+    "Frontier",
+    "Reliant",
+    "Skyline",
+    "Pinnacle",
+    "Crosswind",
+    "Heliostat",
+    "Basin",
+    "Ironclad",
+    "Crestline",
 ];
 
 pub(crate) const CONTRACTOR_TAILS: &[&str] = &[
@@ -321,15 +341,41 @@ pub(crate) const CONTRACTOR_TAILS: &[&str] = &[
 
 pub(crate) const FIRST_NAMES: &[&str] = &[
     "Elena", "Marcus", "Priya", "Owen", "Hana", "Devon", "Sofia", "Liam", "Nadia", "Caleb",
-    "Tessa", "Ravi", "Clara", "Noah", "Maya", "Grant", "Lin", "Mateo", "Zara", "Evan",
-    "Anika", "Jonah", "Keiko", "Samir", "Freya", "Victor", "Amara", "Leo", "Ingrid", "Tariq",
+    "Tessa", "Ravi", "Clara", "Noah", "Maya", "Grant", "Lin", "Mateo", "Zara", "Evan", "Anika",
+    "Jonah", "Keiko", "Samir", "Freya", "Victor", "Amara", "Leo", "Ingrid", "Tariq",
 ];
 
 pub(crate) const LAST_NAMES: &[&str] = &[
-    "Vance", "Okafor", "Lindqvist", "Patel", "Morales", "Kowalski", "Sato", "Haddad",
-    "Mercer", "Chandra", "Bauer", "Delgado", "Takahashi", "Benson", "Alvarez", "Nordin",
-    "Reyes", "Keller", "Farouk", "Sorensen", "Chen", "Whitaker", "Navarro", "Ibrahim",
-    "Holm", "Das", "Castillo", "Fletcher", "Olsen", "Ramirez",
+    "Vance",
+    "Okafor",
+    "Lindqvist",
+    "Patel",
+    "Morales",
+    "Kowalski",
+    "Sato",
+    "Haddad",
+    "Mercer",
+    "Chandra",
+    "Bauer",
+    "Delgado",
+    "Takahashi",
+    "Benson",
+    "Alvarez",
+    "Nordin",
+    "Reyes",
+    "Keller",
+    "Farouk",
+    "Sorensen",
+    "Chen",
+    "Whitaker",
+    "Navarro",
+    "Ibrahim",
+    "Holm",
+    "Das",
+    "Castillo",
+    "Fletcher",
+    "Olsen",
+    "Ramirez",
 ];
 
 pub(crate) const TITLES: &[&str] = &[
@@ -356,7 +402,7 @@ pub(crate) const CONTACT_ROLES: &[&str] = &[
 
 /// Brand-aligned deterministic swatch colors for generated 4x4 placeholder PNGs.
 pub(crate) const BLOB_COLORS: &[(&str, [u8; 3])] = &[
-    ("site", [27, 42, 56]),       // Deep Slate #1B2A38
+    ("site", [27, 42, 56]),        // Deep Slate #1B2A38
     ("contractor", [45, 106, 79]), // Grid Sage #2D6A4F
     ("supplier", [100, 116, 139]), // Muted Slate #64748B
     ("product", [217, 119, 6]),    // Solar Amber #D97706

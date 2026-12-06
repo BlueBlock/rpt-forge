@@ -113,9 +113,9 @@ impl World {
                 Val::Null
             };
             let (first, last) = self.person();
-            let hire = self
-                .rng
-                .int(ymd(2010, 1, 1) as i64, ymd(2020, 12, 31) as i64) as i32;
+            let hire =
+                self.rng
+                    .int(ymd(2010, 1, 1) as i64, ymd(2020, 12, 31) as i64) as i32;
             let salary = self.dec(52_000.0, 210_000.0, 2);
             let photo = if self.rng.chance(0.82) {
                 self.blob("employee")
@@ -463,9 +463,9 @@ impl World {
                 ((40_000.0 * weight).min(75_000_000.0) * 100.0).round() as i64,
                 2,
             );
-            let since = self
-                .rng
-                .int(ymd(2012, 1, 1) as i64, ymd(2020, 12, 31) as i64) as i32;
+            let since =
+                self.rng
+                    .int(ymd(2012, 1, 1) as i64, ymd(2020, 12, 31) as i64) as i32;
             let logo = if self.rng.chance(0.60) {
                 self.blob("customer")
             } else {

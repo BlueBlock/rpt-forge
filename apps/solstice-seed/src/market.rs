@@ -137,9 +137,9 @@ impl World {
             let pid = i as i64 + 1;
             let site = *self.rng.pick(&self.sites.clone());
             let pm = *self.rng.pick(&self.project_managers.clone());
-            let start = self
-                .rng
-                .int(ymd(2021, 1, 1) as i64, ymd(2023, 6, 30) as i64) as i32;
+            let start =
+                self.rng
+                    .int(ymd(2021, 1, 1) as i64, ymd(2023, 6, 30) as i64) as i32;
             let duration = self.rng.int(180, 900) as i32;
             let planned_end = start + duration;
             let complete = planned_end < last_day() && self.rng.chance(0.5);
