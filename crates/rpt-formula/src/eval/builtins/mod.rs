@@ -301,6 +301,7 @@ const TABLE: &[(&str, Kind)] = &[
     func("datevalue", Builtin::DateTime(DateTimeFn::DateValue)),
     func("day", Builtin::DateTime(DateTimeFn::Day)),
     func("dayofweek", Builtin::DateTime(DateTimeFn::DayOfWeek)),
+    func("db", Builtin::Financial(FinancialFn::Db)),
     func("ddb", Builtin::Financial(FinancialFn::Ddb)),
     ("drilldowngrouplevel", Kind::Special),
     func("exp", Builtin::Math(MathFn::Exp)),
@@ -343,6 +344,7 @@ const TABLE: &[(&str, Kind)] = &[
     func("mid", Builtin::String(StringFn::Mid)),
     func("minimum", Builtin::Math(MathFn::Minimum)),
     func("minute", Builtin::DateTime(DateTimeFn::Minute)),
+    func("mirr", Builtin::Financial(FinancialFn::Mirr)),
     ("modificationdate", Kind::Special),
     ("modificationtime", Kind::Special),
     func("month", Builtin::DateTime(DateTimeFn::Month)),
@@ -439,6 +441,7 @@ const TABLE: &[(&str, Kind)] = &[
     ),
     ("whileprintingrecords", Kind::Marker),
     ("whilereadingrecords", Kind::Marker),
+    func("xnpv", Builtin::Financial(FinancialFn::Xnpv)),
     func("year", Builtin::DateTime(DateTimeFn::Year)),
     ("yeartodate", Kind::DateRange(DateRange::YearToDate)),
 ];
