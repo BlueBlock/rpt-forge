@@ -4,7 +4,7 @@
 //! mirrors.
 
 use super::{bad_arg, mismatch, num_arg, opt_num};
-use crate::eval::{EvalError, Value};
+use crate::eval::{Date, EvalError, Value};
 
 /// The financial-family builtins. Wrapped by [`super::Builtin::Financial`] in the dispatch table.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -18,6 +18,9 @@ pub(super) enum FinancialFn {
     Ddb,
     Sln,
     Syd,
+    Tbilleq,
+    Tbillprice,
+    Tbillyield,
 }
 
 /// Handle a financial builtin (routed here from [`super::call`]).
@@ -126,6 +129,41 @@ pub(super) fn call(b: FinancialFn, name: &str, args: &[Value]) -> Result<Value, 
                 (cost - salvage) * (life - period + 1.0) * 2.0 / (life * (life + 1.0)),
             ))
         }
+        B::Tbilleq => {
+            let days = bill_days(name, args)?;
+            let discount = num_arg(name, args, 2)?;
+            if discount <= 0.0 {
+                return Err(bad_arg(name, "discount must be positive"));
+            }
+            // Bond-equivalent yield on the stated 360-day basis; the denominator vanishes at a
+            // discount of exactly `360/days`, where the formula has no finite answer.
+            let denom = 360.0 - discount * days;
+            if denom == 0.0 {
+                return Err(EvalError::DivideByZero);
+            }
+            Ok(Value::Number(365.0 * discount / denom))
+        }
+        B::Tbillprice => {
+            let days = bill_days(name, args)?;
+            let discount = num_arg(name, args, 2)?;
+            if discount <= 0.0 {
+                return Err(bad_arg(name, "discount must be positive"));
+            }
+            Ok(Value::Number(100.0 * (1.0 - discount * days / 360.0)))
+        }
+        B::Tbillyield => {
+            let days = bill_days(name, args)?;
+            let price = num_arg(name, args, 2)?;
+            if price <= 0.0 {
+                return Err(bad_arg(name, "price must be positive"));
+            }
+            // Unlike the other two, a bill that matures on the settlement date has nothing to
+            // earn over, and the yield divides by that day count.
+            if days == 0.0 {
+                return Err(bad_arg(name, "maturity must be after settlement"));
+            }
+            Ok(Value::Number((100.0 - price) / price * (360.0 / days)))
+        }
     }
 }
 
@@ -225,6 +263,46 @@ fn solve(name: &str, f: impl Fn(f64) -> f64, guess: f64) -> Result<f64, EvalErro
     Err(bad_arg(name, "did not converge"))
 }
 
+/// The date view of an argument: a `Date`, or a `DateTime` read for its date, anything else a type
+/// mismatch (Excel's `#VALUE!`). Same reading as the datetime family's own private reader — a bare
+/// number is not taken as a date serial here either.
+fn date_of(name: &str, v: &Value) -> Result<Date, EvalError> {
+    match v {
+        Value::Date(d) | Value::DateTime(d, _) => Ok(*d),
+        other => Err(mismatch(name, other)),
+    }
+}
+
+/// One of the two date arguments of a Treasury-bill function. `args` is already arity-checked, so
+/// the missing case only names itself for whoever loosens that bound.
+fn bill_date(name: &str, args: &[Value], i: usize) -> Result<Date, EvalError> {
+    match args.get(i) {
+        Some(v) => date_of(name, v),
+        None => Err(bad_arg(name, "expects a settlement and a maturity date")),
+    }
+}
+
+/// `DSM`, the day count all three Treasury-bill functions share: actual calendar days from
+/// settlement to maturity. Both specs express it as "the number of days between settlement and
+/// maturity computed according to the 360-days-per-year basis" (Basis 2, whose day count is the
+/// Actual one — only the year length differs), and both truncate the arguments to whole dates
+/// first, which reading a `DateTime` for its date does. A maturity before settlement, or more than
+/// one calendar year after it, is outside every one of the three functions' constraints.
+fn bill_days(name: &str, args: &[Value]) -> Result<f64, EvalError> {
+    let settlement = bill_date(name, args, 0)?;
+    let maturity = bill_date(name, args, 1)?;
+    if maturity < settlement {
+        return Err(bad_arg(name, "maturity must not come before settlement"));
+    }
+    if maturity > Date::new(settlement.year + 1, settlement.month, settlement.day) {
+        return Err(bad_arg(
+            name,
+            "maturity must be within one year of settlement",
+        ));
+    }
+    Ok((maturity.to_days() - settlement.to_days()) as f64)
+}
+
 #[cfg(test)]
 mod tests {
     use crate::eval::{eval, EmptyContext, EvalError, Value};
@@ -293,5 +371,144 @@ mod tests {
             run("NPV(0.1, 5)"),
             Err(EvalError::TypeMismatch { .. })
         ));
+    }
+
+    /// A Treasury-bill assertion at the precision the formulas give: [`approx`]'s 0.01 window would
+    /// let a wrong day count or a swapped 360/365 pass, and a rate that far off is exactly the bug.
+    fn bill(src: &str, expected: f64) {
+        let got = num(src);
+        assert!(
+            (got - expected).abs() < 1e-9,
+            "`{src}` → {got}, expected ≈ {expected}"
+        );
+    }
+
+    #[test]
+    fn treasury_bill_examples_from_the_specs() {
+        // Microsoft's worked example, three functions over the same terms: settlement 31 Mar 2008,
+        // maturity 1 Jun 2008 — 62 days apart on the actual count. A 9% discount prices the bill at
+        // 98.45 per 100, that price yields 9.14%, and a 9.14% discount is worth 9.42% bond-equivalent.
+        bill("TBILLPRICE(Date(2008,3,31), Date(2008,6,1), 0.09)", 98.45);
+        bill(
+            "TBILLYIELD(Date(2008,3,31), Date(2008,6,1), 98.45)",
+            0.091416962925343,
+        );
+        bill(
+            "TBILLEQ(Date(2008,3,31), Date(2008,6,1), 0.0914)",
+            0.094151493565943,
+        );
+    }
+
+    #[test]
+    fn treasury_bill_day_count_is_the_actual_one() {
+        // Jan 1 to Mar 1 is 60 days across the leap year and 59 outside it; the price difference is
+        // the whole evidence that the count is calendar days, not a 30-day-month one.
+        bill(
+            "TBILLPRICE(Date(2008,1,1), Date(2008,3,1), 0.04)",
+            99.333_333_333_333_3,
+        );
+        bill(
+            "TBILLPRICE(Date(2007,1,1), Date(2007,3,1), 0.04)",
+            99.344_444_444_444_45,
+        );
+        // A bill maturing exactly one year out is still inside the constraint, and a leap year
+        // gives it 366 days to earn over.
+        bill("TBILLPRICE(Date(2008,1,1), Date(2009,1,1), 0.09)", 90.85);
+        bill(
+            "TBILLEQ(Date(2008,1,1), Date(2009,1,1), 0.09)",
+            0.100440286186021,
+        );
+        // A 26-week bill: the same single formula, no second branch for the longer term.
+        bill(
+            "TBILLEQ(Date(2008,1,1), Date(2008,7,1), 0.05)",
+            0.052009119407239,
+        );
+    }
+
+    #[test]
+    fn bill_price_and_yield_are_inverses() {
+        // The price a discount buys back at is not the yield it earns: the yield divides by the
+        // discounted price, so it is the discount over `1 − d·DSM/360`. Both sides of that identity
+        // come from the same day count, which is what keeps the pair consistent.
+        bill(
+            "TBILLYIELD(Date(2008,3,31), Date(2008,6,1), \
+             TBILLPRICE(Date(2008,3,31), Date(2008,6,1), 0.0914))",
+            0.092861747078738,
+        );
+        // A bill priced above par pays less at maturity than it cost: a negative yield.
+        bill(
+            "TBILLYIELD(Date(2008,3,31), Date(2008,6,1), 101)",
+            -0.057489619929735,
+        );
+    }
+
+    #[test]
+    fn treasury_bill_same_date_terms() {
+        // Settlement on the maturity date is still a valid bill for price and bond-equivalent yield
+        // (the discount simply has nothing to discount over); the yield function refuses it, since
+        // its answer divides by that day count.
+        bill("TBILLPRICE(Date(2008,3,31), Date(2008,3,31), 0.09)", 100.0);
+        bill(
+            "TBILLEQ(Date(2008,3,31), Date(2008,3,31), 0.05)",
+            0.050694444444444,
+        );
+        assert!(matches!(
+            run("TBILLYIELD(Date(2008,3,31), Date(2008,3,31), 98.45)"),
+            Err(EvalError::BadArg(_))
+        ));
+    }
+
+    #[test]
+    fn treasury_bill_rejects_outside_their_constraints() {
+        // A discount or price of zero (or less): nothing to discount, and a price that pays nothing.
+        for src in [
+            "TBILLEQ(Date(2008,3,31), Date(2008,6,1), 0)",
+            "TBILLEQ(Date(2008,3,31), Date(2008,6,1), -0.01)",
+            "TBILLPRICE(Date(2008,3,31), Date(2008,6,1), 0)",
+            "TBILLYIELD(Date(2008,3,31), Date(2008,6,1), 0)",
+            "TBILLYIELD(Date(2008,3,31), Date(2008,6,1), -1)",
+        ] {
+            assert!(
+                matches!(run(src), Err(EvalError::BadArg(_))),
+                "`{src}` should reject its rate argument"
+            );
+        }
+        // Maturity before settlement, and a maturity more than one calendar year out, are outside
+        // all three functions.
+        for src in [
+            "TBILLEQ(Date(2008,6,1), Date(2008,3,31), 0.09)",
+            "TBILLPRICE(Date(2008,6,1), Date(2008,3,31), 0.09)",
+            "TBILLYIELD(Date(2008,6,1), Date(2008,3,31), 98.45)",
+            "TBILLEQ(Date(2008,1,1), Date(2009,1,2), 0.09)",
+            "TBILLPRICE(Date(2008,1,1), Date(2009,1,2), 0.09)",
+            "TBILLYIELD(Date(2008,1,1), Date(2009,1,2), 90.85)",
+        ] {
+            assert!(
+                matches!(run(src), Err(EvalError::BadArg(_))),
+                "`{src}` should reject its date pair"
+            );
+        }
+        // A date that isn't a date — a string, or the serial number Excel would have taken — and a
+        // wrong argument count.
+        for src in [
+            "TBILLEQ(\"1 Jun 2008\", Date(2008,6,1), 0.09)",
+            "TBILLPRICE(Date(2008,3,31), 39562, 0.09)",
+            "TBILLYIELD(Date(2008,3,31), Date(2008,6,1))",
+            "TBILLEQ(Date(2008,3,31), Date(2008,6,1), 0.09, 0.1)",
+        ] {
+            assert!(
+                matches!(
+                    run(src),
+                    Err(EvalError::TypeMismatch { .. }) | Err(EvalError::Arity { .. })
+                ),
+                "`{src}` should reject its arguments"
+            );
+        }
+        // A 360-day bill at a full discount empties the bond-equivalent denominator; the formula has
+        // no finite answer there, which is a divide-by-zero rather than an invented number.
+        assert_eq!(
+            run("TBILLEQ(Date(2008,1,1), Date(2008,12,26), 1)"),
+            Err(EvalError::DivideByZero)
+        );
     }
 }
