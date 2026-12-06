@@ -20,7 +20,7 @@ thiserror = { workspace = true }
 [target.'cfg(windows)'.dependencies]
 windows = { workspace = true, features = ["Win32_Foundation", "Win32_Graphics_DirectWrite"] }
 
-[dev-dependencies]
+[target.'cfg(windows)'.dev-dependencies]
 rpt-text = { workspace = true, features = ["cosmic"] }
 
 # Isolate COM FFI (`unsafe_code`) inside this optional Windows-native crate while preserving every

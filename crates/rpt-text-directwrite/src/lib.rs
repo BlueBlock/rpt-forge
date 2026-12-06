@@ -210,6 +210,7 @@ impl DirectWriteLayout {
 }
 
 /// Map a [`FontSpec`] family name to a canonical Windows fallback when empty.
+#[cfg(any(windows, test))]
 fn effective_family(family: &str) -> &str {
     let f = family.trim();
     if f.is_empty() {
