@@ -18,6 +18,9 @@ pub(super) enum FinancialFn {
     Ddb,
     Sln,
     Syd,
+    Ipmt,
+    Ppmt,
+    Ispmt,
 }
 
 /// Handle a financial builtin (routed here from [`super::call`]).
@@ -126,7 +129,83 @@ pub(super) fn call(b: FinancialFn, name: &str, args: &[Value]) -> Result<Value, 
                 (cost - salvage) * (life - period + 1.0) * 2.0 / (life * (life + 1.0)),
             ))
         }
+        B::Ipmt => {
+            let (rate, per, nper, pv) = (
+                num_arg(name, args, 0)?,
+                num_arg(name, args, 1)?,
+                num_arg(name, args, 2)?,
+                num_arg(name, args, 3)?,
+            );
+            let fv = opt_num(args, 4).unwrap_or(0.0);
+            let typ = opt_num(args, 5).unwrap_or(0.0);
+            let per = check_period(name, nper, per)?;
+            Ok(Value::Number(interest_payment(
+                rate, per, nper, pv, fv, typ,
+            )))
+        }
+        B::Ppmt => {
+            let (rate, per, nper, pv) = (
+                num_arg(name, args, 0)?,
+                num_arg(name, args, 1)?,
+                num_arg(name, args, 2)?,
+                num_arg(name, args, 3)?,
+            );
+            let fv = opt_num(args, 4).unwrap_or(0.0);
+            let typ = opt_num(args, 5).unwrap_or(0.0);
+            let per = check_period(name, nper, per)?;
+            // The principal part is whatever of the scheduled payment is not interest.
+            Ok(Value::Number(
+                pmt(rate, nper, pv, fv, typ) - interest_payment(rate, per, nper, pv, fv, typ),
+            ))
+        }
+        B::Ispmt => {
+            let (rate, per, nper, pv) = (
+                num_arg(name, args, 0)?,
+                num_arg(name, args, 1)?,
+                num_arg(name, args, 2)?,
+                num_arg(name, args, 3)?,
+            );
+            if nper == 0.0 {
+                return Err(EvalError::DivideByZero);
+            }
+            // Simple (non-compounding) interest: the fixed principal amortisation of a loan
+            // leaves `1 − per/nper` of it still outstanding when period `per` is paid.
+            Ok(Value::Number(-pv * rate * (1.0 - per / nper)))
+        }
     }
+}
+
+/// The outstanding balance carried into a period of an annuity schedule: the same accumulation
+/// `FV` computes, read with the loan's own sign (positive for money still owed).
+fn balance_before(rate: f64, periods: f64, payment: f64, pv: f64, typ: f64) -> f64 {
+    -fv(rate, periods, payment, pv, typ)
+}
+
+/// Interest due in period `per` of the schedule that pays `pv` down to `fv`: the period rate on
+/// the balance carried into that period, negated by the cash-out convention. Payments due at the
+/// start of a period (`typ` = 1) accrue interest only after that payment has been made, so it
+/// reduces the balance the rate is applied to.
+fn interest_payment(rate: f64, per: f64, nper: f64, pv: f64, fv: f64, typ: f64) -> f64 {
+    let payment = pmt(rate, nper, pv, fv, typ);
+    let balance = balance_before(rate, per - 1.0, payment, pv, typ);
+    if typ == 1.0 {
+        -(balance + payment) * rate
+    } else {
+        -balance * rate
+    }
+}
+
+/// Excel's period-number rule for `IPMT`/`PPMT`: the period must name a real payment of the
+/// schedule, and a fractional period names the whole period below it. Both violations are `#NUM!`.
+fn check_period(name: &str, nper: f64, per: f64) -> Result<f64, EvalError> {
+    if nper.is_nan() || nper < 1.0 {
+        return Err(bad_arg(name, "nper must be at least 1"));
+    }
+    let period = per.trunc();
+    if period.is_nan() || period < 1.0 || period > nper {
+        return Err(bad_arg(name, "per must be between 1 and nper"));
+    }
+    Ok(period)
 }
 
 /// The array-of-numbers argument shared by `NPV`/`IRR`.
@@ -293,5 +372,139 @@ mod tests {
             run("NPV(0.1, 5)"),
             Err(EvalError::TypeMismatch { .. })
         ));
+    }
+
+    #[test]
+    fn interest_and_principal_split() {
+        // An amortization table worked out by hand for an 8000 loan at 10% over 3 years, paid
+        // yearly (payment 3216.92): the balance carried into each period is what earns that
+        // period's interest, and the rest of the payment is principal.
+        let table = [
+            (1.0, -800.0, -2416.92),
+            (2.0, -558.31, -2658.61),
+            (3.0, -292.45, -2924.47),
+        ];
+        for (per, interest, principal) in table {
+            assert!(
+                (num(&format!("IPMT(0.1, {per}, 3, 8000)")) - interest).abs() < 0.01,
+                "interest for period {per} is {interest}"
+            );
+            assert!(
+                (num(&format!("PPMT(0.1, {per}, 3, 8000)")) - principal).abs() < 0.01,
+                "principal for period {per} is {principal}"
+            );
+        }
+        // A loan with no interest at all splits the payment evenly, with no rounding drift.
+        assert_eq!(num("IPMT(0, 3, 5, 1000)"), 0.0);
+        assert!((num("PPMT(0, 3, 5, 1000)") + 200.0).abs() < 1e-12);
+    }
+
+    #[test]
+    fn interest_and_principal_repay_the_loan() {
+        // Summing the interest column and the principal column over the whole schedule must
+        // return exactly the amount borrowed, plus the total interest that was paid.
+        let mut ipmt_total = 0.0;
+        let mut ppmt_total = 0.0;
+        for k in 1..=12 {
+            ipmt_total += num(&format!("IPMT(0.05/12, {k}, 12, 1000)"));
+            ppmt_total += num(&format!("PPMT(0.05/12, {k}, 12, 1000)"));
+        }
+        assert!(
+            (ppmt_total + 1000.0).abs() < 1e-6,
+            "the principal column must repay the loan, got {ppmt_total}"
+        );
+        let total_paid = 12.0 * num("PMT(0.05/12, 12, 1000)");
+        assert!(
+            (ipmt_total - (total_paid + 1000.0)).abs() < 1e-6,
+            "the interest column must account for the rest, got {ipmt_total}"
+        );
+    }
+
+    #[test]
+    fn beginning_of_period_interest() {
+        // Payments due at the start of each period (type 1) on a 1000 loan at 0.05/12 over 12:
+        // the payment is 85.25, taken out of the balance before it earns interest, so the first
+        // period charges interest on 1000 − 85.25 = 914.75 rather than the full 1000 a type-0
+        // schedule would use.
+        assert!((num("IPMT(0.05/12, 1, 12, 1000, 0, 1)") + 3.8114).abs() < 1e-3);
+        assert!((num("PPMT(0.05/12, 1, 12, 1000, 0, 1)") + 81.4408).abs() < 1e-3);
+        // The second period starts from the balance left after that first payment and its
+        // interest: (1000 − 85.25) × 1.00417 = 918.56, so it charges 3.47.
+        assert!((num("IPMT(0.05/12, 2, 12, 1000, 0, 1)") + 3.4721).abs() < 1e-3);
+        // The whole principal column still repays exactly the amount borrowed.
+        let mut principal = 0.0;
+        for k in 1..=12 {
+            principal += num(&format!("PPMT(0.05/12, {k}, 12, 1000, 0, 1)"));
+        }
+        assert!(
+            (principal + 1000.0).abs() < 1e-6,
+            "a type-1 schedule must still settle the loan, got {principal}"
+        );
+    }
+
+    #[test]
+    fn simple_interest_is_linear_in_periods() {
+        // Microsoft's example: ISPMT(5%, 10, 20, 1000000) = -25000.
+        assert!((num("ISPMT(0.05, 10, 20, 1000000)") + 25000.0).abs() < 1e-6);
+        // LibreOffice's example: ISPMT(1%, 18, 24, 120000) = -300.
+        assert!((num("ISPMT(0.01, 18, 24, 120000)") + 300.0).abs() < 1e-9);
+        // The last period of a simple-interest loan carries no interest at all.
+        assert_eq!(num("ISPMT(0.05, 20, 20, 1000000)"), 0.0);
+    }
+
+    #[test]
+    fn period_and_arity_errors() {
+        // Excel's #NUM! conditions: `per` outside 1..nper, or a schedule with no periods.
+        assert!(matches!(
+            run("IPMT(0.05, 0, 12, 1000)"),
+            Err(EvalError::BadArg(_))
+        ));
+        assert!(matches!(
+            run("IPMT(0.05, 13, 12, 1000)"),
+            Err(EvalError::BadArg(_))
+        ));
+        assert!(matches!(
+            run("PPMT(0.05, 1, 0, 1000)"),
+            Err(EvalError::BadArg(_))
+        ));
+        // A fractional period names the whole period below it.
+        assert_eq!(
+            num("IPMT(0.05/12, 2.6, 12, 1000)"),
+            num("IPMT(0.05/12, 2, 12, 1000)")
+        );
+        // ISPMT divides by nper, so a zero-period schedule is #DIV/0! rather than an infinity.
+        assert_eq!(run("ISPMT(0.05, 1, 0, 1000)"), Err(EvalError::DivideByZero));
+        // Arity: IPMT/PPMT need at least rate, per, nper and pv; ISPMT needs exactly four.
+        assert!(matches!(
+            run("IPMT(0.05, 1, 12)"),
+            Err(EvalError::Arity { .. })
+        ));
+        assert!(matches!(run("PPMT(0.05, 1)"), Err(EvalError::Arity { .. })));
+        assert!(matches!(
+            run("ISPMT(0.05, 1, 12)"),
+            Err(EvalError::Arity { .. })
+        ));
+        assert!(matches!(
+            run("ISPMT(0.05, 1, 12, 1000, 0)"),
+            Err(EvalError::Arity { .. })
+        ));
+    }
+
+    #[test]
+    fn null_propagates_through_period_splits() {
+        let ctx = crate::eval::MapContext::default().with_field(
+            crate::token::RefKind::Field,
+            "t.n",
+            Value::Null,
+        );
+        for src in [
+            "IPMT(0.05, {t.n}, 12, 1000)",
+            "PPMT(0.05, 1, {t.n}, 1000)",
+            "ISPMT(0.05, 1, 12, {t.n})",
+        ] {
+            let (ast, diags) = parse(src, Syntax::Crystal);
+            assert!(diags.is_empty(), "parse diagnostics for `{src}`: {diags:?}");
+            assert_eq!(eval(&ast, &ctx), Ok(Value::Null));
+        }
     }
 }
