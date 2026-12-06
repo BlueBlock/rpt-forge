@@ -129,7 +129,7 @@ fontdb = "0.23"
 ttf-parser = "0.25"
 cosmic-text = "0.19"
 krilla = { version = "0.8.2", default-features = false }
-harfrust = "0.5"
+harfrust = "0.16"
 postgres = "0.19"
 # TLS for the Postgres driver: rustls (no OpenSSL / system TLS library, same stance as tiberius above) with the
 # OS trust store for server-certificate verification.
