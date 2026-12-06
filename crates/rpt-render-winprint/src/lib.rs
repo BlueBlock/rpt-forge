@@ -5,7 +5,7 @@
 //! default or named printers, print-to-file (e.g. `Microsoft Print to PDF`), copies, page ranges,
 //! and exact physical twip-to-device-pixel scaling.
 //!
-//! Also exposes [`paint_page_to_hdc`] (for direct Win32 window `WM_PAINT` rendering) and
+//! Also exposes `paint_page_to_hdc` (on Windows, for direct Win32 window `WM_PAINT` rendering) and
 //! [`render_page_to_rgba`] (offscreen `CreateDIBSection` rasterization for desktop previews and
 //! automated GDI testing without a physical printer).
 //!

@@ -761,7 +761,9 @@ fn read_fields(
                     // negative count is no rows.
                     Count::FromField(name) => row.num(name).max(0) as usize,
                 };
-                let mut rows = Vec::with_capacity(n);
+                // Cap preallocation: `n` comes from untrusted report bytes, so preallocating `n`
+                // directly would OOM before the loop hits EOF on a corrupted count.
+                let mut rows = Vec::with_capacity(n.min(64));
                 let mut ok = true;
                 for i in 0..n {
                     let mut inner = Row::declaring(body);
@@ -1620,5 +1622,29 @@ mod tests {
         let r = read_strings(&SHORT, &c, StringFormat::Enhanced);
         assert!(!r.exact());
         assert_eq!(r.unread, 1);
+    }
+
+    /// A corrupted repeat count must not preallocate gigabytes before hitting EOF.
+    #[test]
+    fn huge_corrupted_repeat_count_stops_cleanly_at_eof() {
+        const HUGE_REPEAT: Table = Table {
+            dialect: Dialect::Contents,
+            rtype: 0x7ffc,
+            name: "HugeRepeat",
+            fields: &[
+                Field::new("n", Kind::U32Be),
+                Field::new(
+                    "items",
+                    Kind::Repeat {
+                        count: Count::FromField("n"),
+                        body: &[Field::new("x", Kind::U8)],
+                    },
+                ),
+            ],
+        };
+        // Count = 0x7FFF_FFFF (2 billion items), followed by only 2 bytes.
+        let c = content(&[0x7F, 0xFF, 0xFF, 0xFF, 0xAA, 0xBB]);
+        let r = read_strings(&HUGE_REPEAT, &c, StringFormat::Enhanced);
+        assert!(!r.complete);
     }
 }

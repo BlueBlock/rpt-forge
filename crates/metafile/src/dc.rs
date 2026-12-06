@@ -1,6 +1,8 @@
 //! The GDI device context shared by the EMF and WMF players: the coordinate transform machinery,
 //! graphics-state stack (`SAVEDC`/`RESTOREDC`), and GDI object handle table.
 
+use std::collections::BTreeMap;
+
 use crate::{Brush, Color, Font, GraphicsState, Pen, PenStyle, Point, Rect};
 
 /// A 2-D affine transform in GDI's `XFORM` convention: a point `(x, y)` maps to
@@ -138,7 +140,9 @@ impl Default for GraphicsFrame {
 pub(crate) struct Dc {
     pub cur: GraphicsFrame,
     saved: Vec<GraphicsFrame>,
-    objects: Vec<Option<GdiObject>>,
+    /// Sparse handle table keyed by GDI object index so an untrusted EMF `u32` handle cannot force
+    /// a multi-gigabyte dense allocation.
+    objects: BTreeMap<u32, GdiObject>,
     /// Optional fallback viewport (origin, extent) from a WMF placeable header, applied when
     /// `SETWINDOWEXT` is called without an accompanying `SETVIEWPORTEXT`.
     default_viewport: Option<((f64, f64), (f64, f64))>,
@@ -149,7 +153,7 @@ impl Dc {
         Dc {
             cur: GraphicsFrame::default(),
             saved: Vec::new(),
-            objects: Vec::new(),
+            objects: BTreeMap::new(),
             default_viewport: None,
         }
     }
@@ -200,42 +204,32 @@ impl Dc {
         }
     }
 
-    /// Store a GDI object in the handle table at `index`, growing the table as needed (EMF).
+    /// Store a GDI object in the handle table at `index` (EMF).
     pub(crate) fn set_object(&mut self, index: u32, obj: GdiObject) {
-        let index = index as usize;
-        if index >= self.objects.len() {
-            self.objects.resize_with(index + 1, || None);
-        }
-        self.objects[index] = Some(obj);
+        self.objects.insert(index, obj);
     }
 
     /// Insert a GDI object into the lowest-numbered free handle-table slot (WMF [MS-WMF] §1.3.1).
     pub(crate) fn insert_object(&mut self, obj: GdiObject) -> u32 {
-        if let Some((idx, slot)) = self
-            .objects
-            .iter_mut()
-            .enumerate()
-            .find(|(_, s)| s.is_none())
-        {
-            *slot = Some(obj);
-            idx as u32
-        } else {
-            let idx = self.objects.len() as u32;
-            self.objects.push(Some(obj));
-            idx
+        let mut idx = 0u32;
+        for &k in self.objects.keys() {
+            if k != idx {
+                break;
+            }
+            idx = idx.saturating_add(1);
         }
+        self.objects.insert(idx, obj);
+        idx
     }
 
     /// The object at `index`, if any.
     pub(crate) fn object(&self, index: u32) -> Option<&GdiObject> {
-        self.objects.get(index as usize).and_then(|o| o.as_ref())
+        self.objects.get(&index)
     }
 
     /// Release the handle-table slot at `index` (`DELETEOBJECT`).
     pub(crate) fn clear_object(&mut self, index: u32) {
-        if let Some(slot) = self.objects.get_mut(index as usize) {
-            *slot = None;
-        }
+        self.objects.remove(&index);
     }
 
     // --- Page (window/viewport) transform ---------------------------------------------------------
@@ -379,3 +373,24 @@ const PS_DOT: u32 = 2;
 const PS_DASHDOT: u32 = 3;
 const PS_DASHDOTDOT: u32 = 4;
 const PS_NULL: u32 = 5;
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn sparse_emf_object_handles_do_not_oom() {
+        let mut dc = Dc::new();
+        dc.set_object(0x1000_0000, GdiObject::Brush(None));
+        dc.set_object(u32::MAX, GdiObject::Pen(None));
+        assert!(dc.object(0x1000_0000).is_some());
+        assert!(dc.object(u32::MAX).is_some());
+        assert!(dc.object(0).is_none());
+
+        // WMF insertion still picks the lowest free slot and reuses freed slots.
+        assert_eq!(dc.insert_object(GdiObject::Brush(None)), 0);
+        assert_eq!(dc.insert_object(GdiObject::Brush(None)), 1);
+        dc.clear_object(0);
+        assert_eq!(dc.insert_object(GdiObject::Brush(None)), 0);
+    }
+}
