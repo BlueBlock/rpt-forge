@@ -1,7 +1,9 @@
 name: dependabot-automerge
 
 on:
-  workflow_run:
+  # Safe `workflow_run` usage: never checks out PR code or downloads artifacts; only calls GitHub
+  # REST APIs to merge verified `dependabot[bot]` minor/patch PRs via `--match-head-commit`.
+  workflow_run: # zizmor: ignore[dangerous-triggers]
     workflows: ["ci"]
     types: [completed]
 
