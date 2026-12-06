@@ -1,7 +1,8 @@
 //! # CSV, TSV & JSON Data-Export Backends for `rpt-pages`
 //!
-//! Pure-Rust, zero-unsafe, `wasm32-unknown-unknown`-portable [`PageBackend`] implementations that
-//! extract structured tabular rows from a [`PagedDocument`] and serialize them as:
+//! Pure-Rust, zero-unsafe, `wasm32-unknown-unknown`-portable [`rpt_pages::PageBackend`]
+//! implementations that extract structured tabular rows from a [`rpt_pages::PagedDocument`] and
+//! serialize them as:
 //!
 //! - **RFC 4180 CSV or TSV** via [`CsvBackend`] / [`render_document_csv`].
 //! - **Structured JSON** (rows with page number, section, and ordered cell values) via

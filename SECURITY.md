@@ -37,8 +37,13 @@ Security reports are especially welcome for:
 
 ## Verifying Release Artifacts
 
-Official release archives published on GitHub Releases include `.sha256` checksums and SLSA build provenance attestations. You can verify an archive before running it with the GitHub CLI:
+Official release archives published on GitHub Releases include `.sha256` checksums, a workspace SPDX SBOM (`rpt-forge-vX.Y.Z.spdx.json`), SLSA build provenance attestations, and signed SBOM attestations. You can verify an archive before running it with the GitHub CLI:
 
 ```sh
+# Verify SLSA build provenance
 gh attestation verify rpt-forge-vX.Y.Z-<target>.tar.gz --repo BlueBlock/rpt-forge
+
+# Verify the signed SPDX SBOM attestation
+gh attestation verify rpt-forge-vX.Y.Z-<target>.tar.gz --repo BlueBlock/rpt-forge \
+  --predicate-type https://spdx.dev/Document
 ```

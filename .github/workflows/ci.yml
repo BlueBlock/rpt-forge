@@ -57,6 +57,13 @@ jobs:
       # build in any of them fails CI here rather than only when that target is exercised.
       - name: Build (all features, all targets)
         run: cargo build --all-features --all-targets
+      # `broken_intra_doc_links = "deny"` in Cargo.toml is a rustdoc lint — neither clippy nor
+      # build runs rustdoc. `--lib` avoids the `rpt-render` target-name collision between the
+      # library crate and the `rpt-render-cli` binary.
+      - name: Docs (rustdoc lints)
+        env:
+          RUSTDOCFLAGS: -D warnings
+        run: cargo doc --workspace --lib --no-deps --all-features
 
   # Every OS we publish a binary for. Host path and line-ending rules differ enough to break decoding
   # outright: a Windows misreading of the OLE root once left every stream unclassified, decoding
@@ -297,9 +304,8 @@ jobs:
           -p rpt-format-value -p rpt-kdl -p rpt-formula -p metafile
           -p rpt-text -p rpt-render -p rpt-render-pdf -p rpt-render-util
 
-  # Supply-chain gate: RUSTSEC advisories, duplicate-version drift, and crate sources. Licenses are
-  # intentionally out of scope here (owned by a separate ticket); deny.toml configures only the
-  # advisories/bans/sources checks and the job runs exactly those.
+  # Supply-chain gate: RUSTSEC advisories, duplicate-version drift, license allowlist, and crate
+  # sources.
   cargo-deny:
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -309,7 +315,7 @@ jobs:
           persist-credentials: false
       - uses: EmbarkStudios/cargo-deny-action@bb119f768ea239e765aeaef5769558d4f21213aa # v2
         with:
-          command: check advisories bans sources
+          command: check advisories bans licenses sources
 
   # Create the GitHub Release once, before the matrix upload jobs. The upload
   # action only uploads assets to an existing release; if the per-target jobs
@@ -358,6 +364,24 @@ jobs:
               --generate-notes \
               --verify-tag
           fi
+      # Publish a single workspace SPDX SBOM derived from Cargo.lock as a release asset alongside
+      # the per-archive signed SBOM attestations created in the matrix job below.
+      - name: Generate workspace SBOM
+        uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
+        with:
+          file: Cargo.lock
+          format: spdx-json
+          output-file: sbom.spdx.json
+          upload-artifact: false
+          upload-release-assets: false
+      - name: Upload workspace SBOM to the release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          sbom="rpt-forge-${GITHUB_REF_NAME}.spdx.json"
+          mv sbom.spdx.json "$sbom"
+          gh release upload "$GITHUB_REF_NAME" "$sbom" --repo "$GITHUB_REPOSITORY" --clobber
 
   # Release stage: only on a version tag (vX.Y.Z) and only after every CI job
   # above has passed, so a failing commit can never be published. Builds the
@@ -517,6 +541,25 @@ jobs:
           subject-path: |
             ${{ env.ARCHIVE }}
             ${{ env.DEBUG_ARCHIVE }}
+
+      # Signed SPDX SBOM attestation bound to the binary archive so consumers can verify the
+      # dependency inventory cryptographically:
+      #     gh attestation verify rpt-forge-vX.Y.Z-<target>.tar.gz --repo <owner>/<repo> \
+      #       --predicate-type https://spdx.dev/Document
+      - name: Generate SBOM for attestation
+        uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
+        with:
+          file: Cargo.lock
+          format: spdx-json
+          output-file: sbom.spdx.json
+          upload-artifact: false
+          upload-release-assets: false
+
+      - name: Attest SBOM
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: ${{ env.ARCHIVE }}
+          sbom-path: sbom.spdx.json
 
       - name: Upload to the release
         env:

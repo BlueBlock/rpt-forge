@@ -1,7 +1,7 @@
 //! # Excel (`.xlsx` / OOXML) Export Backend for `rpt-pages`
 //!
-//! Pure-Rust, zero-unsafe, `wasm32-unknown-unknown`-portable [`PageBackend`] that turns a
-//! [`PagedDocument`] into a standards-compliant `.xlsx` workbook (`Vec<u8>`) using only
+//! Pure-Rust, zero-unsafe, `wasm32-unknown-unknown`-portable [`rpt_pages::PageBackend`] that turns
+//! a [`rpt_pages::PagedDocument`] into a standards-compliant `.xlsx` workbook (`Vec<u8>`) using only
 //! `miniz_oxide` (already in the workspace) and no external ZIP or XML crates.
 //!
 //! Supports two export modes mirroring Crystal Reports:

@@ -1,7 +1,7 @@
 //! # SVG & HTML Preview Backend for `rpt-pages`
 //!
-//! Pure-Rust, zero-unsafe, `wasm32-unknown-unknown`-portable [`PageBackend`] implementations that
-//! turn a [`PagedDocument`] into:
+//! Pure-Rust, zero-unsafe, `wasm32-unknown-unknown`-portable [`rpt_pages::PageBackend`]
+//! implementations that turn a [`rpt_pages::PagedDocument`] into:
 //!
 //! - **Per-page standalone SVG documents** via [`SvgBackend`] / [`render_document_svg`] /
 //!   [`render_page_svg`].

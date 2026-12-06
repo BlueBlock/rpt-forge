@@ -1,0 +1,39 @@
+[package]
+name = "rpt-forge-fuzz"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+metafile = { path = "../crates/metafile" }
+rpt-formula = { path = "../crates/rpt-formula" }
+rpt-reader = { path = "../crates/rpt-reader" }
+
+[[bin]]
+name = "fuzz_rpt_reader"
+path = "fuzz_targets/fuzz_rpt_reader.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "fuzz_formula"
+path = "fuzz_targets/fuzz_formula.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "fuzz_metafile"
+path = "fuzz_targets/fuzz_metafile.rs"
+test = false
+doc = false
+bench = false
+
+# Standalone workspace so root `cargo test`/`clippy`/`doc`/`deny` never pull in libfuzzer-sys
+# (which requires nightly and sanitizer instrumentation).
+[workspace]

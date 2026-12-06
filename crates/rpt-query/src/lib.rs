@@ -150,7 +150,7 @@ pub enum Dialect {
     /// MySQL/MariaDB (`CAST(x AS CHAR)` casts, `` `…` `` quoting).
     Mysql,
     /// Microsoft SQL Server (T-SQL): `[…]` quoting and a typed text conversion per column
-    /// ([`Dialect::cast_value`]) so a number, date, time or flag arrives as the text `rpt-data` parses.
+    /// (`Dialect::cast_value`) so a number, date, time or flag arrives as the text `rpt-data` parses.
     /// Always built by the hand-rolled path (`sea-query` has no SQL Server backend).
     MsSql,
     /// Portable ANSI / ODBC SQL: `"…"` quoting, raw uncast column projection (so the ODBC driver

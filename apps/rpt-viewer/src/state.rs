@@ -1019,7 +1019,7 @@ impl ViewerState {
         }
     }
 
-    /// Step zoom up to the next preset in [`ZOOM_STEPS`].
+    /// Step zoom up to the next preset in `ZOOM_STEPS`.
     pub fn zoom_in(&mut self) -> bool {
         let next = ZOOM_STEPS
             .iter()
@@ -1032,7 +1032,7 @@ impl ViewerState {
         changed
     }
 
-    /// Step zoom down to the previous preset in [`ZOOM_STEPS`].
+    /// Step zoom down to the previous preset in `ZOOM_STEPS`.
     pub fn zoom_out(&mut self) -> bool {
         let prev = ZOOM_STEPS
             .iter()

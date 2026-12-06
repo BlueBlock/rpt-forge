@@ -1,8 +1,6 @@
 # cargo-deny configuration.
 #
-# Licenses are intentionally NOT configured or checked here — license policy is owned by a separate
-# effort. The CI job runs `cargo deny check advisories bans sources`, so the missing [licenses]
-# section is never evaluated.
+# Checked on every push and PR by CI (`cargo deny check advisories bans licenses sources`).
 
 [advisories]
 # Fail on any RUSTSEC vulnerability. Add advisory IDs here to record a reviewed, time-boxed waiver.
@@ -14,6 +12,27 @@ ignore = [
 ]
 # A dependency pinned to a yanked crates.io release is a warning, not a hard failure.
 yanked = "warn"
+
+[licenses]
+# Keep in sync with `about.toml` (minus `OFL-1.1`, which applies only to bundled font files rather
+# than crates in Cargo.lock). Any new crate carrying an unlisted license fails CI on the PR that
+# introduces it instead of waiting until a release tag runs `cargo-about`.
+allow = [
+  "Apache-2.0",
+  "Apache-2.0 WITH LLVM-exception",
+  "BSD-2-Clause",
+  "BSD-3-Clause",
+  "BSL-1.0",
+  "CC0-1.0",
+  "ISC",
+  "MIT",
+  "MIT-0",
+  "MPL-2.0",
+  "Unicode-3.0",
+  "Unlicense",
+  "Zlib",
+]
+confidence-threshold = 0.8
 
 [bans]
 # Duplicate versions and wildcard version requirements are surfaced (drift signal) but do not fail
