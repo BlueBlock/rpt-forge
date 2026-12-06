@@ -14,6 +14,9 @@ rust-version.workspace = true
 [dependencies]
 rpt-format-value = { workspace = true }
 
+[dev-dependencies]
+proptest = { workspace = true }
+
 [features]
 # Exposes the tree-walking `Evaluator` — the differential-test reference for the bytecode VM
 # (the sole production path). Enabled by `cfg(test)` internally; external test crates opt in.

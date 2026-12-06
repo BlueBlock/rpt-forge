@@ -4,6 +4,7 @@ mod eval_tests;
 mod host_function_tests;
 mod lexer_tests;
 mod parser_tests;
+mod proptest_invariants;
 mod refs_tests;
 mod statements_tests;
 mod types_tests;

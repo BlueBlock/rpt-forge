@@ -148,6 +148,8 @@ sea-query = { version = "0.32", default-features = false }
 # Official Win32 / DirectWrite / GDI bindings for optional Windows-native crates (target-gated per crate).
 windows = { version = "0.101", default-features = false }
 similar = "3"
+# Dev-only property-based testing with automatic shrinking (minimal std-only feature set).
+proptest = { version = "1", default-features = false, features = ["std"] }
 
 [profile.release]
 lto = "thin"
