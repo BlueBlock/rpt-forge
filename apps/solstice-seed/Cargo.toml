@@ -1,0 +1,23 @@
+[package]
+name = "solstice-seed"
+description = "Deterministic seed-database generator for the synthetic 'Solstice Energy & Grid Systems' render-test corpus — emits portable Postgres/SQLite SQL from a fixed PRNG seed"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+readme.workspace = true
+keywords.workspace = true
+categories.workspace = true
+rust-version.workspace = true
+
+[[bin]]
+name = "solstice-seed"
+path = "src/main.rs"
+
+[dependencies]
+rand_chacha = { workspace = true }
+rand_core = { workspace = true }
+
+[lints]
+workspace = true

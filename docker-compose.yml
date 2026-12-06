@@ -38,6 +38,11 @@ services:
       - ./tests/meridian/sql/meridian.sql:/opt/meridian/meridian.sql:ro
       - ./tests/meridian/sql/pg-init/20-meridian.sh:/docker-entrypoint-initdb.d/20-meridian.sh:ro
       - ./tests/meridian/sql/pg-init/25-meridian-views.sql:/opt/meridian/25-meridian-views.sql:ro
+      # Permanent "solstice" corpus in its own database (for Crystal Designer authoring via ODBC and
+      # the Solstice Energy & Grid Systems corpus). See tests/solstice/.
+      - ./tests/solstice/sql/solstice.sql:/opt/solstice/solstice.sql:ro
+      - ./tests/solstice/sql/pg-init/20-solstice.sh:/docker-entrypoint-initdb.d/21-solstice.sh:ro
+      - ./tests/solstice/sql/pg-init/25-solstice-views.sql:/opt/solstice/25-solstice-views.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U rpt -d rptfixtures"]
       interval: 2s

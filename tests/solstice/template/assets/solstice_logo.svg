@@ -1,0 +1,31 @@
+<svg width="512" height="512" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+  <!-- Solstice Energy & Grid Systems — monogram badge. Deep Slate #1B2A38 + Solar Amber #D97706 + Grid Sage #2D6A4F. -->
+  <rect x="16" y="16" width="480" height="480" rx="84" fill="#1B2A38"/>
+
+  <!-- Solstice sun & radiating rays above grid horizon -->
+  <g transform="translate(256,196)">
+    <!-- radiating rays -->
+    <g stroke="#D97706" stroke-width="10" stroke-linecap="round">
+      <line x1="0" y1="-102" x2="0" y2="-76"/>
+      <line x1="-51" y1="-88" x2="-38" y2="-66"/>
+      <line x1="51" y1="-88" x2="38" y2="-66"/>
+      <line x1="-88" y1="-51" x2="-66" y2="-38"/>
+      <line x1="88" y1="-51" x2="66" y2="-38"/>
+    </g>
+    <!-- rising solar arc -->
+    <path d="M -56 0 A 56 56 0 0 1 56 0 Z" fill="#D97706"/>
+    <!-- grid horizon line -->
+    <line x1="-108" y1="0" x2="108" y2="0" stroke="#F4F6F8" stroke-width="8" stroke-linecap="round"/>
+    <!-- AC grid wave below horizon -->
+    <path d="M -90 26 Q -67.5 10 -45 26 T 0 26 T 45 26 T 90 26"
+          fill="none" stroke="#2D6A4F" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <!-- monogram -->
+  <text x="256" y="368" text-anchor="middle" font-family="DejaVu Sans, Arial, Helvetica, sans-serif"
+        font-weight="700" font-size="132" letter-spacing="8" fill="#FFFFFF">SOL</text>
+
+  <!-- amber + sage split accent bar -->
+  <rect x="164" y="392" width="120" height="10" rx="5" fill="#D97706"/>
+  <rect x="292" y="392" width="56" height="10" rx="5" fill="#2D6A4F"/>
+</svg>

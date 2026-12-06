@@ -33,6 +33,7 @@ members = [
     "crates/rpt-render-util",
     "crates/rpt-test-support",
     "apps/meridian-seed",
+    "apps/solstice-seed",
 ]
 
 [workspace.package]

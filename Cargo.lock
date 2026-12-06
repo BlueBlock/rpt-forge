@@ -1993,6 +1993,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "solstice-seed"
+version = "0.5.0"
+dependencies = [
+ "rand_chacha",
+ "rand_core",
+]
+
+[[package]]
 name = "spki"
 version = "0.7.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"

@@ -1,0 +1,469 @@
+# Solstice Energy & Grid Systems — Corpus Manifest
+#
+# Authoritative tracking registry for the 28-report Solstice corpus and its base template.
+# Table names match `apps/solstice-seed/schema.sql` and `tests/solstice/SCHEMA.md`.
+#
+# Status lifecycle: "planned" -> "authored" -> "sanitized" -> "blessed"
+
+[corpus]
+brand = "Solstice Energy & Grid Systems"
+slug = "solstice"
+monogram = "SOL"
+default_page_size = "letter"
+default_orientation = "portrait"
+seed_crate = "apps/solstice-seed"
+schema_file = "apps/solstice-seed/schema.sql"
+seed_sql = "tests/solstice/sql/solstice.sql"
+views_sql = "tests/solstice/sql/pg-init/25-solstice-views.sql"
+frozen_as_of_unix = 1700000000 # 2023-11-14T22:13:20Z
+
+[template]
+path = "template/solstice_template.rpt"
+orientation = "portrait"
+status = "planned"
+notes = "Base US Letter template with embedded solstice_logo.png, wordmark, @ReportTitle, Solar Amber rule, and Page N of M footer."
+
+# ============================================================================
+# PHASE 1 — Flagship & Core Feature Proof (6 reports)
+# ============================================================================
+
+[[reports]]
+id = "R01"
+phase = 1
+division = "hardware"
+path = "reports/hardware/01_customer_statement.rpt"
+title = "Customer Account Statement"
+orientation = "portrait"
+status = "planned"
+tables = ["customer", "customer_contact", "city", "state_province", "country", "invoice", "invoice_payment_totals", "payment_status"]
+features = [
+  "parameters:date,currency,multi-value",
+  "linked-subreport:per-group(0,3,10 rows)",
+  "new-page-after-group",
+  "underlay-logo",
+  "aging-datediff-formulas",
+  "conditional-alert-crimson",
+]
+notes = "Harness supplies ?StatementDate (2023-11-14), ?ReportingCurrency (0.0), and 3 ?Customer IDs exercising 0, few, and many linked open invoices."
+
+[[reports]]
+id = "R02"
+phase = 1
+division = "hardware"
+path = "reports/hardware/02_equipment_catalog.rpt"
+title = "Grid Equipment & Metering Catalog"
+orientation = "portrait"
+status = "planned"
+showcase = true
+tables = ["product", "product_category", "supplier", "unit_of_measure", "currency"]
+features = [
+  "readme-flagship",
+  "nested-groups:3-level-category",
+  "per-row-blob-image",
+  "can-grow-description",
+  "multi-currency-format",
+  "conditional-high-voltage-badge",
+  "deferred-page-n-of-m",
+  "zebra-striping",
+]
+notes = "Replaces Meridian product catalog as the README.md showcase render (docs/assets/example-render.png)."
+
+[[reports]]
+id = "R05"
+phase = 1
+division = "hardware"
+path = "reports/hardware/05_invoice_aging_crosstab.rpt"
+title = "Accounts Receivable Aging Crosstab"
+orientation = "landscape"
+status = "planned"
+tables = ["invoice", "invoice_payment_totals", "customer", "industry", "payment_status"]
+features = [
+  "landscape",
+  "crosstab",
+  "datediff-aging-buckets",
+  "conditional-overdue-font-color",
+  "row-and-column-totals",
+]
+
+[[reports]]
+id = "R09"
+phase = 1
+division = "generation"
+path = "reports/generation/09_contractor_scorecard.rpt"
+title = "Contractor Reliability Scorecard"
+orientation = "portrait"
+status = "planned"
+tables = ["contractor_scorecard", "contractor", "energy_source", "sla_tier"]
+features = [
+  "chart:radar",
+  "chart:gauge",
+  "sla-threshold-target",
+  "conditional-highlight-outlier",
+]
+notes = "contractor_id = 1 is deliberately seeded as the SLA outlier (~68% on-time vs. ~95% peers)."
+
+[[reports]]
+id = "R15"
+phase = 1
+division = "executive"
+path = "reports/executive/15_executive_dashboard.rpt"
+title = "Executive Operations & Revenue Dashboard"
+orientation = "landscape"
+status = "planned"
+tables = ["sales_order", "work_order", "contractor_scorecard", "project", "region", "energy_source"]
+features = [
+  "landscape",
+  "multi-chart-composite",
+  "kpi-summary-cards",
+  "unlinked-subreports",
+]
+
+[[reports]]
+id = "R17"
+phase = 1
+division = "projects"
+path = "reports/projects/17_capital_build_gantt.rpt"
+title = "Capital Grid Build-Out Schedule"
+orientation = "landscape"
+status = "planned"
+tables = ["project", "project_task", "site", "region", "employee"]
+features = [
+  "landscape",
+  "chart:gantt",
+  "task-phases-and-dependencies",
+  "pct-complete",
+  "nullable-actual-end-date",
+]
+
+# ============================================================================
+# PHASE 2 — Full Meridian Parity + 3 Gap-Filler Probes (22 reports)
+# ============================================================================
+
+# --- Hardware (3) ---
+
+[[reports]]
+id = "R03"
+phase = 2
+division = "hardware"
+path = "reports/hardware/03_revenue_by_region_rep.rpt"
+title = "Revenue by Region & Account Rep"
+orientation = "portrait"
+status = "planned"
+tables = ["sales_order", "order_line", "customer", "employee", "city", "state_province", "country", "region", "exchange_rate_latest"]
+features = [
+  "multi-page:5+",
+  "repeat-group-header-continued",
+  "brought-forward-subtotals",
+  "keep-group-together",
+  "zebra-striping",
+]
+
+[[reports]]
+id = "R04"
+phase = 2
+division = "hardware"
+path = "reports/hardware/04_top10_customers.rpt"
+title = "Top 10 Utility & Commercial Customers"
+orientation = "portrait"
+status = "planned"
+tables = ["sales_order", "customer", "industry", "exchange_rate_latest"]
+features = [
+  "group-sort-top-n-with-others",
+  "pct-of-grand-total",
+  "chart:bar-pareto",
+]
+
+[[reports]]
+id = "R06"
+phase = 2
+division = "hardware"
+path = "reports/hardware/06_order_pipeline.rpt"
+title = "Hardware Order Pipeline"
+orientation = "portrait"
+status = "planned"
+tables = ["sales_order", "order_status", "customer", "industry"]
+features = [
+  "chart:funnel",
+  "switch-select-case-formulas",
+  "ordered-stage-sort",
+]
+
+# --- Generation (7) ---
+
+[[reports]]
+id = "R07"
+phase = 2
+division = "generation"
+path = "reports/generation/07_operations_manifest.rpt"
+title = "Grid Operations Master Manifest"
+orientation = "landscape"
+status = "planned"
+tables = [
+  "work_order", "job_stage", "telemetry_event", "site", "service_unit",
+  "contractor", "energy_source", "sla_tier", "work_order_status",
+  "city", "state_province", "country", "region", "sales_order", "customer",
+]
+features = [
+  "landscape",
+  "perf-stress-large-tier",
+  "aliased-multi-fk-joins",
+  "deep-nested-groups:5-to-7",
+]
+notes = "High-join-count, high-row-count benchmark report exercising aliased dispatch_site and target_site joins."
+
+[[reports]]
+id = "R08"
+phase = 2
+division = "generation"
+path = "reports/generation/08_telemetry_event_detail.rpt"
+title = "SCADA Telemetry Event Log"
+orientation = "portrait"
+status = "planned"
+tables = ["telemetry_event", "work_order", "site", "city"]
+features = [
+  "timestamp-formatting",
+  "nullable-ambient-temp:isnull-hasvalue",
+  "can-grow-operator-notes",
+]
+
+[[reports]]
+id = "R10"
+phase = 2
+division = "generation"
+path = "reports/generation/10_outage_duration_analysis.rpt"
+title = "Outage Restoration & Impact Analysis"
+orientation = "portrait"
+status = "planned"
+tables = ["work_order", "energy_source", "sla_tier", "site"]
+features = [
+  "chart:histogram",
+  "chart:scatter",
+  "chart:bubble",
+  "right-skewed-duration",
+]
+
+[[reports]]
+id = "R11"
+phase = 2
+division = "generation"
+path = "reports/generation/11_monthly_output_trend.rpt"
+title = "Monthly Dispatch & Energy Volume Trend"
+orientation = "portrait"
+status = "planned"
+tables = ["work_order", "energy_source", "site", "city", "state_province", "country", "region"]
+features = [
+  "chart:line",
+  "chart:area",
+  "date-part-monthly-grouping",
+  "seasonal-peak-signal",
+]
+
+[[reports]]
+id = "R12"
+phase = 2
+division = "generation"
+path = "reports/generation/12_generation_mix_split.rpt"
+title = "Generation Fleet Split by Energy Source"
+orientation = "portrait"
+status = "planned"
+tables = ["site", "work_order", "energy_source", "region"]
+features = [
+  "chart:pie",
+  "chart:doughnut",
+  "slice-percentages-and-legends",
+]
+
+[[reports]]
+id = "R13"
+phase = 2
+division = "generation"
+path = "reports/generation/13_energy_spot_prices.rpt"
+title = "Wholesale Energy & Carbon Spot Prices (OHLC)"
+orientation = "portrait"
+status = "planned"
+tables = ["market_price", "commodity_index"]
+features = [
+  "chart:stock-ohlc",
+  "volume-series",
+  "4-decimal-price-format",
+  "mid-year-heatwave-spike",
+]
+
+[[reports]]
+id = "R14"
+phase = 2
+division = "generation"
+path = "reports/generation/14_operating_charge_breakdown.rpt"
+title = "Operating & Peak-Dispatch Charge Breakdown"
+orientation = "portrait"
+status = "planned"
+tables = ["operating_charge", "charge_type", "work_order", "energy_source", "exchange_rate_latest"]
+features = [
+  "chart:stacked-bar",
+  "pct-of-group-subtotals",
+  "mid-year-peak-dispatch-spike",
+]
+
+# --- Executive & Projects (3) ---
+
+[[reports]]
+id = "R16"
+phase = 2
+division = "executive"
+path = "reports/executive/16_revenue_crosstab.rpt"
+title = "Multi-Period Revenue Crosstab"
+orientation = "landscape"
+status = "planned"
+tables = ["sales_order", "order_line", "product", "product_category", "customer", "city", "state_province", "country", "region", "exchange_rate_latest"]
+features = [
+  "landscape",
+  "multi-page-crosstab",
+  "horizontal-and-vertical-page-breaks",
+  "fx-view-conversion",
+]
+
+[[reports]]
+id = "R18"
+phase = 2
+division = "projects"
+path = "reports/projects/18_project_budget_vs_actual.rpt"
+title = "Capital Project Budget vs. Actual"
+orientation = "portrait"
+status = "planned"
+tables = ["project", "site", "region", "employee", "currency"]
+features = [
+  "chart:clustered-bar",
+  "variance-formulas",
+  "conditional-over-budget-fill",
+  "bare-status-code-switch",
+]
+
+[[reports]]
+id = "R19"
+phase = 2
+division = "projects"
+path = "reports/projects/19_employee_directory.rpt"
+title = "Solstice Organization & Engineering Directory"
+orientation = "portrait"
+status = "planned"
+tables = ["employee", "department", "region"]
+features = [
+  "hierarchical-grouping:manager_id",
+  "progressive-indent",
+  "per-row-blob-portrait",
+]
+
+# --- Feature Isolation Probes (9 total: 6 parity + 3 new) ---
+
+[[reports]]
+id = "P20"
+phase = 2
+division = "probes"
+path = "reports/probes/20_basic_syntax.rpt"
+title = "Probe: Crystal Basic Syntax"
+orientation = "portrait"
+status = "planned"
+tables = ["product", "currency"]
+features = ["basic-syntax", "loops", "select-case", "local-variables"]
+
+[[reports]]
+id = "P21"
+phase = 2
+division = "probes"
+path = "reports/probes/21_string_functions.rpt"
+title = "Probe: String & Formatting Functions"
+orientation = "portrait"
+status = "planned"
+tables = ["customer", "customer_contact"]
+features = ["string-funcs:mid,instr,split,replace,totext,propercase,picture"]
+
+[[reports]]
+id = "P22"
+phase = 2
+division = "probes"
+path = "reports/probes/22_shared_variables.rpt"
+title = "Probe: Shared Variables & 3-Pass Evaluation"
+orientation = "portrait"
+status = "planned"
+tables = ["customer", "invoice"]
+features = ["while-reading-records", "while-printing-records", "shared-vars-main-to-subreport"]
+
+[[reports]]
+id = "P23"
+phase = 2
+division = "probes"
+path = "reports/probes/23_summary_ops.rpt"
+title = "Probe: Summary Operations"
+orientation = "portrait"
+status = "planned"
+tables = ["sales_order", "order_line", "region"]
+features = ["summary:sum,avg,count,distinctcount,max,min,median,stddev,nthlargest,weightedavg"]
+
+[[reports]]
+id = "P24"
+phase = 2
+division = "probes"
+path = "reports/probes/24_sql_expression_view.rpt"
+title = "Probe: SQL Expressions & Command Source"
+orientation = "portrait"
+status = "planned"
+tables = ["invoice", "invoice_payment_totals", "exchange_rate_latest"]
+features = ["sql-expressions", "raw-sql-command-table"]
+
+[[reports]]
+id = "P25"
+phase = 2
+division = "probes"
+path = "reports/probes/25_reset_page_number.rpt"
+title = "Probe: Page Number Reset & Section Flags"
+orientation = "portrait"
+status = "planned"
+tables = ["region", "site"]
+features = ["reset-page-number-after", "suppress-blank-section", "underlay-following", "print-at-bottom"]
+
+[[reports]]
+id = "P26"
+phase = 2
+division = "probes"
+path = "reports/probes/26_multicolumn_labels.rpt"
+title = "Probe: Multi-Column Customer & Contact Labels"
+orientation = "portrait"
+status = "planned"
+tables = ["customer_contact", "customer", "city", "state_province"]
+features = ["multi-column-detail", "across-then-down", "down-then-across"]
+notes = "New gap-filler probe beyond Meridian parity."
+
+[[reports]]
+id = "P27"
+phase = 2
+division = "probes"
+path = "reports/probes/27_conditional_format_matrix.rpt"
+title = "Probe: Conditional Formatting Matrix"
+orientation = "portrait"
+status = "planned"
+tables = ["contractor_scorecard", "contractor", "product"]
+features = [
+  "cond-font-color",
+  "cond-background-fill",
+  "cond-borders",
+  "cond-suppress",
+  "text-rotation",
+  "dynamic-hyperlinks",
+]
+notes = "New gap-filler probe beyond Meridian parity."
+
+[[reports]]
+id = "P28"
+phase = 2
+division = "probes"
+path = "reports/probes/28_richtext_running_totals.rpt"
+title = "Probe: Rich Text & Conditional Running Totals"
+orientation = "portrait"
+status = "planned"
+tables = ["product", "sales_order", "order_line"]
+features = [
+  "rtf-html-text-interpretation",
+  "running-total-eval-formula",
+  "running-total-reset-on-group",
+]
+notes = "New gap-filler probe beyond Meridian parity."
