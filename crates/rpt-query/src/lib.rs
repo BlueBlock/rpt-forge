@@ -35,8 +35,8 @@ pub use rpt_formula::eval::Value;
 
 use rpt_model::{Database, FieldValueType, Report, Table, TableJoinKind, TableLinkOperator};
 use sea_query::{
-    Alias, Asterisk, BinOper, Condition, Expr, JoinType, MysqlQueryBuilder, PostgresQueryBuilder,
-    Query, SimpleExpr, SqliteQueryBuilder,
+    Alias, Asterisk, BinOper, Condition, Expr, ExprTrait, JoinType, MysqlQueryBuilder,
+    PostgresQueryBuilder, Query, SqliteQueryBuilder,
 };
 use std::collections::HashSet;
 
@@ -241,7 +241,7 @@ impl Dialect {
 /// `"alias"."field"` reference (quoted per dialect) via the `$1` placeholder / column ref.
 // The per-dialect cast forms here, in `cast_raw_expr`, and in `Dialect::cast_text` duplicate the
 // same per-dialect logic.
-fn cast_expr(dialect: Dialect, alias: &str, field: &str) -> SimpleExpr {
+fn cast_expr(dialect: Dialect, alias: &str, field: &str) -> Expr {
     let colref = Expr::col((Alias::new(alias), Alias::new(field)));
     match dialect {
         Dialect::Postgres => Expr::cust_with_expr("$1::text", colref),
@@ -249,14 +249,14 @@ fn cast_expr(dialect: Dialect, alias: &str, field: &str) -> SimpleExpr {
         Dialect::Mysql => colref.cast_as(Alias::new("CHAR")),
         // Not reached: SQL Server and ODBC are always built by hand (see `build_query_full`).
         Dialect::MsSql => colref.cast_as(Alias::new("NVARCHAR(MAX)")),
-        Dialect::Odbc => colref.into(),
+        Dialect::Odbc => colref,
     }
 }
 
 /// Cast a raw SQL Expression field fragment to text (structured path). The author's SQL is emitted
 /// verbatim (wrapped in parens, like a command table's SQL) and cast the same way as a column
 /// reference — so a SQL Expression's value arrives as a uniformly-text cell to re-type.
-fn cast_raw_expr(dialect: Dialect, raw: &str) -> SimpleExpr {
+fn cast_raw_expr(dialect: Dialect, raw: &str) -> Expr {
     let inner = Expr::cust(format!("({raw})"));
     match dialect {
         Dialect::Postgres => Expr::cust_with_expr("$1::text", inner),
@@ -489,7 +489,7 @@ fn build_sql_seaquery(
     }
 
     if let Some(w) = where_sql {
-        q.cond_where(Expr::cust(w));
+        q.cond_where(Expr::cust(w.to_owned()));
     }
 
     match dialect {
