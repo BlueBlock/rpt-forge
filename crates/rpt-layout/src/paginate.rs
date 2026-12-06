@@ -502,6 +502,7 @@ impl<'a> Formatter<'a> {
                 self.open_underlay(origin_y + height, underlay_end);
             } else {
                 self.cursor_y += height;
+                self.cur_band_breaks.push(self.cursor_y);
             }
         }
 
@@ -865,6 +866,23 @@ impl<'a> Formatter<'a> {
             return false;
         }
         let i = sub_idx.expect("needs_flow implies a subreport index");
+        // A section with KeepTogether that already has content above it on the current page breaks
+        // to a fresh page before starting a flowing subreport, matching Crystal's report-header /
+        // section-break behaviour (never starting a multi-page KeepTogether section halfway down).
+        let page_top = if self.in_report_header {
+            0
+        } else {
+            self.bands
+                .page_header
+                .iter()
+                .filter(|s| !s.format.base.suppress)
+                .map(|s| s.height.0)
+                .sum()
+        };
+        if section.format.base.keep_together && self.cursor_y > page_top {
+            self.finish_page();
+            self.begin_page();
+        }
         let origin_y = self.cursor_y;
         // The band's own content (section background + other objects) emits once, at the current
         // cursor; the subreport is placed separately below, flowing across pages.
@@ -1497,6 +1515,7 @@ impl<'a> Formatter<'a> {
         self.cur.origin = self.origin;
         self.cursor_y = 0;
         self.page_body_top = 0;
+        self.cur_band_breaks.clear();
         // An underlay section is drawn once, on the page it lands on; a span left open by a page
         // turn has nothing left to back, so the new page starts with none.
         self.underlay_spans.clear();
@@ -1688,6 +1707,7 @@ impl<'a> Formatter<'a> {
                     self.open_underlay(origin_y + height, Some(UnderlayEnd::ReportFooter));
                 } else {
                     self.cursor_y += height;
+                    self.cur_band_breaks.push(self.cursor_y);
                 }
             }
             any_visible = true;
@@ -1724,6 +1744,8 @@ impl<'a> Formatter<'a> {
         // Record the flow body's final vertical cursor before the page footer pins to `body_bottom`,
         // so inline subreports preserve trailing unsuppressed bands (even empty ones).
         self.page_content_heights.push(self.cursor_y);
+        self.page_band_breaks
+            .push(std::mem::take(&mut self.cur_band_breaks));
         // Pin the page footer to the bottom when the page header has already been realized on this
         // page (i.e. body content reached it); a Report-Header-only page broken before body content
         // carries neither page header nor page footer (Crystal SP40 `25_reset_page_number`).
@@ -1848,6 +1870,7 @@ impl<'a> Formatter<'a> {
             self.open_underlay(origin_y + height, underlay_end);
         } else {
             self.cursor_y += height;
+            self.cur_band_breaks.push(self.cursor_y);
         }
     }
 }

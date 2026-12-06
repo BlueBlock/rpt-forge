@@ -968,10 +968,14 @@ impl Formatter<'_> {
                 self.finish_page();
                 self.begin_page();
             }
-            // Row boundaries = the distinct op-bottom Y values in the chunk (detail rows are stacked
-            // bands, so op-bottoms cluster at row edges); a slice breaks at one of these.
-            let mut boundaries: Vec<i32> =
-                chunk.ops.iter().map(|op| op.bounds().bottom().0).collect();
+            // Row/section boundaries: prefer the child formatter's actual band bottoms so a
+            // multi-object section (e.g. a stacked group footer) is never sliced mid-section across
+            // a page break. Fall back to op bottoms only when no band breaks were recorded.
+            let mut boundaries: Vec<i32> = if !chunk.band_breaks.is_empty() {
+                chunk.band_breaks.clone()
+            } else {
+                chunk.ops.iter().map(|op| op.bounds().bottom().0).collect()
+            };
             boundaries.push(chunk.height);
             boundaries.sort_unstable();
             boundaries.dedup();
@@ -1134,7 +1138,7 @@ impl Formatter<'_> {
         if flow {
             sub_fmt.set_flow_mode();
         }
-        let (mut sub_doc, sub_currency, sub_page_heights) = sub_fmt.run();
+        let (mut sub_doc, sub_currency, sub_page_heights, sub_band_breaks) = sub_fmt.run();
         // Fold the subreport's data-pipeline diagnostics in ahead of its layout ones, so both get the
         // subreport-name tagging below and a selection failure is read before its consequences.
         let mut sub_diags = crate::diagnostics::from_evals(&sub_sink.into_diagnostics());
@@ -1194,10 +1198,21 @@ impl Formatter<'_> {
                         (fx.op_index, fx)
                     })
                     .collect();
+                let band_breaks: Vec<i32> = sub_band_breaks
+                    .get(pi)
+                    .map(|bs| {
+                        let mut v: Vec<i32> =
+                            bs.iter().map(|&b| b - my).filter(|&b| b > 0).collect();
+                        v.sort_unstable();
+                        v.dedup();
+                        v
+                    })
+                    .unwrap_or_default();
                 SubreportChunk {
                     ops,
                     links,
                     height,
+                    band_breaks,
                     currency,
                 }
             })
