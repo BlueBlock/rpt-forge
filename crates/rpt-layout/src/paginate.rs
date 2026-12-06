@@ -1197,8 +1197,8 @@ impl<'a> Formatter<'a> {
             .copied()
             .unwrap_or_default();
         if let Some(hdr) = self.bands.group_headers.get(g.level).cloned() {
-        self.break_before_area(&hdr, &gh_paging, first, &state);
-        let mut visible = false;
+            self.break_before_area(&hdr, &gh_paging, first, &state);
+            let mut visible = false;
             for s in hdr {
                 visible |=
                     self.emit_band(s, first, &state, Some(UnderlayEnd::GroupFooter(g.level)));

@@ -15,8 +15,8 @@ use crate::{ArtifactRole, Conformance, PdfError, PdfOptions, Timestamp};
 use rpt_model::{Color, Rect, Twips};
 use rpt_pages::{
     DrawOp, EllipseOp, FontSpec, ImageAsset, ImageFit, ImageOp, LineOp, LineStyle, LinkAnnotation,
-    ObjectKind, ObjectRef, OutlineEntry, Page, PageSize, PolygonOp, RectOp, SectionInfo,
-    TextAlign, TextRun,
+    ObjectKind, ObjectRef, OutlineEntry, Page, PageSize, PolygonOp, RectOp, SectionInfo, TextAlign,
+    TextRun,
 };
 use rpt_text::{FontDb, FontSource};
 use std::collections::{BTreeMap, BTreeSet, HashMap};
