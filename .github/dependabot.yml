@@ -15,9 +15,16 @@ updates:
       default-days: 7
     # kdl 6.6.0+ requires rustc 1.95, which breaks the workspace MSRV (1.92) cap in Cargo.toml.
     # Remove this ignore when MSRV is raised to >= 1.95.
+    #
+    # fontdb 0.24.0+ conflicts with cosmic-text 0.19, which still re-exports fontdb 0.23.0
+    # (rpt-text passes cosmic_text::fontdb::Database into bundled::register_fallback and shares a
+    # single fontdb across rpt-text and rpt-render-pdf). Remove this ignore when cosmic-text bumps
+    # to fontdb 0.24+.
     ignore:
       - dependency-name: "kdl"
         versions: [">= 6.6.0"]
+      - dependency-name: "fontdb"
+        versions: [">= 0.24.0"]
     # The font/text stack is pinned deliberately (rpt-render-pdf shapes with the same rustybuzz
     # version krilla uses internally — two shapers make justified text drift word by word), and it is
     # the noisiest part of the tree. Group it into one PR so that churn stays reviewable instead of
