@@ -412,7 +412,9 @@ fn pv(rate: f64, nper: f64, pmt: f64, fv: f64, typ: f64) -> f64 {
 /// exponent the timing uses, interest is
 /// `−rate · (pv·G + payment·q·(G − count)/rate + payment·count)` for type 1, and the same without
 /// the `q` factor and the trailing term for type 0. `rate` is positive by the guard above, so it
-/// never divides zero here, and `count` is never negative because `end ≥ start`.
+/// never divides zero here, and `count` is never negative because `start ≤ end` holds after both
+/// are truncated — Excel truncates `nper`, `start_period` and `end_period` to whole periods before
+/// it validates or schedules anything, and refuses a range that runs past `nper`.
 fn cumulative(name: &str, args: &[Value]) -> Result<(f64, f64), EvalError> {
     let (rate, nper, pv, start, end, typ) = (
         num_arg(name, args, 0)?,
@@ -422,6 +424,25 @@ fn cumulative(name: &str, args: &[Value]) -> Result<(f64, f64), EvalError> {
         num_arg(name, args, 4)?,
         num_arg(name, args, 5)?,
     );
+    // Excel's `#NUM!` for an argument that is not a real number. This has to come before the
+    // comparisons below, every one of which reads false for NaN, or it slips through them and
+    // leaks out as the result; infinity would reach `powf` and come back as NaN the same way.
+    if !(rate.is_finite()
+        && nper.is_finite()
+        && pv.is_finite()
+        && start.is_finite()
+        && end.is_finite())
+    {
+        return Err(bad_arg(
+            name,
+            "rate, nper, pv, start_period and end_period must be real numbers",
+        ));
+    }
+    // The three arguments that count periods are whole numbers to Excel, so it truncates them
+    // before it validates or schedules anything: a range of 1.5 to 1.5 is period 1 alone, and a
+    // 12.9-period loan is a 12-period one for the bound on `end`. Truncating toward zero and
+    // flooring agree here because everything negative is rejected just under this.
+    let (nper, start, end) = (nper.trunc(), start.trunc(), end.trunc());
     // Excel's `#NUM!` cases: outside these the schedule has nothing to amortize or runs backwards.
     if rate <= 0.0 {
         return Err(bad_arg(name, "rate must be positive"));
@@ -440,6 +461,11 @@ fn cumulative(name: &str, args: &[Value]) -> Result<(f64, f64), EvalError> {
     }
     if start > end {
         return Err(bad_arg(name, "end_period must be at least start_period"));
+    }
+    // There are no payments past the schedule to accumulate interest against. The truncated `nper`
+    // is the bound, so a thirteenth period does not exist on a 12.9-period loan either.
+    if end > nper {
+        return Err(bad_arg(name, "end_period must not exceed nper"));
     }
     if typ != 0.0 && typ != 1.0 {
         return Err(bad_arg(name, "type must be 0 or 1"));
@@ -954,6 +980,87 @@ mod tests {
         // A short first year of 6 months makes the fifth period the tail: 249.86 is left after
         // four periods, and only its last 6 months are depreciated — 249.86 × 0.331 × 6/12.
         approx("DB(1000, 200, 4, 5, 6)", 41.35);
+    }
+
+    #[test]
+    fn cumulative_truncates_periods_and_rejects_out_of_range() {
+        // Excel counts whole periods, so it truncates `start_period`, `end_period` and `nper`
+        // before it validates or schedules anything: a range of 1.5 to 1.5 is period 1 alone, not
+        // half a range. A fractional upper bound reaching the closed form instead feeds a
+        // fractional term count into it and charges interest for part of a period that has not
+        // run — `CumIPmt(0.05/12, 12, 1000, 1.5, 1.5, 1)` gave -1.95 where the period carries
+        // nothing at all.
+        assert_eq!(num("CumIPmt(0.05/12, 12, 1000, 1.5, 1.5, 1)"), 0.0);
+        assert!(
+            (num("CumPrinc(0.05/12, 12, 1000, 1.5, 1.5, 1)") - num("Pmt(0.05/12, 12, 1000, 0, 1)"))
+                .abs()
+                < 1e-9,
+            "the truncated range is period 1 alone, so it is all principal"
+        );
+
+        for typ in [0.0, 1.0] {
+            for (lo, hi, tlo, thi) in [(1.5, 2.5, 1.0, 2.0), (2.9, 4.7, 2.0, 4.0)] {
+                for half in ["CumIPmt", "CumPrinc"] {
+                    let cut = num(&format!("{half}(0.05/12, 12, 1000, {tlo}, {thi}, {typ})"));
+                    let raw = num(&format!("{half}(0.05/12, 12, 1000, {lo}, {hi}, {typ})"));
+                    assert!(
+                        (raw - cut).abs() < 1e-9,
+                        "type {typ}: `{half}(..., {lo}, {hi}, {typ})` → {raw}, must read as the whole periods {tlo}..{thi} ({cut})"
+                    );
+                }
+            }
+        }
+
+        // Truncating `nper` has to happen before the payment is computed, not only in the guard:
+        // asserting the value here is what proves it, since a payment solved over 12.9 periods is
+        // a different number from one solved over 12.
+        for half in ["CumIPmt", "CumPrinc"] {
+            let short = num(&format!("{half}(0.05/12, 12.9, 1000, 1, 12, 0)"));
+            let whole = num(&format!("{half}(0.05/12, 12, 1000, 1, 12, 0)"));
+            assert!(
+                (short - whole).abs() < 1e-9,
+                "`{half}(0.05/12, 12.9, ...)` → {short}, must schedule as 12 periods ({whole})"
+            );
+        }
+
+        // And a range that runs past the schedule is Excel's `#NUM!`, both halves: there are no
+        // payments out there to accumulate interest against. The truncated `nper` sets the bound,
+        // so a thirteenth period does not exist on a 12.9-period loan either.
+        for src in [
+            "CumIPmt(0.05/12, 12, 1000, 1, 13, 0)",
+            "CumIPmt(0.05/12, 12, 1000, 1, 15, 0)",
+            "CumPrinc(0.05/12, 12, 1000, 1, 13, 1)",
+            "CumPrinc(0.05/12, 12, 1000, 4, 15, 0)",
+            "CumIPmt(0.05/12, 12.9, 1000, 1, 13, 0)",
+            "CumPrinc(0.05/12, 12.9, 1000, 1, 13, 1)",
+        ] {
+            assert!(
+                matches!(run(src), Err(EvalError::BadArg(_))),
+                "`{src}` runs past the schedule and should be a bad argument"
+            );
+        }
+
+        // An argument that is not a real number is Excel's `#NUM!`. Every comparison above reads
+        // false for NaN, so without this check it falls through the guards and leaks out as the
+        // result; `(-1)^0.5` and `Exp(1000)` are how a formula reaches them. The type table gates
+        // `type` itself, so a non-finite timing is already refused by the 0-or-1 check.
+        assert!(num("(-1)^0.5").is_nan());
+        assert!(num("Exp(1000)").is_infinite());
+        for src in [
+            "CumIPmt((-1)^0.5, 12, 1000, 1, 6, 0)",
+            "CumIPmt(0.05/12, (-1)^0.5, 1000, 1, 6, 0)",
+            "CumIPmt(0.05/12, 12, (-1)^0.5, 1, 6, 0)",
+            "CumIPmt(0.05/12, 12, 1000, (-1)^0.5, 6, 0)",
+            "CumIPmt(0.05/12, 12, 1000, 1, (-1)^0.5, 0)",
+            "CumPrinc(0.05/12, 12, 1000, 1, (-1)^0.5, 0)",
+            "CumIPmt(Exp(1000), 12, 1000, 1, 6, 0)",
+            "CumPrinc(0.05/12, Exp(1000), 1000, 1, 6, 0)",
+        ] {
+            assert!(
+                matches!(run(src), Err(EvalError::BadArg(_))),
+                "`{src}` should be a bad argument, not NaN or infinity"
+            );
+        }
     }
 
     #[test]
