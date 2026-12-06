@@ -18,6 +18,8 @@ pub(super) enum FinancialFn {
     Ddb,
     Sln,
     Syd,
+    Nper,
+    FvSchedule,
 }
 
 /// Handle a financial builtin (routed here from [`super::call`]).
@@ -125,6 +127,34 @@ pub(super) fn call(b: FinancialFn, name: &str, args: &[Value]) -> Result<Value, 
             Ok(Value::Number(
                 (cost - salvage) * (life - period + 1.0) * 2.0 / (life * (life + 1.0)),
             ))
+        }
+        B::Nper => {
+            // The fourth member of the `Pmt`/`Fv`/`Pv`/`Rate` quartet: solve the same time-value
+            // identity for the number of periods instead of the rate. Reuses the shared Newton
+            // solver, which only needs a scalar function of one variable (here `nper`). Crystal's
+            // `NPer` has three overloads and stops at five arguments (rate, payment, present value,
+            // future value, type) - unlike `Rate`, it exposes no starting guess, so the iteration
+            // always begins from one period.
+            let (rate, pmt_, pv_) = (
+                num_arg(name, args, 0)?,
+                num_arg(name, args, 1)?,
+                num_arg(name, args, 2)?,
+            );
+            let fv_ = opt_num(args, 3).unwrap_or(0.0);
+            let typ = opt_num(args, 4).unwrap_or(0.0);
+            let f = |n: f64| tvm(rate, n, pmt_, pv_, fv_, typ);
+            solve(name, f, 1.0).map(Value::Number)
+        }
+        B::FvSchedule => {
+            // Excel's `FVSchedule(pv, schedule)`: compound the present value through a series of
+            // per-period rates, one period each, so it accumulates `(1 + r_i)` over the schedule.
+            let pv_ = num_arg(name, args, 0)?;
+            let rates = num_array(name, args.get(1))?;
+            let mut acc = pv_;
+            for r in rates {
+                acc *= 1.0 + r;
+            }
+            Ok(Value::Number(acc))
         }
     }
 }
@@ -283,6 +313,26 @@ mod tests {
         approx("SLN(30000, 7500, 10)", 2250.0);
         approx("SYD(30000, 7500, 10, 1)", 4090.91);
         approx("SYD(30000, 7500, 10, 10)", 409.09);
+    }
+
+    #[test]
+    fn nper_and_fvschedule() {
+        // NPER is the inverse of Pmt: a 10000 loan paid at -299.7085/month at 5%/yr takes 36 months.
+        approx("NPER(0.05 / 12, -299.7085, 10000)", 36.0);
+        // Zero-rate degenerate case reduces to simple division: pv + pmt·n = 0 → n = 1000/100.
+        approx("NPER(0, -100, 1000)", 10.0);
+        // The reference's own worked example: a 40000 loan at 9%/yr paid at -750/month takes
+        // about 68.4 months (the book rounds it to 68.37).
+        approx("NPER(.09/12, -750, 40000)", 68.37);
+        // Crystal's `NPer` has three overloads and stops at five arguments: a sixth is a wrong call
+        // shape, not an argument to be silently read as a solver guess (only `Rate` exposes one).
+        assert!(matches!(
+            run("NPER(0.05 / 12, -299.7085, 10000, 0, 0, 1)"),
+            Err(EvalError::Arity { .. })
+        ));
+        // FVSchedule compounds a present value through each rate in the schedule.
+        approx("FVSchedule(1000, [0.1, 0.1])", 1210.0);
+        approx("FVSchedule(1000, [0.05])", 1050.0);
     }
 
     #[test]
