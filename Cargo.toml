@@ -8,6 +8,7 @@ members = [
     "crates/rpt-kdl",
     "crates/rpt-json",
     "apps/rpt-cli",
+    "apps/rpt-mcp",
     "crates/rpt-pages",
     "crates/rpt-format-value",
     "crates/rpt-data",

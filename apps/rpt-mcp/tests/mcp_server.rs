@@ -1,0 +1,566 @@
+//! End-to-end integration tests for `rpt-mcp` (in-process JSON-RPC + real stdio binary).
+
+use std::io::Write;
+use std::path::PathBuf;
+use std::process::{Command, Stdio};
+
+use rpt_mcp::McpServer;
+use rpt_test_support::fixture;
+use serde_json::{json, Value};
+
+fn rpc(server: &mut McpServer, req: Value) -> Value {
+    let line = serde_json::to_string(&req).expect("serialize request");
+    let reply = server
+        .handle_line(&line)
+        .expect("request must produce a response");
+    serde_json::from_str(&reply).expect("response must be valid JSON")
+}
+
+fn call_tool_ok(server: &mut McpServer, name: &str, args: Value) -> Value {
+    let resp = rpc(
+        server,
+        json!({
+            "jsonrpc": "2.0",
+            "id": 1,
+            "method": "tools/call",
+            "params": { "name": name, "arguments": args }
+        }),
+    );
+    assert!(
+        resp.get("error").is_none(),
+        "unexpected JSON-RPC error for {name}: {resp}"
+    );
+    let result = &resp["result"];
+    assert_eq!(
+        result["isError"], false,
+        "tool {name} returned isError=true: {result}"
+    );
+    let text = result["content"][0]["text"]
+        .as_str()
+        .expect("content[0].text must be a string");
+    serde_json::from_str(text).expect("tool JSON output must parse")
+}
+
+fn call_tool_err(server: &mut McpServer, name: &str, args: Value) -> String {
+    let resp = rpc(
+        server,
+        json!({
+            "jsonrpc": "2.0",
+            "id": 1,
+            "method": "tools/call",
+            "params": { "name": name, "arguments": args }
+        }),
+    );
+    assert!(resp.get("error").is_none());
+    let result = &resp["result"];
+    assert_eq!(result["isError"], true, "expected isError=true for {name}");
+    result["content"][0]["text"]
+        .as_str()
+        .expect("error text")
+        .to_string()
+}
+
+fn temp_dir(name: &str) -> PathBuf {
+    let dir = std::env::temp_dir().join(format!("rpt-mcp-test-{}-{name}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).expect("create temp test dir");
+    dir
+}
+
+#[test]
+fn protocol_lifecycle_and_error_codes() {
+    let mut server = McpServer::new();
+
+    // Blank lines produce no response.
+    assert!(server.handle_line("   \n").is_none());
+
+    // Malformed JSON -> -32700 Parse error.
+    let parse_err: Value = serde_json::from_str(&server.handle_line("{bad json").unwrap()).unwrap();
+    assert_eq!(parse_err["error"]["code"], -32700);
+
+    // Wrong jsonrpc version -> -32600 Invalid request.
+    let bad_ver = rpc(
+        &mut server,
+        json!({ "jsonrpc": "1.0", "id": 1, "method": "ping" }),
+    );
+    assert_eq!(bad_ver["error"]["code"], -32600);
+
+    // Initialize echoes supported protocol version.
+    let init = rpc(
+        &mut server,
+        json!({
+            "jsonrpc": "2.0",
+            "id": "init-1",
+            "method": "initialize",
+            "params": {
+                "protocolVersion": "2025-06-18",
+                "capabilities": {},
+                "clientInfo": { "name": "test", "version": "0.1" }
+            }
+        }),
+    );
+    assert_eq!(init["id"], "init-1");
+    assert_eq!(init["result"]["protocolVersion"], "2025-06-18");
+    assert_eq!(init["result"]["serverInfo"]["name"], "rpt-mcp");
+
+    // Notification produces no reply.
+    let notif = json!({ "jsonrpc": "2.0", "method": "notifications/initialized" });
+    assert!(server.handle_line(&notif.to_string()).is_none());
+
+    // Ping succeeds.
+    let ping = rpc(
+        &mut server,
+        json!({ "jsonrpc": "2.0", "id": 2, "method": "ping" }),
+    );
+    assert_eq!(ping["result"], json!({}));
+
+    // Unknown method -> -32601.
+    let unknown_method = rpc(
+        &mut server,
+        json!({ "jsonrpc": "2.0", "id": 3, "method": "resources/list" }),
+    );
+    assert_eq!(unknown_method["error"]["code"], -32601);
+
+    // Unknown tool -> -32602.
+    let unknown_tool = rpc(
+        &mut server,
+        json!({
+            "jsonrpc": "2.0",
+            "id": 4,
+            "method": "tools/call",
+            "params": { "name": "nonexistent_tool", "arguments": {} }
+        }),
+    );
+    assert_eq!(unknown_tool["error"]["code"], -32602);
+
+    // tools/list returns all 18 tools with schemas & annotations.
+    let list = rpc(
+        &mut server,
+        json!({ "jsonrpc": "2.0", "id": 5, "method": "tools/list" }),
+    );
+    let tools = list["result"]["tools"].as_array().expect("tools array");
+    assert_eq!(tools.len(), 18);
+    for t in tools {
+        assert!(t["name"].is_string());
+        assert!(t["description"].is_string());
+        assert_eq!(t["inputSchema"]["type"], "object");
+        assert!(t["annotations"]["readOnlyHint"].is_boolean());
+    }
+}
+
+#[test]
+fn input_validation_rejects_bad_paths_and_args() {
+    let mut server = McpServer::new();
+
+    let msg = call_tool_err(
+        &mut server,
+        "get_report_summary",
+        json!({ "path": "not_a_report.txt" }),
+    );
+    assert!(msg.contains(".rpt"), "unexpected error: {msg}");
+
+    let msg = call_tool_err(
+        &mut server,
+        "get_report_summary",
+        json!({ "path": "definitely_missing_12345.rpt" }),
+    );
+    assert!(msg.contains("not found"), "unexpected error: {msg}");
+
+    let msg = call_tool_err(&mut server, "get_report_summary", json!({}));
+    assert!(msg.contains("missing required"), "unexpected error: {msg}");
+
+    let msg = call_tool_err(
+        &mut server,
+        "search_reports",
+        json!({ "dir": "nonexistent_dir_12345", "query": "SELECT" }),
+    );
+    assert!(
+        msg.contains("directory not found"),
+        "unexpected error: {msg}"
+    );
+}
+
+#[test]
+fn inspection_tools_and_cache_against_real_fixtures() {
+    let mut server = McpServer::new();
+    let sports = fixture("tests/fixtures/reports/worrall/SportsTeams.rpt")
+        .display()
+        .to_string();
+    let formulas_rpt = fixture("tests/fixtures/reports/benbrahim777/Formulas.rpt")
+        .display()
+        .to_string();
+
+    // Summary + cache population.
+    let summary = call_tool_ok(&mut server, "get_report_summary", json!({ "path": sports }));
+    assert!(summary["sizeBytes"].as_u64().unwrap() > 0);
+    assert!(summary["counts"]["sections"].as_u64().unwrap() > 0);
+    assert!(summary["counts"]["objects"].as_u64().unwrap() > 0);
+    assert_eq!(server.cache().len(), 1);
+
+    // Structure reuses cache.
+    let structure = call_tool_ok(
+        &mut server,
+        "get_report_structure",
+        json!({ "path": sports }),
+    );
+    assert!(!structure["structure"]["areas"]
+        .as_array()
+        .unwrap()
+        .is_empty());
+    assert_eq!(server.cache().len(), 1);
+
+    // Objects with and without kind filter.
+    let all_objs = call_tool_ok(
+        &mut server,
+        "list_report_objects",
+        json!({ "path": sports }),
+    );
+    let field_objs = call_tool_ok(
+        &mut server,
+        "list_report_objects",
+        json!({ "path": sports, "kind": "FieldObject" }),
+    );
+    let total_count = all_objs["data"]["objects"].as_array().unwrap().len();
+    let field_count = field_objs["data"]["objects"].as_array().unwrap().len();
+    assert!(total_count >= field_count && field_count > 0);
+    for o in field_objs["data"]["objects"].as_array().unwrap() {
+        assert_eq!(o["kind"], "FieldObject");
+    }
+
+    // Data sources, DB fields, SQL (multiple dialects).
+    let ds = call_tool_ok(&mut server, "get_data_sources", json!({ "path": sports }));
+    assert!(!ds["data"]["tables"].as_array().unwrap().is_empty());
+
+    let db_fields = call_tool_ok(
+        &mut server,
+        "get_database_fields",
+        json!({ "path": sports }),
+    );
+    assert!(!db_fields["data"]["tables"].as_array().unwrap().is_empty());
+
+    for dialect in ["postgres", "sqlite", "mssql"] {
+        let sql = call_tool_ok(
+            &mut server,
+            "get_sql",
+            json!({ "path": sports, "dialect": dialect }),
+        );
+        assert_eq!(sql["data"]["generatedQuery"]["dialect"], dialect);
+        assert!(sql["data"]["generatedQuery"]["sql"]
+            .as_str()
+            .unwrap()
+            .contains("SELECT"));
+    }
+
+    // Parameters, formulas, selection formulas, grouping/sorting, subreports, saved data.
+    let _params = call_tool_ok(&mut server, "list_parameters", json!({ "path": sports }));
+    let flist = call_tool_ok(
+        &mut server,
+        "list_formulas",
+        json!({ "path": formulas_rpt }),
+    );
+    assert!(!flist["data"]["formulas"].as_array().unwrap().is_empty());
+
+    let _sel = call_tool_ok(
+        &mut server,
+        "get_selection_formulas",
+        json!({ "path": formulas_rpt }),
+    );
+    let _gs = call_tool_ok(
+        &mut server,
+        "get_grouping_and_sorting",
+        json!({ "path": sports }),
+    );
+    let _subs = call_tool_ok(&mut server, "get_subreports", json!({ "path": sports }));
+
+    let saved = call_tool_ok(
+        &mut server,
+        "get_saved_data",
+        json!({ "path": sports, "offset": 0, "limit": 5 }),
+    );
+    assert_eq!(saved["hasSavedData"], true);
+    assert!(saved["totalRows"].as_u64().unwrap() > 0);
+    assert!(saved["rows"].as_array().unwrap().len() <= 5);
+}
+
+#[test]
+fn search_reports_finds_matches_across_directory() {
+    let mut server = McpServer::new();
+    let dir = fixture("tests/fixtures/reports/worrall")
+        .display()
+        .to_string();
+
+    let res = call_tool_ok(
+        &mut server,
+        "search_reports",
+        json!({ "dir": dir, "query": "Toronto", "scope": "all" }),
+    );
+    assert!(res["scanned"].as_u64().unwrap() >= 2);
+    assert!(res["totalHits"].as_u64().unwrap() >= 1);
+    assert!(!res["results"].as_array().unwrap().is_empty());
+}
+
+#[test]
+fn formula_check_and_eval_tools() {
+    let mut server = McpServer::new();
+    let formulas_rpt = fixture("tests/fixtures/reports/benbrahim777/Formulas.rpt")
+        .display()
+        .to_string();
+
+    let check = call_tool_ok(
+        &mut server,
+        "check_formulas",
+        json!({ "path": formulas_rpt, "includeSource": true }),
+    );
+    assert!(check["checked"].as_u64().unwrap() > 0);
+    assert!(check["formulas"][0]["body"].is_string());
+
+    // Crystal syntax evaluation with field + parameter + formula bindings.
+    let eval_ok = call_tool_ok(
+        &mut server,
+        "eval_formula",
+        json!({
+            "formula": "{Orders.Qty} * {Orders.Price} * (1 - {?Discount}) + {@Fee}",
+            "fields": { "Orders.Qty": 4, "Orders.Price": 25.0 },
+            "parameters": { "?Discount": 0.1 },
+            "formulas": { "@Fee": 5.0 }
+        }),
+    );
+    assert_eq!(eval_ok["ok"], true);
+    assert_eq!(eval_ok["value"], json!(95.0));
+
+    // Basic syntax evaluation.
+    let basic_ok = call_tool_ok(
+        &mut server,
+        "eval_formula",
+        json!({
+            "formula": "formula = UpperCase(\"crystal\")",
+            "syntax": "basic"
+        }),
+    );
+    assert_eq!(basic_ok["ok"], true);
+    assert_eq!(basic_ok["value"], json!("CRYSTAL"));
+
+    // Syntax error returns ok: false with diagnostics.
+    let bad = call_tool_ok(&mut server, "eval_formula", json!({ "formula": "1 + + *" }));
+    assert_eq!(bad["ok"], false);
+    assert!(!bad["diagnostics"].as_array().unwrap().is_empty());
+}
+
+#[test]
+fn export_render_and_anonymize_roundtrip() {
+    let mut server = McpServer::new();
+    let sports = fixture("tests/fixtures/reports/worrall/SportsTeams.rpt")
+        .display()
+        .to_string();
+    let out_dir = temp_dir("exports");
+
+    // Inline KDL export.
+    let kdl = call_tool_ok(
+        &mut server,
+        "export_report",
+        json!({ "path": sports, "format": "kdl" }),
+    );
+    assert!(kdl["content"].as_str().unwrap().contains("report"));
+
+    // JSON export written to disk.
+    let json_out = out_dir.join("sports.json");
+    let json_res = call_tool_ok(
+        &mut server,
+        "export_report",
+        json!({ "path": sports, "format": "json", "out": json_out.display().to_string() }),
+    );
+    assert!(json_res["bytes"].as_u64().unwrap() > 100);
+    assert!(json_out.is_file());
+
+    // Render CSV inline.
+    let csv = call_tool_ok(
+        &mut server,
+        "render_report",
+        json!({ "path": sports, "format": "csv" }),
+    );
+    assert!(csv["pageCount"].as_u64().unwrap() >= 1);
+    assert!(!csv["content"].as_str().unwrap().is_empty());
+
+    // Render SVG page 1 inline.
+    let svg = call_tool_ok(
+        &mut server,
+        "render_report",
+        json!({ "path": sports, "format": "svg", "page": 1 }),
+    );
+    assert!(svg["content"].as_str().unwrap().contains("<svg"));
+
+    // Render HTML, TSV, and JSON rows inline.
+    let html = call_tool_ok(
+        &mut server,
+        "render_report",
+        json!({ "path": sports, "format": "html" }),
+    );
+    assert!(html["content"].as_str().unwrap().contains("<html"));
+
+    let tsv = call_tool_ok(
+        &mut server,
+        "render_report",
+        json!({ "path": sports, "format": "tsv" }),
+    );
+    assert!(!tsv["content"].as_str().unwrap().is_empty());
+
+    // Render JSON rows to disk (valid JSON) and inline with truncation cap.
+    let jrows_out = out_dir.join("sports_rows.json");
+    let jrows_disk = call_tool_ok(
+        &mut server,
+        "render_report",
+        json!({ "path": sports, "format": "json-rows", "out": jrows_out.display().to_string() }),
+    );
+    assert!(jrows_disk["bytes"].as_u64().unwrap() > 100);
+    let parsed_rows: Value =
+        serde_json::from_str(&std::fs::read_to_string(&jrows_out).unwrap()).unwrap();
+    assert!(parsed_rows.is_array() || parsed_rows.is_object());
+
+    let jrows_trunc = call_tool_ok(
+        &mut server,
+        "render_report",
+        json!({ "path": sports, "format": "json-rows", "maxChars": 256 }),
+    );
+    assert_eq!(jrows_trunc["truncated"], true);
+    assert_eq!(
+        jrows_trunc["content"].as_str().unwrap().chars().count(),
+        256
+    );
+
+    // Render SVG pages to a directory.
+    let svg_dir = out_dir.join("svgs");
+    let svg_dir_res = call_tool_ok(
+        &mut server,
+        "render_report",
+        json!({ "path": sports, "format": "svg", "out": svg_dir.display().to_string() }),
+    );
+    assert!(!svg_dir_res["files"].as_array().unwrap().is_empty());
+
+    // Cross-tab fixture inspection.
+    let crosstab = fixture("tests/fixtures/reports/benbrahim777/Canada - Cross Tab.rpt")
+        .display()
+        .to_string();
+    let ct_objs = call_tool_ok(
+        &mut server,
+        "list_report_objects",
+        json!({ "path": crosstab, "kind": "CrossTabObject" }),
+    );
+    assert!(!ct_objs["data"]["objects"].as_array().unwrap().is_empty());
+
+    // Render PDF to disk and verify PDF header.
+    let pdf_out = out_dir.join("sports.pdf");
+    let pdf = call_tool_ok(
+        &mut server,
+        "render_report",
+        json!({ "path": sports, "format": "pdf", "out": pdf_out.display().to_string() }),
+    );
+    assert!(pdf["bytes"].as_u64().unwrap() > 100);
+    let pdf_bytes = std::fs::read(&pdf_out).expect("read pdf");
+    assert!(pdf_bytes.starts_with(b"%PDF-"));
+
+    // Render XLSX to disk and verify ZIP header.
+    let xlsx_out = out_dir.join("sports.xlsx");
+    let xlsx = call_tool_ok(
+        &mut server,
+        "render_report",
+        json!({ "path": sports, "format": "xlsx", "out": xlsx_out.display().to_string() }),
+    );
+    assert!(xlsx["bytes"].as_u64().unwrap() > 100);
+    let xlsx_bytes = std::fs::read(&xlsx_out).expect("read xlsx");
+    assert!(xlsx_bytes.starts_with(b"PK\x03\x04"));
+
+    // Anonymize dry-run and real write + roundtrip verify.
+    let dry = call_tool_ok(
+        &mut server,
+        "anonymize_report",
+        json!({ "path": sports, "dryRun": true }),
+    );
+    assert_eq!(dry["dryRun"], true);
+
+    let anon_out = out_dir.join("sports_anon.rpt");
+    let anon = call_tool_ok(
+        &mut server,
+        "anonymize_report",
+        json!({ "path": sports, "out": anon_out.display().to_string() }),
+    );
+    assert_eq!(anon["verified"]["reopenedOk"], true);
+    assert_eq!(anon["verified"]["authorAfter"], "");
+    assert_eq!(anon["verified"]["lastSavedByAfter"], "");
+
+    let _ = std::fs::remove_dir_all(&out_dir);
+}
+
+#[test]
+fn stdio_binary_end_to_end() {
+    let bin = env!("CARGO_BIN_EXE_rpt-mcp");
+
+    // --help and --version exit 0.
+    let help = Command::new(bin)
+        .arg("--help")
+        .output()
+        .expect("run --help");
+    assert!(help.status.success());
+    assert!(String::from_utf8_lossy(&help.stdout).contains("rpt-mcp"));
+
+    let ver = Command::new(bin)
+        .arg("--version")
+        .output()
+        .expect("run --version");
+    assert!(ver.status.success());
+    assert!(String::from_utf8_lossy(&ver.stdout).starts_with("rpt-mcp "));
+
+    // Live JSON-RPC session over stdin/stdout.
+    let mut child = Command::new(bin)
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .expect("spawn rpt-mcp");
+
+    {
+        let stdin = child.stdin.as_mut().expect("stdin");
+        writeln!(
+            stdin,
+            "{}",
+            json!({"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-03-26"}})
+        )
+        .unwrap();
+        writeln!(
+            stdin,
+            "{}",
+            json!({"jsonrpc":"2.0","method":"notifications/initialized"})
+        )
+        .unwrap();
+        writeln!(
+            stdin,
+            "{}",
+            json!({"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"eval_formula","arguments":{"formula":"2 + 3 * 4"}}})
+        )
+        .unwrap();
+    }
+
+    let output = child.wait_with_output().expect("wait rpt-mcp");
+    assert!(
+        output.status.success(),
+        "rpt-mcp exited nonzero: {}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    let stdout = String::from_utf8(output.stdout).expect("utf8 stdout");
+    let lines: Vec<&str> = stdout.lines().collect();
+    assert_eq!(
+        lines.len(),
+        2,
+        "expected exactly 2 JSON-RPC replies, got: {stdout}"
+    );
+
+    let r1: Value = serde_json::from_str(lines[0]).unwrap();
+    assert_eq!(r1["id"], 1);
+    assert_eq!(r1["result"]["serverInfo"]["name"], "rpt-mcp");
+
+    let r2: Value = serde_json::from_str(lines[1]).unwrap();
+    assert_eq!(r2["id"], 2);
+    assert_eq!(r2["result"]["isError"], false);
+    let payload: Value =
+        serde_json::from_str(r2["result"]["content"][0]["text"].as_str().unwrap()).unwrap();
+    assert_eq!(payload["value"], json!(14.0));
+}

@@ -53,8 +53,8 @@ The crates are not on crates.io yet — build from source with a Rust toolchain:
 cargo build --release
 ```
 
-The two binaries you want land in `target/release/`: `rpt` (inspect/export) and `rpt-render` (render). Or skip Rust
-entirely and build the [Docker image](docs/project/building.md#docker), which contains nothing but those two binaries,
+The binaries land in `target/release/`: `rpt` (inspect/export), `rpt-render` (render), and `rpt-mcp` (stdio MCP server for AI assistants — see [apps/rpt-mcp/README.md](apps/rpt-mcp/README.md)). Or skip Rust
+entirely and build the [Docker image](docs/project/building.md#docker), which contains the two CLIs,
 statically linked.
 
 ## Usage

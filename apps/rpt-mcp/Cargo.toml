@@ -1,0 +1,36 @@
+[package]
+name = "rpt-mcp"
+description = "Pure-Rust Model Context Protocol (MCP) server for inspecting, searching, validating, exporting, and rendering Crystal Reports (.rpt) files"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+readme.workspace = true
+keywords.workspace = true
+categories = ["command-line-utilities"]
+rust-version.workspace = true
+
+[[bin]]
+name = "rpt-mcp"
+path = "src/main.rs"
+
+[dependencies]
+rpt-reader = { workspace = true, features = ["serde"] }
+rpt-formula.workspace = true
+rpt-data.workspace = true
+rpt-query.workspace = true
+rpt-kdl.workspace = true
+rpt-render.workspace = true
+rpt-render-svg.workspace = true
+rpt-render-csv.workspace = true
+rpt-render-xlsx.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+rpt-test-support = { workspace = true }
+
+[lints]
+workspace = true
