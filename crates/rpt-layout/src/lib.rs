@@ -504,6 +504,12 @@ pub(crate) struct Formatter<'a> {
     /// Guard preventing recursive re-entry while [`Self::emit_repeated_group_headers`] emits
     /// enclosing group headers at the top of a continuation page.
     repeating_group_headers: bool,
+    /// Set once the Report Header finishes (`emit_report_header`): the Page Header sits below the
+    /// Report Header, so it is deferred until the first body band actually lands on the page. If a
+    /// page break occurs before any body content (e.g. a Group Header with `NewPageBefore`), both
+    /// `PageHeader` and `PageFooter` are omitted on that Report-Header-only page (Crystal SP40
+    /// `25_reset_page_number`).
+    pending_page_header: bool,
     /// The next per-placement instance id to hand out (see [`rpt_pages::ObjectRef::instance`]). One id
     /// per [`Formatter::emit_object`] call, shared by that object's text runs and its border/fill box;
     /// monotonic across the report, with subreport ids remapped into this space on merge.
@@ -784,6 +790,7 @@ impl<'a> Formatter<'a> {
             in_report_header: false,
             last_field_values: std::collections::HashMap::new(),
             repeating_group_headers: false,
+            pending_page_header: false,
             next_instance_id: 0,
             pending_spans: Vec::new(),
             alerts,
@@ -877,6 +884,9 @@ impl<'a> Formatter<'a> {
         let last = dataset.iter_detail_rows().last().copied();
         let pinned = self.bands.report_footer_pinned;
         self.emit_footer_area(&rf, pinned, last, &rf_state);
+        if !self.pending_page_break {
+            self.flush_pending_page_header();
+        }
         self.finish_page();
 
         // The final page count is now known: rewrite every `TotalPageCount`/`PageNofM` run that was
