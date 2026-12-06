@@ -20,6 +20,10 @@ pub(super) enum FinancialFn {
     Syd,
     Nper,
     FvSchedule,
+    Effect,
+    Nominal,
+    DollarDe,
+    DollarFr,
 }
 
 /// Handle a financial builtin (routed here from [`super::call`]).
@@ -156,6 +160,44 @@ pub(super) fn call(b: FinancialFn, name: &str, args: &[Value]) -> Result<Value, 
             }
             Ok(Value::Number(acc))
         }
+        B::Effect => {
+            let (rate, nper) = (num_arg(name, args, 0)?, num_arg(name, args, 1)?);
+            // `nper` of at least 1 is an Excel requirement; a NaN has no ordering and is
+            // rejected the same way.
+            if nper.is_nan() || nper < 1.0 {
+                return Err(bad_arg(name, "nper must be at least 1"));
+            }
+            Ok(Value::Number(effect(rate, nper)))
+        }
+        B::Nominal => {
+            let (effect_rate, nper) = (num_arg(name, args, 0)?, num_arg(name, args, 1)?);
+            if nper.is_nan() || nper < 1.0 {
+                return Err(bad_arg(name, "nper must be at least 1"));
+            }
+            if effect_rate < -1.0 {
+                return Err(bad_arg(name, "effect must be at least -1"));
+            }
+            Ok(Value::Number(nominal(effect_rate, nper)))
+        }
+        B::DollarDe => {
+            let (number, fraction) = (num_arg(name, args, 0)?, num_arg(name, args, 1)?);
+            let f = dollar_denominator(name, fraction)?;
+            // Read the digits after the decimal point as a numerator over `fraction`:
+            // `1.02` with a 16ths denominator is 1 + 2/16.
+            let whole = number.trunc();
+            Ok(Value::Number(
+                whole + ((number - whole) * 100.0).round() / f,
+            ))
+        }
+        B::DollarFr => {
+            let (number, fraction) = (num_arg(name, args, 0)?, num_arg(name, args, 1)?);
+            let f = dollar_denominator(name, fraction)?;
+            // The inverse: express the fractional part as `fraction`-ths written as two digits.
+            let whole = number.trunc();
+            Ok(Value::Number(
+                whole + ((number - whole) * f).round() / 100.0,
+            ))
+        }
     }
 }
 
@@ -225,6 +267,31 @@ fn ddb(cost: f64, salvage: f64, life: f64, period: f64, factor: f64) -> f64 {
         book -= dep;
     }
     dep
+}
+
+/// Annual effective rate from a nominal annual `rate` compounded `nper` times a year:
+/// `(1 + rate/nper)^nper − 1`. `EFFECT`'s counterpart to `NOMINAL`.
+fn effect(rate: f64, nper: f64) -> f64 {
+    (1.0 + rate / nper).powf(nper) - 1.0
+}
+
+/// Nominal annual rate that compounds to the effective `effect_rate` in `nper` periods:
+/// `nper · ((1 + effect)^(1/nper) − 1)` — the inverse of [`effect`].
+fn nominal(effect_rate: f64, nper: f64) -> f64 {
+    nper * ((1.0 + effect_rate).powf(1.0 / nper) - 1.0)
+}
+
+/// The shared `fraction` check for `DOLLARDE`/`DOLLARFR`: Excel truncates a non-integer
+/// denominator, reports `#NUM!` for a negative one and `#DIV/0!` for zero.
+fn dollar_denominator(name: &str, fraction: f64) -> Result<f64, EvalError> {
+    let f = fraction.trunc();
+    if f < 0.0 {
+        return Err(bad_arg(name, "fraction must be non-negative"));
+    }
+    if f == 0.0 {
+        return Err(EvalError::DivideByZero);
+    }
+    Ok(f)
 }
 
 /// Newton's method (with a numeric derivative) for the rate at which `f` is zero — the engine used
@@ -343,5 +410,92 @@ mod tests {
             run("NPV(0.1, 5)"),
             Err(EvalError::TypeMismatch { .. })
         ));
+    }
+
+    #[test]
+    fn effective_and_nominal_rates() {
+        // Excel's worked example: 5.25% nominal, compounded quarterly, is a 5.3543%
+        // effective annual rate.
+        assert!((num("EFFECT(0.0525, 4)") - 0.053543).abs() < 1e-6);
+        // Inverting the rounded effective value recovers the nominal rate to its printed
+        // precision (the exact inverse of the line above is within 1e-9).
+        assert!((num("NOMINAL(0.053543, 4)") - 0.0525).abs() < 1e-5);
+        // A single compounding period is the identity on both sides.
+        assert_abs_eq("EFFECT(0.0731, 1)", 0.0731);
+        assert_abs_eq("NOMINAL(0.0731, 1)", 0.0731);
+        // Round-tripping through the pair recovers the nominal rate.
+        assert_abs_eq("NOMINAL(EFFECT(0.0625, 12), 12)", 0.0625);
+    }
+
+    #[test]
+    fn dollar_price_conversions() {
+        // Excel's documented examples, both directions.
+        assert_abs_eq("DOLLARDE(1.02, 16)", 1.125);
+        assert_abs_eq("DOLLARDE(1.1, 32)", 1.3125);
+        assert_abs_eq("DOLLARFR(1.125, 16)", 1.02);
+        assert_abs_eq("DOLLARFR(1.125, 32)", 1.04);
+        // A non-integer denominator is truncated before use, so 16.75 behaves as 16.
+        assert_abs_eq("DOLLARDE(1.02, 16.75)", 1.125);
+        // The digits over the denominator are not capped at one: 12/16 is 0.75, and the
+        // two functions undo each other when the numerator fits the denominator.
+        assert_abs_eq("DOLLARFR(DOLLARDE(2.12, 16), 16)", 2.12);
+    }
+
+    #[test]
+    fn rate_and_dollar_error_cases() {
+        // `nper` of at least 1 is an Excel requirement on both rate functions.
+        assert!(matches!(run("EFFECT(0.05, 0)"), Err(EvalError::BadArg(_))));
+        assert!(matches!(
+            run("NOMINAL(0.05, 0.5)"),
+            Err(EvalError::BadArg(_))
+        ));
+        // An effective rate below -1 has no real nominal counterpart.
+        assert!(matches!(run("NOMINAL(-2, 4)"), Err(EvalError::BadArg(_))));
+        // DOLLAR*/DOLLARFR: negative fraction → #NUM!, zero fraction → #DIV/0!.
+        assert!(matches!(
+            run("DOLLARDE(1.02, -1)"),
+            Err(EvalError::BadArg(_))
+        ));
+        assert_eq!(run("DOLLARDE(1.02, 0)"), Err(EvalError::DivideByZero));
+        assert!(matches!(
+            run("DOLLARFR(1.125, -3)"),
+            Err(EvalError::BadArg(_))
+        ));
+        assert_eq!(run("DOLLARFR(1.125, 0)"), Err(EvalError::DivideByZero));
+        // A wrong argument count is rejected by the table-driven arity gate, not ignored.
+        assert!(matches!(run("EFFECT(0.05)"), Err(EvalError::Arity { .. })));
+        assert!(matches!(
+            run("DOLLARDE(1.02, 16, 1)"),
+            Err(EvalError::Arity { .. })
+        ));
+    }
+
+    #[test]
+    fn null_propagates_through_new_financials() {
+        // None of these opt into seeing Null, so a Null argument yields Null like the rest
+        // of the financial family.
+        let ctx = crate::eval::MapContext::default().with_field(
+            crate::token::RefKind::Field,
+            "t.n",
+            Value::Null,
+        );
+        for src in [
+            "EFFECT({t.n}, 4)",
+            "NOMINAL(0.05, {t.n})",
+            "DOLLARDE({t.n}, 16)",
+            "DOLLARFR(1.125, {t.n})",
+        ] {
+            let (ast, diags) = parse(src, Syntax::Crystal);
+            assert!(diags.is_empty(), "parse diagnostics for `{src}`: {diags:?}");
+            assert_eq!(eval(&ast, &ctx), Ok(Value::Null));
+        }
+    }
+
+    fn assert_abs_eq(src: &str, expected: f64) {
+        let got = num(src);
+        assert!(
+            (got - expected).abs() < 1e-9,
+            "`{src}` → {got}, expected {expected}"
+        );
     }
 }
