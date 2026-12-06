@@ -617,11 +617,10 @@ impl Formatter<'_> {
                     },
                 );
             }
-            // The raster is drawn into the object box — the engine derives a picture's scale
-            // factors from that box against the image's natural extent, so the box *is* the
-            // authored scaled size — then fitted preserving its pixel aspect ratio (Crystal
-            // letterboxes, it does not distort). Non-zero edge cropping (`crop_*`) is carried on
-            // the op for backends to clip.
+            // The raster is drawn into the object box — Crystal scales rasters to fill their
+            // authored object box rather than letterboxing, so non-square boxes match their
+            // placed width and height (`02_product_catalog`, `USStatesWithAbbreviations`). Non-zero
+            // edge cropping (`crop_*`) is carried on the op for backends to clip.
             let crop = ImageCrop {
                 top: p.crop_top,
                 bottom: p.crop_bottom,
@@ -631,7 +630,7 @@ impl Formatter<'_> {
             self.push_op(DrawOp::Image(ImageOp {
                 bounds: rect,
                 image_id: obj.name.clone(),
-                fit: ImageFit::Contain,
+                fit: ImageFit::Fill,
                 crop: (!crop.is_zero()).then_some(crop),
                 source: at.src(obj, ObjectKind::Image),
             }));
@@ -746,6 +745,9 @@ impl Formatter<'_> {
                         bytes,
                     },
                 );
+                // Unlike static PictureObjects (which fill their authored bounds), Crystal SP40
+                // preserves aspect ratio and centers BlobField rasters within the field box
+                // (e.g., `02_product_catalog` `image1` 4×4 thumbnails inside a 24.75×15pt box).
                 self.push_op(DrawOp::Image(ImageOp {
                     bounds: rect,
                     image_id,

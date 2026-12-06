@@ -201,7 +201,7 @@
         "height": 1035
       },
       "image_id": "Picture3",
-      "fit": "Contain",
+      "fit": "Fill",
       "source": {
         "section": "Section1",
         "object_name": "Picture3",
