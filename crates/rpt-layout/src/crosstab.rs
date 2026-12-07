@@ -488,14 +488,12 @@ struct StyledCell {
 
 /// Apply cell-level conditional formatting (`Object_Visibility`, `Display_String`, `Font_Color`,
 /// `Font_Style`, `Back_Color`) to `cell` using a cell-scoped [`DataContext`] populated with
-/// `CurrentFieldValue` and any enclosing `GridRowColumnValue` axis values.
-#[allow(clippy::too_many_arguments)]
+/// `CurrentFieldValue` and all enclosing `GridRowColumnValue` axis values (across all N×M levels).
 fn apply_cell_conds(
     cell: &mut StyledCell,
     conds: &CellConds,
     current_val: Value,
-    row_axis: Option<(&str, &Value)>,
-    col_axis: Option<(&str, &Value)>,
+    axis_values: &[(&str, Value)],
     formulas: &FormulaRegistry,
     params: &Parameters,
 ) {
@@ -506,12 +504,7 @@ fn apply_cell_conds(
     let mut ctx = DataContext::new(&empty_row, formulas)
         .with_params(params)
         .with_current_field_value(current_val);
-    if let Some((field, val)) = row_axis {
-        if !field.is_empty() {
-            ctx = ctx.with_grid_value(field, val.clone());
-        }
-    }
-    if let Some((field, val)) = col_axis {
+    for (field, val) in axis_values {
         if !field.is_empty() {
             ctx = ctx.with_grid_value(field, val.clone());
         }
@@ -769,26 +762,36 @@ impl CrossTabPlan {
             }
         }
 
-        // Apply per-cell conditional formatting (`CurrentFieldValue` / `GridRowColumnValue`).
+        // Apply per-cell conditional formatting (`CurrentFieldValue` / `GridRowColumnValue`)
+        // across all N×M row and column levels.
         for c in 0..grid.col_headers.len() {
-            let col_val = grid.col_key_values.get(c).cloned().unwrap_or(Value::Null);
-            apply_cell_conds(
-                &mut m[0][data_c0 + c],
-                &tpl.col_header_conds,
-                col_val.clone(),
-                None,
-                Some((&grid.col_field, &col_val)),
-                formulas,
-                params,
-            );
+            let col_bindings = grid.col_axis_bindings(c);
+            for (l, row) in m.iter_mut().enumerate().take(col_levels) {
+                if !row[data_c0 + c].text.is_empty() {
+                    let level_end = (l + 1).min(col_bindings.len());
+                    let cur = col_bindings
+                        .get(l)
+                        .map(|(_, v)| v.clone())
+                        .unwrap_or_else(|| {
+                            grid.col_key_values.get(c).cloned().unwrap_or(Value::Null)
+                        });
+                    apply_cell_conds(
+                        &mut row[data_c0 + c],
+                        &tpl.col_header_conds,
+                        cur,
+                        &col_bindings[..level_end],
+                        formulas,
+                        params,
+                    );
+                }
+            }
             if has_gt_row {
                 let tv = grid.col_total_values.get(c).cloned().unwrap_or(Value::Null);
                 apply_cell_conds(
                     &mut m[gt_row][data_c0 + c],
                     &tpl.total_cell_conds,
                     tv,
-                    None,
-                    Some((&grid.col_field, &col_val)),
+                    &col_bindings,
                     formulas,
                     params,
                 );
@@ -799,38 +802,47 @@ impl CrossTabPlan {
                 &mut m[gt_row][gt_col],
                 &tpl.total_cell_conds,
                 grid.grand_total_value.clone(),
-                None,
-                None,
+                &[],
                 formulas,
                 params,
             );
         }
         for r in 0..grid.row_headers.len() {
             let rr = data_r0 + r;
-            let row_val = grid.row_key_values.get(r).cloned().unwrap_or(Value::Null);
-            apply_cell_conds(
-                &mut m[rr][0],
-                &tpl.row_header_conds,
-                row_val.clone(),
-                Some((&grid.row_field, &row_val)),
-                None,
-                formulas,
-                params,
-            );
+            let row_bindings = grid.row_axis_bindings(r);
+            for (l, cell) in m[rr].iter_mut().enumerate().take(row_levels) {
+                if !cell.text.is_empty() {
+                    let level_end = (l + 1).min(row_bindings.len());
+                    let cur = row_bindings
+                        .get(l)
+                        .map(|(_, v)| v.clone())
+                        .unwrap_or_else(|| {
+                            grid.row_key_values.get(r).cloned().unwrap_or(Value::Null)
+                        });
+                    apply_cell_conds(
+                        cell,
+                        &tpl.row_header_conds,
+                        cur,
+                        &row_bindings[..level_end],
+                        formulas,
+                        params,
+                    );
+                }
+            }
             if has_gt_col {
                 let tv = grid.row_total_values.get(r).cloned().unwrap_or(Value::Null);
                 apply_cell_conds(
                     &mut m[rr][gt_col],
                     &tpl.total_cell_conds,
                     tv,
-                    Some((&grid.row_field, &row_val)),
-                    None,
+                    &row_bindings,
                     formulas,
                     params,
                 );
             }
             for c in 0..grid.col_headers.len() {
-                let col_val = grid.col_key_values.get(c).cloned().unwrap_or(Value::Null);
+                let mut cell_bindings = row_bindings.clone();
+                cell_bindings.extend(grid.col_axis_bindings(c));
                 let cell_val = grid
                     .cell_values
                     .get(r)
@@ -841,8 +853,7 @@ impl CrossTabPlan {
                     &mut m[rr][data_c0 + c],
                     &tpl.data_cell_conds,
                     cell_val,
-                    Some((&grid.row_field, &row_val)),
-                    Some((&grid.col_field, &col_val)),
+                    &cell_bindings,
                     formulas,
                     params,
                 );
@@ -1244,10 +1255,18 @@ pub(crate) struct Grid {
     pub col_totals: Vec<String>,
     /// The grand grand-total, over every row and column.
     pub grand_total: String,
-    /// Row dimension field ref (for `GridRowColumnValue`).
+    /// Row dimension field ref (for single-level `GridRowColumnValue` fallback).
     pub row_field: String,
-    /// Column dimension field ref (for `GridRowColumnValue`).
+    /// Column dimension field ref (for single-level `GridRowColumnValue` fallback).
     pub col_field: String,
+    /// All row dimension field refs (outer → inner) for multi-level `GridRowColumnValue`.
+    pub row_fields: Vec<String>,
+    /// All column dimension field refs (outer → inner) for multi-level `GridRowColumnValue`.
+    pub col_fields: Vec<String>,
+    /// Per-row axis value paths aligned with `row_fields[..path.len()]`.
+    pub row_axis_paths: Vec<Vec<Value>>,
+    /// Per-column axis value paths aligned with `col_fields[..path.len()]`.
+    pub col_axis_paths: Vec<Vec<Value>>,
     /// Raw row header values aligned with [`row_headers`](Self::row_headers).
     pub row_key_values: Vec<Value>,
     /// Raw column header values aligned with [`col_headers`](Self::col_headers).
@@ -1282,6 +1301,10 @@ impl Default for Grid {
             grand_total: String::new(),
             row_field: String::new(),
             col_field: String::new(),
+            row_fields: Vec::new(),
+            col_fields: Vec::new(),
+            row_axis_paths: Vec::new(),
+            col_axis_paths: Vec::new(),
             row_key_values: Vec::new(),
             col_key_values: Vec::new(),
             cell_values: Vec::new(),
@@ -1311,6 +1334,46 @@ impl Grid {
 
     pub(crate) fn is_col_subtotal(&self, c: usize) -> bool {
         self.col_slots.get(c).is_some_and(|s| s.is_subtotal)
+    }
+
+    /// All `(field_ref, value)` bindings for row `r` across every enclosing row dimension level
+    /// (outer → inner), falling back to the legacy single-level `row_field`/`row_key_values`.
+    pub(crate) fn row_axis_bindings(&self, r: usize) -> Vec<(&str, Value)> {
+        if !self.row_fields.is_empty() {
+            if let Some(path) = self.row_axis_paths.get(r) {
+                return self
+                    .row_fields
+                    .iter()
+                    .zip(path.iter())
+                    .map(|(f, v)| (f.as_str(), v.clone()))
+                    .collect();
+            }
+        }
+        if !self.row_field.is_empty() {
+            let v = self.row_key_values.get(r).cloned().unwrap_or(Value::Null);
+            return vec![(self.row_field.as_str(), v)];
+        }
+        Vec::new()
+    }
+
+    /// All `(field_ref, value)` bindings for column `c` across every enclosing column dimension
+    /// level (outer → inner), falling back to the legacy single-level `col_field`/`col_key_values`.
+    pub(crate) fn col_axis_bindings(&self, c: usize) -> Vec<(&str, Value)> {
+        if !self.col_fields.is_empty() {
+            if let Some(path) = self.col_axis_paths.get(c) {
+                return self
+                    .col_fields
+                    .iter()
+                    .zip(path.iter())
+                    .map(|(f, v)| (f.as_str(), v.clone()))
+                    .collect();
+            }
+        }
+        if !self.col_field.is_empty() {
+            let v = self.col_key_values.get(c).cloned().unwrap_or(Value::Null);
+            return vec![(self.col_field.as_str(), v)];
+        }
+        Vec::new()
     }
 }
 

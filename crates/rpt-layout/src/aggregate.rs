@@ -412,6 +412,28 @@ pub(crate) fn crosstab_pivot_multilevel_rows<'a>(
         .iter()
         .map(|(_, s)| Value::Str(slot_summary_label(s)))
         .collect();
+    let row_axis_paths: Vec<Vec<Value>> = row_flat
+        .iter()
+        .map(|(rp, s)| {
+            s.labels
+                .iter()
+                .take(rp.len())
+                .cloned()
+                .map(Value::Str)
+                .collect()
+        })
+        .collect();
+    let col_axis_paths: Vec<Vec<Value>> = col_flat
+        .iter()
+        .map(|(cp, s)| {
+            s.labels
+                .iter()
+                .take(cp.len())
+                .cloned()
+                .map(Value::Str)
+                .collect()
+        })
+        .collect();
     let row_slots = row_flat.into_iter().map(|(_, s)| s).collect();
     let col_slots = col_flat.into_iter().map(|(_, s)| s).collect();
 
@@ -431,6 +453,10 @@ pub(crate) fn crosstab_pivot_multilevel_rows<'a>(
             .last()
             .map(|d| d.field_ref.clone())
             .unwrap_or_default(),
+        row_fields: row_dims.iter().map(|d| d.field_ref.clone()).collect(),
+        col_fields: col_dims.iter().map(|d| d.field_ref.clone()).collect(),
+        row_axis_paths,
+        col_axis_paths,
         row_key_values,
         col_key_values,
         cell_values,

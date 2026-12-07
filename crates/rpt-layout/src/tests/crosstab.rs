@@ -546,6 +546,156 @@ fn crosstab_cell_conditionals_evaluate_current_field_and_grid_values() {
 }
 
 #[test]
+fn crosstab_multilevel_grid_row_column_value_resolves_all_levels() {
+    use rpt_model::{
+        Color, CrossTabDimension, CrossTabObject, FieldObject, FieldRefKind, FieldValueType,
+        Rect as MRect, ReportObject, ReportObjectKind,
+    };
+    use rpt_pages::{DrawOp, Fill};
+
+    let make_dim = |field_ref: &str| CrossTabDimension {
+        field_ref: field_ref.into(),
+        ..Default::default()
+    };
+
+    let ct = CrossTabObject {
+        rows: vec![make_dim("t.region"), make_dim("t.product")],
+        columns: vec![make_dim("t.year"), make_dim("t.quarter")],
+        options: rpt_model::CrossTabGridOptions {
+            show_grid: true,
+            show_cell_margins: true,
+            ..Default::default()
+        },
+        ..Default::default()
+    };
+    let ct_obj = ReportObject {
+        name: "CrossTabMultiCond".into(),
+        kind: ReportObjectKind::CrossTab(ct),
+        bounds: MRect {
+            left: Twips(0),
+            top: Twips(0),
+            width: Twips(7200),
+            height: Twips(1200),
+        },
+        ..Default::default()
+    };
+
+    let make_field = |left, top, width, height, kind| ReportObject {
+        kind: ReportObjectKind::Field(Box::new(FieldObject {
+            ref_kind: kind,
+            ..Default::default()
+        })),
+        bounds: MRect {
+            left: Twips(left),
+            top: Twips(top),
+            width: Twips(width),
+            height: Twips(height),
+        },
+        ..Default::default()
+    };
+
+    let col_hdr = make_field(2600, 100, 1000, 200, FieldRefKind::GroupName);
+    let mut row_hdr = make_field(100, 500, 1000, 200, FieldRefKind::GroupName);
+    if let ReportObjectKind::Field(ref mut f) = row_hdr.kind {
+        f.font_color.condition_formulas.push((
+            "Font_Color".into(),
+            "If GridRowColumnValue(\"t.product\") = \"Gadget\" Then crBlue Else crBlack".into(),
+        ));
+    }
+    let mut data_cell = make_field(2600, 500, 1000, 200, FieldRefKind::Summary);
+    data_cell.border.condition_formulas.push((
+        "Back_Color".into(),
+        "If GridRowColumnValue(\"t.region\") = \"West\" And GridRowColumnValue(\"t.product\") = \"Gadget\" And GridRowColumnValue(\"t.year\") = \"2025\" And GridRowColumnValue(\"t.quarter\") = \"Q2\" Then crYellow Else crNoColor".into(),
+    ));
+    data_cell.format.condition_formulas.push((
+        "Display_String".into(),
+        "If GridRowColumnValue(\"t.region\") = \"West\" And GridRowColumnValue(\"t.product\") = \"Gadget\" And CurrentFieldValue >= 40 Then \"HIT\" Else ToText(CurrentFieldValue, 0)".into(),
+    ));
+
+    let mut report = Report::default();
+    report.data_definition.field_definitions = vec![crosstab_measure_def()];
+    report.print_options.content_width = Twips(12000);
+    report.print_options.content_height = Twips(6000);
+    report.report_definition.areas = vec![area(
+        AreaSectionKind::ReportHeader,
+        vec![section(
+            AreaSectionKind::ReportHeader,
+            "RH",
+            1800,
+            vec![ct_obj, col_hdr, row_hdr, data_cell],
+        )],
+    )];
+
+    let saved = saved_data(
+        &[
+            ("t.region", FieldValueType::String),
+            ("t.product", FieldValueType::String),
+            ("t.year", FieldValueType::String),
+            ("t.quarter", FieldValueType::String),
+            ("t.amt", FieldValueType::Number),
+        ],
+        &[
+            &["East", "Widget", "2025", "Q1", "10"],
+            &["West", "Widget", "2025", "Q2", "50"],
+            &["West", "Gadget", "2025", "Q1", "20"],
+            &["West", "Gadget", "2025", "Q2", "45"],
+        ],
+    );
+    let ds = build_dataset(&SavedDataSource::new(&saved), &report.data_definition);
+    let formulas = rpt_data::compile_formulas(&report.data_definition);
+    let doc = layout(&report, &ds, &formulas);
+
+    let runs: Vec<&rpt_pages::TextRun> = doc.pages[0]
+        .ops
+        .iter()
+        .filter_map(|op| match op {
+            DrawOp::Text(t) => Some(t),
+            _ => None,
+        })
+        .collect();
+    let blue = Color {
+        a: 255,
+        r: 0,
+        g: 0,
+        b: 255,
+    };
+    let yellow = Color {
+        a: 255,
+        r: 255,
+        g: 255,
+        b: 0,
+    };
+
+    // Only West / Gadget / 2025 / Q2 (value 45) satisfies all 4 axis conditions + >= 40.
+    let texts: Vec<&str> = runs.iter().map(|r| r.text.as_str()).collect();
+    assert!(
+        runs.iter().any(|r| r.text == "HIT"),
+        "expected Display_String override 'HIT' using outer+inner GridRowColumnValue + CurrentFieldValue; got {texts:?}"
+    );
+    // West / Widget / 2025 / Q2 (value 50) must NOT become HIT because product != Gadget.
+    assert!(
+        runs.iter().any(|r| r.text == "50"),
+        "expected West/Widget/2025/Q2 to stay '50'"
+    );
+    // Inner row header "Gadget" gets blue font from row_header_conds.
+    let gadget_hdr = runs
+        .iter()
+        .find(|r| r.text == "Gadget")
+        .expect("inner row header 'Gadget' present");
+    assert_eq!(gadget_hdr.color, blue);
+
+    let yellow_fills = doc.pages[0]
+        .ops
+        .iter()
+        .filter(|op| matches!(op, DrawOp::Rect(r) if r.fill == Some(Fill::Solid(yellow))))
+        .count();
+    assert_eq!(
+        yellow_fills, 1,
+        "exactly the West/Gadget/2025/Q2 cell should receive yellow fill"
+    );
+}
+
+#[test]
 fn crosstab_multilevel_axes_render_nested_headers_subtotals_and_percent_measure() {
     use rpt_model::{
         CrossTabDimension, CrossTabObject, FieldDef, FieldKindData, FieldObject, FieldRefKind,
