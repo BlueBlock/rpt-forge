@@ -1689,3 +1689,74 @@ fn suppress_if_duplicated_resets_at_page_break_and_group_change() {
         "first detail row of each group prints; second row within each group is suppressed"
     );
 }
+
+#[test]
+fn picture_location_formula_loads_dynamic_images_when_opt_in_resolver_provided() {
+    // Minimal distinct PNG signatures so ImageFormat::from_bytes detects PNG cleanly.
+    let static_png = vec![0x89, b'P', b'N', b'G', 0x0d, 0x0a, 0x1a, 0x0a, 0x00];
+    let img_a = vec![0x89, b'P', b'N', b'G', 0x0d, 0x0a, 0x1a, 0x0a, 0xAA];
+    let img_b = vec![0x89, b'P', b'N', b'G', 0x0d, 0x0a, 0x1a, 0x0a, 0xBB];
+
+    let mut pic = ReportObject::default();
+    pic.name = "ProductPhoto".into();
+    pic.bounds = Rect {
+        left: Twips(100),
+        top: Twips(100),
+        width: Twips(1000),
+        height: Twips(600),
+    };
+    pic.kind = ReportObjectKind::Picture(rpt_model::PictureObject {
+        data: static_png.clone(),
+        location_formula: Some(rpt_model::Formula("{t.photo}".into())),
+        ..rpt_model::PictureObject::default()
+    });
+
+    let mut report = Report::default();
+    report.print_options.content_width = Twips(12240);
+    report.print_options.content_height = Twips(15840);
+    report.report_definition.areas = vec![area(
+        AreaSectionKind::Detail,
+        vec![section(AreaSectionKind::Detail, "D", 800, vec![pic])],
+    )];
+
+    let saved = saved_data(
+        &[("t.photo", FieldValueType::String)],
+        &[&["a.png"], &["b.png"], &["missing.png"]],
+    );
+    let ds = build_dataset(&SavedDataSource::new(&saved), &report.data_definition);
+    let formulas = rpt_data::compile_formulas(&report.data_definition);
+
+    // 1. Without a resolver, all 3 rows fall back to the embedded static PNG.
+    let doc_static = layout(&report, &ds, &formulas);
+    assert_eq!(doc_static.assets.len(), 1);
+    assert_eq!(doc_static.assets["ProductPhoto"].bytes, static_png);
+
+    // 2. With an opt-in resolver, rows 1 & 2 get distinct dynamic assets while row 3 falls back.
+    let mut resolver = std::collections::BTreeMap::new();
+    resolver.insert("a.png".to_string(), img_a.clone());
+    resolver.insert("b.png".to_string(), img_b.clone());
+
+    let doc_dyn = crate::layout_with_images(
+        &report,
+        &ds,
+        &formulas,
+        Box::new(rpt_pages::ApproxLayout),
+        None,
+        crate::Locale::default(),
+        Some(&resolver),
+    );
+    let image_ids: Vec<&str> = doc_dyn.pages[0]
+        .ops
+        .iter()
+        .filter_map(|op| match op {
+            DrawOp::Image(im) => Some(im.image_id.as_str()),
+            _ => None,
+        })
+        .collect();
+    assert_eq!(image_ids.len(), 3);
+    assert_ne!(image_ids[0], image_ids[1]);
+    assert_eq!(doc_dyn.assets[image_ids[0]].bytes, img_a);
+    assert_eq!(doc_dyn.assets[image_ids[1]].bytes, img_b);
+    assert_eq!(image_ids[2], "ProductPhoto");
+    assert_eq!(doc_dyn.assets["ProductPhoto"].bytes, static_png);
+}

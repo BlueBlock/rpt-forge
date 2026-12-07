@@ -608,6 +608,16 @@ pub fn cond_bool(
     }
 }
 
+/// Evaluate an arbitrary Crystal formula body to a string (e.g. `PictureObject.location_formula`).
+/// Returns `None` if the formula does not parse, errors, or yields a non-string value.
+pub fn eval_string(body: &str, ctx: &DataContext) -> Option<String> {
+    let ast = parse_cached(body);
+    match rpt_formula::eval::eval(&ast.node, ctx).ok()? {
+        Value::Str(s) => Some(s),
+        _ => None,
+    }
+}
+
 /// Evaluate a named conditional-format formula to a string (e.g. `Display_String`, `Font_Name`).
 /// `None` when there is no context, no such formula, or it does not yield a string.
 pub fn cond_string(

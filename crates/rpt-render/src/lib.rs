@@ -319,6 +319,9 @@ pub struct RenderOptions<'a> {
     /// ([`render_dataset_with`]), which brings whatever metrics source it was built on — the
     /// approximate layout reads no fonts at all.
     pub fonts: FontSource,
+    /// Optional opt-in resolver for dynamic `PictureObject.location_formula` graphic paths/URLs.
+    /// `None` (default) performs no external I/O and renders each picture's embedded static bytes.
+    pub image_resolver: Option<&'a dyn ImageResolver>,
 }
 
 impl std::fmt::Debug for RenderOptions<'_> {
@@ -330,6 +333,10 @@ impl std::fmt::Debug for RenderOptions<'_> {
             .field("scope", &self.scope.map(|_| "..").unwrap_or("None"))
             .field("as_of", &self.as_of)
             .field("fonts", &self.fonts)
+            .field(
+                "image_resolver",
+                &self.image_resolver.map(|_| "..").unwrap_or("None"),
+            )
             .finish()
     }
 }
@@ -361,6 +368,7 @@ fn render_options(report: &Report, opts: RenderOptions) -> PagedDocument {
         scope,
         as_of,
         fonts,
+        image_resolver,
     } = opts;
     // Resolve the render's as-of instant once, so the record pipeline and the layout pass share a
     // single fixed value for `CurrentDate`/… (deterministic across the whole render).
@@ -369,11 +377,18 @@ fn render_options(report: &Report, opts: RenderOptions) -> PagedDocument {
         // A caller-supplied dataset was built outside this function, so its pipeline diagnostics (if
         // any were collected) belong to that caller.
         RenderSource::Dataset(dataset) => {
-            layout_dataset(report, dataset, scope, locale, as_of, fonts)
+            layout_dataset(report, dataset, scope, locale, as_of, fonts, image_resolver)
         }
-        RenderSource::Rows(source) => {
-            build_and_lay_out(report, source, params, scope, locale, as_of, fonts)
-        }
+        RenderSource::Rows(source) => build_and_lay_out(
+            report,
+            source,
+            params,
+            scope,
+            locale,
+            as_of,
+            fonts,
+            image_resolver,
+        ),
         RenderSource::Saved => {
             let saved_holder;
             let source: &dyn RowSource = match &report.saved_data {
@@ -383,7 +398,16 @@ fn render_options(report: &Report, opts: RenderOptions) -> PagedDocument {
                 }
                 None => &EmptySource,
             };
-            build_and_lay_out(report, source, params, scope, locale, as_of, fonts)
+            build_and_lay_out(
+                report,
+                source,
+                params,
+                scope,
+                locale,
+                as_of,
+                fonts,
+                image_resolver,
+            )
         }
     }
 }
@@ -395,6 +419,7 @@ fn render_options(report: &Report, opts: RenderOptions) -> PagedDocument {
 /// errors resolves to `Null`. Without a sink those failures are simply invisible — a report can render
 /// zero rows from non-empty data and report success. Attaching the sink here, on the one path every
 /// render takes, is what makes them reach [`PagedDocument::diagnostics`] and so the caller.
+#[allow(clippy::too_many_arguments)]
 fn build_and_lay_out(
     report: &Report,
     source: &dyn RowSource,
@@ -403,6 +428,7 @@ fn build_and_lay_out(
     locale: Locale,
     as_of: DateTimeSpecials,
     fonts: FontSource,
+    image_resolver: Option<&dyn ImageResolver>,
 ) -> PagedDocument {
     let sink = CollectingSink::new();
     let dataset = build_dataset_opts(
@@ -415,7 +441,15 @@ fn build_and_lay_out(
             ..Default::default()
         },
     );
-    let mut doc = layout_dataset(report, &dataset, scope, locale, as_of, fonts);
+    let mut doc = layout_dataset(
+        report,
+        &dataset,
+        scope,
+        locale,
+        as_of,
+        fonts,
+        image_resolver,
+    );
     // Pipeline diagnostics come first: a selection failure explains an empty page, so it should be
     // read before the layout consequences of that emptiness.
     let mut diagnostics = rpt_layout::diagnostics::from_evals(&sink.into_diagnostics());
@@ -459,17 +493,19 @@ fn layout_dataset(
     locale: Locale,
     as_of: DateTimeSpecials,
     fonts: FontSource,
+    image_resolver: Option<&dyn ImageResolver>,
 ) -> PagedDocument {
     let formulas = compile_formulas_at(&report.data_definition, as_of)
         .with_separators(separators_of(&locale))
         .with_convert_null_fields(report.report_options.convert_null_field_to_default);
-    rpt_layout::layout_scoped(
+    rpt_layout::layout_with_images(
         report,
         dataset,
         &formulas,
         default_text_layout(fonts),
         scope,
         locale,
+        image_resolver,
     )
 }
 
@@ -512,6 +548,7 @@ fn default_text_layout(fonts: FontSource) -> Box<dyn TextLayout> {
 /// re-exported so a caller can drive output through [`render_backend`] without depending on the
 /// backend crate. PDF is the only output backend; the trait is what keeps the Page IR independent
 /// of it.
+pub use rpt_layout::ImageResolver;
 pub use rpt_pages::PageBackend;
 pub use rpt_render_pdf::{
     try_render_document, try_render_pages_with_assets, try_render_pages_with_options, ArtifactRole,

@@ -597,20 +597,46 @@ impl Formatter<'_> {
         }
     }
 
-    /// Place a picture object: register its browser-renderable raster as a page asset and draw it at
-    /// its scaled size; interpret an EMF vector stream into draw-ops; otherwise draw a placeholder.
+    /// Place a picture object: if an opt-in [`ImageResolver`](crate::ImageResolver) is attached and
+    /// `p.location_formula` evaluates to a resolvable location, render those dynamic bytes; otherwise
+    /// fall back to the picture's embedded static bytes (raster, EMF/WMF, or placeholder).
     fn emit_picture(&mut self, obj: &ReportObject, p: &PictureObject, at: &Placement) {
         let rect = self.page_rect(&obj.bounds, at.origin_y);
         self.push_object_fill(obj, rect, at.section_name, at.instance);
+
+        let dynamic_pic = p
+            .location_formula
+            .as_ref()
+            .zip(self.image_resolver)
+            .and_then(|(formula, resolver)| {
+                let fallback_row = rpt_data::Row::default();
+                let row = self.current_row.unwrap_or(&fallback_row);
+                let ctx = DataContext::new(row, self.formulas)
+                    .with_params(&self.dataset.params)
+                    .with_state(self.state_vars);
+                let loc = crate::resolve::eval_string(&formula.0, &ctx)?;
+                if loc.trim().is_empty() {
+                    return None;
+                }
+                let bytes = resolver.load(loc.trim())?;
+                let mut cloned = p.clone();
+                cloned.data = bytes;
+                Some(cloned)
+            });
+        let (pic, asset_key): (&PictureObject, String) = match &dynamic_pic {
+            Some(dp) => (dp, format!("{}@dyn:{}", obj.name, at.instance)),
+            None => (p, obj.name.clone()),
+        };
+
         // Collect the picture's decoded bytes as a page-document asset (keyed by the same
         // name the ImageOp references), so any backend can inline it without the caller
         // gathering images separately — only a browser-renderable raster is kept; anything
         // else has no asset and the backend draws a placeholder.
-        let fmt = p.image_format();
+        let fmt = pic.image_format();
         if browser_renderable(fmt) {
-            if let Some(bytes) = p.to_bmp() {
+            if let Some(bytes) = pic.to_bmp() {
                 self.assets.borrow_mut().insert(
-                    obj.name.clone(),
+                    asset_key.clone(),
                     rpt_pages::ImageAsset {
                         media_type: fmt.mime_type().to_string(),
                         bytes: bytes.into_owned(),
@@ -622,14 +648,14 @@ impl Formatter<'_> {
             // placed width and height (`02_product_catalog`, `USStatesWithAbbreviations`). Non-zero
             // edge cropping (`crop_*`) is carried on the op for backends to clip.
             let crop = ImageCrop {
-                top: p.crop_top,
-                bottom: p.crop_bottom,
-                left: p.crop_left,
-                right: p.crop_right,
+                top: pic.crop_top,
+                bottom: pic.crop_bottom,
+                left: pic.crop_left,
+                right: pic.crop_right,
             };
             self.push_op(DrawOp::Image(ImageOp {
                 bounds: rect,
-                image_id: obj.name.clone(),
+                image_id: asset_key,
                 fit: ImageFit::Fill,
                 crop: (!crop.is_zero()).then_some(crop),
                 source: at.src(obj, ObjectKind::Image),
@@ -643,9 +669,9 @@ impl Formatter<'_> {
                 "WMF"
             };
             let result = if fmt == ImageFormat::Emf {
-                emf::interpret_emf(&p.data, rect, at.src(obj, ObjectKind::Image), &obj.name)
+                emf::interpret_emf(&pic.data, rect, at.src(obj, ObjectKind::Image), &asset_key)
             } else {
-                emf::interpret_wmf(&p.data, rect, at.src(obj, ObjectKind::Image), &obj.name)
+                emf::interpret_wmf(&pic.data, rect, at.src(obj, ObjectKind::Image), &asset_key)
             };
             match result {
                 Ok(interp) => {
@@ -1135,7 +1161,8 @@ impl Formatter<'_> {
             &sub_scheduled,
             self.scope_data,
             self.locale,
-        );
+        )
+        .with_image_resolver(self.image_resolver);
         // A subreport's pages are its own flow chunks, not the parent's physical pages, so the
         // page-scoped currency pass must not run on them.
         sub_fmt.nested = true;

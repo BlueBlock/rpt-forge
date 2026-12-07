@@ -215,6 +215,30 @@ pub fn layout_with(
     )
 }
 
+/// Opt-in resolver for dynamic
+/// [`PictureObject::location_formula`](rpt_model::PictureObject::location_formula) paths or URLs.
+///
+/// `rpt-layout` never touches the filesystem or network on its own (keeping it deterministic and
+/// WASM-safe). Callers that want dynamic graphic locations pass an implementation (e.g. a
+/// sandboxed directory loader, an in-memory `BTreeMap<String, Vec<u8>>`, or a closure). Returning
+/// `None` falls back to the picture's embedded static bytes.
+pub trait ImageResolver {
+    /// Load raw image bytes (PNG, JPEG, GIF, BMP, DIB, WMF, or EMF) for `location`.
+    fn load(&self, location: &str) -> Option<Vec<u8>>;
+}
+
+impl ImageResolver for BTreeMap<String, Vec<u8>> {
+    fn load(&self, location: &str) -> Option<Vec<u8>> {
+        self.get(location).cloned()
+    }
+}
+
+impl<F: Fn(&str) -> Option<Vec<u8>>> ImageResolver for F {
+    fn load(&self, location: &str) -> Option<Vec<u8>> {
+        self(location)
+    }
+}
+
 /// Like [`layout_with`] but with an optional [`ScopeData`] provider: subreports fetch their rows from
 /// it (a live datasource) instead of only their saved data. `None` keeps the offline behaviour
 /// (subreports render from saved data). The provider lets the native render CLI feed each subreport
@@ -226,6 +250,28 @@ pub fn layout_scoped(
     text_layout: Box<dyn TextLayout>,
     scope_data: Option<&dyn ScopeData>,
     locale: Locale,
+) -> PagedDocument {
+    layout_with_images(
+        report,
+        dataset,
+        formulas,
+        text_layout,
+        scope_data,
+        locale,
+        None,
+    )
+}
+
+/// Like [`layout_scoped`] but with an optional opt-in [`ImageResolver`] for dynamic
+/// [`PictureObject::location_formula`](rpt_model::PictureObject::location_formula) loading.
+pub fn layout_with_images(
+    report: &Report,
+    dataset: &Dataset,
+    formulas: &FormulaRegistry,
+    text_layout: Box<dyn TextLayout>,
+    scope_data: Option<&dyn ScopeData>,
+    locale: Locale,
+    image_resolver: Option<&dyn ImageResolver>,
 ) -> PagedDocument {
     // The report-lifetime store for Global/Shared variables — one instance for the whole print pass
     // so running totals / WhilePrintingRecords counters accumulate across records.
@@ -246,6 +292,7 @@ pub fn layout_scoped(
         scope_data,
         locale,
     )
+    .with_image_resolver(image_resolver)
     .run()
     .0
 }
@@ -527,6 +574,8 @@ pub(crate) struct Formatter<'a> {
     /// Optional live-row provider for subreports. Threaded into nested subreport
     /// formatters so a whole tree renders from live data; `None` = subreports use saved data.
     scope_data: Option<&'a dyn ScopeData>,
+    /// Optional opt-in dynamic image resolver for `PictureObject.location_formula`.
+    image_resolver: Option<&'a dyn ImageResolver>,
     /// The render locale (`--locale` / host): the "system default" layer merged with each field's
     /// stored format leaf to produce the effective display format.
     locale: Locale,
@@ -846,6 +895,7 @@ impl<'a> Formatter<'a> {
             group_keys: Rc::new(Vec::new()),
             grand_summaries: Rc::new(dataset.grand_total.clone()),
             scope_data,
+            image_resolver: None,
             locale,
             diagnostics,
             assets: RefCell::new(BTreeMap::new()),
@@ -874,6 +924,11 @@ impl<'a> Formatter<'a> {
             cur_band_breaks: Vec::new(),
             page_band_breaks: Vec::new(),
         }
+    }
+
+    pub(crate) fn with_image_resolver(mut self, resolver: Option<&'a dyn ImageResolver>) -> Self {
+        self.image_resolver = resolver;
+        self
     }
 
     /// Switch this formatter into flow mode: never paginate, so the whole report lays out onto a
