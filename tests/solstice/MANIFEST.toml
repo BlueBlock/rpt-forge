@@ -313,7 +313,7 @@ division = "executive"
 path = "reports/executive/16_revenue_crosstab.rpt"
 title = "Multi-Period Revenue Crosstab"
 orientation = "landscape"
-status = "planned"
+status = "blessed"
 tables = ["sales_order", "order_line", "product", "product_category", "customer", "city", "state_province", "country", "region", "exchange_rate_latest"]
 features = [
   "landscape",
@@ -329,7 +329,7 @@ division = "projects"
 path = "reports/projects/18_project_budget_vs_actual.rpt"
 title = "Capital Project Budget vs. Actual"
 orientation = "portrait"
-status = "planned"
+status = "blessed"
 tables = ["project", "site", "region", "employee", "currency"]
 features = [
   "chart:clustered-bar",
@@ -345,7 +345,7 @@ division = "projects"
 path = "reports/projects/19_employee_directory.rpt"
 title = "Solstice Organization & Engineering Directory"
 orientation = "portrait"
-status = "planned"
+status = "blessed"
 tables = ["employee", "department", "region"]
 features = [
   "hierarchical-grouping:manager_id",
@@ -362,7 +362,7 @@ division = "probes"
 path = "reports/probes/20_basic_syntax.rpt"
 title = "Probe: Crystal Basic Syntax"
 orientation = "portrait"
-status = "planned"
+status = "blessed"
 tables = ["product", "currency"]
 features = ["basic-syntax", "loops", "select-case", "local-variables"]
 
@@ -373,7 +373,7 @@ division = "probes"
 path = "reports/probes/21_string_functions.rpt"
 title = "Probe: String & Formatting Functions"
 orientation = "portrait"
-status = "planned"
+status = "blessed"
 tables = ["customer", "customer_contact"]
 features = ["string-funcs:mid,instr,split,replace,totext,propercase,picture"]
 
@@ -384,7 +384,7 @@ division = "probes"
 path = "reports/probes/22_shared_variables.rpt"
 title = "Probe: Shared Variables & 3-Pass Evaluation"
 orientation = "portrait"
-status = "planned"
+status = "blessed"
 tables = ["customer", "invoice"]
 features = ["while-reading-records", "while-printing-records", "shared-vars-main-to-subreport"]
 
@@ -395,7 +395,7 @@ division = "probes"
 path = "reports/probes/23_summary_ops.rpt"
 title = "Probe: Summary Operations"
 orientation = "portrait"
-status = "planned"
+status = "blessed"
 tables = ["sales_order", "order_line", "region"]
 features = ["summary:sum,avg,count,distinctcount,max,min,median,stddev,nthlargest,weightedavg"]
 
@@ -406,7 +406,7 @@ division = "probes"
 path = "reports/probes/24_sql_expression_view.rpt"
 title = "Probe: SQL Expressions & Command Source"
 orientation = "portrait"
-status = "planned"
+status = "blessed"
 tables = ["invoice", "invoice_payment_totals", "exchange_rate_latest"]
 features = ["sql-expressions", "raw-sql-command-table"]
 
@@ -417,7 +417,7 @@ division = "probes"
 path = "reports/probes/25_reset_page_number.rpt"
 title = "Probe: Page Number Reset & Section Flags"
 orientation = "portrait"
-status = "planned"
+status = "blessed"
 tables = ["region", "site"]
 features = ["reset-page-number-after", "suppress-blank-section", "underlay-following", "print-at-bottom"]
 
@@ -428,7 +428,7 @@ division = "probes"
 path = "reports/probes/26_multicolumn_labels.rpt"
 title = "Probe: Multi-Column Customer & Contact Labels"
 orientation = "portrait"
-status = "planned"
+status = "blessed"
 tables = ["customer_contact", "customer", "city", "state_province"]
 features = ["multi-column-detail", "across-then-down", "down-then-across"]
 notes = "New gap-filler probe beyond Meridian parity."
@@ -440,7 +440,7 @@ division = "probes"
 path = "reports/probes/27_conditional_format_matrix.rpt"
 title = "Probe: Conditional Formatting Matrix"
 orientation = "portrait"
-status = "planned"
+status = "blessed"
 tables = ["contractor_scorecard", "contractor", "product"]
 features = [
   "cond-font-color",
@@ -459,7 +459,7 @@ division = "probes"
 path = "reports/probes/28_richtext_running_totals.rpt"
 title = "Probe: Rich Text & Conditional Running Totals"
 orientation = "portrait"
-status = "planned"
+status = "blessed"
 tables = ["product", "sales_order", "order_line"]
 features = [
   "rtf-html-text-interpretation",

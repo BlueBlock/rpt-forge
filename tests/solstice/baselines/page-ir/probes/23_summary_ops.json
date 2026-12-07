@@ -1,0 +1,5408 @@
+// document
+{
+  "sections": {
+    "Area1Section1": {
+      "band": "ReportHeader"
+    },
+    "Section1": {
+      "band": "ReportHeader"
+    },
+    "Section2": {
+      "band": "PageHeader"
+    },
+    "Section3": {
+      "band": "Detail"
+    },
+    "Section4": {
+      "band": "ReportFooter"
+    },
+    "Section5": {
+      "band": "PageFooter"
+    },
+    "nameFooterSection1": {
+      "band": "GroupFooter",
+      "group_level": 0
+    },
+    "nameHeaderSection1": {
+      "band": "GroupHeader",
+      "group_level": 0
+    }
+  }
+}
+// page 1
+{
+  "number": 1,
+  "size": {
+    "width": 12240,
+    "height": 15840
+  },
+  "origin": {
+    "x": 720,
+    "y": 720
+  },
+  "ops": [
+    {
+      "op": "Image",
+      "bounds": {
+        "left": 0,
+        "top": 80,
+        "width": 792,
+        "height": 792
+      },
+      "image_id": "Picture1",
+      "fit": "Fill",
+      "source": {
+        "section": "Section1",
+        "object_name": "Picture1",
+        "kind": "Image",
+        "instance": 0
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 960,
+        "top": 120,
+        "width": 9840,
+        "height": 240
+      },
+      "text": "SOLSTICE ENERGY & GRID SYSTEMS",
+      "font": {
+        "family": "Arial",
+        "size_pt": 10.0,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 27,
+        "g": 42,
+        "b": 56
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 3360,
+        "ascent": 160,
+        "line_height": 240
+      },
+      "source": {
+        "section": "Section1",
+        "object_name": "CompanyWordmark",
+        "kind": "Text",
+        "instance": 1
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 960,
+        "top": 380,
+        "width": 9840,
+        "height": 420
+      },
+      "text": "Probe: Summary Operations",
+      "font": {
+        "family": "Arial",
+        "size_pt": 16.0,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 27,
+        "g": 42,
+        "b": 56
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 4480,
+        "ascent": 256,
+        "line_height": 384
+      },
+      "source": {
+        "section": "Section1",
+        "object_name": "ReportTitleField",
+        "kind": "Field",
+        "instance": 2
+      }
+    },
+    {
+      "op": "Line",
+      "from": {
+        "x": 0,
+        "y": 980
+      },
+      "to": {
+        "x": 10800,
+        "y": 980
+      },
+      "stroke": {
+        "color": {
+          "a": 255,
+          "r": 217,
+          "g": 119,
+          "b": 6
+        },
+        "width": 20,
+        "style": "Single"
+      },
+      "source": {
+        "section": "Section1",
+        "object_name": "HeaderAccentRule",
+        "kind": "Line",
+        "instance": 3
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 0,
+        "top": 2040,
+        "width": 10800,
+        "height": 260
+      },
+      "text": "Exercises all 10 Crystal summary operations on order_line.line_amount grouped by region.name: Sum, Average, Count, DistinctCount, Maximum, Minimum, Median, StdDev, NthLargest(2), WeightedAverage.",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.0,
+        "bold": false,
+        "italic": true,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 100,
+        "g": 116,
+        "b": 139
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 15600,
+        "ascent": 128,
+        "line_height": 192
+      },
+      "source": {
+        "section": "Area1Section1",
+        "object_name": "ProbeDesc",
+        "kind": "Text",
+        "instance": 4
+      }
+    },
+    {
+      "op": "Rect",
+      "bounds": {
+        "left": 0,
+        "top": 2400,
+        "width": 10800,
+        "height": 1120
+      },
+      "fill": {
+        "Solid": {
+          "a": 255,
+          "r": 248,
+          "g": 250,
+          "b": 252
+        }
+      },
+      "stroke": {
+        "color": {
+          "a": 255,
+          "r": 203,
+          "g": 213,
+          "b": 225
+        },
+        "width": 10,
+        "style": "Single"
+      },
+      "corner_radius": 0,
+      "source": {
+        "section": "nameFooterSection1",
+        "object_name": "RegCard",
+        "kind": "Box",
+        "instance": 5
+      }
+    },
+    {
+      "op": "Rect",
+      "bounds": {
+        "left": 0,
+        "top": 2400,
+        "width": 10800,
+        "height": 300
+      },
+      "fill": {
+        "Solid": {
+          "a": 255,
+          "r": 27,
+          "g": 42,
+          "b": 56
+        }
+      },
+      "stroke": {
+        "color": {
+          "a": 255,
+          "r": 27,
+          "g": 42,
+          "b": 56
+        },
+        "width": 10,
+        "style": "Single"
+      },
+      "corner_radius": 0,
+      "source": {
+        "section": "nameFooterSection1",
+        "object_name": "RegHdr",
+        "kind": "Box",
+        "instance": 6
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 140,
+        "top": 2450,
+        "width": 6000,
+        "height": 210
+      },
+      "text": "Asia Pacific",
+      "font": {
+        "family": "Arial",
+        "size_pt": 9.5,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 255,
+        "g": 255,
+        "b": 255
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 1276,
+        "ascent": 152,
+        "line_height": 228
+      },
+      "source": {
+        "section": "nameFooterSection1",
+        "object_name": "RegName",
+        "kind": "Field",
+        "instance": 7
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 140,
+        "top": 2750,
+        "width": 2000,
+        "height": 150
+      },
+      "text": "SUM (LINE_AMOUNT)",
+      "font": {
+        "family": "Arial",
+        "size_pt": 7.0,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 100,
+        "g": 116,
+        "b": 139
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 1332,
+        "ascent": 112,
+        "line_height": 168
+      },
+      "source": {
+        "section": "nameFooterSection1",
+        "object_name": "LSum",
+        "kind": "Text",
+        "instance": 8
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 140,
+        "top": 2900,
+        "width": 2000,
+        "height": 200
+      },
+      "text": " 120,535,217.39",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 27,
+        "g": 42,
+        "b": 56
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 1428,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "nameFooterSection1",
+        "object_name": "VSum",
+        "kind": "Field",
+        "instance": 9
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 2260,
+        "top": 2750,
+        "width": 2000,
+        "height": 150
+      },
+      "text": "AVERAGE",
+      "font": {
+        "family": "Arial",
+        "size_pt": 7.0,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 100,
+        "g": 116,
+        "b": 139
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 548,
+        "ascent": 112,
+        "line_height": 168
+      },
+      "source": {
+        "section": "nameFooterSection1",
+        "object_name": "LAvg",
+        "kind": "Text",
+        "instance": 10
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 2260,
+        "top": 2900,
+        "width": 2000,
+        "height": 200
+      },
+      "text": " 29,521.24",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 34,
+        "g": 34,
+        "b": 34
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 952,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "nameFooterSection1",
+        "object_name": "VAvg",
+        "kind": "Field",
+        "instance": 11
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 4380,
+        "top": 2750,
+        "width": 2000,
+        "height": 150
+      },
+      "text": "COUNT (LINES)",
+      "font": {
+        "family": "Arial",
+        "size_pt": 7.0,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 100,
+        "g": 116,
+        "b": 139
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 1019,
+        "ascent": 112,
+        "line_height": 168
+      },
+      "source": {
+        "section": "nameFooterSection1",
+        "object_name": "LCnt",
+        "kind": "Text",
+        "instance": 12
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 4380,
+        "top": 2900,
+        "width": 2000,
+        "height": 200
+      },
+      "text": " 4,083",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 45,
+        "g": 106,
+        "b": 79
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 571,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "nameFooterSection1",
+        "object_name": "VCnt",
+        "kind": "Field",
+        "instance": 13
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 6500,
+        "top": 2750,
+        "width": 2000,
+        "height": 150
+      },
+      "text": "DISTINCT COUNT (ORDERS)",
+      "font": {
+        "family": "Arial",
+        "size_pt": 7.0,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 100,
+        "g": 116,
+        "b": 139
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 1803,
+        "ascent": 112,
+        "line_height": 168
+      },
+      "source": {
+        "section": "nameFooterSection1",
+        "object_name": "LDCnt",
+        "kind": "Text",
+        "instance": 14
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 6500,
+        "top": 2900,
+        "width": 2000,
+        "height": 200
+      },
+      "text": " 1,225",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 45,
+        "g": 106,
+        "b": 79
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 571,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "nameFooterSection1",
+        "object_name": "VDCnt",
+        "kind": "Field",
+        "instance": 15
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 8620,
+        "top": 2750,
+        "width": 2040,
+        "height": 150
+      },
+      "text": "MAXIMUM",
+      "font": {
+        "family": "Arial",
+        "size_pt": 7.0,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 100,
+        "g": 116,
+        "b": 139
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 548,
+        "ascent": 112,
+        "line_height": 168
+      },
+      "source": {
+        "section": "nameFooterSection1",
+        "object_name": "LMax",
+        "kind": "Text",
+        "instance": 16
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 8620,
+        "top": 2900,
+        "width": 2040,
+        "height": 200
+      },
+      "text": " 1,032,966.74",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 217,
+        "g": 119,
+        "b": 6
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 1237,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "nameFooterSection1",
+        "object_name": "VMax",
+        "kind": "Field",
+        "instance": 17
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 140,
+        "top": 3140,
+        "width": 2000,
+        "height": 150
+      },
+      "text": "MINIMUM",
+      "font": {
+        "family": "Arial",
+        "size_pt": 7.0,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 100,
+        "g": 116,
+        "b": 139
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 548,
+        "ascent": 112,
+        "line_height": 168
+      },
+      "source": {
+        "section": "nameFooterSection1",
+        "object_name": "LMin",
+        "kind": "Text",
+        "instance": 18
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 140,
+        "top": 3290,
+        "width": 2000,
+        "height": 200
+      },
+      "text": " 178.58",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 34,
+        "g": 34,
+        "b": 34
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 595,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "nameFooterSection1",
+        "object_name": "VMin",
+        "kind": "Field",
+        "instance": 19
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 2260,
+        "top": 3140,
+        "width": 2000,
+        "height": 150
+      },
+      "text": "MEDIAN",
+      "font": {
+        "family": "Arial",
+        "size_pt": 7.0,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 100,
+        "g": 116,
+        "b": 139
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 470,
+        "ascent": 112,
+        "line_height": 168
+      },
+      "source": {
+        "section": "nameFooterSection1",
+        "object_name": "LMed",
+        "kind": "Text",
+        "instance": 20
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 2260,
+        "top": 3290,
+        "width": 2000,
+        "height": 200
+      },
+      "text": " 14,493.22",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 34,
+        "g": 34,
+        "b": 34
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 850,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "nameFooterSection1",
+        "object_name": "VMed",
+        "kind": "Field",
+        "instance": 21
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 4380,
+        "top": 3140,
+        "width": 2000,
+        "height": 150
+      },
+      "text": "STDDEV",
+      "font": {
+        "family": "Arial",
+        "size_pt": 7.0,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 100,
+        "g": 116,
+        "b": 139
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 470,
+        "ascent": 112,
+        "line_height": 168
+      },
+      "source": {
+        "section": "nameFooterSection1",
+        "object_name": "LStd",
+        "kind": "Text",
+        "instance": 22
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 4380,
+        "top": 3290,
+        "width": 2000,
+        "height": 200
+      },
+      "text": " 49,687.67",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 71,
+        "g": 85,
+        "b": 105
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 850,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "nameFooterSection1",
+        "object_name": "VStd",
+        "kind": "Field",
+        "instance": 23
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 6500,
+        "top": 3140,
+        "width": 2000,
+        "height": 150
+      },
+      "text": "2ND LARGEST (NTHLARGEST)",
+      "font": {
+        "family": "Arial",
+        "size_pt": 7.0,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 100,
+        "g": 116,
+        "b": 139
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 1881,
+        "ascent": 112,
+        "line_height": 168
+      },
+      "source": {
+        "section": "nameFooterSection1",
+        "object_name": "LNth",
+        "kind": "Text",
+        "instance": 24
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 6500,
+        "top": 3290,
+        "width": 2000,
+        "height": 200
+      },
+      "text": "",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 27,
+        "g": 42,
+        "b": 56
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 0,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "nameFooterSection1",
+        "object_name": "VNth",
+        "kind": "Field",
+        "instance": 25
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 8620,
+        "top": 3140,
+        "width": 2040,
+        "height": 150
+      },
+      "text": "WEIGHTED AVG (BY QTY)",
+      "font": {
+        "family": "Arial",
+        "size_pt": 7.0,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 100,
+        "g": 116,
+        "b": 139
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 1646,
+        "ascent": 112,
+        "line_height": 168
+      },
+      "source": {
+        "section": "nameFooterSection1",
+        "object_name": "LWAvg",
+        "kind": "Text",
+        "instance": 26
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 8620,
+        "top": 3290,
+        "width": 2040,
+        "height": 200
+      },
+      "text": " 33,349.10",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 45,
+        "g": 106,
+        "b": 79
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 952,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "nameFooterSection1",
+        "object_name": "VWAvg",
+        "kind": "Field",
+        "instance": 27
+      }
+    },
+    {
+      "op": "Rect",
+      "bounds": {
+        "left": 0,
+        "top": 3640,
+        "width": 10800,
+        "height": 1120
+      },
+      "fill": {
+        "Solid": {
+          "a": 255,
+          "r": 248,
+          "g": 250,
+          "b": 252
+        }
+      },
+      "stroke": {
+        "color": {
+          "a": 255,
+          "r": 203,
+          "g": 213,
+          "b": 225
+        },
+        "width": 10,
+        "style": "Single"
+      },
+      "corner_radius": 0,
+      "source": {
+        "section": "nameFooterSection1",
+        "object_name": "RegCard",
+        "kind": "Box",
+        "instance": 28
+      }
+    },
+    {
+      "op": "Rect",
+      "bounds": {
+        "left": 0,
+        "top": 3640,
+        "width": 10800,
+        "height": 300
+      },
+      "fill": {
+        "Solid": {
+          "a": 255,
+          "r": 27,
+          "g": 42,
+          "b": 56
+        }
+      },
+      "stroke": {
+        "color": {
+          "a": 255,
+          "r": 27,
+          "g": 42,
+          "b": 56
+        },
+        "width": 10,
+        "style": "Single"
+      },
+      "corner_radius": 0,
+      "source": {
+        "section": "nameFooterSection1",
+        "object_name": "RegHdr",
+        "kind": "Box",
+        "instance": 29
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 140,
+        "top": 3690,
+        "width": 6000,
+        "height": 210
+      },
+      "text": "Europe",
+      "font": {
+        "family": "Arial",
+        "size_pt": 9.5,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 255,
+        "g": 255,
+        "b": 255
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 638,
+        "ascent": 152,
+        "line_height": 228
+      },
+      "source": {
+        "section": "nameFooterSection1",
+        "object_name": "RegName",
+        "kind": "Field",
+        "instance": 30
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 140,
+        "top": 3990,
+        "width": 2000,
+        "height": 150
+      },
+      "text": "SUM (LINE_AMOUNT)",
+      "font": {
+        "family": "Arial",
+        "size_pt": 7.0,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 100,
+        "g": 116,
+        "b": 139
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 1332,
+        "ascent": 112,
+        "line_height": 168
+      },
+      "source": {
+        "section": "nameFooterSection1",
+        "object_name": "LSum",
+        "kind": "Text",
+        "instance": 31
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 140,
+        "top": 4140,
+        "width": 2000,
+        "height": 200
+      },
+      "text": " 6,439,829.57",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 27,
+        "g": 42,
+        "b": 56
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 1237,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "nameFooterSection1",
+        "object_name": "VSum",
+        "kind": "Field",
+        "instance": 32
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 2260,
+        "top": 3990,
+        "width": 2000,
+        "height": 150
+      },
+      "text": "AVERAGE",
+      "font": {
+        "family": "Arial",
+        "size_pt": 7.0,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 100,
+        "g": 116,
+        "b": 139
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 548,
+        "ascent": 112,
+        "line_height": 168
+      },
+      "source": {
+        "section": "nameFooterSection1",
+        "object_name": "LAvg",
+        "kind": "Text",
+        "instance": 33
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 2260,
+        "top": 4140,
+        "width": 2000,
+        "height": 200
+      },
+      "text": " 26,072.18",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 34,
+        "g": 34,
+        "b": 34
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 952,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "nameFooterSection1",
+        "object_name": "VAvg",
+        "kind": "Field",
+        "instance": 34
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 4380,
+        "top": 3990,
+        "width": 2000,
+        "height": 150
+      },
+      "text": "COUNT (LINES)",
+      "font": {
+        "family": "Arial",
+        "size_pt": 7.0,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 100,
+        "g": 116,
+        "b": 139
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 1019,
+        "ascent": 112,
+        "line_height": 168
+      },
+      "source": {
+        "section": "nameFooterSection1",
+        "object_name": "LCnt",
+        "kind": "Text",
+        "instance": 35
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 4380,
+        "top": 4140,
+        "width": 2000,
+        "height": 200
+      },
+      "text": " 247",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 45,
+        "g": 106,
+        "b": 79
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 380,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "nameFooterSection1",
+        "object_name": "VCnt",
+        "kind": "Field",
+        "instance": 36
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 6500,
+        "top": 3990,
+        "width": 2000,
+        "height": 150
+      },
+      "text": "DISTINCT COUNT (ORDERS)",
+      "font": {
+        "family": "Arial",
+        "size_pt": 7.0,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 100,
+        "g": 116,
+        "b": 139
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 1803,
+        "ascent": 112,
+        "line_height": 168
+      },
+      "source": {
+        "section": "nameFooterSection1",
+        "object_name": "LDCnt",
+        "kind": "Text",
+        "instance": 37
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 6500,
+        "top": 4140,
+        "width": 2000,
+        "height": 200
+      },
+      "text": " 76",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 45,
+        "g": 106,
+        "b": 79
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 285,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "nameFooterSection1",
+        "object_name": "VDCnt",
+        "kind": "Field",
+        "instance": 38
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 8620,
+        "top": 3990,
+        "width": 2040,
+        "height": 150
+      },
+      "text": "MAXIMUM",
+      "font": {
+        "family": "Arial",
+        "size_pt": 7.0,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 100,
+        "g": 116,
+        "b": 139
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 548,
+        "ascent": 112,
+        "line_height": 168
+      },
+      "source": {
+        "section": "nameFooterSection1",
+        "object_name": "LMax",
+        "kind": "Text",
+        "instance": 39
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 8620,
+        "top": 4140,
+        "width": 2040,
+        "height": 200
+      },
+      "text": " 219,177.75",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 217,
+        "g": 119,
+        "b": 6
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 1047,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "nameFooterSection1",
+        "object_name": "VMax",
+        "kind": "Field",
+        "instance": 40
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 140,
+        "top": 4380,
+        "width": 2000,
+        "height": 150
+      },
+      "text": "MINIMUM",
+      "font": {
+        "family": "Arial",
+        "size_pt": 7.0,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 100,
+        "g": 116,
+        "b": 139
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 548,
+        "ascent": 112,
+        "line_height": 168
+      },
+      "source": {
+        "section": "nameFooterSection1",
+        "object_name": "LMin",
+        "kind": "Text",
+        "instance": 41
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 140,
+        "top": 4530,
+        "width": 2000,
+        "height": 200
+      },
+      "text": " 632.82",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 34,
+        "g": 34,
+        "b": 34
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 595,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "nameFooterSection1",
+        "object_name": "VMin",
+        "kind": "Field",
+        "instance": 42
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 2260,
+        "top": 4380,
+        "width": 2000,
+        "height": 150
+      },
+      "text": "MEDIAN",
+      "font": {
+        "family": "Arial",
+        "size_pt": 7.0,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 100,
+        "g": 116,
+        "b": 139
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 470,
+        "ascent": 112,
+        "line_height": 168
+      },
+      "source": {
+        "section": "nameFooterSection1",
+        "object_name": "LMed",
+        "kind": "Text",
+        "instance": 43
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 2260,
+        "top": 4530,
+        "width": 2000,
+        "height": 200
+      },
+      "text": " 13,670.31",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 34,
+        "g": 34,
+        "b": 34
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 850,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "nameFooterSection1",
+        "object_name": "VMed",
+        "kind": "Field",
+        "instance": 44
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 4380,
+        "top": 4380,
+        "width": 2000,
+        "height": 150
+      },
+      "text": "STDDEV",
+      "font": {
+        "family": "Arial",
+        "size_pt": 7.0,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 100,
+        "g": 116,
+        "b": 139
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 470,
+        "ascent": 112,
+        "line_height": 168
+      },
+      "source": {
+        "section": "nameFooterSection1",
+        "object_name": "LStd",
+        "kind": "Text",
+        "instance": 45
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 4380,
+        "top": 4530,
+        "width": 2000,
+        "height": 200
+      },
+      "text": " 34,927.07",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 71,
+        "g": 85,
+        "b": 105
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 850,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "nameFooterSection1",
+        "object_name": "VStd",
+        "kind": "Field",
+        "instance": 46
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 6500,
+        "top": 4380,
+        "width": 2000,
+        "height": 150
+      },
+      "text": "2ND LARGEST (NTHLARGEST)",
+      "font": {
+        "family": "Arial",
+        "size_pt": 7.0,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 100,
+        "g": 116,
+        "b": 139
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 1881,
+        "ascent": 112,
+        "line_height": 168
+      },
+      "source": {
+        "section": "nameFooterSection1",
+        "object_name": "LNth",
+        "kind": "Text",
+        "instance": 47
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 6500,
+        "top": 4530,
+        "width": 2000,
+        "height": 200
+      },
+      "text": "",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 27,
+        "g": 42,
+        "b": 56
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 0,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "nameFooterSection1",
+        "object_name": "VNth",
+        "kind": "Field",
+        "instance": 48
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 8620,
+        "top": 4380,
+        "width": 2040,
+        "height": 150
+      },
+      "text": "WEIGHTED AVG (BY QTY)",
+      "font": {
+        "family": "Arial",
+        "size_pt": 7.0,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 100,
+        "g": 116,
+        "b": 139
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 1646,
+        "ascent": 112,
+        "line_height": 168
+      },
+      "source": {
+        "section": "nameFooterSection1",
+        "object_name": "LWAvg",
+        "kind": "Text",
+        "instance": 49
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 8620,
+        "top": 4530,
+        "width": 2040,
+        "height": 200
+      },
+      "text": " 30,689.06",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 45,
+        "g": 106,
+        "b": 79
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 952,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "nameFooterSection1",
+        "object_name": "VWAvg",
+        "kind": "Field",
+        "instance": 50
+      }
+    },
+    {
+      "op": "Rect",
+      "bounds": {
+        "left": 0,
+        "top": 4880,
+        "width": 10800,
+        "height": 1120
+      },
+      "fill": {
+        "Solid": {
+          "a": 255,
+          "r": 248,
+          "g": 250,
+          "b": 252
+        }
+      },
+      "stroke": {
+        "color": {
+          "a": 255,
+          "r": 203,
+          "g": 213,
+          "b": 225
+        },
+        "width": 10,
+        "style": "Single"
+      },
+      "corner_radius": 0,
+      "source": {
+        "section": "nameFooterSection1",
+        "object_name": "RegCard",
+        "kind": "Box",
+        "instance": 51
+      }
+    },
+    {
+      "op": "Rect",
+      "bounds": {
+        "left": 0,
+        "top": 4880,
+        "width": 10800,
+        "height": 300
+      },
+      "fill": {
+        "Solid": {
+          "a": 255,
+          "r": 27,
+          "g": 42,
+          "b": 56
+        }
+      },
+      "stroke": {
+        "color": {
+          "a": 255,
+          "r": 27,
+          "g": 42,
+          "b": 56
+        },
+        "width": 10,
+        "style": "Single"
+      },
+      "corner_radius": 0,
+      "source": {
+        "section": "nameFooterSection1",
+        "object_name": "RegHdr",
+        "kind": "Box",
+        "instance": 52
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 140,
+        "top": 4930,
+        "width": 6000,
+        "height": 210
+      },
+      "text": "Latin America",
+      "font": {
+        "family": "Arial",
+        "size_pt": 9.5,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 255,
+        "g": 255,
+        "b": 255
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 1383,
+        "ascent": 152,
+        "line_height": 228
+      },
+      "source": {
+        "section": "nameFooterSection1",
+        "object_name": "RegName",
+        "kind": "Field",
+        "instance": 53
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 140,
+        "top": 5230,
+        "width": 2000,
+        "height": 150
+      },
+      "text": "SUM (LINE_AMOUNT)",
+      "font": {
+        "family": "Arial",
+        "size_pt": 7.0,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 100,
+        "g": 116,
+        "b": 139
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 1332,
+        "ascent": 112,
+        "line_height": 168
+      },
+      "source": {
+        "section": "nameFooterSection1",
+        "object_name": "LSum",
+        "kind": "Text",
+        "instance": 54
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 140,
+        "top": 5380,
+        "width": 2000,
+        "height": 200
+      },
+      "text": " 757,381.85",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 27,
+        "g": 42,
+        "b": 56
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 1047,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "nameFooterSection1",
+        "object_name": "VSum",
+        "kind": "Field",
+        "instance": 55
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 2260,
+        "top": 5230,
+        "width": 2000,
+        "height": 150
+      },
+      "text": "AVERAGE",
+      "font": {
+        "family": "Arial",
+        "size_pt": 7.0,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 100,
+        "g": 116,
+        "b": 139
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 548,
+        "ascent": 112,
+        "line_height": 168
+      },
+      "source": {
+        "section": "nameFooterSection1",
+        "object_name": "LAvg",
+        "kind": "Text",
+        "instance": 56
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 2260,
+        "top": 5380,
+        "width": 2000,
+        "height": 200
+      },
+      "text": " 21,639.48",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 34,
+        "g": 34,
+        "b": 34
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 952,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "nameFooterSection1",
+        "object_name": "VAvg",
+        "kind": "Field",
+        "instance": 57
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 4380,
+        "top": 5230,
+        "width": 2000,
+        "height": 150
+      },
+      "text": "COUNT (LINES)",
+      "font": {
+        "family": "Arial",
+        "size_pt": 7.0,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 100,
+        "g": 116,
+        "b": 139
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 1019,
+        "ascent": 112,
+        "line_height": 168
+      },
+      "source": {
+        "section": "nameFooterSection1",
+        "object_name": "LCnt",
+        "kind": "Text",
+        "instance": 58
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 4380,
+        "top": 5380,
+        "width": 2000,
+        "height": 200
+      },
+      "text": " 35",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 45,
+        "g": 106,
+        "b": 79
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 285,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "nameFooterSection1",
+        "object_name": "VCnt",
+        "kind": "Field",
+        "instance": 59
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 6500,
+        "top": 5230,
+        "width": 2000,
+        "height": 150
+      },
+      "text": "DISTINCT COUNT (ORDERS)",
+      "font": {
+        "family": "Arial",
+        "size_pt": 7.0,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 100,
+        "g": 116,
+        "b": 139
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 1803,
+        "ascent": 112,
+        "line_height": 168
+      },
+      "source": {
+        "section": "nameFooterSection1",
+        "object_name": "LDCnt",
+        "kind": "Text",
+        "instance": 60
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 6500,
+        "top": 5380,
+        "width": 2000,
+        "height": 200
+      },
+      "text": " 13",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 45,
+        "g": 106,
+        "b": 79
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 285,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "nameFooterSection1",
+        "object_name": "VDCnt",
+        "kind": "Field",
+        "instance": 61
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 8620,
+        "top": 5230,
+        "width": 2040,
+        "height": 150
+      },
+      "text": "MAXIMUM",
+      "font": {
+        "family": "Arial",
+        "size_pt": 7.0,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 100,
+        "g": 116,
+        "b": 139
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 548,
+        "ascent": 112,
+        "line_height": 168
+      },
+      "source": {
+        "section": "nameFooterSection1",
+        "object_name": "LMax",
+        "kind": "Text",
+        "instance": 62
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 8620,
+        "top": 5380,
+        "width": 2040,
+        "height": 200
+      },
+      "text": " 89,516.49",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 217,
+        "g": 119,
+        "b": 6
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 952,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "nameFooterSection1",
+        "object_name": "VMax",
+        "kind": "Field",
+        "instance": 63
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 140,
+        "top": 5620,
+        "width": 2000,
+        "height": 150
+      },
+      "text": "MINIMUM",
+      "font": {
+        "family": "Arial",
+        "size_pt": 7.0,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 100,
+        "g": 116,
+        "b": 139
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 548,
+        "ascent": 112,
+        "line_height": 168
+      },
+      "source": {
+        "section": "nameFooterSection1",
+        "object_name": "LMin",
+        "kind": "Text",
+        "instance": 64
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 140,
+        "top": 5770,
+        "width": 2000,
+        "height": 200
+      },
+      "text": " 1,074.36",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 34,
+        "g": 34,
+        "b": 34
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 765,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "nameFooterSection1",
+        "object_name": "VMin",
+        "kind": "Field",
+        "instance": 65
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 2260,
+        "top": 5620,
+        "width": 2000,
+        "height": 150
+      },
+      "text": "MEDIAN",
+      "font": {
+        "family": "Arial",
+        "size_pt": 7.0,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 100,
+        "g": 116,
+        "b": 139
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 470,
+        "ascent": 112,
+        "line_height": 168
+      },
+      "source": {
+        "section": "nameFooterSection1",
+        "object_name": "LMed",
+        "kind": "Text",
+        "instance": 66
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 2260,
+        "top": 5770,
+        "width": 2000,
+        "height": 200
+      },
+      "text": " 13,144.16",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 34,
+        "g": 34,
+        "b": 34
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 850,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "nameFooterSection1",
+        "object_name": "VMed",
+        "kind": "Field",
+        "instance": 67
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 4380,
+        "top": 5620,
+        "width": 2000,
+        "height": 150
+      },
+      "text": "STDDEV",
+      "font": {
+        "family": "Arial",
+        "size_pt": 7.0,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 100,
+        "g": 116,
+        "b": 139
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 470,
+        "ascent": 112,
+        "line_height": 168
+      },
+      "source": {
+        "section": "nameFooterSection1",
+        "object_name": "LStd",
+        "kind": "Text",
+        "instance": 68
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 4380,
+        "top": 5770,
+        "width": 2000,
+        "height": 200
+      },
+      "text": " 22,923.01",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 71,
+        "g": 85,
+        "b": 105
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 850,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "nameFooterSection1",
+        "object_name": "VStd",
+        "kind": "Field",
+        "instance": 69
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 6500,
+        "top": 5620,
+        "width": 2000,
+        "height": 150
+      },
+      "text": "2ND LARGEST (NTHLARGEST)",
+      "font": {
+        "family": "Arial",
+        "size_pt": 7.0,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 100,
+        "g": 116,
+        "b": 139
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 1881,
+        "ascent": 112,
+        "line_height": 168
+      },
+      "source": {
+        "section": "nameFooterSection1",
+        "object_name": "LNth",
+        "kind": "Text",
+        "instance": 70
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 6500,
+        "top": 5770,
+        "width": 2000,
+        "height": 200
+      },
+      "text": "",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 27,
+        "g": 42,
+        "b": 56
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 0,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "nameFooterSection1",
+        "object_name": "VNth",
+        "kind": "Field",
+        "instance": 71
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 8620,
+        "top": 5620,
+        "width": 2040,
+        "height": 150
+      },
+      "text": "WEIGHTED AVG (BY QTY)",
+      "font": {
+        "family": "Arial",
+        "size_pt": 7.0,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 100,
+        "g": 116,
+        "b": 139
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 1646,
+        "ascent": 112,
+        "line_height": 168
+      },
+      "source": {
+        "section": "nameFooterSection1",
+        "object_name": "LWAvg",
+        "kind": "Text",
+        "instance": 72
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 8620,
+        "top": 5770,
+        "width": 2040,
+        "height": 200
+      },
+      "text": " 23,289.57",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 45,
+        "g": 106,
+        "b": 79
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 952,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "nameFooterSection1",
+        "object_name": "VWAvg",
+        "kind": "Field",
+        "instance": 73
+      }
+    },
+    {
+      "op": "Rect",
+      "bounds": {
+        "left": 0,
+        "top": 6120,
+        "width": 10800,
+        "height": 1120
+      },
+      "fill": {
+        "Solid": {
+          "a": 255,
+          "r": 248,
+          "g": 250,
+          "b": 252
+        }
+      },
+      "stroke": {
+        "color": {
+          "a": 255,
+          "r": 203,
+          "g": 213,
+          "b": 225
+        },
+        "width": 10,
+        "style": "Single"
+      },
+      "corner_radius": 0,
+      "source": {
+        "section": "nameFooterSection1",
+        "object_name": "RegCard",
+        "kind": "Box",
+        "instance": 74
+      }
+    },
+    {
+      "op": "Rect",
+      "bounds": {
+        "left": 0,
+        "top": 6120,
+        "width": 10800,
+        "height": 300
+      },
+      "fill": {
+        "Solid": {
+          "a": 255,
+          "r": 27,
+          "g": 42,
+          "b": 56
+        }
+      },
+      "stroke": {
+        "color": {
+          "a": 255,
+          "r": 27,
+          "g": 42,
+          "b": 56
+        },
+        "width": 10,
+        "style": "Single"
+      },
+      "corner_radius": 0,
+      "source": {
+        "section": "nameFooterSection1",
+        "object_name": "RegHdr",
+        "kind": "Box",
+        "instance": 75
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 140,
+        "top": 6170,
+        "width": 6000,
+        "height": 210
+      },
+      "text": "Middle East & Africa",
+      "font": {
+        "family": "Arial",
+        "size_pt": 9.5,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 255,
+        "g": 255,
+        "b": 255
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 2128,
+        "ascent": 152,
+        "line_height": 228
+      },
+      "source": {
+        "section": "nameFooterSection1",
+        "object_name": "RegName",
+        "kind": "Field",
+        "instance": 76
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 140,
+        "top": 6470,
+        "width": 2000,
+        "height": 150
+      },
+      "text": "SUM (LINE_AMOUNT)",
+      "font": {
+        "family": "Arial",
+        "size_pt": 7.0,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 100,
+        "g": 116,
+        "b": 139
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 1332,
+        "ascent": 112,
+        "line_height": 168
+      },
+      "source": {
+        "section": "nameFooterSection1",
+        "object_name": "LSum",
+        "kind": "Text",
+        "instance": 77
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 140,
+        "top": 6620,
+        "width": 2000,
+        "height": 200
+      },
+      "text": " 553,502.53",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 27,
+        "g": 42,
+        "b": 56
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 1047,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "nameFooterSection1",
+        "object_name": "VSum",
+        "kind": "Field",
+        "instance": 78
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 2260,
+        "top": 6470,
+        "width": 2000,
+        "height": 150
+      },
+      "text": "AVERAGE",
+      "font": {
+        "family": "Arial",
+        "size_pt": 7.0,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 100,
+        "g": 116,
+        "b": 139
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 548,
+        "ascent": 112,
+        "line_height": 168
+      },
+      "source": {
+        "section": "nameFooterSection1",
+        "object_name": "LAvg",
+        "kind": "Text",
+        "instance": 79
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 2260,
+        "top": 6620,
+        "width": 2000,
+        "height": 200
+      },
+      "text": " 19,767.95",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 34,
+        "g": 34,
+        "b": 34
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 952,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "nameFooterSection1",
+        "object_name": "VAvg",
+        "kind": "Field",
+        "instance": 80
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 4380,
+        "top": 6470,
+        "width": 2000,
+        "height": 150
+      },
+      "text": "COUNT (LINES)",
+      "font": {
+        "family": "Arial",
+        "size_pt": 7.0,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 100,
+        "g": 116,
+        "b": 139
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 1019,
+        "ascent": 112,
+        "line_height": 168
+      },
+      "source": {
+        "section": "nameFooterSection1",
+        "object_name": "LCnt",
+        "kind": "Text",
+        "instance": 81
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 4380,
+        "top": 6620,
+        "width": 2000,
+        "height": 200
+      },
+      "text": " 28",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 45,
+        "g": 106,
+        "b": 79
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 285,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "nameFooterSection1",
+        "object_name": "VCnt",
+        "kind": "Field",
+        "instance": 82
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 6500,
+        "top": 6470,
+        "width": 2000,
+        "height": 150
+      },
+      "text": "DISTINCT COUNT (ORDERS)",
+      "font": {
+        "family": "Arial",
+        "size_pt": 7.0,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 100,
+        "g": 116,
+        "b": 139
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 1803,
+        "ascent": 112,
+        "line_height": 168
+      },
+      "source": {
+        "section": "nameFooterSection1",
+        "object_name": "LDCnt",
+        "kind": "Text",
+        "instance": 83
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 6500,
+        "top": 6620,
+        "width": 2000,
+        "height": 200
+      },
+      "text": " 6",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 45,
+        "g": 106,
+        "b": 79
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 190,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "nameFooterSection1",
+        "object_name": "VDCnt",
+        "kind": "Field",
+        "instance": 84
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 8620,
+        "top": 6470,
+        "width": 2040,
+        "height": 150
+      },
+      "text": "MAXIMUM",
+      "font": {
+        "family": "Arial",
+        "size_pt": 7.0,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 100,
+        "g": 116,
+        "b": 139
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 548,
+        "ascent": 112,
+        "line_height": 168
+      },
+      "source": {
+        "section": "nameFooterSection1",
+        "object_name": "LMax",
+        "kind": "Text",
+        "instance": 85
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 8620,
+        "top": 6620,
+        "width": 2040,
+        "height": 200
+      },
+      "text": " 83,118.92",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 217,
+        "g": 119,
+        "b": 6
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 952,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "nameFooterSection1",
+        "object_name": "VMax",
+        "kind": "Field",
+        "instance": 86
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 140,
+        "top": 6860,
+        "width": 2000,
+        "height": 150
+      },
+      "text": "MINIMUM",
+      "font": {
+        "family": "Arial",
+        "size_pt": 7.0,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 100,
+        "g": 116,
+        "b": 139
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 548,
+        "ascent": 112,
+        "line_height": 168
+      },
+      "source": {
+        "section": "nameFooterSection1",
+        "object_name": "LMin",
+        "kind": "Text",
+        "instance": 87
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 140,
+        "top": 7010,
+        "width": 2000,
+        "height": 200
+      },
+      "text": " 1,333.26",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 34,
+        "g": 34,
+        "b": 34
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 765,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "nameFooterSection1",
+        "object_name": "VMin",
+        "kind": "Field",
+        "instance": 88
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 2260,
+        "top": 6860,
+        "width": 2000,
+        "height": 150
+      },
+      "text": "MEDIAN",
+      "font": {
+        "family": "Arial",
+        "size_pt": 7.0,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 100,
+        "g": 116,
+        "b": 139
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 470,
+        "ascent": 112,
+        "line_height": 168
+      },
+      "source": {
+        "section": "nameFooterSection1",
+        "object_name": "LMed",
+        "kind": "Text",
+        "instance": 89
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 2260,
+        "top": 7010,
+        "width": 2000,
+        "height": 200
+      },
+      "text": " 10,226.67",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 34,
+        "g": 34,
+        "b": 34
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 850,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "nameFooterSection1",
+        "object_name": "VMed",
+        "kind": "Field",
+        "instance": 90
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 4380,
+        "top": 6860,
+        "width": 2000,
+        "height": 150
+      },
+      "text": "STDDEV",
+      "font": {
+        "family": "Arial",
+        "size_pt": 7.0,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 100,
+        "g": 116,
+        "b": 139
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 470,
+        "ascent": 112,
+        "line_height": 168
+      },
+      "source": {
+        "section": "nameFooterSection1",
+        "object_name": "LStd",
+        "kind": "Text",
+        "instance": 91
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 4380,
+        "top": 7010,
+        "width": 2000,
+        "height": 200
+      },
+      "text": " 22,718.25",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 71,
+        "g": 85,
+        "b": 105
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 850,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "nameFooterSection1",
+        "object_name": "VStd",
+        "kind": "Field",
+        "instance": 92
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 6500,
+        "top": 6860,
+        "width": 2000,
+        "height": 150
+      },
+      "text": "2ND LARGEST (NTHLARGEST)",
+      "font": {
+        "family": "Arial",
+        "size_pt": 7.0,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 100,
+        "g": 116,
+        "b": 139
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 1881,
+        "ascent": 112,
+        "line_height": 168
+      },
+      "source": {
+        "section": "nameFooterSection1",
+        "object_name": "LNth",
+        "kind": "Text",
+        "instance": 93
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 6500,
+        "top": 7010,
+        "width": 2000,
+        "height": 200
+      },
+      "text": "",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 27,
+        "g": 42,
+        "b": 56
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 0,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "nameFooterSection1",
+        "object_name": "VNth",
+        "kind": "Field",
+        "instance": 94
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 8620,
+        "top": 6860,
+        "width": 2040,
+        "height": 150
+      },
+      "text": "WEIGHTED AVG (BY QTY)",
+      "font": {
+        "family": "Arial",
+        "size_pt": 7.0,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 100,
+        "g": 116,
+        "b": 139
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 1646,
+        "ascent": 112,
+        "line_height": 168
+      },
+      "source": {
+        "section": "nameFooterSection1",
+        "object_name": "LWAvg",
+        "kind": "Text",
+        "instance": 95
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 8620,
+        "top": 7010,
+        "width": 2040,
+        "height": 200
+      },
+      "text": " 17,889.37",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 45,
+        "g": 106,
+        "b": 79
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 952,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "nameFooterSection1",
+        "object_name": "VWAvg",
+        "kind": "Field",
+        "instance": 96
+      }
+    },
+    {
+      "op": "Rect",
+      "bounds": {
+        "left": 0,
+        "top": 7360,
+        "width": 10800,
+        "height": 1120
+      },
+      "fill": {
+        "Solid": {
+          "a": 255,
+          "r": 248,
+          "g": 250,
+          "b": 252
+        }
+      },
+      "stroke": {
+        "color": {
+          "a": 255,
+          "r": 203,
+          "g": 213,
+          "b": 225
+        },
+        "width": 10,
+        "style": "Single"
+      },
+      "corner_radius": 0,
+      "source": {
+        "section": "nameFooterSection1",
+        "object_name": "RegCard",
+        "kind": "Box",
+        "instance": 97
+      }
+    },
+    {
+      "op": "Rect",
+      "bounds": {
+        "left": 0,
+        "top": 7360,
+        "width": 10800,
+        "height": 300
+      },
+      "fill": {
+        "Solid": {
+          "a": 255,
+          "r": 27,
+          "g": 42,
+          "b": 56
+        }
+      },
+      "stroke": {
+        "color": {
+          "a": 255,
+          "r": 27,
+          "g": 42,
+          "b": 56
+        },
+        "width": 10,
+        "style": "Single"
+      },
+      "corner_radius": 0,
+      "source": {
+        "section": "nameFooterSection1",
+        "object_name": "RegHdr",
+        "kind": "Box",
+        "instance": 98
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 140,
+        "top": 7410,
+        "width": 6000,
+        "height": 210
+      },
+      "text": "North America",
+      "font": {
+        "family": "Arial",
+        "size_pt": 9.5,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 255,
+        "g": 255,
+        "b": 255
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 1383,
+        "ascent": 152,
+        "line_height": 228
+      },
+      "source": {
+        "section": "nameFooterSection1",
+        "object_name": "RegName",
+        "kind": "Field",
+        "instance": 99
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 140,
+        "top": 7710,
+        "width": 2000,
+        "height": 150
+      },
+      "text": "SUM (LINE_AMOUNT)",
+      "font": {
+        "family": "Arial",
+        "size_pt": 7.0,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 100,
+        "g": 116,
+        "b": 139
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 1332,
+        "ascent": 112,
+        "line_height": 168
+      },
+      "source": {
+        "section": "nameFooterSection1",
+        "object_name": "LSum",
+        "kind": "Text",
+        "instance": 100
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 140,
+        "top": 7860,
+        "width": 2000,
+        "height": 200
+      },
+      "text": " 21,028,852.97",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 27,
+        "g": 42,
+        "b": 56
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 1332,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "nameFooterSection1",
+        "object_name": "VSum",
+        "kind": "Field",
+        "instance": 101
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 2260,
+        "top": 7710,
+        "width": 2000,
+        "height": 150
+      },
+      "text": "AVERAGE",
+      "font": {
+        "family": "Arial",
+        "size_pt": 7.0,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 100,
+        "g": 116,
+        "b": 139
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 548,
+        "ascent": 112,
+        "line_height": 168
+      },
+      "source": {
+        "section": "nameFooterSection1",
+        "object_name": "LAvg",
+        "kind": "Text",
+        "instance": 102
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 2260,
+        "top": 7860,
+        "width": 2000,
+        "height": 200
+      },
+      "text": " 33,754.18",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 34,
+        "g": 34,
+        "b": 34
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 952,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "nameFooterSection1",
+        "object_name": "VAvg",
+        "kind": "Field",
+        "instance": 103
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 4380,
+        "top": 7710,
+        "width": 2000,
+        "height": 150
+      },
+      "text": "COUNT (LINES)",
+      "font": {
+        "family": "Arial",
+        "size_pt": 7.0,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 100,
+        "g": 116,
+        "b": 139
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 1019,
+        "ascent": 112,
+        "line_height": 168
+      },
+      "source": {
+        "section": "nameFooterSection1",
+        "object_name": "LCnt",
+        "kind": "Text",
+        "instance": 104
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 4380,
+        "top": 7860,
+        "width": 2000,
+        "height": 200
+      },
+      "text": " 623",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 45,
+        "g": 106,
+        "b": 79
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 380,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "nameFooterSection1",
+        "object_name": "VCnt",
+        "kind": "Field",
+        "instance": 105
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 6500,
+        "top": 7710,
+        "width": 2000,
+        "height": 150
+      },
+      "text": "DISTINCT COUNT (ORDERS)",
+      "font": {
+        "family": "Arial",
+        "size_pt": 7.0,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 100,
+        "g": 116,
+        "b": 139
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 1803,
+        "ascent": 112,
+        "line_height": 168
+      },
+      "source": {
+        "section": "nameFooterSection1",
+        "object_name": "LDCnt",
+        "kind": "Text",
+        "instance": 106
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 6500,
+        "top": 7860,
+        "width": 2000,
+        "height": 200
+      },
+      "text": " 180",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 45,
+        "g": 106,
+        "b": 79
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 380,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "nameFooterSection1",
+        "object_name": "VDCnt",
+        "kind": "Field",
+        "instance": 107
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 8620,
+        "top": 7710,
+        "width": 2040,
+        "height": 150
+      },
+      "text": "MAXIMUM",
+      "font": {
+        "family": "Arial",
+        "size_pt": 7.0,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 100,
+        "g": 116,
+        "b": 139
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 548,
+        "ascent": 112,
+        "line_height": 168
+      },
+      "source": {
+        "section": "nameFooterSection1",
+        "object_name": "LMax",
+        "kind": "Text",
+        "instance": 108
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 8620,
+        "top": 7860,
+        "width": 2040,
+        "height": 200
+      },
+      "text": " 825,821.60",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 217,
+        "g": 119,
+        "b": 6
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 1047,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "nameFooterSection1",
+        "object_name": "VMax",
+        "kind": "Field",
+        "instance": 109
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 140,
+        "top": 8100,
+        "width": 2000,
+        "height": 150
+      },
+      "text": "MINIMUM",
+      "font": {
+        "family": "Arial",
+        "size_pt": 7.0,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 100,
+        "g": 116,
+        "b": 139
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 548,
+        "ascent": 112,
+        "line_height": 168
+      },
+      "source": {
+        "section": "nameFooterSection1",
+        "object_name": "LMin",
+        "kind": "Text",
+        "instance": 110
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 140,
+        "top": 8250,
+        "width": 2000,
+        "height": 200
+      },
+      "text": " 600.00",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 34,
+        "g": 34,
+        "b": 34
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 595,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "nameFooterSection1",
+        "object_name": "VMin",
+        "kind": "Field",
+        "instance": 111
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 2260,
+        "top": 8100,
+        "width": 2000,
+        "height": 150
+      },
+      "text": "MEDIAN",
+      "font": {
+        "family": "Arial",
+        "size_pt": 7.0,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 100,
+        "g": 116,
+        "b": 139
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 470,
+        "ascent": 112,
+        "line_height": 168
+      },
+      "source": {
+        "section": "nameFooterSection1",
+        "object_name": "LMed",
+        "kind": "Text",
+        "instance": 112
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 2260,
+        "top": 8250,
+        "width": 2000,
+        "height": 200
+      },
+      "text": " 17,038.27",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 34,
+        "g": 34,
+        "b": 34
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 850,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "nameFooterSection1",
+        "object_name": "VMed",
+        "kind": "Field",
+        "instance": 113
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 4380,
+        "top": 8100,
+        "width": 2000,
+        "height": 150
+      },
+      "text": "STDDEV",
+      "font": {
+        "family": "Arial",
+        "size_pt": 7.0,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 100,
+        "g": 116,
+        "b": 139
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 470,
+        "ascent": 112,
+        "line_height": 168
+      },
+      "source": {
+        "section": "nameFooterSection1",
+        "object_name": "LStd",
+        "kind": "Text",
+        "instance": 114
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 4380,
+        "top": 8250,
+        "width": 2000,
+        "height": 200
+      },
+      "text": " 57,164.41",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 71,
+        "g": 85,
+        "b": 105
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 850,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "nameFooterSection1",
+        "object_name": "VStd",
+        "kind": "Field",
+        "instance": 115
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 6500,
+        "top": 8100,
+        "width": 2000,
+        "height": 150
+      },
+      "text": "2ND LARGEST (NTHLARGEST)",
+      "font": {
+        "family": "Arial",
+        "size_pt": 7.0,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 100,
+        "g": 116,
+        "b": 139
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 1881,
+        "ascent": 112,
+        "line_height": 168
+      },
+      "source": {
+        "section": "nameFooterSection1",
+        "object_name": "LNth",
+        "kind": "Text",
+        "instance": 116
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 6500,
+        "top": 8250,
+        "width": 2000,
+        "height": 200
+      },
+      "text": "",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 27,
+        "g": 42,
+        "b": 56
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 0,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "nameFooterSection1",
+        "object_name": "VNth",
+        "kind": "Field",
+        "instance": 117
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 8620,
+        "top": 8100,
+        "width": 2040,
+        "height": 150
+      },
+      "text": "WEIGHTED AVG (BY QTY)",
+      "font": {
+        "family": "Arial",
+        "size_pt": 7.0,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 100,
+        "g": 116,
+        "b": 139
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 1646,
+        "ascent": 112,
+        "line_height": 168
+      },
+      "source": {
+        "section": "nameFooterSection1",
+        "object_name": "LWAvg",
+        "kind": "Text",
+        "instance": 118
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 8620,
+        "top": 8250,
+        "width": 2040,
+        "height": 200
+      },
+      "text": " 36,962.96",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 45,
+        "g": 106,
+        "b": 79
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 952,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "nameFooterSection1",
+        "object_name": "VWAvg",
+        "kind": "Field",
+        "instance": 119
+      }
+    },
+    {
+      "op": "Rect",
+      "bounds": {
+        "left": 0,
+        "top": 8600,
+        "width": 10800,
+        "height": 1120
+      },
+      "fill": {
+        "Solid": {
+          "a": 255,
+          "r": 255,
+          "g": 251,
+          "b": 235
+        }
+      },
+      "stroke": {
+        "color": {
+          "a": 255,
+          "r": 217,
+          "g": 119,
+          "b": 6
+        },
+        "width": 15,
+        "style": "Single"
+      },
+      "corner_radius": 0,
+      "source": {
+        "section": "Section4",
+        "object_name": "GtCard",
+        "kind": "Box",
+        "instance": 120
+      }
+    },
+    {
+      "op": "Rect",
+      "bounds": {
+        "left": 0,
+        "top": 8600,
+        "width": 10800,
+        "height": 300
+      },
+      "fill": {
+        "Solid": {
+          "a": 255,
+          "r": 217,
+          "g": 119,
+          "b": 6
+        }
+      },
+      "stroke": {
+        "color": {
+          "a": 255,
+          "r": 217,
+          "g": 119,
+          "b": 6
+        },
+        "width": 10,
+        "style": "Single"
+      },
+      "corner_radius": 0,
+      "source": {
+        "section": "Section4",
+        "object_name": "GtHdr",
+        "kind": "Box",
+        "instance": 121
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 140,
+        "top": 8650,
+        "width": 6000,
+        "height": 210
+      },
+      "text": "GLOBAL GRAND SUMMARY (ALL REGIONS)",
+      "font": {
+        "family": "Arial",
+        "size_pt": 9.5,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 255,
+        "g": 255,
+        "b": 255
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 3617,
+        "ascent": 152,
+        "line_height": 228
+      },
+      "source": {
+        "section": "Section4",
+        "object_name": "GtTitle",
+        "kind": "Text",
+        "instance": 122
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 140,
+        "top": 8950,
+        "width": 2000,
+        "height": 150
+      },
+      "text": "SUM",
+      "font": {
+        "family": "Arial",
+        "size_pt": 7.0,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 100,
+        "g": 116,
+        "b": 139
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 235,
+        "ascent": 112,
+        "line_height": 168
+      },
+      "source": {
+        "section": "Section4",
+        "object_name": "GLSum",
+        "kind": "Text",
+        "instance": 123
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 140,
+        "top": 9100,
+        "width": 2000,
+        "height": 200
+      },
+      "text": " 149,314,784.31",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 27,
+        "g": 42,
+        "b": 56
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 1428,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "Section4",
+        "object_name": "GVSum",
+        "kind": "Field",
+        "instance": 124
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 2260,
+        "top": 8950,
+        "width": 2000,
+        "height": 150
+      },
+      "text": "AVERAGE",
+      "font": {
+        "family": "Arial",
+        "size_pt": 7.0,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 100,
+        "g": 116,
+        "b": 139
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 548,
+        "ascent": 112,
+        "line_height": 168
+      },
+      "source": {
+        "section": "Section4",
+        "object_name": "GLAvg",
+        "kind": "Text",
+        "instance": 125
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 2260,
+        "top": 9100,
+        "width": 2000,
+        "height": 200
+      },
+      "text": " 29,767.70",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 34,
+        "g": 34,
+        "b": 34
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 952,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "Section4",
+        "object_name": "GVAvg",
+        "kind": "Field",
+        "instance": 126
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 4380,
+        "top": 8950,
+        "width": 2000,
+        "height": 150
+      },
+      "text": "COUNT",
+      "font": {
+        "family": "Arial",
+        "size_pt": 7.0,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 100,
+        "g": 116,
+        "b": 139
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 392,
+        "ascent": 112,
+        "line_height": 168
+      },
+      "source": {
+        "section": "Section4",
+        "object_name": "GLCnt",
+        "kind": "Text",
+        "instance": 127
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 4380,
+        "top": 9100,
+        "width": 2000,
+        "height": 200
+      },
+      "text": " 5,016",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 45,
+        "g": 106,
+        "b": 79
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 571,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "Section4",
+        "object_name": "GVCnt",
+        "kind": "Field",
+        "instance": 128
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 6500,
+        "top": 8950,
+        "width": 2000,
+        "height": 150
+      },
+      "text": "DISTINCT COUNT",
+      "font": {
+        "family": "Arial",
+        "size_pt": 7.0,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 100,
+        "g": 116,
+        "b": 139
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 1097,
+        "ascent": 112,
+        "line_height": 168
+      },
+      "source": {
+        "section": "Section4",
+        "object_name": "GLDCnt",
+        "kind": "Text",
+        "instance": 129
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 6500,
+        "top": 9100,
+        "width": 2000,
+        "height": 200
+      },
+      "text": " 1,500",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 45,
+        "g": 106,
+        "b": 79
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 571,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "Section4",
+        "object_name": "GVDCnt",
+        "kind": "Field",
+        "instance": 130
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 8620,
+        "top": 8950,
+        "width": 2040,
+        "height": 150
+      },
+      "text": "MAXIMUM",
+      "font": {
+        "family": "Arial",
+        "size_pt": 7.0,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 100,
+        "g": 116,
+        "b": 139
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 548,
+        "ascent": 112,
+        "line_height": 168
+      },
+      "source": {
+        "section": "Section4",
+        "object_name": "GLMax",
+        "kind": "Text",
+        "instance": 131
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 8620,
+        "top": 9100,
+        "width": 2040,
+        "height": 200
+      },
+      "text": " 1,032,966.74",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 217,
+        "g": 119,
+        "b": 6
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 1237,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "Section4",
+        "object_name": "GVMax",
+        "kind": "Field",
+        "instance": 132
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 140,
+        "top": 9340,
+        "width": 2000,
+        "height": 150
+      },
+      "text": "MINIMUM",
+      "font": {
+        "family": "Arial",
+        "size_pt": 7.0,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 100,
+        "g": 116,
+        "b": 139
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 548,
+        "ascent": 112,
+        "line_height": 168
+      },
+      "source": {
+        "section": "Section4",
+        "object_name": "GLMin",
+        "kind": "Text",
+        "instance": 133
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 140,
+        "top": 9490,
+        "width": 2000,
+        "height": 200
+      },
+      "text": " 178.58",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 34,
+        "g": 34,
+        "b": 34
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 595,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "Section4",
+        "object_name": "GVMin",
+        "kind": "Field",
+        "instance": 134
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 2260,
+        "top": 9340,
+        "width": 2000,
+        "height": 150
+      },
+      "text": "MEDIAN",
+      "font": {
+        "family": "Arial",
+        "size_pt": 7.0,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 100,
+        "g": 116,
+        "b": 139
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 470,
+        "ascent": 112,
+        "line_height": 168
+      },
+      "source": {
+        "section": "Section4",
+        "object_name": "GLMed",
+        "kind": "Text",
+        "instance": 135
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 2260,
+        "top": 9490,
+        "width": 2000,
+        "height": 200
+      },
+      "text": " 14,791.32",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 34,
+        "g": 34,
+        "b": 34
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 850,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "Section4",
+        "object_name": "GVMed",
+        "kind": "Field",
+        "instance": 136
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 4380,
+        "top": 9340,
+        "width": 2000,
+        "height": 150
+      },
+      "text": "STDDEV",
+      "font": {
+        "family": "Arial",
+        "size_pt": 7.0,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 100,
+        "g": 116,
+        "b": 139
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 470,
+        "ascent": 112,
+        "line_height": 168
+      },
+      "source": {
+        "section": "Section4",
+        "object_name": "GLStd",
+        "kind": "Text",
+        "instance": 137
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 4380,
+        "top": 9490,
+        "width": 2000,
+        "height": 200
+      },
+      "text": " 49,847.20",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 71,
+        "g": 85,
+        "b": 105
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 850,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "Section4",
+        "object_name": "GVStd",
+        "kind": "Field",
+        "instance": 138
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 6500,
+        "top": 9340,
+        "width": 2000,
+        "height": 150
+      },
+      "text": "2ND LARGEST",
+      "font": {
+        "family": "Arial",
+        "size_pt": 7.0,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 100,
+        "g": 116,
+        "b": 139
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 862,
+        "ascent": 112,
+        "line_height": 168
+      },
+      "source": {
+        "section": "Section4",
+        "object_name": "GLNth",
+        "kind": "Text",
+        "instance": 139
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 6500,
+        "top": 9490,
+        "width": 2000,
+        "height": 200
+      },
+      "text": "",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 27,
+        "g": 42,
+        "b": 56
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 0,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "Section4",
+        "object_name": "GVNth",
+        "kind": "Field",
+        "instance": 140
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 8620,
+        "top": 9340,
+        "width": 2040,
+        "height": 150
+      },
+      "text": "WEIGHTED AVG",
+      "font": {
+        "family": "Arial",
+        "size_pt": 7.0,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 100,
+        "g": 116,
+        "b": 139
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 940,
+        "ascent": 112,
+        "line_height": 168
+      },
+      "source": {
+        "section": "Section4",
+        "object_name": "GLWAvg",
+        "kind": "Text",
+        "instance": 141
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 8620,
+        "top": 9490,
+        "width": 2040,
+        "height": 200
+      },
+      "text": " 33,520.88",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 45,
+        "g": 106,
+        "b": 79
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 952,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "Section4",
+        "object_name": "GVWAvg",
+        "kind": "Field",
+        "instance": 142
+      }
+    },
+    {
+      "op": "Line",
+      "from": {
+        "x": 0,
+        "y": 14060
+      },
+      "to": {
+        "x": 10800,
+        "y": 14060
+      },
+      "stroke": {
+        "color": {
+          "a": 255,
+          "r": 203,
+          "g": 213,
+          "b": 225
+        },
+        "width": 10,
+        "style": "Single"
+      },
+      "source": {
+        "section": "Section5",
+        "object_name": "FooterTopRule",
+        "kind": "Line",
+        "instance": 143
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 0,
+        "top": 14120,
+        "width": 4600,
+        "height": 220
+      },
+      "text": "Solstice Energy & Grid Systems · Synthetic Demo Data",
+      "font": {
+        "family": "Arial",
+        "size_pt": 7.0,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 100,
+        "g": 116,
+        "b": 139
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 3640,
+        "ascent": 112,
+        "line_height": 168
+      },
+      "source": {
+        "section": "Section5",
+        "object_name": "FooterLeftText",
+        "kind": "Text",
+        "instance": 144
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 4600,
+        "top": 14120,
+        "width": 2000,
+        "height": 220
+      },
+      "text": "11/14/2023",
+      "font": {
+        "family": "Arial",
+        "size_pt": 7.0,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 100,
+        "g": 116,
+        "b": 139
+      },
+      "align": "Center",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 700,
+        "ascent": 112,
+        "line_height": 168
+      },
+      "source": {
+        "section": "Section5",
+        "object_name": "FooterPrintDate",
+        "kind": "Field",
+        "instance": 145
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 8600,
+        "top": 14120,
+        "width": 2200,
+        "height": 220
+      },
+      "text": "Page 1 of 1",
+      "font": {
+        "family": "Arial",
+        "size_pt": 7.0,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 100,
+        "g": 116,
+        "b": 139
+      },
+      "align": "Right",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 770,
+        "ascent": 112,
+        "line_height": 168
+      },
+      "source": {
+        "section": "Section5",
+        "object_name": "FooterPageNofM",
+        "kind": "Field",
+        "instance": 146
+      }
+    }
+  ]
+}

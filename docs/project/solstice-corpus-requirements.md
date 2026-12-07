@@ -119,7 +119,7 @@ All 28 reports are tracked in [`tests/solstice/MANIFEST.toml`](../../tests/solst
 | **R15** | `executive/15_executive_dashboard.rpt` | Landscape | Multi-chart composite executive layout, KPI summary cards, multiple **unlinked subreports** |
 | **R17** | `projects/17_capital_build_gantt.rpt` | Landscape | **Gantt chart** (planned vs. actual bars, phases, `% complete`), nullable `actual_end_date` |
 
-### Phase 2 — Full Parity + Gap-Filler Probes (22 reports, planned)
+### Phase 2 — Full Parity + Gap-Filler Probes (22 reports, **blessed**)
 
 #### Hardware (3 remaining)
 - **R03** `hardware/03_revenue_by_region_rep.rpt` (Portrait) — Multi-page (5+ pp), repeating group headers `"(continued)"`, brought-forward running subtotals, `Keep Group Together`, zebra striping.
@@ -165,4 +165,5 @@ All 28 reports are tracked in [`tests/solstice/MANIFEST.toml`](../../tests/solst
 1. **Scaffold (done):** Docs, schema contract, style guide, vector logo, and `MANIFEST.toml` live in `tests/solstice/`.
 2. **Seeder & Harness Wiring (done):** `apps/solstice-seed/`, `tests/solstice/sql/solstice.sql` + `pg-init/`, and `solstice` registration in `apps/rpt-cli/tests/json_baseline.rs`, `crates/rpt-render/tests/postgres_fixtures.rs`, and `docker-compose.yml` are committed.
 3. **Phase 1 Landing (done):** `solstice_template.rpt` + all 6 Phase 1 flagship reports are blessed across L1 and L3, and `README.md` + `docs/assets/example-render.png` showcase `hardware/02_equipment_catalog.rpt`.
-4. **Phase 2 Completion & Retirement (next):** Author and bless the remaining 22 reports; once all 28 reports pass CI across L1–L4b, retire `tests/meridian/` and `apps/meridian-seed/`.
+4. **Phase 2 Completion (done):** All 28 Solstice reports + base template are anonymized and blessed across L1 (JSON decode), `rpt-kdl` round-trip, and L3 (PostgreSQL Page IR).
+5. **Meridian Retirement (next):** Retire `tests/meridian/` and `apps/meridian-seed/` once confirmed.
