@@ -67,15 +67,15 @@ The workspace has **33 members** (27 library crates under `crates/`, 6 binaries 
 Run the full workspace suite with `cargo test --all-features`. Key regression harnesses:
 
 - **L1 Decode baselines (`apps/rpt-cli/tests/json_baseline.rs`):** Runs `rpt json-dump` over every committed sample
-  report under `tests/fixtures/reports/` and `tests/meridian/` and diffs against committed baselines. Output is
-  deterministic and platform-independent.
+  report under `tests/fixtures/reports/`, `tests/meridian/`, and `tests/solstice/` and diffs against committed
+  baselines. Output is deterministic and platform-independent.
   ```sh
   cargo test -p rpt-cli --test json_baseline
   RPT_BLESS=1 cargo test -p rpt-cli --test json_baseline   # when a decode change is intentional
   ```
 - **L2–L4 Render baselines (`crates/rpt-render/tests/`):** Dataset, typography Page IR, PDF content-stream, and PDF
-  artifact checks (all hermetic), plus the PostgreSQL-backed Meridian Page IR suite (`postgres_fixtures`, run via
-  `docker compose up -d --wait` and `RPT_DB_URL=postgres://rpt:rpt@localhost:55432/rptfixtures`). See
+  artifact checks (all hermetic), plus the PostgreSQL-backed Meridian & Solstice Page IR suite (`postgres_fixtures`, run
+  via `docker compose up -d --wait` and `RPT_DB_URL=postgres://rpt:rpt@localhost:55432/rptfixtures`). See
   [`docs/project/building.md`](docs/project/building.md#tests-and-the-four-layers).
 - **Backends, MCP & Viewer:** `cargo test -p rpt-mcp`, `cargo test -p rpt-render-svg -p rpt-render-xlsx -p rpt-render-csv`,
   and on Windows `cargo test -p rpt-viewer -p rpt-render-winprint -p rpt-text-directwrite -p rpt-db-odbc`.
@@ -94,11 +94,38 @@ always review the diff before blessing.
 Only add **publicly available** sample reports as fixtures or synthetic reports that you authored yourself. Never commit
 reports containing credentials, PII, or proprietary customer data.
 
+## Clean-Room & Legal Policy
+
+**rpt-forge** is an independent clean-room implementation. To protect the project and its contributors from trade-secret
+contamination and copyright claims, **all contributions must follow these rules**:
+
+1. **Clean-room sources only:** Contributions must be original work derived solely from publicly available
+   documentation, black-box observation of legitimately obtained `.rpt` files and their outputs, and clean-room
+   specifications.
+2. **No access to non-public proprietary internals:** Do **not** submit code, documentation, or format knowledge to
+   affected subsystems if you have had access to non-public SAP / BusinessObjects Crystal Reports source code, internal
+   format specifications, proprietary debugging symbols, or NDA-restricted internals — whether as a current or former
+   employee, contractor, partner, or via leaked materials.
+3. **No tainted code or proprietary assets:** Never submit code copied from or derived from decompilations or
+   disassemblies of proprietary binaries, leaked source code, or third-party proprietary assets (DLLs, commercial fonts,
+   or private/restrictively licensed `.rpt` files).
+4. **Conflict disclosure:** If you are currently employed by SAP SE (or an affiliate/contractor working on Crystal
+   Reports or closely related reporting engines), please disclose any potential conflict before contributing to `.rpt`
+   parsing or engine internals, and confirm that you have both **zero access** to Crystal Reports internal sources and
+   any **employer approval** required to contribute.
+5. **Licensing & right to contribute:** Unless explicitly stated otherwise, every contribution intentionally submitted
+   for inclusion is licensed under **MPL-2.0** (or dual-licensed under **MIT OR Apache-2.0** for contributions to
+   [`crates/metafile`](crates/metafile)). By opening a pull request, you certify — consistent with the
+   [Developer Certificate of Origin (DCO 1.1)](https://developercertificate.org/) — that you created the contribution or
+   have the legal right (including any required employer permission) to submit it under the project's license.
+   Commit sign-offs (`git commit -s` / `Signed-off-by:`) are encouraged.
+
 ## Pull requests
 
 - Keep changes focused; one logical change per PR.
 - Ensure `cargo fmt --all --check`, `cargo clippy --all-targets --all-features -- -D warnings`, `cargo test --all-features`,
   and the `scripts/check-*.sh` guards pass.
+- Complete the clean-room and verification checklist in the pull request template.
 - Update the relevant pages under `docs/` when you add a crate, CLI flag, output format, or decoded record type.
 
 ## Releasing
