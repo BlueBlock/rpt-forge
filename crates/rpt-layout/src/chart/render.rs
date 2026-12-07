@@ -1036,8 +1036,12 @@ impl Formatter<'_> {
             def: &chart.definition,
             height: rect.height,
         };
-        let (Some(start_ref), Some(end_ref)) = (chart.data_refs.first(), chart.data_refs.get(1))
-        else {
+        let data_refs = if !chart.data_refs.is_empty() {
+            &chart.data_refs
+        } else {
+            &chart.definition.data_refs
+        };
+        let (Some(start_ref), Some(end_ref)) = (data_refs.first(), data_refs.get(1)) else {
             self.chart_empty(
                 rect,
                 section_name,
@@ -1046,12 +1050,13 @@ impl Formatter<'_> {
             );
             return;
         };
-        let mut bars = aggregate::chart_gantt_series(
+        let (mut bars, axis_kind) = aggregate::chart_gantt_series(
             self.dataset,
+            self.formulas,
             &self.locale,
             chart,
-            &aggregate::inner_field(start_ref),
-            &aggregate::inner_field(end_ref),
+            start_ref,
+            end_ref,
         );
         if bars.is_empty() {
             self.chart_empty(
@@ -1106,7 +1111,7 @@ impl Formatter<'_> {
             obj_name: &obj.name,
             show_labels: chart.definition.data_labels_show_value,
         };
-        let ops = chart::gantt_chart(&cx, &bars);
+        let ops = chart::gantt_chart_with_axis(&cx, &bars, axis_kind);
         self.cur.extend(caption_ops);
         self.cur.extend(legend_ops);
         self.cur.extend(ops);

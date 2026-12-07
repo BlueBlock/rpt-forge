@@ -16476,7 +16476,7 @@
         "width": 2000,
         "height": 250
       },
-      "text": "",
+      "text": "$43,967.61 ",
       "font": {
         "family": "MS Shell Dlg",
         "size_pt": 10.0,
@@ -16494,7 +16494,7 @@
       "align": "Right",
       "rotation": 0.0,
       "metrics": {
-        "advance": 0,
+        "advance": 1100,
         "ascent": 160,
         "line_height": 240
       },
@@ -16577,7 +16577,7 @@
         "width": 4000,
         "height": 340
       },
-      "text": "",
+      "text": "$43,967.61 ",
       "font": {
         "family": "Tahoma",
         "size_pt": 16.0,
@@ -16595,7 +16595,7 @@
       "align": "Right",
       "rotation": 0.0,
       "metrics": {
-        "advance": 0,
+        "advance": 1971,
         "ascent": 256,
         "line_height": 384
       },

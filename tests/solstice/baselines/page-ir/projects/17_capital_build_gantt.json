@@ -160,25 +160,1870 @@
       }
     },
     {
-      "op": "Rect",
+      "op": "Text",
       "bounds": {
         "left": 0,
-        "top": 2080,
+        "top": 2110,
         "width": 14400,
-        "height": 4560
+        "height": 360
+      },
+      "text": "Capital Build-Out Program Timeline (Days Since Jan 1, 2021)",
+      "font": {
+        "family": "Arial",
+        "size_pt": 14.25,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 34,
+        "g": 34,
+        "b": 34
+      },
+      "align": "Center",
+      "rotation": 0.0,
+      "metrics": null,
+      "source": {
+        "section": "Area1Section1",
+        "object_name": "CapitalBuildGanttChart",
+        "kind": "Chart",
+        "instance": null
+      }
+    },
+    {
+      "op": "Rect",
+      "bounds": {
+        "left": 11245,
+        "top": 3235,
+        "width": 3110,
+        "height": 2610
       },
       "fill": null,
       "stroke": {
         "color": {
           "a": 255,
-          "r": 136,
-          "g": 136,
-          "b": 136
+          "r": 85,
+          "g": 85,
+          "b": 85
         },
-        "width": 10,
-        "style": "Dashed"
+        "width": 12,
+        "style": "Single"
       },
       "corner_radius": 0,
+      "source": {
+        "section": "Area1Section1",
+        "object_name": "CapitalBuildGanttChart",
+        "kind": "Chart",
+        "instance": null
+      }
+    },
+    {
+      "op": "Rect",
+      "bounds": {
+        "left": 11290,
+        "top": 3310,
+        "width": 150,
+        "height": 150
+      },
+      "fill": {
+        "Solid": {
+          "a": 255,
+          "r": 58,
+          "g": 101,
+          "b": 152
+        }
+      },
+      "stroke": null,
+      "corner_radius": 0,
+      "source": {
+        "section": "Area1Section1",
+        "object_name": "CapitalBuildGanttChart",
+        "kind": "Chart",
+        "instance": null
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 11500,
+        "top": 3310,
+        "width": 2810,
+        "height": 202
+      },
+      "text": "2021-03-19 · Sunburst Hydro Modernization Phase 1",
+      "font": {
+        "family": "Arial",
+        "size_pt": 6.75,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 34,
+        "g": 34,
+        "b": 34
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": null,
+      "source": {
+        "section": "Area1Section1",
+        "object_name": "CapitalBuildGanttChart",
+        "kind": "Chart",
+        "instance": null
+      }
+    },
+    {
+      "op": "Rect",
+      "bounds": {
+        "left": 11290,
+        "top": 3520,
+        "width": 150,
+        "height": 150
+      },
+      "fill": {
+        "Solid": {
+          "a": 255,
+          "r": 239,
+          "g": 162,
+          "b": 82
+        }
+      },
+      "stroke": null,
+      "corner_radius": 0,
+      "source": {
+        "section": "Area1Section1",
+        "object_name": "CapitalBuildGanttChart",
+        "kind": "Chart",
+        "instance": null
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 11500,
+        "top": 3520,
+        "width": 2810,
+        "height": 202
+      },
+      "text": "2021-04-09 · Redrock Hydro Modernization Phase 2",
+      "font": {
+        "family": "Arial",
+        "size_pt": 6.75,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 34,
+        "g": 34,
+        "b": 34
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": null,
+      "source": {
+        "section": "Area1Section1",
+        "object_name": "CapitalBuildGanttChart",
+        "kind": "Chart",
+        "instance": null
+      }
+    },
+    {
+      "op": "Rect",
+      "bounds": {
+        "left": 11290,
+        "top": 3730,
+        "width": 150,
+        "height": 150
+      },
+      "fill": {
+        "Solid": {
+          "a": 255,
+          "r": 0,
+          "g": 148,
+          "b": 112
+        }
+      },
+      "stroke": null,
+      "corner_radius": 0,
+      "source": {
+        "section": "Area1Section1",
+        "object_name": "CapitalBuildGanttChart",
+        "kind": "Chart",
+        "instance": null
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 11500,
+        "top": 3730,
+        "width": 2810,
+        "height": 202
+      },
+      "text": "2021-05-04 · Redrock Hydro Modernization Phase 1",
+      "font": {
+        "family": "Arial",
+        "size_pt": 6.75,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 34,
+        "g": 34,
+        "b": 34
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": null,
+      "source": {
+        "section": "Area1Section1",
+        "object_name": "CapitalBuildGanttChart",
+        "kind": "Chart",
+        "instance": null
+      }
+    },
+    {
+      "op": "Rect",
+      "bounds": {
+        "left": 11290,
+        "top": 3940,
+        "width": 150,
+        "height": 150
+      },
+      "fill": {
+        "Solid": {
+          "a": 255,
+          "r": 221,
+          "g": 88,
+          "b": 31
+        }
+      },
+      "stroke": null,
+      "corner_radius": 0,
+      "source": {
+        "section": "Area1Section1",
+        "object_name": "CapitalBuildGanttChart",
+        "kind": "Chart",
+        "instance": null
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 11500,
+        "top": 3940,
+        "width": 2810,
+        "height": 202
+      },
+      "text": "2021-07-14 · Highline Hydro Modernization Phase 3",
+      "font": {
+        "family": "Arial",
+        "size_pt": 6.75,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 34,
+        "g": 34,
+        "b": 34
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": null,
+      "source": {
+        "section": "Area1Section1",
+        "object_name": "CapitalBuildGanttChart",
+        "kind": "Chart",
+        "instance": null
+      }
+    },
+    {
+      "op": "Rect",
+      "bounds": {
+        "left": 11290,
+        "top": 4150,
+        "width": 150,
+        "height": 150
+      },
+      "fill": {
+        "Solid": {
+          "a": 255,
+          "r": 162,
+          "g": 45,
+          "b": 98
+        }
+      },
+      "stroke": null,
+      "corner_radius": 0,
+      "source": {
+        "section": "Area1Section1",
+        "object_name": "CapitalBuildGanttChart",
+        "kind": "Chart",
+        "instance": null
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 11500,
+        "top": 4150,
+        "width": 2810,
+        "height": 202
+      },
+      "text": "2021-10-15 · Cobalt Wind Turbine Expansion Phase 3",
+      "font": {
+        "family": "Arial",
+        "size_pt": 6.75,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 34,
+        "g": 34,
+        "b": 34
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": null,
+      "source": {
+        "section": "Area1Section1",
+        "object_name": "CapitalBuildGanttChart",
+        "kind": "Chart",
+        "instance": null
+      }
+    },
+    {
+      "op": "Rect",
+      "bounds": {
+        "left": 11290,
+        "top": 4360,
+        "width": 150,
+        "height": 150
+      },
+      "fill": {
+        "Solid": {
+          "a": 255,
+          "r": 254,
+          "g": 206,
+          "b": 96
+        }
+      },
+      "stroke": null,
+      "corner_radius": 0,
+      "source": {
+        "section": "Area1Section1",
+        "object_name": "CapitalBuildGanttChart",
+        "kind": "Chart",
+        "instance": null
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 11500,
+        "top": 4360,
+        "width": 2810,
+        "height": 202
+      },
+      "text": "2021-10-23 · Mesa Solar & BESS Build Phase 3",
+      "font": {
+        "family": "Arial",
+        "size_pt": 6.75,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 34,
+        "g": 34,
+        "b": 34
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": null,
+      "source": {
+        "section": "Area1Section1",
+        "object_name": "CapitalBuildGanttChart",
+        "kind": "Chart",
+        "instance": null
+      }
+    },
+    {
+      "op": "Rect",
+      "bounds": {
+        "left": 11290,
+        "top": 4570,
+        "width": 150,
+        "height": 150
+      },
+      "fill": {
+        "Solid": {
+          "a": 255,
+          "r": 39,
+          "g": 117,
+          "b": 139
+        }
+      },
+      "stroke": null,
+      "corner_radius": 0,
+      "source": {
+        "section": "Area1Section1",
+        "object_name": "CapitalBuildGanttChart",
+        "kind": "Chart",
+        "instance": null
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 11500,
+        "top": 4570,
+        "width": 2810,
+        "height": 202
+      },
+      "text": "2021-12-24 · Cascadia Solar & BESS Build Phase 2",
+      "font": {
+        "family": "Arial",
+        "size_pt": 6.75,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 34,
+        "g": 34,
+        "b": 34
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": null,
+      "source": {
+        "section": "Area1Section1",
+        "object_name": "CapitalBuildGanttChart",
+        "kind": "Chart",
+        "instance": null
+      }
+    },
+    {
+      "op": "Rect",
+      "bounds": {
+        "left": 11290,
+        "top": 4780,
+        "width": 150,
+        "height": 150
+      },
+      "fill": {
+        "Solid": {
+          "a": 255,
+          "r": 218,
+          "g": 112,
+          "b": 98
+        }
+      },
+      "stroke": null,
+      "corner_radius": 0,
+      "source": {
+        "section": "Area1Section1",
+        "object_name": "CapitalBuildGanttChart",
+        "kind": "Chart",
+        "instance": null
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 11500,
+        "top": 4780,
+        "width": 2810,
+        "height": 202
+      },
+      "text": "2022-02-21 · Sunburst Grid Battery Interconnect Phase 1",
+      "font": {
+        "family": "Arial",
+        "size_pt": 6.75,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 34,
+        "g": 34,
+        "b": 34
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": null,
+      "source": {
+        "section": "Area1Section1",
+        "object_name": "CapitalBuildGanttChart",
+        "kind": "Chart",
+        "instance": null
+      }
+    },
+    {
+      "op": "Rect",
+      "bounds": {
+        "left": 11290,
+        "top": 4990,
+        "width": 150,
+        "height": 150
+      },
+      "fill": {
+        "Solid": {
+          "a": 255,
+          "r": 68,
+          "g": 119,
+          "b": 17
+        }
+      },
+      "stroke": null,
+      "corner_radius": 0,
+      "source": {
+        "section": "Area1Section1",
+        "object_name": "CapitalBuildGanttChart",
+        "kind": "Chart",
+        "instance": null
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 11500,
+        "top": 4990,
+        "width": 2810,
+        "height": 202
+      },
+      "text": "2022-02-27 · Granite Grid Battery Interconnect Phase 3",
+      "font": {
+        "family": "Arial",
+        "size_pt": 6.75,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 34,
+        "g": 34,
+        "b": 34
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": null,
+      "source": {
+        "section": "Area1Section1",
+        "object_name": "CapitalBuildGanttChart",
+        "kind": "Chart",
+        "instance": null
+      }
+    },
+    {
+      "op": "Rect",
+      "bounds": {
+        "left": 11290,
+        "top": 5200,
+        "width": 150,
+        "height": 150
+      },
+      "fill": {
+        "Solid": {
+          "a": 255,
+          "r": 200,
+          "g": 39,
+          "b": 89
+        }
+      },
+      "stroke": null,
+      "corner_radius": 0,
+      "source": {
+        "section": "Area1Section1",
+        "object_name": "CapitalBuildGanttChart",
+        "kind": "Chart",
+        "instance": null
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 11500,
+        "top": 5200,
+        "width": 2810,
+        "height": 202
+      },
+      "text": "2022-11-08 · Sunburst Hydro Modernization Phase 2",
+      "font": {
+        "family": "Arial",
+        "size_pt": 6.75,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 34,
+        "g": 34,
+        "b": 34
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": null,
+      "source": {
+        "section": "Area1Section1",
+        "object_name": "CapitalBuildGanttChart",
+        "kind": "Chart",
+        "instance": null
+      }
+    },
+    {
+      "op": "Rect",
+      "bounds": {
+        "left": 11290,
+        "top": 5410,
+        "width": 150,
+        "height": 150
+      },
+      "fill": {
+        "Solid": {
+          "a": 255,
+          "r": 93,
+          "g": 7,
+          "b": 156
+        }
+      },
+      "stroke": null,
+      "corner_radius": 0,
+      "source": {
+        "section": "Area1Section1",
+        "object_name": "CapitalBuildGanttChart",
+        "kind": "Chart",
+        "instance": null
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 11500,
+        "top": 5410,
+        "width": 2810,
+        "height": 202
+      },
+      "text": "2023-05-13 · Cascadia Grid Battery Interconnect Phase 1",
+      "font": {
+        "family": "Arial",
+        "size_pt": 6.75,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 34,
+        "g": 34,
+        "b": 34
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": null,
+      "source": {
+        "section": "Area1Section1",
+        "object_name": "CapitalBuildGanttChart",
+        "kind": "Chart",
+        "instance": null
+      }
+    },
+    {
+      "op": "Rect",
+      "bounds": {
+        "left": 11290,
+        "top": 5620,
+        "width": 150,
+        "height": 150
+      },
+      "fill": {
+        "Solid": {
+          "a": 255,
+          "r": 227,
+          "g": 214,
+          "b": 60
+        }
+      },
+      "stroke": null,
+      "corner_radius": 0,
+      "source": {
+        "section": "Area1Section1",
+        "object_name": "CapitalBuildGanttChart",
+        "kind": "Chart",
+        "instance": null
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 11500,
+        "top": 5620,
+        "width": 2810,
+        "height": 202
+      },
+      "text": "2023-06-03 · Silverline Solar & BESS Build Phase 2",
+      "font": {
+        "family": "Arial",
+        "size_pt": 6.75,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 34,
+        "g": 34,
+        "b": 34
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": null,
+      "source": {
+        "section": "Area1Section1",
+        "object_name": "CapitalBuildGanttChart",
+        "kind": "Chart",
+        "instance": null
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 1000,
+        "top": 6350,
+        "width": 1200,
+        "height": 320
+      },
+      "text": "51.4",
+      "font": {
+        "family": "Arial",
+        "size_pt": 6.75,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 34,
+        "g": 34,
+        "b": 34
+      },
+      "align": "Center",
+      "rotation": 0.0,
+      "metrics": null,
+      "source": {
+        "section": "Area1Section1",
+        "object_name": "CapitalBuildGanttChart",
+        "kind": "Chart",
+        "instance": null
+      }
+    },
+    {
+      "op": "Line",
+      "from": {
+        "x": 3189,
+        "y": 2500
+      },
+      "to": {
+        "x": 3189,
+        "y": 6320
+      },
+      "stroke": {
+        "color": {
+          "a": 255,
+          "r": 221,
+          "g": 221,
+          "b": 221
+        },
+        "width": 10,
+        "style": "Single"
+      },
+      "source": {
+        "section": "Area1Section1",
+        "object_name": "CapitalBuildGanttChart",
+        "kind": "Chart",
+        "instance": null
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 2589,
+        "top": 6350,
+        "width": 1200,
+        "height": 320
+      },
+      "text": "273.3",
+      "font": {
+        "family": "Arial",
+        "size_pt": 6.75,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 34,
+        "g": 34,
+        "b": 34
+      },
+      "align": "Center",
+      "rotation": 0.0,
+      "metrics": null,
+      "source": {
+        "section": "Area1Section1",
+        "object_name": "CapitalBuildGanttChart",
+        "kind": "Chart",
+        "instance": null
+      }
+    },
+    {
+      "op": "Line",
+      "from": {
+        "x": 4780,
+        "y": 2500
+      },
+      "to": {
+        "x": 4780,
+        "y": 6320
+      },
+      "stroke": {
+        "color": {
+          "a": 255,
+          "r": 221,
+          "g": 221,
+          "b": 221
+        },
+        "width": 10,
+        "style": "Single"
+      },
+      "source": {
+        "section": "Area1Section1",
+        "object_name": "CapitalBuildGanttChart",
+        "kind": "Chart",
+        "instance": null
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 4180,
+        "top": 6350,
+        "width": 1200,
+        "height": 320
+      },
+      "text": "495.1",
+      "font": {
+        "family": "Arial",
+        "size_pt": 6.75,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 34,
+        "g": 34,
+        "b": 34
+      },
+      "align": "Center",
+      "rotation": 0.0,
+      "metrics": null,
+      "source": {
+        "section": "Area1Section1",
+        "object_name": "CapitalBuildGanttChart",
+        "kind": "Chart",
+        "instance": null
+      }
+    },
+    {
+      "op": "Line",
+      "from": {
+        "x": 6370,
+        "y": 2500
+      },
+      "to": {
+        "x": 6370,
+        "y": 6320
+      },
+      "stroke": {
+        "color": {
+          "a": 255,
+          "r": 221,
+          "g": 221,
+          "b": 221
+        },
+        "width": 10,
+        "style": "Single"
+      },
+      "source": {
+        "section": "Area1Section1",
+        "object_name": "CapitalBuildGanttChart",
+        "kind": "Chart",
+        "instance": null
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 5770,
+        "top": 6350,
+        "width": 1200,
+        "height": 320
+      },
+      "text": "717",
+      "font": {
+        "family": "Arial",
+        "size_pt": 6.75,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 34,
+        "g": 34,
+        "b": 34
+      },
+      "align": "Center",
+      "rotation": 0.0,
+      "metrics": null,
+      "source": {
+        "section": "Area1Section1",
+        "object_name": "CapitalBuildGanttChart",
+        "kind": "Chart",
+        "instance": null
+      }
+    },
+    {
+      "op": "Line",
+      "from": {
+        "x": 7960,
+        "y": 2500
+      },
+      "to": {
+        "x": 7960,
+        "y": 6320
+      },
+      "stroke": {
+        "color": {
+          "a": 255,
+          "r": 221,
+          "g": 221,
+          "b": 221
+        },
+        "width": 10,
+        "style": "Single"
+      },
+      "source": {
+        "section": "Area1Section1",
+        "object_name": "CapitalBuildGanttChart",
+        "kind": "Chart",
+        "instance": null
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 7360,
+        "top": 6350,
+        "width": 1200,
+        "height": 320
+      },
+      "text": "938.9",
+      "font": {
+        "family": "Arial",
+        "size_pt": 6.75,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 34,
+        "g": 34,
+        "b": 34
+      },
+      "align": "Center",
+      "rotation": 0.0,
+      "metrics": null,
+      "source": {
+        "section": "Area1Section1",
+        "object_name": "CapitalBuildGanttChart",
+        "kind": "Chart",
+        "instance": null
+      }
+    },
+    {
+      "op": "Line",
+      "from": {
+        "x": 9550,
+        "y": 2500
+      },
+      "to": {
+        "x": 9550,
+        "y": 6320
+      },
+      "stroke": {
+        "color": {
+          "a": 255,
+          "r": 221,
+          "g": 221,
+          "b": 221
+        },
+        "width": 10,
+        "style": "Single"
+      },
+      "source": {
+        "section": "Area1Section1",
+        "object_name": "CapitalBuildGanttChart",
+        "kind": "Chart",
+        "instance": null
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 8950,
+        "top": 6350,
+        "width": 1200,
+        "height": 320
+      },
+      "text": "1160.7",
+      "font": {
+        "family": "Arial",
+        "size_pt": 6.75,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 34,
+        "g": 34,
+        "b": 34
+      },
+      "align": "Center",
+      "rotation": 0.0,
+      "metrics": null,
+      "source": {
+        "section": "Area1Section1",
+        "object_name": "CapitalBuildGanttChart",
+        "kind": "Chart",
+        "instance": null
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 10540,
+        "top": 6350,
+        "width": 1200,
+        "height": 320
+      },
+      "text": "1382.6",
+      "font": {
+        "family": "Arial",
+        "size_pt": 6.75,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 34,
+        "g": 34,
+        "b": 34
+      },
+      "align": "Center",
+      "rotation": 0.0,
+      "metrics": null,
+      "source": {
+        "section": "Area1Section1",
+        "object_name": "CapitalBuildGanttChart",
+        "kind": "Chart",
+        "instance": null
+      }
+    },
+    {
+      "op": "Rect",
+      "bounds": {
+        "left": 1783,
+        "top": 2564,
+        "width": 4737,
+        "height": 190
+      },
+      "fill": {
+        "Solid": {
+          "a": 255,
+          "r": 58,
+          "g": 101,
+          "b": 152
+        }
+      },
+      "stroke": null,
+      "corner_radius": 0,
+      "source": {
+        "section": "Area1Section1",
+        "object_name": "CapitalBuildGanttChart",
+        "kind": "Chart",
+        "instance": null
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 60,
+        "top": 2564,
+        "width": 1540,
+        "height": 200
+      },
+      "text": "2021-03-19 · Sunburst Hydro Modernization Phase 1",
+      "font": {
+        "family": "Arial",
+        "size_pt": 6.75,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 34,
+        "g": 34,
+        "b": 34
+      },
+      "align": "Right",
+      "rotation": 0.0,
+      "metrics": null,
+      "source": {
+        "section": "Area1Section1",
+        "object_name": "CapitalBuildGanttChart",
+        "kind": "Chart",
+        "instance": null
+      }
+    },
+    {
+      "op": "Rect",
+      "bounds": {
+        "left": 1933,
+        "top": 2882,
+        "width": 5741,
+        "height": 190
+      },
+      "fill": {
+        "Solid": {
+          "a": 255,
+          "r": 239,
+          "g": 162,
+          "b": 82
+        }
+      },
+      "stroke": null,
+      "corner_radius": 0,
+      "source": {
+        "section": "Area1Section1",
+        "object_name": "CapitalBuildGanttChart",
+        "kind": "Chart",
+        "instance": null
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 60,
+        "top": 2882,
+        "width": 1540,
+        "height": 200
+      },
+      "text": "2021-04-09 · Redrock Hydro Modernization Phase 2",
+      "font": {
+        "family": "Arial",
+        "size_pt": 6.75,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 34,
+        "g": 34,
+        "b": 34
+      },
+      "align": "Right",
+      "rotation": 0.0,
+      "metrics": null,
+      "source": {
+        "section": "Area1Section1",
+        "object_name": "CapitalBuildGanttChart",
+        "kind": "Chart",
+        "instance": null
+      }
+    },
+    {
+      "op": "Rect",
+      "bounds": {
+        "left": 2113,
+        "top": 3200,
+        "width": 3311,
+        "height": 190
+      },
+      "fill": {
+        "Solid": {
+          "a": 255,
+          "r": 0,
+          "g": 148,
+          "b": 112
+        }
+      },
+      "stroke": null,
+      "corner_radius": 0,
+      "source": {
+        "section": "Area1Section1",
+        "object_name": "CapitalBuildGanttChart",
+        "kind": "Chart",
+        "instance": null
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 60,
+        "top": 3200,
+        "width": 1540,
+        "height": 200
+      },
+      "text": "2021-05-04 · Redrock Hydro Modernization Phase 1",
+      "font": {
+        "family": "Arial",
+        "size_pt": 6.75,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 34,
+        "g": 34,
+        "b": 34
+      },
+      "align": "Right",
+      "rotation": 0.0,
+      "metrics": null,
+      "source": {
+        "section": "Area1Section1",
+        "object_name": "CapitalBuildGanttChart",
+        "kind": "Chart",
+        "instance": null
+      }
+    },
+    {
+      "op": "Rect",
+      "bounds": {
+        "left": 2621,
+        "top": 3518,
+        "width": 3204,
+        "height": 190
+      },
+      "fill": {
+        "Solid": {
+          "a": 255,
+          "r": 221,
+          "g": 88,
+          "b": 31
+        }
+      },
+      "stroke": null,
+      "corner_radius": 0,
+      "source": {
+        "section": "Area1Section1",
+        "object_name": "CapitalBuildGanttChart",
+        "kind": "Chart",
+        "instance": null
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 60,
+        "top": 3518,
+        "width": 1540,
+        "height": 200
+      },
+      "text": "2021-07-14 · Highline Hydro Modernization Phase 3",
+      "font": {
+        "family": "Arial",
+        "size_pt": 6.75,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 34,
+        "g": 34,
+        "b": 34
+      },
+      "align": "Right",
+      "rotation": 0.0,
+      "metrics": null,
+      "source": {
+        "section": "Area1Section1",
+        "object_name": "CapitalBuildGanttChart",
+        "kind": "Chart",
+        "instance": null
+      }
+    },
+    {
+      "op": "Rect",
+      "bounds": {
+        "left": 3288,
+        "top": 3836,
+        "width": 4328,
+        "height": 190
+      },
+      "fill": {
+        "Solid": {
+          "a": 255,
+          "r": 162,
+          "g": 45,
+          "b": 98
+        }
+      },
+      "stroke": null,
+      "corner_radius": 0,
+      "source": {
+        "section": "Area1Section1",
+        "object_name": "CapitalBuildGanttChart",
+        "kind": "Chart",
+        "instance": null
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 60,
+        "top": 3836,
+        "width": 1540,
+        "height": 200
+      },
+      "text": "2021-10-15 · Cobalt Wind Turbine Expansion Phase 3",
+      "font": {
+        "family": "Arial",
+        "size_pt": 6.75,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 34,
+        "g": 34,
+        "b": 34
+      },
+      "align": "Right",
+      "rotation": 0.0,
+      "metrics": null,
+      "source": {
+        "section": "Area1Section1",
+        "object_name": "CapitalBuildGanttChart",
+        "kind": "Chart",
+        "instance": null
+      }
+    },
+    {
+      "op": "Rect",
+      "bounds": {
+        "left": 3345,
+        "top": 4154,
+        "width": 3899,
+        "height": 190
+      },
+      "fill": {
+        "Solid": {
+          "a": 255,
+          "r": 254,
+          "g": 206,
+          "b": 96
+        }
+      },
+      "stroke": null,
+      "corner_radius": 0,
+      "source": {
+        "section": "Area1Section1",
+        "object_name": "CapitalBuildGanttChart",
+        "kind": "Chart",
+        "instance": null
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 60,
+        "top": 4154,
+        "width": 1540,
+        "height": 200
+      },
+      "text": "2021-10-23 · Mesa Solar & BESS Build Phase 3",
+      "font": {
+        "family": "Arial",
+        "size_pt": 6.75,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 34,
+        "g": 34,
+        "b": 34
+      },
+      "align": "Right",
+      "rotation": 0.0,
+      "metrics": null,
+      "source": {
+        "section": "Area1Section1",
+        "object_name": "CapitalBuildGanttChart",
+        "kind": "Chart",
+        "instance": null
+      }
+    },
+    {
+      "op": "Rect",
+      "bounds": {
+        "left": 3790,
+        "top": 4472,
+        "width": 3024,
+        "height": 190
+      },
+      "fill": {
+        "Solid": {
+          "a": 255,
+          "r": 39,
+          "g": 117,
+          "b": 139
+        }
+      },
+      "stroke": null,
+      "corner_radius": 0,
+      "source": {
+        "section": "Area1Section1",
+        "object_name": "CapitalBuildGanttChart",
+        "kind": "Chart",
+        "instance": null
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 60,
+        "top": 4472,
+        "width": 1540,
+        "height": 200
+      },
+      "text": "2021-12-24 · Cascadia Solar & BESS Build Phase 2",
+      "font": {
+        "family": "Arial",
+        "size_pt": 6.75,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 34,
+        "g": 34,
+        "b": 34
+      },
+      "align": "Right",
+      "rotation": 0.0,
+      "metrics": null,
+      "source": {
+        "section": "Area1Section1",
+        "object_name": "CapitalBuildGanttChart",
+        "kind": "Chart",
+        "instance": null
+      }
+    },
+    {
+      "op": "Rect",
+      "bounds": {
+        "left": 4212,
+        "top": 4790,
+        "width": 4336,
+        "height": 190
+      },
+      "fill": {
+        "Solid": {
+          "a": 255,
+          "r": 218,
+          "g": 112,
+          "b": 98
+        }
+      },
+      "stroke": null,
+      "corner_radius": 0,
+      "source": {
+        "section": "Area1Section1",
+        "object_name": "CapitalBuildGanttChart",
+        "kind": "Chart",
+        "instance": null
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 60,
+        "top": 4790,
+        "width": 1540,
+        "height": 200
+      },
+      "text": "2022-02-21 · Sunburst Grid Battery Interconnect Phase 1",
+      "font": {
+        "family": "Arial",
+        "size_pt": 6.75,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 34,
+        "g": 34,
+        "b": 34
+      },
+      "align": "Right",
+      "rotation": 0.0,
+      "metrics": null,
+      "source": {
+        "section": "Area1Section1",
+        "object_name": "CapitalBuildGanttChart",
+        "kind": "Chart",
+        "instance": null
+      }
+    },
+    {
+      "op": "Rect",
+      "bounds": {
+        "left": 4255,
+        "top": 5108,
+        "width": 2738,
+        "height": 190
+      },
+      "fill": {
+        "Solid": {
+          "a": 255,
+          "r": 68,
+          "g": 119,
+          "b": 17
+        }
+      },
+      "stroke": null,
+      "corner_radius": 0,
+      "source": {
+        "section": "Area1Section1",
+        "object_name": "CapitalBuildGanttChart",
+        "kind": "Chart",
+        "instance": null
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 60,
+        "top": 5108,
+        "width": 1540,
+        "height": 200
+      },
+      "text": "2022-02-27 · Granite Grid Battery Interconnect Phase 3",
+      "font": {
+        "family": "Arial",
+        "size_pt": 6.75,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 34,
+        "g": 34,
+        "b": 34
+      },
+      "align": "Right",
+      "rotation": 0.0,
+      "metrics": null,
+      "source": {
+        "section": "Area1Section1",
+        "object_name": "CapitalBuildGanttChart",
+        "kind": "Chart",
+        "instance": null
+      }
+    },
+    {
+      "op": "Rect",
+      "bounds": {
+        "left": 6076,
+        "top": 5426,
+        "width": 1834,
+        "height": 190
+      },
+      "fill": {
+        "Solid": {
+          "a": 255,
+          "r": 200,
+          "g": 39,
+          "b": 89
+        }
+      },
+      "stroke": null,
+      "corner_radius": 0,
+      "source": {
+        "section": "Area1Section1",
+        "object_name": "CapitalBuildGanttChart",
+        "kind": "Chart",
+        "instance": null
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 60,
+        "top": 5426,
+        "width": 1540,
+        "height": 200
+      },
+      "text": "2022-11-08 · Sunburst Hydro Modernization Phase 2",
+      "font": {
+        "family": "Arial",
+        "size_pt": 6.75,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 34,
+        "g": 34,
+        "b": 34
+      },
+      "align": "Right",
+      "rotation": 0.0,
+      "metrics": null,
+      "source": {
+        "section": "Area1Section1",
+        "object_name": "CapitalBuildGanttChart",
+        "kind": "Chart",
+        "instance": null
+      }
+    },
+    {
+      "op": "Rect",
+      "bounds": {
+        "left": 7409,
+        "top": 5744,
+        "width": 3547,
+        "height": 190
+      },
+      "fill": {
+        "Solid": {
+          "a": 255,
+          "r": 93,
+          "g": 7,
+          "b": 156
+        }
+      },
+      "stroke": null,
+      "corner_radius": 0,
+      "source": {
+        "section": "Area1Section1",
+        "object_name": "CapitalBuildGanttChart",
+        "kind": "Chart",
+        "instance": null
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 60,
+        "top": 5744,
+        "width": 1540,
+        "height": 200
+      },
+      "text": "2023-05-13 · Cascadia Grid Battery Interconnect Phase 1",
+      "font": {
+        "family": "Arial",
+        "size_pt": 6.75,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 34,
+        "g": 34,
+        "b": 34
+      },
+      "align": "Right",
+      "rotation": 0.0,
+      "metrics": null,
+      "source": {
+        "section": "Area1Section1",
+        "object_name": "CapitalBuildGanttChart",
+        "kind": "Chart",
+        "instance": null
+      }
+    },
+    {
+      "op": "Rect",
+      "bounds": {
+        "left": 7559,
+        "top": 6062,
+        "width": 1333,
+        "height": 190
+      },
+      "fill": {
+        "Solid": {
+          "a": 255,
+          "r": 227,
+          "g": 214,
+          "b": 60
+        }
+      },
+      "stroke": null,
+      "corner_radius": 0,
+      "source": {
+        "section": "Area1Section1",
+        "object_name": "CapitalBuildGanttChart",
+        "kind": "Chart",
+        "instance": null
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 60,
+        "top": 6062,
+        "width": 1540,
+        "height": 200
+      },
+      "text": "2023-06-03 · Silverline Solar & BESS Build Phase 2",
+      "font": {
+        "family": "Arial",
+        "size_pt": 6.75,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 34,
+        "g": 34,
+        "b": 34
+      },
+      "align": "Right",
+      "rotation": 0.0,
+      "metrics": null,
+      "source": {
+        "section": "Area1Section1",
+        "object_name": "CapitalBuildGanttChart",
+        "kind": "Chart",
+        "instance": null
+      }
+    },
+    {
+      "op": "Line",
+      "from": {
+        "x": 1600,
+        "y": 2500
+      },
+      "to": {
+        "x": 1600,
+        "y": 6320
+      },
+      "stroke": {
+        "color": {
+          "a": 255,
+          "r": 85,
+          "g": 85,
+          "b": 85
+        },
+        "width": 15,
+        "style": "Single"
+      },
+      "source": {
+        "section": "Area1Section1",
+        "object_name": "CapitalBuildGanttChart",
+        "kind": "Chart",
+        "instance": null
+      }
+    },
+    {
+      "op": "Line",
+      "from": {
+        "x": 1600,
+        "y": 6320
+      },
+      "to": {
+        "x": 11140,
+        "y": 6320
+      },
+      "stroke": {
+        "color": {
+          "a": 255,
+          "r": 85,
+          "g": 85,
+          "b": 85
+        },
+        "width": 15,
+        "style": "Single"
+      },
       "source": {
         "section": "Area1Section1",
         "object_name": "CapitalBuildGanttChart",

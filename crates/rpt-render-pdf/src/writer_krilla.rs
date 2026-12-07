@@ -1452,26 +1452,31 @@ impl<'a> Shaper<'a> {
         let upem = self.face.upem;
         // Glyph advances are em fractions, so the per-scalar extra converts into the same space once.
         let spacing_norm = if size > 0.0 { spacing / size } else { 0.0 };
+        // Collect sorted distinct cluster byte offsets so each glyph maps to a valid forward UTF-8
+        // slice `[start, end)` in `text` even when harfrust outputs an RTL segment in visual order
+        // (where `info.cluster` decreases across consecutive glyphs).
+        let mut clusters: Vec<usize> = infos.iter().map(|info| info.cluster as usize).collect();
+        clusters.sort_unstable();
+        clusters.dedup();
         let mut glyphs = Vec::with_capacity(output.len());
         let mut advance_norm = 0.0f32;
         for i in 0..output.len() {
             let pos = positions[i];
             let info = infos[i];
-            // Cluster → byte range in `text`: this glyph's cluster start up to the next differing
-            // cluster (LTR). harfrust clusters are byte offsets into the pushed string, so the range
-            // is always on a UTF-8 boundary — correct for the ToUnicode mapping krilla derives from
-            // it.
-            let start = info.cluster as usize;
-            let end = infos[i + 1..]
-                .iter()
-                .map(|n| n.cluster as usize)
-                .find(|&c| c != start)
-                .unwrap_or(text.len());
+            let start = (info.cluster as usize).min(text.len());
+            let end = match clusters.binary_search(&start) {
+                Ok(idx) => clusters
+                    .get(idx + 1)
+                    .copied()
+                    .unwrap_or(text.len())
+                    .min(text.len()),
+                Err(_) => text.len(),
+            };
             let mut x_adv = pos.x_advance as f32 / upem;
             // Charge the cluster's spacing once, on its last glyph, so it lands between clusters
             // rather than inside one (a mark would otherwise drift off its base).
             let cluster_end = infos.get(i + 1).map(|n| n.cluster as usize) != Some(start);
-            if cluster_end && spacing_norm != 0.0 {
+            if cluster_end && spacing_norm != 0.0 && end > start {
                 x_adv += spacing_norm * text[start..end].chars().count() as f32;
             }
             glyphs.push(KrillaGlyph::new(

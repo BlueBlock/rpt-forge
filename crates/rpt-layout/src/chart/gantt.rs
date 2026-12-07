@@ -21,11 +21,30 @@ pub(crate) struct GanttBar {
     pub(crate) end: f64,
 }
 
-/// Build the draw-ops for a Gantt chart of `bars` (one per detail record): a date X axis spanning the
-/// min start to the max end, one horizontal filled bar per record stacked top-to-bottom, its row
-/// label on the left, and date-formatted tick labels along the bottom. `axis_titles.category` is the
-/// date-axis title (drawn centered below the ticks). Returns an empty vec when there are no bars.
+/// Whether a Gantt chart's X-axis ticks are civil day-numbers (`Date`) or plain numeric offsets
+/// (`Numeric`, e.g. day-offset formulas authored via RAS).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum GanttAxisKind {
+    Date,
+    Numeric,
+}
+
+/// Build the draw-ops for a Gantt chart of `bars` with a date X axis.
+#[cfg(test)]
 pub(crate) fn gantt_chart(cx: &ChartCtx, bars: &[GanttBar]) -> Vec<DrawOp> {
+    gantt_chart_with_axis(cx, bars, GanttAxisKind::Date)
+}
+
+/// Build the draw-ops for a Gantt chart of `bars` (one per detail record or group): an X axis
+/// spanning the min start to the max end, one horizontal filled bar per entry stacked top-to-bottom,
+/// its row label on the left, and date- or number-formatted tick labels along the bottom.
+/// `axis_titles.category` is the X-axis title (drawn centered below the ticks). Returns an empty
+/// vec when there are no bars.
+pub(crate) fn gantt_chart_with_axis(
+    cx: &ChartCtx,
+    bars: &[GanttBar],
+    axis_kind: GanttAxisKind,
+) -> Vec<DrawOp> {
     if bars.is_empty() {
         return Vec::new();
     }
@@ -132,7 +151,10 @@ pub(crate) fn gantt_chart(cx: &ChartCtx, bars: &[GanttBar]) -> Vec<DrawOp> {
                 width: Twips(1200),
                 height: Twips(axis_h),
             },
-            text: fmt_date(day),
+            text: match axis_kind {
+                GanttAxisKind::Date => fmt_date(day),
+                GanttAxisKind::Numeric => fmt_number(day),
+            },
             font: FontSpec {
                 family: "Arial".into(),
                 size_pt: style.scaled_pt(7.0),
@@ -264,6 +286,16 @@ pub(crate) fn gantt_chart(cx: &ChartCtx, bars: &[GanttBar]) -> Vec<DrawOp> {
 fn fmt_date(day: f64) -> String {
     let d = Date::from_days(day.round() as i64);
     format!("{}/{}/{:02}", d.month, d.day, d.year.rem_euclid(100))
+}
+
+/// Format a numeric Gantt X-axis tick (e.g. day offset) as a clean integer or 1-dp label.
+fn fmt_number(v: f64) -> String {
+    let rounded = v.round();
+    if (v - rounded).abs() < 0.05 {
+        format!("{}", rounded as i64)
+    } else {
+        format!("{v:.1}")
+    }
 }
 
 #[cfg(test)]

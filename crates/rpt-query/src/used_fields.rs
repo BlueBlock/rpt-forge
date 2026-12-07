@@ -71,6 +71,12 @@ fn collect(r: &Report, live: &HashSet<String>, used: &mut HashSet<String>) {
                 add_field_ref(used, &rt.summarized_field);
                 add_field_ref(used, &rt.on_change_field);
             }
+            FieldKindData::Summary(sf) => {
+                add_field_ref(used, &sf.summarized_field);
+                add_body_fields(used, &sf.summarized_field);
+                add_field_ref(used, &sf.secondary_summarized_field);
+                add_body_fields(used, &sf.secondary_summarized_field);
+            }
             _ => {}
         }
     }
@@ -112,6 +118,7 @@ fn collect(r: &Report, live: &HashSet<String>, used: &mut HashSet<String>) {
     }
     for f in &dd.summary_binding_fields {
         add_field_ref(used, f);
+        add_body_fields(used, f);
     }
 
     // Placed objects (display fields, embedded text fields, chart/cross-tab bindings) and every
@@ -142,16 +149,27 @@ fn collect(r: &Report, live: &HashSet<String>, used: &mut HashSet<String>) {
 /// conditional-format formulas).
 fn collect_object(obj: &ReportObject, used: &mut HashSet<String>) {
     match &obj.kind {
-        ReportObjectKind::Field(f) => add_field_ref(used, &f.data_source),
+        ReportObjectKind::Field(f) => {
+            add_field_ref(used, &f.data_source);
+            add_body_fields(used, &f.data_source);
+        }
         ReportObjectKind::BlobField(b) => add_field_ref(used, &b.data_source),
         ReportObjectKind::Text(t) => {
             for ef in &t.embedded_fields {
                 add_field_ref(used, ef);
+                add_body_fields(used, ef);
             }
         }
         ReportObjectKind::Chart(c) => {
-            for f in c.data_refs.iter().chain(&c.category_refs) {
+            for f in c
+                .data_refs
+                .iter()
+                .chain(&c.category_refs)
+                .chain(&c.definition.data_refs)
+                .chain(&c.definition.category_refs)
+            {
                 add_field_ref(used, f);
+                add_body_fields(used, f);
             }
         }
         ReportObjectKind::CrossTab(c) => {
@@ -237,15 +255,26 @@ fn live_formulas(r: &Report) -> HashSet<String> {
             }
             for obj in &sec.objects {
                 match &obj.kind {
-                    ReportObjectKind::Field(f) => mention_token(&f.data_source, &mut mentioned),
+                    ReportObjectKind::Field(f) => {
+                        mention_token(&f.data_source, &mut mentioned);
+                        mention_body(&f.data_source, &mut mentioned);
+                    }
                     ReportObjectKind::Text(t) => {
                         for ef in &t.embedded_fields {
                             mention_token(ef, &mut mentioned);
+                            mention_body(ef, &mut mentioned);
                         }
                     }
                     ReportObjectKind::Chart(c) => {
-                        for f in c.data_refs.iter().chain(&c.category_refs) {
+                        for f in c
+                            .data_refs
+                            .iter()
+                            .chain(&c.category_refs)
+                            .chain(&c.definition.data_refs)
+                            .chain(&c.definition.category_refs)
+                        {
                             mention_token(f, &mut mentioned);
+                            mention_body(f, &mut mentioned);
                         }
                     }
                     ReportObjectKind::CrossTab(c) => {
@@ -287,9 +316,23 @@ fn live_formulas(r: &Report) -> HashSet<String> {
         mention_body(b, &mut mentioned);
     }
     for fd in &dd.field_definitions {
-        if let FieldKindData::RunningTotal(rt) = &fd.kind {
-            mention_token(&rt.summarized_field, &mut mentioned);
+        match &fd.kind {
+            FieldKindData::RunningTotal(rt) => {
+                mention_token(&rt.summarized_field, &mut mentioned);
+                mention_body(&rt.summarized_field, &mut mentioned);
+            }
+            FieldKindData::Summary(sf) => {
+                mention_token(&sf.summarized_field, &mut mentioned);
+                mention_body(&sf.summarized_field, &mut mentioned);
+                mention_token(&sf.secondary_summarized_field, &mut mentioned);
+                mention_body(&sf.secondary_summarized_field, &mut mentioned);
+            }
+            _ => {}
         }
+    }
+    for f in &dd.summary_binding_fields {
+        mention_token(f, &mut mentioned);
+        mention_body(f, &mut mentioned);
     }
     for s in &r.subreports {
         for link in &s.links {
@@ -803,6 +846,37 @@ mod tests {
         assert!(
             used.contains("orders.partner_id"),
             "link field not collected: {used:?}"
+        );
+    }
+
+    #[test]
+    fn summary_field_referencing_formula_collects_formula_db_columns() {
+        // When a detail band is suppressed and has no placed FieldObjects, a SummaryField in a
+        // header/footer referencing `{@RevenueUsd}` must still mark `@RevenueUsd` live so its
+        // underlying database columns are projected by the SQL generator.
+        let db = Database {
+            tables: vec![
+                tbl("sales_order", &["order_id", "total_amount"]),
+                tbl("exchange_rate_latest", &["currency_code", "rate_to_usd"]),
+            ],
+            links: vec![link("sales_order", "exchange_rate_latest")],
+        };
+        let r = report(
+            db,
+            vec![field_obj("Sum ({@RevenueUsd})")],
+            &[(
+                "RevenueUsd",
+                "{sales_order.total_amount} / {exchange_rate_latest.rate_to_usd}",
+            )],
+        );
+        let used = used_database_fields(&r);
+        assert!(
+            used.contains("sales_order.total_amount"),
+            "summarized formula db field not collected: {used:?}"
+        );
+        assert!(
+            used.contains("exchange_rate_latest.rate_to_usd"),
+            "summarized formula joined db field not collected: {used:?}"
         );
     }
 }

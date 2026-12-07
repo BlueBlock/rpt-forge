@@ -1053,6 +1053,14 @@ impl<'a> Formatter<'a> {
         } else {
             0
         };
+        let full_body_h = (self.body_bottom - self.page_header_design_height()).max(1);
+        // An oversized group (taller than a full empty page) cannot fit on one page regardless:
+        // when no detail rows have printed on the current page yet (only Report Header, Page
+        // Header, or enclosing outer Group Headers), ejecting would leave an orphaned header page
+        // with zero data rows. Start immediately instead (matching Crystal SP40).
+        if height > full_body_h && self.records_on_page == 0 {
+            return;
+        }
         if self.cursor_y + ph_h + height > self.body_bottom && self.cursor_y > self.page_body_top {
             self.finish_page();
             self.begin_page();

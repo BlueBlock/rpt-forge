@@ -947,26 +947,111 @@ pub(crate) fn chart_stock_series(
         .collect()
 }
 
-/// Build one [`crate::chart::GanttBar`] per detail record from the `start`/`end` date fields,
-/// normalizing each span so `start <= end`. Records with neither a datable start nor end are
-/// skipped. The row label is the chart's "on change of" category value when bound, else the 1-based
-/// record number.
+/// Build [`crate::chart::GanttBar`]s from `start_ref`/`end_ref` bindings, normalizing each span so
+/// `start <= end`. Supports both date-typed (`Date`/`DateTime`) and numeric-offset endpoints, and
+/// both per-record Gantt charts (raw fields) and grouped-summary Gantt charts (e.g.
+/// `Minimum ({@StartDayOffset}, {@Project})`, `Maximum ({@EndDayOffset}, {@Project})`).
 pub(crate) fn chart_gantt_series(
     dataset: &Dataset,
+    formulas: &FormulaRegistry,
     locale: &Locale,
     chart: &m::ChartObject,
-    start: &str,
-    end: &str,
-) -> Vec<crate::chart::GanttBar> {
-    let cat_field = chart.category_refs.first().map(|r| inner_field(r));
-    dataset
+    start_ref: &str,
+    end_ref: &str,
+) -> (Vec<crate::chart::GanttBar>, crate::chart::GanttAxisKind) {
+    let start = inner_field(start_ref);
+    let end = inner_field(end_ref);
+    let cat_field = chart
+        .category_refs
+        .first()
+        .or_else(|| chart.definition.category_refs.first())
+        .map(|r| inner_field(r));
+    let is_summary_binding = |raw: &str| {
+        let low = raw.trim().to_ascii_lowercase();
+        low.starts_with("min")
+            || low.starts_with("max")
+            || low.starts_with("avg")
+            || low.starts_with("average")
+            || low.starts_with("sum")
+    };
+    let grouped =
+        cat_field.is_some() && (is_summary_binding(start_ref) || is_summary_binding(end_ref));
+
+    let mut saw_date = false;
+    let endpoint = |v: &Value, saw_date: &mut bool| -> Option<f64> {
+        if let Some(d) = value_to_days(v) {
+            *saw_date = true;
+            return Some(d);
+        }
+        v.as_number().filter(|n| n.is_finite())
+    };
+    let resolve = |r: &Row, field: &str| -> Value {
+        let ctx = rpt_data::DataContext::new(r, formulas).with_params(&dataset.params);
+        eval_field_ref(field, &ctx)
+    };
+
+    if grouped {
+        let cat = cat_field.as_deref().unwrap_or("");
+        let mut order: Vec<String> = Vec::new();
+        let mut spans: std::collections::HashMap<String, (f64, f64)> =
+            std::collections::HashMap::new();
+        for (i, r) in dataset.iter_detail_rows().iter().enumerate() {
+            let sv = resolve(r, &start);
+            let ev = resolve(r, &end);
+            let s = endpoint(&sv, &mut saw_date);
+            let e = endpoint(&ev, &mut saw_date);
+            let (s, e) = match (s, e) {
+                (Some(s), Some(e)) => (s.min(e), s.max(e)),
+                (Some(s), None) => (s, s),
+                (None, Some(e)) => (e, e),
+                (None, None) => continue,
+            };
+            let cv = resolve(r, cat);
+            let label = if matches!(cv, Value::Null) {
+                (i + 1).to_string()
+            } else {
+                crate::format::render_value_default(&cv, locale)
+            };
+            spans
+                .entry(label.clone())
+                .and_modify(|(lo, hi)| {
+                    *lo = lo.min(s);
+                    *hi = hi.max(e);
+                })
+                .or_insert_with(|| {
+                    order.push(label);
+                    (s, e)
+                });
+        }
+        let bars = order
+            .into_iter()
+            .filter_map(|label| {
+                let (s, e) = spans.get(&label).copied()?;
+                Some(crate::chart::GanttBar {
+                    label,
+                    start: s,
+                    end: e,
+                })
+            })
+            .collect();
+        let axis = if saw_date {
+            crate::chart::GanttAxisKind::Date
+        } else {
+            crate::chart::GanttAxisKind::Numeric
+        };
+        return (bars, axis);
+    }
+
+    let bars = dataset
         .iter_detail_rows()
         .iter()
         .enumerate()
         .filter_map(|(i, r)| {
-            let s = r.get(start).and_then(value_to_days);
-            let e = r.get(end).and_then(value_to_days);
-            // Draw a bar whenever at least one endpoint is datable; a missing endpoint collapses to
+            let sv = resolve(r, &start);
+            let ev = resolve(r, &end);
+            let s = endpoint(&sv, &mut saw_date);
+            let e = endpoint(&ev, &mut saw_date);
+            // Draw a bar whenever at least one endpoint is usable; a missing endpoint collapses to
             // the other (a zero-width marker at the known instant).
             let (s, e) = match (s, e) {
                 (Some(s), Some(e)) => (s.min(e), s.max(e)),
@@ -975,10 +1060,14 @@ pub(crate) fn chart_gantt_series(
                 (None, None) => return None,
             };
             let label = match &cat_field {
-                Some(f) => r
-                    .get(f)
-                    .map(|v| crate::format::render_value_default(v, locale))
-                    .unwrap_or_else(|| (i + 1).to_string()),
+                Some(f) => {
+                    let cv = resolve(r, f);
+                    if matches!(cv, Value::Null) {
+                        (i + 1).to_string()
+                    } else {
+                        crate::format::render_value_default(&cv, locale)
+                    }
+                }
                 None => (i + 1).to_string(),
             };
             Some(crate::chart::GanttBar {
@@ -987,7 +1076,13 @@ pub(crate) fn chart_gantt_series(
                 end: e,
             })
         })
-        .collect()
+        .collect();
+    let axis = if saw_date {
+        crate::chart::GanttAxisKind::Date
+    } else {
+        crate::chart::GanttAxisKind::Numeric
+    };
+    (bars, axis)
 }
 
 /// Extract the bare field reference from a chart data binding: `"Sum of {Table.field}"` /

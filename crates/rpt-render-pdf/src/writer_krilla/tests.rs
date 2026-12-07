@@ -130,3 +130,44 @@ fn the_content_stream_carries_the_spacing_between_glyphs() {
         "no per-scalar TJ adjustment in:\n{listing}"
     );
 }
+
+/// RTL scripts (such as Arabic UAE Dirham `د.إ` U+062F U+0625) shape in visual order with
+/// decreasing harfrust cluster offsets; glyph byte ranges must remain forward (`start <= end`) so
+/// krilla never panics on inverted cluster ranges.
+#[test]
+fn rtl_currency_symbol_renders_to_pdf_without_panicking() {
+    let mut page = Page::new(
+        1,
+        PageSize {
+            width: Twips(12240),
+            height: Twips(15840),
+        },
+    );
+    page.push(DrawOp::Text(TextRun {
+        bounds: Rect {
+            left: Twips(720),
+            top: Twips(720),
+            width: Twips(4000),
+            height: Twips(320),
+        },
+        text: "1,250.00 \u{062f}.\u{0625}".to_string(),
+        font: FontSpec {
+            family: "DejaVu Sans".to_string(),
+            size_pt: SIZE,
+            ..FontSpec::default()
+        },
+        color: Color {
+            a: 255,
+            r: 0,
+            g: 0,
+            b: 0,
+        },
+        align: TextAlign::Left,
+        rotation: 0.0,
+        metrics: None,
+        character_spacing: Twips(0),
+        source: None,
+    }));
+    let bytes = crate::render_pages(&[page]);
+    assert!(bytes.starts_with(b"%PDF-"), "expected valid PDF bytes");
+}

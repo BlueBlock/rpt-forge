@@ -8268,13 +8268,13 @@
       }
     ],
     "summary_info": {
-      "author": "BlueBlock",
+      "author": "",
       "comments": "Solstice Phase 1 R01 — Parameterized customer account statement with linked open-invoice subreport",
       "created": 126569431875510000,
       "keywords": "Solstice,Statement,Receivables",
       "last_printed": null,
       "last_saved": 134410528165210000,
-      "last_saved_by": "SYSTEM",
+      "last_saved_by": "",
       "revision_number": "12",
       "save_with_preview": false,
       "subject": "Solstice Energy & Grid Systems",
