@@ -98,9 +98,6 @@ fn embeds_node(embeds: &[Embed]) -> Option<Node> {
 }
 
 fn info_node(info: &SummaryInfo) -> Option<Node> {
-    if info == &SummaryInfo::default() {
-        return None;
-    }
     let SummaryInfo {
         title,
         subject,
@@ -116,6 +113,15 @@ fn info_node(info: &SummaryInfo) -> Option<Node> {
         last_printed: _,
         save_with_preview,
     } = info;
+    if title.is_empty()
+        && subject.is_empty()
+        && author.is_empty()
+        && comments.is_empty()
+        && keywords.is_empty()
+        && !*save_with_preview
+    {
+        return None;
+    }
     Some(
         Node::new("info")
             .str_if("title", title)
@@ -203,9 +209,6 @@ fn page_node(po: &PrintOptions) -> Node {
 
 /// The `report-options` node (saved-data / query behaviour), or `None` when entirely default.
 fn report_options_node(ro: &ReportOptions) -> Option<Node> {
-    if ro == &ReportOptions::default() {
-        return None;
-    }
     let ReportOptions {
         save_data_with_report,
         save_summaries_with_report,
@@ -217,6 +220,17 @@ fn report_options_node(ro: &ReportOptions) -> Option<Node> {
         initial_data_context,
         initial_report_part_name,
     } = ro;
+    if !*save_data_with_report
+        && !*save_summaries_with_report
+        && !*save_preview_picture
+        && !*use_dummy_data
+        && !*convert_null_field_to_default
+        && !*convert_other_nulls_to_default
+        && initial_data_context.as_deref().unwrap_or("").is_empty()
+        && initial_report_part_name.as_deref().unwrap_or("").is_empty()
+    {
+        return None;
+    }
     Some(
         Node::new("report-options")
             .flag("save-data", *save_data_with_report)
@@ -934,8 +948,10 @@ fn area_node(a: &Area) -> Node {
     } else {
         kdl::KdlValue::from(name.as_str())
     };
+    let needs_kind =
+        name.is_empty() || crate::parse_enums::infer_area_kind_from_name(name) != Some(*kind);
     let n = Node::new("area").arg(display_name).prop_if(
-        name.is_empty(),
+        needs_kind,
         "kind",
         enums::area_section_kind(*kind),
     );
