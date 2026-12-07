@@ -28,6 +28,7 @@ thiserror = { workspace = true }
 # datasource. The test skips when no
 # `RPT_DB_URL`/`DATABASE_URL` is set, so a DB-less `cargo test` stays green (CI provides a service).
 rpt-db-postgres = { workspace = true }
+rpt-kdl = { workspace = true }
 rpt-test-support = { workspace = true }
 # Serializes the document-scoped half of the Page IR into the page-ir baselines.
 serde_json = { workspace = true }

@@ -194,9 +194,6 @@ fn date_time_node(dtf: &DateTimeFieldFormat) -> Option<Node> {
 }
 
 fn string_node(sf: &StringFieldFormat) -> Option<Node> {
-    if sf == &StringFieldFormat::default() {
-        return None;
-    }
     let d = StringFieldFormat::default();
     let StringFieldFormat {
         text_format,
@@ -205,6 +202,16 @@ fn string_node(sf: &StringFieldFormat) -> Option<Node> {
         reading_order,
         indent,
     } = sf;
+    if *text_format == d.text_format
+        && *enable_word_wrap == d.enable_word_wrap
+        && *max_number_of_lines == d.max_number_of_lines
+        && *reading_order == d.reading_order
+        && indent.first_line_indent.0 == 0
+        && indent.left_indent.0 == 0
+        && indent.right_indent.0 == 0
+    {
+        return None;
+    }
     Some(
         Node::new("string")
             .prop_if(
@@ -212,7 +219,7 @@ fn string_node(sf: &StringFieldFormat) -> Option<Node> {
                 "text-format",
                 enums::text_format(*text_format),
             )
-            .flag("no-word-wrap", !*enable_word_wrap)
+            .flag("word-wrap", *enable_word_wrap)
             .prop_if(
                 *max_number_of_lines != d.max_number_of_lines,
                 "max-lines",

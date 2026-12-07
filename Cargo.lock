@@ -1467,6 +1467,7 @@ version = "0.5.0"
 dependencies = [
  "kdl",
  "rpt-model",
+ "thiserror",
 ]
 
 [[package]]
@@ -1549,6 +1550,7 @@ dependencies = [
  "rpt-data",
  "rpt-db-postgres",
  "rpt-formula",
+ "rpt-kdl",
  "rpt-layout",
  "rpt-pages",
  "rpt-reader",
