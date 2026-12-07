@@ -546,8 +546,10 @@ fn parse_dialect(raw: Option<&str>) -> Result<(Dialect, &'static str), ToolError
         "sqlite" => Ok((Dialect::Sqlite, "sqlite")),
         "mysql" | "mariadb" => Ok((Dialect::Mysql, "mysql")),
         "mssql" | "sqlserver" | "tsql" => Ok((Dialect::MsSql, "mssql")),
+        "odbc" | "ansi" => Ok((Dialect::Odbc, "odbc")),
+        "db2" | "ibmdb2" | "db2i" | "as400" => Ok((Dialect::Db2, "db2")),
         other => Err(ToolError::msg(format!(
-            "unsupported SQL dialect `{other}`; expected postgres, sqlite, mysql, or mssql"
+            "unsupported SQL dialect `{other}`; expected postgres, mssql, db2, sqlite, mysql, or odbc"
         ))),
     }
 }

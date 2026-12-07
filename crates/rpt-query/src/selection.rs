@@ -404,11 +404,11 @@ fn sql_time_literal(t: &Time, dialect: Dialect) -> String {
     }
 }
 
-/// A boolean literal: `TRUE`/`FALSE`, or `1`/`0` on SQL Server and ODBC (broadest driver support).
+/// A boolean literal: `TRUE`/`FALSE`, or `1`/`0` on SQL Server, ODBC, and DB2.
 fn bool_literal(b: bool, dialect: Dialect) -> String {
     match (dialect, b) {
-        (Dialect::MsSql | Dialect::Odbc, true) => "1".to_string(),
-        (Dialect::MsSql | Dialect::Odbc, false) => "0".to_string(),
+        (Dialect::MsSql | Dialect::Odbc | Dialect::Db2, true) => "1".to_string(),
+        (Dialect::MsSql | Dialect::Odbc | Dialect::Db2, false) => "0".to_string(),
         (_, true) => "TRUE".to_string(),
         (_, false) => "FALSE".to_string(),
     }

@@ -55,10 +55,11 @@ If the answer is **no**, do not build it.
 High-fidelity execution is what makes `rpt-forge` trustworthy both as a Day-1 SAP replacement and as a ground-truth
 oracle when verifying migrated reports:
 
-- **Enterprise data & query parity:** Pure-Rust MySQL/MariaDB (`rpt-db-mysql`) and real-world SQL/parameter edge cases
-  across PostgreSQL, MSSQL, SQLite, ODBC, and XML/JSON/CSV adapters *(shipped: `QESession` stored-procedure call
-  routing across dialects in `rpt-query`/`rpt sql` and host-pushed `--json`/`--csv` with stdin, joins, and subreport
-  `ScopeData` in `rpt-render`)*.
+- **Enterprise data & query parity:** Prioritize **PostgreSQL**, **SQL Server (MSSQL)**, and **IBM DB2 / Oracle**
+  readiness — DB2/Oracle SQL dialect support in `rpt-query`, cross-platform `unixODBC` support in `rpt-db-odbc`, and
+  real-world SQL/parameter edge cases across PostgreSQL, MSSQL, SQLite, ODBC, and XML/JSON/CSV adapters *(shipped:
+  `QESession` stored-procedure call routing across dialects in `rpt-query`/`rpt sql` and host-pushed `--json`/`--csv`
+  with stdin, joins, and subreport `ScopeData` in `rpt-render`; pure-Rust MySQL/MariaDB deferred unless demanded)*.
 - **Visual, layout & formula parity:** Close remaining chart/axis edge cases (OHLC stock ticks, scatter/gantt/weekly
   axis labels), multi-level N×M cross-tabs with `GridRowColumnValue` / `CurrentFieldValue` conditional cell formulas,
   RTL BiDi reordering in `rpt-render-pdf`, opt-in dynamic `PictureObject.location_formula`, geographic `MapObject`

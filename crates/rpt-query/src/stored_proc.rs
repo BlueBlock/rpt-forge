@@ -161,6 +161,7 @@ pub(crate) fn build_stored_proc_query(
 /// - [`Dialect::MsSql`]: `EXEC [schema].[proc] @p1 = v1, @p2 = v2`
 /// - [`Dialect::Sqlite`]: `SELECT * FROM "proc"(v1, v2)`
 /// - [`Dialect::Odbc`]: `{CALL "schema"."proc"(v1, v2)}`
+/// - [`Dialect::Db2`]: `CALL "schema"."proc"(v1, v2)`
 pub fn build_stored_proc_call(
     proc_name: &str,
     params: &[(String, Value)],
@@ -182,7 +183,7 @@ pub fn build_stored_proc_call(
                 format!("EXEC {quoted_proc} {}", args.join(", "))
             }
         }
-        Dialect::Mysql => {
+        Dialect::Mysql | Dialect::Db2 => {
             let args: Vec<String> = params
                 .iter()
                 .map(|(_, val)| sql_literal(val, dialect))
@@ -217,7 +218,7 @@ fn sql_literal(val: &Value, dialect: Dialect) -> String {
     match val {
         Value::Null => "NULL".to_string(),
         Value::Bool(b) => match dialect {
-            Dialect::MsSql => if *b { "1" } else { "0" }.to_string(),
+            Dialect::MsSql | Dialect::Db2 => if *b { "1" } else { "0" }.to_string(),
             Dialect::Postgres | Dialect::Mysql | Dialect::Sqlite | Dialect::Odbc => {
                 if *b { "TRUE" } else { "FALSE" }.to_string()
             }
@@ -253,7 +254,9 @@ fn format_date(d: Date, dialect: Dialect) -> String {
     match dialect {
         Dialect::MsSql => format!("CAST('{iso}' AS date)"),
         Dialect::Sqlite => format!("'{iso}'"),
-        Dialect::Postgres | Dialect::Mysql | Dialect::Odbc => format!("DATE '{iso}'"),
+        Dialect::Postgres | Dialect::Mysql | Dialect::Odbc | Dialect::Db2 => {
+            format!("DATE '{iso}'")
+        }
     }
 }
 
@@ -262,7 +265,9 @@ fn format_time(t: Time, dialect: Dialect) -> String {
     match dialect {
         Dialect::MsSql => format!("CAST('{iso}' AS time)"),
         Dialect::Sqlite => format!("'{iso}'"),
-        Dialect::Postgres | Dialect::Mysql | Dialect::Odbc => format!("TIME '{iso}'"),
+        Dialect::Postgres | Dialect::Mysql | Dialect::Odbc | Dialect::Db2 => {
+            format!("TIME '{iso}'")
+        }
     }
 }
 
@@ -274,7 +279,9 @@ fn format_datetime(d: Date, t: Time, dialect: Dialect) -> String {
     match dialect {
         Dialect::MsSql => format!("CAST('{iso}' AS datetime2)"),
         Dialect::Sqlite => format!("'{iso}'"),
-        Dialect::Postgres | Dialect::Mysql | Dialect::Odbc => format!("TIMESTAMP '{iso}'"),
+        Dialect::Postgres | Dialect::Mysql | Dialect::Odbc | Dialect::Db2 => {
+            format!("TIMESTAMP '{iso}'")
+        }
     }
 }
 
@@ -301,6 +308,10 @@ mod tests {
         assert_eq!(
             build_stored_proc_call("public.fn_sales", &params, Dialect::Postgres),
             r#"SELECT * FROM "public"."fn_sales"('East', DATE '2026-01-15', TRUE)"#
+        );
+        assert_eq!(
+            build_stored_proc_call("ERP.SP_SALES", &params, Dialect::Db2),
+            r#"CALL "ERP"."SP_SALES"('East', DATE '2026-01-15', 1)"#
         );
     }
 
