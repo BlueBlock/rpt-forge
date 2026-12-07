@@ -199,3 +199,81 @@ fn render_backend_seam_matches_free_functions() {
         rpt_render_pdf::render_pages(&doc.pages),
     );
 }
+
+#[test]
+fn report_document_loads_kdl_with_sidecar_assets_and_renders() {
+    let rpt_path =
+        rpt_test_support::fixture("tests/solstice/reports/hardware/02_equipment_catalog.rpt");
+    let orig = rpt_render::ReportDocument::load(&rpt_path).expect("load .rpt");
+    assert!(!orig.is_kdl());
+    assert!(orig.inner().is_some());
+
+    let kdl = rpt_kdl::to_kdl_string(orig.report());
+    let assets = rpt_kdl::assets(orig.report());
+    assert!(
+        !assets.is_empty(),
+        "equipment catalog must carry embedded brand logo assets"
+    );
+
+    let tmp =
+        std::env::temp_dir().join(format!("rpt-forge-kdl-facade-test-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&tmp);
+    std::fs::create_dir_all(&tmp).expect("mkdir temp");
+
+    let kdl_path = tmp.join("02_equipment_catalog.rpt.kdl");
+    std::fs::write(&kdl_path, &kdl).expect("write kdl");
+    for asset in &assets {
+        let dest = tmp.join(&asset.path);
+        if let Some(parent) = dest.parent() {
+            std::fs::create_dir_all(parent).expect("mkdir asset dir");
+        }
+        std::fs::write(&dest, &asset.bytes).expect("write asset");
+    }
+
+    let loaded = rpt_render::ReportDocument::load(&kdl_path).expect("load .rpt.kdl");
+    assert!(loaded.is_kdl());
+    assert!(loaded.inner().is_none());
+    assert_eq!(rpt_kdl::assets(loaded.report()), assets);
+
+    let clock = rpt_render::DateTimeSpecials::from_unix_seconds(1_781_524_800);
+    let orig_pages = orig.render_with(rpt_render::RenderOptions {
+        as_of: Some(clock),
+        ..Default::default()
+    });
+    let kdl_pages = loaded.render_with(rpt_render::RenderOptions {
+        as_of: Some(clock),
+        ..Default::default()
+    });
+    assert_eq!(orig_pages.pages, kdl_pages.pages);
+
+    let pdf = loaded.to_pdf();
+    assert!(pdf.starts_with(b"%PDF-"));
+
+    let _ = std::fs::remove_dir_all(&tmp);
+}
+
+#[test]
+fn font_source_dir_loads_faces_reproducibly() {
+    let dir = rpt_test_support::workspace_root().join("crates/rpt-text/fonts");
+    let source = rpt_render::FontSource::Dir(dir);
+    let inv = source.clone().load().inventory();
+    assert!(inv.bundled_count() > 0);
+    assert!(inv.system_count() > 0, "expected faces loaded from dir");
+
+    let path = rpt_test_support::fixture("tests/fixtures/reports/worrall/AlphaISOsByCountry.rpt");
+    let doc = rpt_render::ReportDocument::load(&path).expect("load");
+    let pages = doc.render_with(rpt_render::RenderOptions {
+        fonts: source.clone(),
+        as_of: Some(rpt_render::DateTimeSpecials::from_unix_seconds(0)),
+        ..Default::default()
+    });
+    let pdf = rpt_render::render_backend(
+        &pages,
+        &rpt_render::PdfBackend,
+        &rpt_render::PdfOptions {
+            fonts: source,
+            ..Default::default()
+        },
+    );
+    assert!(pdf.starts_with(b"%PDF-"));
+}

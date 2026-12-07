@@ -17,6 +17,9 @@ pub enum RenderError {
     /// Opening or decoding the `.rpt` failed.
     #[error(transparent)]
     Rpt(#[from] rpt_reader::Error),
+    /// Loading a `.rpt` or `.rpt.kdl` document failed.
+    #[error(transparent)]
+    Load(#[from] rpt_render::LoadError),
     /// Resolving the datasource failed: a connection URL's scheme/format, a missing connection URL,
     /// an unimplemented driver, or a scope with no live table. A synthesized, descriptive message
     /// (there is no underlying error to chain).

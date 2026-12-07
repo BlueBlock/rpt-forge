@@ -164,11 +164,10 @@ fn collect_subreport_names(report: &Report, prefix: &str, out: &mut Vec<String>)
 pub fn get_report_summary(args: &Value, cache: &mut ReportCache) -> Result<Value, ToolError> {
     let path_arg = req_str(args, "path")?;
     let cached = cache.load(path_arg)?;
-    let report = cached.rpt.report();
+    let report = cached.report();
     let dd = &report.data_definition;
     let po = &report.print_options;
     let si = &report.summary_info;
-    let coverage = cached.rpt.decode_coverage();
 
     let mut subreport_names = Vec::new();
     collect_subreport_names(report, "", &mut subreport_names);
@@ -180,11 +179,21 @@ pub fn get_report_summary(args: &Value, cache: &mut ReportCache) -> Result<Value
         .filter(|t| is_command_table(t))
         .count();
 
-    let unknown_records: usize = coverage.streams.iter().map(|s| s.unknown_records).sum();
-    let total_records: usize = coverage.streams.iter().map(|s| s.tree_records).sum();
+    let decode_coverage = cached.rpt().map(|rpt| {
+        let coverage = rpt.decode_coverage();
+        let unknown_records: usize = coverage.streams.iter().map(|s| s.unknown_records).sum();
+        let total_records: usize = coverage.streams.iter().map(|s| s.tree_records).sum();
+        json!({
+            "streams": coverage.streams.len(),
+            "totalRecords": total_records,
+            "unknownRecords": unknown_records,
+            "savedDataStatus": format!("{:?}", coverage.saved_data),
+        })
+    });
 
     Ok(json!({
         "path": cached.path.display().to_string(),
+        "sourceFormat": if cached.is_kdl() { "kdl" } else { "rpt" },
         "sizeBytes": cached.size_bytes,
         "authoringVersion": report.authoring_version.to_string(),
         "streamVersion": report.version,
@@ -231,12 +240,7 @@ pub fn get_report_summary(args: &Value, cache: &mut ReportCache) -> Result<Value
             "totalSubreports": subreport_names.len(),
         },
         "subreports": subreport_names,
-        "decodeCoverage": {
-            "streams": coverage.streams.len(),
-            "totalRecords": total_records,
-            "unknownRecords": unknown_records,
-            "savedDataStatus": format!("{:?}", coverage.saved_data),
-        },
+        "decodeCoverage": decode_coverage,
     }))
 }
 
@@ -245,7 +249,7 @@ pub fn get_report_structure(args: &Value, cache: &mut ReportCache) -> Result<Val
     let path_arg = req_str(args, "path")?;
     let cached = cache.load(path_arg)?;
     let name = report_display_name(cached);
-    let body = per_report(cached.rpt.report(), &name, |r| {
+    let body = per_report(cached.report(), &name, |r| {
         let areas: Vec<Value> = r
             .report_definition
             .areas
@@ -411,7 +415,7 @@ pub fn list_report_objects(args: &Value, cache: &mut ReportCache) -> Result<Valu
 
     let cached = cache.load(path_arg)?;
     let name = report_display_name(cached);
-    let body = per_report(cached.rpt.report(), &name, |r| {
+    let body = per_report(cached.report(), &name, |r| {
         let mut objects = Vec::new();
         for area in &r.report_definition.areas {
             for section in &area.sections {
@@ -445,7 +449,7 @@ pub fn get_data_sources(args: &Value, cache: &mut ReportCache) -> Result<Value, 
     let path_arg = req_str(args, "path")?;
     let cached = cache.load(path_arg)?;
     let name = report_display_name(cached);
-    let body = per_report(cached.rpt.report(), &name, |r| {
+    let body = per_report(cached.report(), &name, |r| {
         let tables: Vec<Value> = r
             .database
             .tables
@@ -496,7 +500,7 @@ pub fn get_database_fields(args: &Value, cache: &mut ReportCache) -> Result<Valu
     let cached = cache.load(path_arg)?;
     let name = report_display_name(cached);
 
-    let body = per_report(cached.rpt.report(), &name, |r| {
+    let body = per_report(cached.report(), &name, |r| {
         let tables: Vec<Value> = r
             .database
             .tables
@@ -556,7 +560,7 @@ pub fn get_sql(args: &Value, cache: &mut ReportCache) -> Result<Value, ToolError
     let cached = cache.load(path_arg)?;
     let name = report_display_name(cached);
 
-    let body = per_report(cached.rpt.report(), &name, |r| {
+    let body = per_report(cached.report(), &name, |r| {
         let sql_exprs: Vec<(String, String)> = r
             .data_definition
             .sql_expression_fields()
@@ -644,7 +648,7 @@ pub fn list_parameters(args: &Value, cache: &mut ReportCache) -> Result<Value, T
     let cached = cache.load(path_arg)?;
     let name = report_display_name(cached);
 
-    let body = per_report(cached.rpt.report(), &name, |r| {
+    let body = per_report(cached.report(), &name, |r| {
         let params: Vec<Value> = r
             .data_definition
             .parameter_fields()
@@ -689,7 +693,7 @@ pub fn list_formulas(args: &Value, cache: &mut ReportCache) -> Result<Value, Too
         None => true,
     };
 
-    let body = per_report(cached.rpt.report(), &name, |r| {
+    let body = per_report(cached.report(), &name, |r| {
         let dd = &r.data_definition;
 
         let formulas: Vec<Value> = dd
@@ -863,7 +867,7 @@ pub fn get_selection_formulas(args: &Value, cache: &mut ReportCache) -> Result<V
     let cached = cache.load(path_arg)?;
     let name = report_display_name(cached);
 
-    let body = per_report(cached.rpt.report(), &name, |r| {
+    let body = per_report(cached.report(), &name, |r| {
         let dd = &r.data_definition;
         json!({
             "recordSelection": non_empty_formula(dd.record_selection.as_ref()),
@@ -885,7 +889,7 @@ pub fn get_grouping_and_sorting(args: &Value, cache: &mut ReportCache) -> Result
     let cached = cache.load(path_arg)?;
     let name = report_display_name(cached);
 
-    let body = per_report(cached.rpt.report(), &name, |r| {
+    let body = per_report(cached.report(), &name, |r| {
         let dd = &r.data_definition;
         let groups: Vec<Value> = dd
             .groups
@@ -987,7 +991,6 @@ pub fn get_subreports(args: &Value, cache: &mut ReportCache) -> Result<Value, To
     let path_arg = req_str(args, "path")?;
     let cached = cache.load(path_arg)?;
     let subs: Vec<Value> = cached
-        .rpt
         .report()
         .subreports
         .iter()
@@ -1007,8 +1010,11 @@ pub fn get_saved_data(args: &Value, cache: &mut ReportCache) -> Result<Value, To
     let limit = opt_usize(args, "limit")?.unwrap_or(50).clamp(1, 500);
 
     let cached = cache.load(path_arg)?;
-    let report = cached.rpt.report();
-    let status = format!("{:?}", cached.rpt.decode_coverage().saved_data);
+    let report = cached.report();
+    let status = cached
+        .rpt()
+        .map(|r| format!("{:?}", r.decode_coverage().saved_data))
+        .unwrap_or_else(|| "NotApplicableKdl".to_string());
 
     let Some(saved) = &report.saved_data else {
         return Ok(json!({

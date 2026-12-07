@@ -67,6 +67,13 @@ pub(crate) enum Command {
         /// Treat an incomplete decode as an error rather than a warning.
         strict: bool,
     },
+    Migrate {
+        input: String,
+        output: String,
+        verify: bool,
+        strict: bool,
+        json: bool,
+    },
     Anonymize {
         input: String,
         output: Option<String>,
@@ -165,13 +172,16 @@ fn collect(cmd: &str, specs: &[(&'static str, Arity)], args: &[String]) -> Resul
     while i < args.len() {
         let arg = &args[i];
         i += 1;
-        let Some(body) = arg.strip_prefix("--") else {
+        let (name, inline) = if let Some(body) = arg.strip_prefix("--") {
+            match body.split_once('=') {
+                Some((n, v)) => (format!("--{n}"), Some(v.to_string())),
+                None => (format!("--{body}"), None),
+            }
+        } else if arg.starts_with('-') && arg.len() == 2 && specs.iter().any(|(n, _)| *n == arg) {
+            (arg.clone(), None)
+        } else {
             bag.positionals.push(arg.clone());
             continue;
-        };
-        let (name, inline) = match body.split_once('=') {
-            Some((n, v)) => (format!("--{n}"), Some(v.to_string())),
-            None => (format!("--{body}"), None),
         };
         match specs.iter().find(|(n, _)| *n == name) {
             Some((n, Flag)) => {
@@ -390,6 +400,32 @@ pub(crate) fn parse(cmd: &str, args: &[String]) -> Result<Command, ArgsError> {
                 strict: bag.has("--strict"),
             })
         }
+        "migrate" => {
+            let bag = collect(
+                cmd,
+                &[
+                    ("-o", Value),
+                    ("--output", Value),
+                    ("--no-verify", Flag),
+                    ("--strict", Flag),
+                    ("--json", Flag),
+                ],
+                args,
+            )?;
+            let flag_out = bag.get("--output").or_else(|| bag.get("-o"));
+            let (input, output) = match (bag.positionals.as_slice(), flag_out) {
+                ([inp], Some(out)) => (inp.clone(), out.to_string()),
+                ([inp, out], None) => (inp.clone(), out.clone()),
+                _ => return Err(ArgsError::Malformed),
+            };
+            Ok(Command::Migrate {
+                input,
+                output,
+                verify: !bag.has("--no-verify"),
+                strict: bag.has("--strict"),
+                json: bag.has("--json"),
+            })
+        }
         "anonymize" => {
             let bag = collect(cmd, &[("--json", Flag), ("--dry-run", Flag)], args)?;
             let dry_run = bag.has("--dry-run");
@@ -600,6 +636,53 @@ mod tests {
         }
         assert!(matches!(
             parse("patch", &argv(&["in.rpt", "0x76"])),
+            Err(ArgsError::Malformed)
+        ));
+    }
+
+    #[test]
+    fn migrate_accepts_flag_or_positional_output() {
+        let with_flag = parse(
+            "migrate",
+            &argv(&["in.rpt", "-o", "out.rpt.kdl", "--strict"]),
+        )
+        .expect("valid -o");
+        match with_flag {
+            Command::Migrate {
+                input,
+                output,
+                verify,
+                strict,
+                json,
+            } => {
+                assert_eq!(input, "in.rpt");
+                assert_eq!(output, "out.rpt.kdl");
+                assert!(verify);
+                assert!(strict);
+                assert!(!json);
+            }
+            other => panic!("wrong variant: {other:?}"),
+        }
+        let with_pos = parse(
+            "migrate",
+            &argv(&["in.rpt", "out.rpt.kdl", "--no-verify", "--json"]),
+        )
+        .expect("valid positional");
+        match with_pos {
+            Command::Migrate {
+                output,
+                verify,
+                json,
+                ..
+            } => {
+                assert_eq!(output, "out.rpt.kdl");
+                assert!(!verify);
+                assert!(json);
+            }
+            other => panic!("wrong variant: {other:?}"),
+        }
+        assert!(matches!(
+            parse("migrate", &argv(&["in.rpt"])),
             Err(ArgsError::Malformed)
         ));
     }

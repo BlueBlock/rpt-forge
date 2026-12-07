@@ -13,6 +13,7 @@
 use std::cell::RefCell;
 use std::collections::HashMap;
 use std::ops::Range;
+use std::path::{Path, PathBuf};
 
 use fontdb::{Database, Family, Query, Stretch, Style, Weight, ID};
 use rpt_pages::FontSpec;
@@ -37,19 +38,24 @@ pub struct FaceRun {
 /// the host's real faces (an installed Arial embeds Arial), so its output is a property of the
 /// machine; [`Bundled`](FontSource::Bundled) renders from the crate's own faces alone, so the same
 /// input yields the same bytes on every host — what a committed baseline and a fontless host (WASM,
-/// a minimal container) need.
+/// a minimal container) need; [`Dir`](FontSource::Dir) loads faces from one explicit directory plus
+/// the bundled fallback, combining reproducibility across Linux/Docker containers with corporate or
+/// report-specific font files.
 ///
 /// [`Bundled`](FontSource::Bundled) is the default: the bundled Liberation set is metric-compatible
 /// with Arial, Times New Roman and Courier New and nothing else, so a host-scanned render of any
 /// other family changes geometry from machine to machine. A reproducible render is the useful
-/// default; reading the host's library is the deliberate choice.
-#[derive(Debug, Default, Clone, Copy, PartialEq, Eq, Hash)]
+/// default; reading the host's library or an explicit directory is the deliberate choice.
+#[derive(Debug, Default, Clone, PartialEq, Eq, Hash)]
 pub enum FontSource {
     /// OS-installed fonts plus the bundled fallback ([`FontDb::with_system_fonts`]).
     System,
     /// The bundled faces alone, no OS scan ([`FontDb::bundled`]) — the default.
     #[default]
     Bundled,
+    /// Fonts loaded from an explicit directory plus the bundled fallback ([`FontDb::with_font_dir`]),
+    /// with no OS scan — ideal for mounting licensed corporate `.ttf`/`.otf` fonts into Docker/Linux CI.
+    Dir(PathBuf),
 }
 
 impl FontSource {
@@ -58,6 +64,7 @@ impl FontSource {
         match self {
             FontSource::System => FontDb::with_system_fonts(),
             FontSource::Bundled => FontDb::bundled(),
+            FontSource::Dir(dir) => FontDb::with_font_dir(&dir),
         }
     }
 }
@@ -269,6 +276,16 @@ impl FontDb {
     /// [`query`]: FontDb::query
     pub fn bundled() -> FontDb {
         let mut db = Database::new();
+        crate::bundled::register_fallback(&mut db);
+        FontDb::from_db(db)
+    }
+
+    /// A database loaded from one explicit directory plus the bundled Liberation fallback — no OS
+    /// scan. Directory faces are registered first so supplied corporate/report fonts take priority
+    /// over the bundled fallbacks while keeping rendering reproducible across hosts and containers.
+    pub fn with_font_dir(dir: &Path) -> FontDb {
+        let mut db = Database::new();
+        db.load_fonts_dir(dir);
         crate::bundled::register_fallback(&mut db);
         FontDb::from_db(db)
     }

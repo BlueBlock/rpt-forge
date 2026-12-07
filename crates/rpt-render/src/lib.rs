@@ -42,22 +42,56 @@ pub use rpt_layout::{ApproxLayout, Locale, TextLayout};
 pub use rpt_text::{system_font_dirs, FaceReport, FontInventory};
 pub use rpt_text::{CosmicLayout, FontProvider};
 
+/// An error raised while loading a report from disk (`.rpt` or `.rpt.kdl`).
+#[derive(Debug, thiserror::Error)]
+pub enum LoadError {
+    /// Opening or decoding a binary `.rpt` file failed.
+    #[error(transparent)]
+    Rpt(#[from] rpt_reader::Error),
+    /// Reading a `.rpt.kdl` file from disk failed.
+    #[error("cannot read `{path}`")]
+    Io {
+        /// Path that could not be read.
+        path: PathBuf,
+        /// Underlying I/O error.
+        #[source]
+        source: std::io::Error,
+    },
+    /// Parsing a `.rpt.kdl` document failed.
+    #[error("cannot parse KDL report `{path}`")]
+    Kdl {
+        /// Path whose KDL could not be parsed.
+        path: PathBuf,
+        /// Underlying `rpt-kdl` parse error.
+        #[source]
+        source: Box<rpt_kdl::Error>,
+    },
+}
+
+#[derive(Debug)]
+enum DocumentBacking {
+    Rpt(Box<rpt_reader::Rpt>),
+    Kdl(Box<Report>),
+}
+
 /// An SDK-shaped facade over the load → model → render/export flow, mirroring
 /// `CrystalDecisions.CrystalReports.Engine.ReportDocument`: **one object that loads a report, holds
-/// its model, and exports it.** It owns an [`rpt_reader::Rpt`] and delegates rendering to the free
-/// functions in this crate — so the crate layering is untouched (`rpt-reader` stays pure I/O; the
-/// dependency arrow points one way, `rpt-render` → `rpt-reader`). Method names echo the SDK's
-/// `Load`/`ExportToDisk` while staying Rust-idiomatic (`Result`, not exceptions).
+/// its model, and exports it.** Supports both binary `.rpt` files (via [`rpt_reader::Rpt`]) and
+/// open-format `.rpt.kdl` / `.kdl` documents (via [`rpt_kdl`], hydrating sibling sidecar assets).
+/// Method names echo the SDK's `Load`/`ExportToDisk` while staying Rust-idiomatic (`Result`, not
+/// exceptions).
 ///
 /// This is *optional sugar* for SDK-familiar callers; the free functions ([`render`], [`render_pdf`],
 /// …) and the layered crates remain the primary API.
 #[derive(Debug)]
 pub struct ReportDocument {
-    rpt: rpt_reader::Rpt,
+    backing: DocumentBacking,
 }
 
 impl ReportDocument {
-    /// SDK: `ReportDocument.Load(path)`.
+    /// SDK: `ReportDocument.Load(path)` — loads either a binary `.rpt` file or an open `.rpt.kdl`
+    /// (or `.kdl`) document (resolving sidecar picture assets relative to the KDL file's parent
+    /// directory).
     ///
     /// ```no_run
     /// use rpt_render::ReportDocument;
@@ -68,22 +102,63 @@ impl ReportDocument {
     ///
     /// # Errors
     ///
-    /// Whatever [`rpt_reader::Rpt::open`] returns: [`rpt_reader::Error::Io`] (naming `path`),
-    /// [`rpt_reader::Error::Container`], [`rpt_reader::Error::Codec`], or [`rpt_reader::Error::Crypto`].
-    pub fn load(path: impl AsRef<Path>) -> rpt_reader::Result<ReportDocument> {
+    /// Returns [`LoadError::Rpt`] if a `.rpt` fails to open/decode, [`LoadError::Io`] if a `.kdl`
+    /// file cannot be read, or [`LoadError::Kdl`] if the KDL document fails to parse.
+    pub fn load(path: impl AsRef<Path>) -> Result<ReportDocument, LoadError> {
+        let path = path.as_ref();
+        let is_kdl = path
+            .extension()
+            .and_then(|e| e.to_str())
+            .is_some_and(|e| e.eq_ignore_ascii_case("kdl"));
+        if is_kdl {
+            let text = std::fs::read_to_string(path).map_err(|source| LoadError::Io {
+                path: path.to_path_buf(),
+                source,
+            })?;
+            let base = path.parent().unwrap_or_else(|| Path::new(""));
+            let report =
+                rpt_kdl::from_kdl_str_with_assets(&text, |rel| std::fs::read(base.join(rel)).ok())
+                    .map_err(|source| LoadError::Kdl {
+                        path: path.to_path_buf(),
+                        source: Box::new(source),
+                    })?;
+            return Ok(ReportDocument {
+                backing: DocumentBacking::Kdl(Box::new(report)),
+            });
+        }
         Ok(ReportDocument {
-            rpt: rpt_reader::Rpt::open(path)?,
+            backing: DocumentBacking::Rpt(Box::new(rpt_reader::Rpt::open(path)?)),
         })
+    }
+
+    /// Wrap an already-constructed [`Report`] model (for example from in-memory KDL or tests).
+    pub fn from_report(report: Report) -> ReportDocument {
+        ReportDocument {
+            backing: DocumentBacking::Kdl(Box::new(report)),
+        }
     }
 
     /// The decoded report model (SDK: the `ReportDocument`'s own object graph).
     pub fn report(&self) -> &Report {
-        self.rpt.report()
+        match &self.backing {
+            DocumentBacking::Rpt(rpt) => rpt.report(),
+            DocumentBacking::Kdl(report) => report,
+        }
     }
 
-    /// The underlying [`rpt_reader::Rpt`] (stream access, saved data, re-save).
-    pub fn inner(&self) -> &rpt_reader::Rpt {
-        &self.rpt
+    /// The underlying [`rpt_reader::Rpt`] (stream access, saved data, re-save), or `None` when the
+    /// document was loaded from `.rpt.kdl` / [`from_report`](Self::from_report).
+    pub fn inner(&self) -> Option<&rpt_reader::Rpt> {
+        match &self.backing {
+            DocumentBacking::Rpt(rpt) => Some(rpt),
+            DocumentBacking::Kdl(_) => None,
+        }
+    }
+
+    /// Returns `true` when this document was loaded from KDL or constructed via
+    /// [`from_report`](Self::from_report) rather than a binary `.rpt` file.
+    pub fn is_kdl(&self) -> bool {
+        matches!(self.backing, DocumentBacking::Kdl(_))
     }
 
     /// Render to the Page IR from the report's saved data (SDK: format for view/print). The

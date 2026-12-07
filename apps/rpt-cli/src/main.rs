@@ -20,6 +20,7 @@ mod formulas;
 mod inputs;
 mod inspect;
 mod kdl;
+mod migrate;
 mod reencode;
 mod saved;
 mod sql;
@@ -61,7 +62,8 @@ COMMANDS:
     sql        the SQL the report can run against its database (generated + stored commands)
     formulas   check every formula in the report for syntax and semantic errors (no render)
     json-dump  export the report as exhaustive, deterministic JSON (the decoded model)
-    kdl        export the report as a KDL document (human-readable authoring surface)
+    kdl        export the report as a KDL document (open-format representation)
+    migrate    convert .rpt to verified .rpt.kdl + extracted sidecar assets
     anonymize  remove authoring metadata (author, last saver, import paths) to a new .rpt
     reencode   re-encode Contents via the writer (no-op round-trip) to a new .rpt
     patch      change one field of one record, writing a new .rpt
@@ -94,6 +96,7 @@ fn help_for(cmd: &str) -> Option<&'static str> {
         "formulas" => Some(formulas::HELP),
         "json-dump" => Some(rpt_json::JSON_DUMP_HELP),
         "kdl" => Some(kdl::HELP),
+        "migrate" => Some(migrate::HELP),
         "anonymize" => Some(anonymize::HELP),
         "reencode" => Some(reencode::HELP),
         "patch" => Some(reencode::PATCH_HELP),
@@ -199,6 +202,13 @@ fn dispatch(command: Command) -> ExitCode {
             output,
             strict,
         } => run(kdl::run(&input, output.as_deref(), strict)),
+        Command::Migrate {
+            input,
+            output,
+            verify,
+            strict,
+            json,
+        } => run(migrate::run(&input, &output, verify, strict, json)),
         Command::Anonymize {
             input,
             output,

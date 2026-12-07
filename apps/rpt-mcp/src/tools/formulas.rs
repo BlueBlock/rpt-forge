@@ -49,7 +49,7 @@ pub fn check_formulas(args: &Value, cache: &mut ReportCache) -> Result<Value, To
     let mut findings = Vec::new();
     let mut formulas = Vec::new();
     walk_report(
-        cached.rpt.report(),
+        cached.report(),
         "",
         include_source,
         &mut findings,

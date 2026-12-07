@@ -76,7 +76,7 @@ pub fn render_with_outline(
         assets,
         sections,
         outline,
-        FontCache::new(opts.fonts),
+        FontCache::new(opts.fonts.clone()),
         opts,
     )
 }

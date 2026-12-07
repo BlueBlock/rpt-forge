@@ -30,6 +30,9 @@ pub(crate) enum CliError {
     /// invocation was fine, the *input* was not fully understood.
     #[error("{0}")]
     Strict(String),
+    /// Post-migration round-trip verification failed (`rpt migrate`).
+    #[error("{0}")]
+    Migrate(String),
 }
 
 impl CliError {

@@ -10,6 +10,7 @@ use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::time::SystemTime;
 
+use rpt_reader::model::Report;
 use rpt_reader::{error_chain, Rpt};
 
 /// A user-facing failure returned from a tool call (surfaced as an MCP `isError: true` result).
@@ -24,17 +25,49 @@ impl ToolError {
     }
 }
 
+/// Decoded backing handle for a [`CachedReport`] (either binary `.rpt` or open `.rpt.kdl`).
+#[derive(Debug)]
+pub enum LoadedReport {
+    /// Decoded binary `.rpt` handle (report model, coverage, streams, saved data).
+    Rpt(Box<Rpt>),
+    /// Parsed `.rpt.kdl` / `.kdl` report model with sibling sidecar assets hydrated.
+    Kdl(Box<Report>),
+}
+
 /// One decoded report held in [`ReportCache`].
 #[derive(Debug)]
 pub struct CachedReport {
-    /// Canonical path of the `.rpt` file on disk.
+    /// Canonical path of the `.rpt` or `.rpt.kdl` file on disk.
     pub path: PathBuf,
     /// File length in bytes at load time.
     pub size_bytes: u64,
     /// Last modification timestamp at load time, when reported by the OS.
     pub modified: Option<SystemTime>,
-    /// The decoded `rpt-reader` handle (report model, coverage, streams, saved data).
-    pub rpt: Rpt,
+    /// The decoded report handle (`.rpt` or `.rpt.kdl`).
+    pub source: LoadedReport,
+}
+
+impl CachedReport {
+    /// Return the semantic [`Report`] model regardless of whether the file was `.rpt` or `.rpt.kdl`.
+    pub fn report(&self) -> &Report {
+        match &self.source {
+            LoadedReport::Rpt(rpt) => rpt.report(),
+            LoadedReport::Kdl(report) => report,
+        }
+    }
+
+    /// Return the underlying binary [`Rpt`] handle, or `None` when loaded from `.rpt.kdl`.
+    pub fn rpt(&self) -> Option<&Rpt> {
+        match &self.source {
+            LoadedReport::Rpt(rpt) => Some(rpt),
+            LoadedReport::Kdl(_) => None,
+        }
+    }
+
+    /// Returns `true` when this entry was loaded from a `.kdl` / `.rpt.kdl` document.
+    pub fn is_kdl(&self) -> bool {
+        matches!(self.source, LoadedReport::Kdl(_))
+    }
 }
 
 /// In-memory cache of opened `.rpt` files, invalidated by `(size_bytes, modified)`.
@@ -67,20 +100,42 @@ impl ReportCache {
         });
 
         if !is_fresh {
-            let rpt = Rpt::open(&canonical).map_err(|e| {
-                ToolError::msg(format!(
-                    "failed to decode `{}`: {}",
-                    canonical.display(),
-                    error_chain(&e)
-                ))
-            })?;
+            let is_kdl = canonical
+                .extension()
+                .and_then(|e| e.to_str())
+                .is_some_and(|e| e.eq_ignore_ascii_case("kdl"));
+            let source = if is_kdl {
+                let text = std::fs::read_to_string(&canonical).map_err(|e| {
+                    ToolError::msg(format!("cannot read `{}`: {e}", canonical.display()))
+                })?;
+                let base = canonical.parent().unwrap_or_else(|| Path::new(""));
+                let report = rpt_kdl::from_kdl_str_with_assets(&text, |rel| {
+                    std::fs::read(base.join(rel)).ok()
+                })
+                .map_err(|e| {
+                    ToolError::msg(format!(
+                        "failed to parse KDL `{}`: {e}",
+                        canonical.display()
+                    ))
+                })?;
+                LoadedReport::Kdl(Box::new(report))
+            } else {
+                let rpt = Rpt::open(&canonical).map_err(|e| {
+                    ToolError::msg(format!(
+                        "failed to decode `{}`: {}",
+                        canonical.display(),
+                        error_chain(&e)
+                    ))
+                })?;
+                LoadedReport::Rpt(Box::new(rpt))
+            };
             self.entries.insert(
                 canonical.clone(),
                 CachedReport {
                     path: canonical.clone(),
                     size_bytes,
                     modified,
-                    rpt,
+                    source,
                 },
             );
         }
@@ -108,25 +163,26 @@ impl ReportCache {
     }
 }
 
-/// Validate that `input` points to an existing `.rpt` file and return its canonical path.
+/// Validate that `input` points to an existing `.rpt` or `.kdl` (`.rpt.kdl`) file and return its
+/// canonical path.
 ///
 /// # Errors
 ///
-/// Returns [`ToolError`] if `input` is empty, does not have a `.rpt` extension, does not exist,
-/// or is not a regular file.
+/// Returns [`ToolError`] if `input` is empty, does not have a `.rpt` or `.kdl` extension, does not
+/// exist, or is not a regular file.
 pub fn resolve_rpt_path(input: &str) -> Result<PathBuf, ToolError> {
     let trimmed = input.trim();
     if trimmed.is_empty() {
         return Err(ToolError::msg("report path must not be empty"));
     }
     let raw = Path::new(trimmed);
-    let is_rpt = raw
+    let supported = raw
         .extension()
         .and_then(|e| e.to_str())
-        .is_some_and(|e| e.eq_ignore_ascii_case("rpt"));
-    if !is_rpt {
+        .is_some_and(|e| e.eq_ignore_ascii_case("rpt") || e.eq_ignore_ascii_case("kdl"));
+    if !supported {
         return Err(ToolError::msg(format!(
-            "only .rpt files are supported: `{trimmed}`"
+            "only .rpt and .kdl (.rpt.kdl) files are supported: `{trimmed}`"
         )));
     }
     let canonical = std::fs::canonicalize(raw)
@@ -214,7 +270,7 @@ fn walk_dir(dir: &Path, out: &mut Vec<PathBuf>) {
             && path
                 .extension()
                 .and_then(|e| e.to_str())
-                .is_some_and(|e| e.eq_ignore_ascii_case("rpt"))
+                .is_some_and(|e| e.eq_ignore_ascii_case("rpt") || e.eq_ignore_ascii_case("kdl"))
         {
             out.push(path);
         }

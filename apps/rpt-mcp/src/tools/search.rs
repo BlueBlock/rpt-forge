@@ -83,7 +83,7 @@ pub fn search_reports(args: &Value, cache: &mut ReportCache) -> Result<Value, To
         match cache.load(&path_str) {
             Ok(cached) => {
                 let mut hits = Vec::new();
-                search_report(cached.rpt.report(), None, &needle, scope, &mut hits);
+                search_report(cached.report(), None, &needle, scope, &mut hits);
                 if !hits.is_empty() {
                     total_hits += hits.len();
                     let remaining = max_results.saturating_sub(returned_hits);

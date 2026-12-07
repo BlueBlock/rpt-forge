@@ -145,18 +145,18 @@ const VERSION: &str = concat!("rpt-render ", env!("CARGO_PKG_VERSION"));
 const USAGE: &str = concat!(
     "rpt-render ",
     env!("CARGO_PKG_VERSION"),
-    " — render a Crystal Reports (.rpt) file to PDF
+    " — render a Crystal Reports (.rpt) or .rpt.kdl file to PDF
 
 Opens the report, runs the data pipeline + layout engine, and writes the paginated result through
 the chosen backend. Rows come from the report's embedded saved data (default) or a live database
 (--db); text is laid out and embedded from the bundled faces, so the output is the same on every
-machine (--system-fonts uses the host's installed faces instead).
+machine (--system-fonts uses the host's installed faces; --font-dir loads a pinned font directory).
 
 USAGE:
-    rpt-render <file.rpt> [OPTIONS]
+    rpt-render <file.rpt | file.rpt.kdl> [OPTIONS]
 
 ARGS:
-    <file.rpt>              the report to render
+    <file.rpt | file.rpt.kdl>   the report to render (binary .rpt or open .rpt.kdl)
 
 DATASOURCE (default: the report's saved data if present, else empty):
         --saved            use the report's embedded saved data
@@ -202,6 +202,9 @@ FONTS (default: the bundled Liberation/DejaVu faces, so the render is reproducib
         --system-fonts     lay out and embed the host's installed faces instead. Use it when the
                            report's real fonts are installed and fidelity matters more than
                            reproducibility; the output then depends on this machine's font library.
+        --font-dir <dir>   lay out and embed `.ttf`/`.otf` faces from <dir> (plus the bundled
+                           fallback, with no OS scan). Ideal for mounting licensed corporate fonts
+                           into Docker or Linux CI containers reproducibly.
         --crystal-font-scale
                            scale non-chart/image text glyphs by Crystal SP40's `ForceLargerFonts=0`
                            cell-height factor (`upem / (ascender - descender)`).
@@ -480,6 +483,9 @@ struct Cli {
     /// `--system-fonts`: take both halves of the font stack (layout metrics + embedded faces) from the
     /// host's installed library instead of the bundled faces.
     system_fonts: bool,
+    /// `--font-dir <dir>`: take both halves of the font stack from `<dir>` plus the bundled fallback,
+    /// with no OS font scan.
+    font_dir: Option<std::path::PathBuf>,
     /// `--crystal-font-scale`: apply Crystal SP40's `ForceLargerFonts=0` cell-height font scale
     /// factor when drawing non-chart/image text in PDF output.
     crystal_font_scale: bool,
@@ -502,7 +508,9 @@ impl Cli {
     /// The face library this run renders from — one value for both halves, so the metrics text is laid
     /// out to and the faces the PDF embeds can never disagree.
     fn fonts(&self) -> rpt_render::FontSource {
-        if self.system_fonts {
+        if let Some(dir) = &self.font_dir {
+            rpt_render::FontSource::Dir(dir.clone())
+        } else if self.system_fonts {
             rpt_render::FontSource::System
         } else {
             rpt_render::FontSource::Bundled
@@ -605,24 +613,32 @@ fn describe_semantics(cli: &Cli, semantics: &rpt_render::Semantics) -> String {
 ///
 /// Built from the same [`rpt_render::FontSource`] a render would build, so the listing cannot claim
 /// something the renderer does not see. `verbose` adds a line per face with its path.
-fn list_fonts_report(system_fonts: bool, verbose: bool) {
-    let source = if system_fonts {
+fn list_fonts_report(system_fonts: bool, font_dir: Option<&std::path::Path>, verbose: bool) {
+    let source = if let Some(dir) = font_dir {
+        rpt_render::FontSource::Dir(dir.to_path_buf())
+    } else if system_fonts {
         rpt_render::FontSource::System
     } else {
         rpt_render::FontSource::Bundled
     };
     let inv = source.load().inventory();
-    let (bundled, system) = (inv.bundled_count(), inv.system_count());
+    let (bundled, external) = (inv.bundled_count(), inv.system_count());
+
+    let (source_label, ext_label, hint) = if let Some(dir) = font_dir {
+        (format!("dir ({})", dir.display()), "dir", "")
+    } else if system_fonts {
+        ("system".to_string(), "system", "")
+    } else {
+        (
+            "bundled".to_string(),
+            "system",
+            " (default; pass --system-fonts or --font-dir <dir> for external faces)",
+        )
+    };
 
     println!(
-        "fonts: {} available ({bundled} bundled, {system} system) — source: {}{}",
+        "fonts: {} available ({bundled} bundled, {external} {ext_label}) — source: {source_label}{hint}",
         inv.faces.len(),
-        if system_fonts { "system" } else { "bundled" },
-        if system_fonts {
-            ""
-        } else {
-            " (default; pass --system-fonts for the host's own faces)"
-        }
     );
     println!(
         "generics: sans-serif = {}, serif = {}, monospace = {}",
@@ -631,14 +647,20 @@ fn list_fonts_report(system_fonts: bool, verbose: bool) {
 
     // Printed whether or not a scan happened, and whether or not each exists: a directory that was
     // searched and found empty explains an absent font far better than its silent absence from a list.
-    println!("\nsearched for system fonts:");
-    if system_fonts {
-        for dir in rpt_render::system_font_dirs() {
-            let mark = if dir.is_dir() { "found " } else { "missing" };
-            println!("  [{mark}] {}", dir.display());
-        }
+    if let Some(dir) = font_dir {
+        let mark = if dir.is_dir() { "found " } else { "missing" };
+        println!("\nsearched font directory:");
+        println!("  [{mark}] {}", dir.display());
     } else {
-        println!("  (none — the bundled faces are compiled in, so no directory is read)");
+        println!("\nsearched for system fonts:");
+        if system_fonts {
+            for dir in rpt_render::system_font_dirs() {
+                let mark = if dir.is_dir() { "found " } else { "missing" };
+                println!("  [{mark}] {}", dir.display());
+            }
+        } else {
+            println!("  (none — the bundled faces are compiled in, so no directory is read)");
+        }
     }
 
     if !verbose {
@@ -709,6 +731,7 @@ fn parse_args(args: impl Iterator<Item = String>) -> Result<Option<Cli>, String>
     let mut verbose = false;
     let mut quiet = false;
     let mut system_fonts = false;
+    let mut font_dir: Option<std::path::PathBuf> = None;
     let mut crystal_font_scale = false;
     let mut pdfa: Option<rpt_render::Conformance> = None;
     let mut pdfua = false;
@@ -749,6 +772,7 @@ fn parse_args(args: impl Iterator<Item = String>) -> Result<Option<Cli>, String>
             "--paper" => paper = Some(parse_paper(&take("--paper")?)?),
             "--selection" => selection = Some(check_selection(&take("--selection")?)?),
             "--system-fonts" => system_fonts = true,
+            "--font-dir" => font_dir = Some(std::path::PathBuf::from(take("--font-dir")?)),
             "--crystal-font-scale" => crystal_font_scale = true,
             "--pdfa" => pdfa = Some(parse_pdfa(&take("--pdfa")?)?),
             "--pdfua" => pdfua = true,
@@ -782,10 +806,14 @@ fn parse_args(args: impl Iterator<Item = String>) -> Result<Option<Cli>, String>
         }
     }
 
+    if system_fonts && font_dir.is_some() {
+        return Err("--system-fonts and --font-dir are mutually exclusive".to_string());
+    }
+
     // `--list-fonts` answers "what faces does this machine offer", which is not a question about a
     // report — so it prints and exits before the input is required, unlike `--list-sources`.
     if list_fonts {
-        list_fonts_report(system_fonts, verbose);
+        list_fonts_report(system_fonts, font_dir.as_deref(), verbose);
         return Ok(None);
     }
 
@@ -850,6 +878,7 @@ fn parse_args(args: impl Iterator<Item = String>) -> Result<Option<Cli>, String>
         level,
         list_sources,
         system_fonts,
+        font_dir,
         crystal_font_scale,
         conformance,
         tagged,
@@ -862,11 +891,11 @@ fn parse_args(args: impl Iterator<Item = String>) -> Result<Option<Cli>, String>
 fn run(cli: &Cli, log: &Log) -> Result<(), RenderError> {
     let started = Instant::now();
 
-    // Open + decode.
-    let rpt = rpt_reader::Rpt::open(&cli.input)?;
+    // Open + decode (`.rpt` or `.rpt.kdl`).
+    let loaded = rpt_render::ReportDocument::load(&cli.input)?;
     let paper_report;
     let selected_report;
-    let mut report = rpt.report();
+    let mut report = loaded.report();
     if let Some(paper) = cli.paper {
         paper_report = with_paper(report, paper);
         report = &paper_report;
@@ -878,8 +907,10 @@ fn run(cli: &Cli, log: &Log) -> Result<(), RenderError> {
 
     // An unrecognized record becomes a default rather than an error, so an incomplete decode would
     // otherwise render as a confident-looking page with content silently missing.
-    if let Some(w) = rpt.decode_coverage().warning() {
-        log.warn(Comp::Decode, w);
+    if let Some(rpt) = loaded.inner() {
+        if let Some(w) = rpt.decode_coverage().warning() {
+            log.warn(Comp::Decode, w);
+        }
     }
 
     // `--list-sources`: print the report's live sources + the exact env var for each, then exit
@@ -909,18 +940,32 @@ fn run(cli: &Cli, log: &Log) -> Result<(), RenderError> {
     }
 
     let render_locale = resolve_locale(cli, log);
+    if let Some(dir) = &cli.font_dir {
+        if !dir.is_dir() {
+            return Err(RenderError::Io(
+                format!("--font-dir `{}` is not a readable directory", dir.display()),
+                std::io::Error::new(std::io::ErrorKind::NotFound, "directory not found"),
+            ));
+        }
+    }
     let fonts = cli.fonts();
     log.detail(
         Comp::Render,
-        match fonts {
+        match &fonts {
             rpt_render::FontSource::Bundled => {
-                "fonts: the bundled faces — reproducible on any machine (--system-fonts uses the \
-                 host's installed library)"
+                "fonts: the bundled faces — reproducible on any machine (--system-fonts or \
+                 --font-dir <dir> loads external faces)"
+                    .to_string()
             }
             rpt_render::FontSource::System => {
                 "fonts: the host's installed library (--system-fonts) — the output depends on this \
                  machine's faces"
+                    .to_string()
             }
+            rpt_render::FontSource::Dir(dir) => format!(
+                "fonts: directory `{}` plus bundled fallback (--font-dir)",
+                dir.display()
+            ),
         },
     );
     // The archival claim is checked at serialization, so say up front what the render is committed to
@@ -1552,6 +1597,18 @@ mod tests {
             cli(&["r.rpt", "--system-fonts"]).fonts(),
             rpt_render::FontSource::System
         );
+        assert_eq!(
+            cli(&["r.rpt", "--font-dir", "corp-fonts"]).fonts(),
+            rpt_render::FontSource::Dir(std::path::PathBuf::from("corp-fonts"))
+        );
+        match parse_args(
+            ["r.rpt", "--system-fonts", "--font-dir", "corp-fonts"]
+                .into_iter()
+                .map(String::from),
+        ) {
+            Err(conflict) => assert!(conflict.contains("mutually exclusive"), "{conflict}"),
+            Ok(_) => panic!("--system-fonts and --font-dir must be mutually exclusive"),
+        }
     }
 
     #[test]

@@ -1,6 +1,6 @@
 # rpt-mcp
 
-Pure-Rust [Model Context Protocol (MCP)](https://modelcontextprotocol.io/) server for Crystal Reports (`.rpt`) files, backed directly by the `rpt-forge` workspace crates.
+Pure-Rust [Model Context Protocol (MCP)](https://modelcontextprotocol.io/) server for Crystal Reports (`.rpt`) and open-format `.rpt.kdl` files, backed directly by the `rpt-forge` workspace crates.
 
 - **Zero SAP runtime / zero .NET / zero Node.js:** single static Rust binary, works on Linux, macOS, and Windows.
 - **In-process & mtime-cached:** parses each `.rpt` once and reuses the decoded model across faceted tool calls until the file changes on disk.
@@ -29,7 +29,7 @@ Register `rpt-mcp` as a stdio MCP server in your client configuration:
 }
 ```
 
-## Tools (18)
+## Tools (19)
 
 ### Inspection (read-only, recursive across subreports)
 
@@ -47,7 +47,8 @@ Register `rpt-mcp` as a stdio MCP server in your client configuration:
 | `get_grouping_and_sorting` | Groups (condition field, direction, date period, Top/Bottom N, hierarchical grouping) and record sorts |
 | `get_subreports` | Recursive subreport tree with field/parameter link wiring and table/command/parameter summaries |
 | `get_saved_data` | Saved-data schema and paginated rows (`offset` / `limit`, up to 500 per call) |
-| `search_reports` | Recursive search across all `.rpt` files under `dir` (`scope`: `all`, `sql`, `formulas`, `fields`, `text`, `parameters`, `tables`) |
+| `get_migration_brief` | Single-call recursive migration specification: tables, joins, generated & command SQL, parameters, validated formulas, summaries, running totals, groups/sorts, layout inventory, charts, cross-tabs + measures, and subreport links |
+| `search_reports` | Recursive search across all `.rpt` and `.rpt.kdl` files under `dir` (`scope`: `all`, `sql`, `formulas`, `fields`, `text`, `parameters`, `tables`) |
 
 ### Formula Checking & Evaluation
 
@@ -60,6 +61,6 @@ Register `rpt-mcp` as a stdio MCP server in your client configuration:
 
 | Tool | Purpose |
 | --- | --- |
-| `export_report` | Export the report definition as compact `kdl` (default) or exhaustive `json` (inline or written to `out`) |
-| `render_report` | Render saved data (with optional `params` and `locale`) to `pdf`, `svg`, `html`, `csv`, `tsv`, `json-rows`, or `xlsx` |
-| `anonymize_report` | Strip identifying authoring metadata into a new `.rpt` and immediately re-open it to verify roundtrip integrity (supports `dryRun`) |
+| `export_report` | Export the report definition as compact `kdl` (default; writes sidecar picture assets when `out` is given) or exhaustive `json` (inline or written to `out`) |
+| `render_report` | Render saved data (with optional `params`, `locale`, and `fontDir`) to `pdf`, `svg`, `html`, `csv`, `tsv`, `json-rows`, or `xlsx` |
+| `anonymize_report` | Strip identifying authoring metadata into a new `.rpt` and immediately re-open it to verify roundtrip integrity (binary `.rpt` only; supports `dryRun`) |

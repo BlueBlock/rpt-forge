@@ -14,10 +14,10 @@ below, the five domains cover the full architecture front to back.
 
 ## Applications
 
-- **[`rpt` CLI](reader/03-cli.md)** (`apps/rpt-cli`) — inspect, validate formulas, extract SQL, export JSON/KDL, and perform byte-level write hygiene (`anonymize`, `reencode`, `patch`).
-- **[`rpt-render` CLI](rendering/08-cli.md)** (`apps/rpt-render-cli`) — headless renderer to paginated, archival (`--pdfa`), and accessible (`--pdfua`) PDF from saved data, live databases, or XML/XSD datasets.
+- **[`rpt` CLI](reader/03-cli.md)** (`apps/rpt-cli`) — inspect, validate formulas, extract SQL, export JSON/KDL, convert to verified `.rpt.kdl` (`migrate`), and perform byte-level write hygiene (`anonymize`, `reencode`, `patch`).
+- **[`rpt-render` CLI](rendering/08-cli.md)** (`apps/rpt-render-cli`) — headless renderer (`.rpt` or `.rpt.kdl`) to paginated, archival (`--pdfa`), and accessible (`--pdfua`) PDF from saved data, live databases, or XML/XSD datasets, with `--font-dir` for pinned fonts.
 - **[`rpt-viewer`](../apps/rpt-viewer/README.md)** (`apps/rpt-viewer`) — native Windows desktop viewer with Win32 GDI rendering, thumbnails, group-tree outline, object inspector, live search, print preview, and multi-format export (PDF, SVG, HTML, CSV, JSON, XLSX).
-- **[`rpt-mcp`](../apps/rpt-mcp/README.md)** (`apps/rpt-mcp`) — pure-Rust stdio MCP server exposing 18 tools for AI assistants.
+- **[`rpt-mcp`](../apps/rpt-mcp/README.md)** (`apps/rpt-mcp`) — pure-Rust stdio MCP server exposing 19 tools for AI assistants (supporting both `.rpt` and `.rpt.kdl`).
 
 ---
 

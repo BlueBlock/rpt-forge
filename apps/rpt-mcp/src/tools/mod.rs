@@ -3,6 +3,7 @@
 mod export;
 mod formulas;
 mod inspect;
+mod migrate;
 mod search;
 
 use serde::Serialize;
@@ -70,7 +71,7 @@ pub struct ToolDefinition {
 fn path_prop() -> Value {
     json!({
         "type": "string",
-        "description": "Path to a Crystal Reports .rpt file."
+        "description": "Path to a Crystal Reports .rpt file or open-format .rpt.kdl file."
     })
 }
 
@@ -386,6 +387,10 @@ pub fn list_tools() -> Vec<ToolDefinition> {
                         "type": "string",
                         "description": "Optional BCP 47 locale tag for number/date formatting (e.g. `en-US`, `de-DE`)."
                     },
+                    "fontDir": {
+                        "type": "string",
+                        "description": "Optional directory of `.ttf`/`.otf` font files to load with priority over the bundled fallback (useful for corporate-font PDF parity in containers)."
+                    },
                     "dataOnly": {
                         "type": "boolean",
                         "description": "For `xlsx`, emit raw unstyled data cells instead of formatted cells (default: false)."
@@ -420,6 +425,23 @@ pub fn list_tools() -> Vec<ToolDefinition> {
             }),
             annotations: WRITE_FILE,
         },
+        ToolDefinition {
+            name: "get_migration_brief",
+            description: "Single-call structured migration specification for a .rpt or .rpt.kdl report (and all nested subreports): tables, joins, generated SQL, Add Command SQL, parameters, validated formulas, summaries, running totals, groups/sorts, layout inventory, charts, cross-tabs + measures, conditional-formula counts, and subreport link wiring.",
+            input_schema: json!({
+                "type": "object",
+                "properties": {
+                    "path": path_prop(),
+                    "dialect": {
+                        "type": "string",
+                        "enum": ["postgres", "sqlite", "mysql", "mssql"],
+                        "description": "SQL dialect for generated query preview (default: `postgres`)."
+                    }
+                },
+                "required": ["path"]
+            }),
+            annotations: READ_ONLY,
+        },
     ]
 }
 
@@ -453,6 +475,7 @@ pub fn call_tool(
         "export_report" => Ok(export::export_report(&arguments, cache)?),
         "render_report" => Ok(export::render_report(&arguments, cache)?),
         "anonymize_report" => Ok(export::anonymize_report(&arguments, cache)?),
+        "get_migration_brief" => Ok(migrate::get_migration_brief(&arguments, cache)?),
         other => Err(ToolDispatchError::UnknownTool(other.to_string())),
     }
 }

@@ -133,13 +133,13 @@ fn protocol_lifecycle_and_error_codes() {
     );
     assert_eq!(unknown_tool["error"]["code"], -32602);
 
-    // tools/list returns all 18 tools with schemas & annotations.
+    // tools/list returns all 19 tools with schemas & annotations.
     let list = rpc(
         &mut server,
         json!({ "jsonrpc": "2.0", "id": 5, "method": "tools/list" }),
     );
     let tools = list["result"]["tools"].as_array().expect("tools array");
-    assert_eq!(tools.len(), 18);
+    assert_eq!(tools.len(), 19);
     for t in tools {
         assert!(t["name"].is_string());
         assert!(t["description"].is_string());
@@ -563,4 +563,86 @@ fn stdio_binary_end_to_end() {
     let payload: Value =
         serde_json::from_str(r2["result"]["content"][0]["text"].as_str().unwrap()).unwrap();
     assert_eq!(payload["value"], json!(14.0));
+}
+
+#[test]
+fn kdl_loading_and_migration_brief_work_end_to_end() {
+    let mut server = McpServer::new();
+    let rpt_path = fixture("tests/solstice/reports/hardware/02_equipment_catalog.rpt");
+
+    // 1. Call get_migration_brief on the binary .rpt.
+    let brief_rpt = call_tool_ok(
+        &mut server,
+        "get_migration_brief",
+        json!({ "path": rpt_path, "dialect": "postgres" }),
+    );
+    assert_eq!(brief_rpt["sourceFormat"], "rpt");
+    assert!(brief_rpt["decodeCoverage"].is_object());
+    assert!(!brief_rpt["report"]["dataSources"]["tables"]
+        .as_array()
+        .unwrap()
+        .is_empty());
+    assert!(
+        brief_rpt["report"]["layoutInventory"]["embeddedPictureCount"]
+            .as_u64()
+            .unwrap()
+            > 0
+    );
+
+    // 2. Export the .rpt to a temp .rpt.kdl file (+ sidecar assets) and inspect via MCP.
+    let tmp = std::env::temp_dir().join(format!("rpt-mcp-kdl-test-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&tmp);
+    std::fs::create_dir_all(&tmp).expect("mkdir temp");
+    let kdl_path = tmp.join("02_equipment_catalog.rpt.kdl");
+
+    let exported = call_tool_ok(
+        &mut server,
+        "export_report",
+        json!({ "path": rpt_path, "format": "kdl", "out": kdl_path.display().to_string() }),
+    );
+    assert!(exported["bytes"].as_u64().unwrap() > 0);
+
+    // 3. Call get_report_summary, get_migration_brief, and render_report directly on the .rpt.kdl.
+    let kdl_str = kdl_path.display().to_string();
+    let summary = call_tool_ok(
+        &mut server,
+        "get_report_summary",
+        json!({ "path": kdl_str }),
+    );
+    assert_eq!(summary["sourceFormat"], "kdl");
+    assert!(summary["decodeCoverage"].is_null());
+
+    let brief_kdl = call_tool_ok(
+        &mut server,
+        "get_migration_brief",
+        json!({ "path": kdl_str, "dialect": "mssql" }),
+    );
+    assert_eq!(brief_kdl["sourceFormat"], "kdl");
+    assert_eq!(
+        brief_kdl["report"]["layoutInventory"]["objectCountsByKind"],
+        brief_rpt["report"]["layoutInventory"]["objectCountsByKind"]
+    );
+    assert_eq!(
+        brief_kdl["report"]["businessLogic"]["groups"],
+        brief_rpt["report"]["businessLogic"]["groups"]
+    );
+
+    let pdf_path = tmp.join("out.pdf");
+    let rendered = call_tool_ok(
+        &mut server,
+        "render_report",
+        json!({ "path": kdl_str, "format": "pdf", "out": pdf_path.display().to_string() }),
+    );
+    assert!(rendered["pageCount"].as_u64().unwrap() >= 1);
+    assert!(std::fs::read(&pdf_path).unwrap().starts_with(b"%PDF-"));
+
+    // 4. anonymize_report cleanly refuses .rpt.kdl.
+    let anon_err = call_tool_err(
+        &mut server,
+        "anonymize_report",
+        json!({ "path": kdl_str, "dryRun": true }),
+    );
+    assert!(anon_err.contains(".rpt"), "unexpected error: {anon_err}");
+
+    let _ = std::fs::remove_dir_all(&tmp);
 }

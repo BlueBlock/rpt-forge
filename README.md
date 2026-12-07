@@ -11,7 +11,7 @@
 
 ---
 
-**rpt-forge** runs, inspects, and converts **Crystal Reports `.rpt`** files in pure Rust — no SAP Crystal Reports runtime, no Windows dependency, and no .NET SDK. Use it to execute legacy `.rpt` portfolios faithfully on Linux/containers, preserve archival reports independently of SAP, or extract clean open specs (`.rpt.kdl`, JSON, SQL, formulas, MCP) and ground-truth outputs to migrate off `.rpt` with verified parity.
+**rpt-forge** runs, inspects, and converts **Crystal Reports `.rpt`** files in pure Rust — no SAP Crystal Reports runtime, no Windows dependency, and no .NET SDK. Validate `.rpt` estates in Linux CI alongside Crystal, execute legacy reports faithfully in containers or archival pipelines without SAP/Windows, or convert `.rpt` into clean open specs (`.rpt.kdl`, JSON, SQL, formulas, `rpt-mcp`) and ground-truth outputs to migrate off `.rpt` with verified parity.
 
 Point it at a `.rpt` file and it can:
 
@@ -19,7 +19,7 @@ Point it at a `.rpt` file and it can:
 - **Export definitions** as deterministic JSON or human-readable KDL — built for search, code review, CI checks, and version-control diffs.
 - **Render to production formats** — tagged **PDF** (with checked **PDF/A** and **PDF/UA-1**), **SVG**, standalone **HTML**, **CSV/TSV/JSON**, **XLSX**, and native **Windows GDI printing** — from embedded saved data, live databases, or portable XML/JSON/CSV files.
 - **Evaluate Crystal & Basic formulas** via a standalone bytecode VM integrated with Crystal's 3-pass evaluation model, financial/date/array/string builtins, and an extensible **UFL (User Function Library)** registry.
-- **View interactively** on Windows with the native **`rpt-viewer`** desktop app, or integrate with AI assistants via **`rpt-mcp`** (18 stdio MCP tools).
+- **View interactively** on Windows with the native **`rpt-viewer`** desktop app, or integrate with AI assistants via **`rpt-mcp`** (19 stdio MCP tools, supporting both `.rpt` and `.rpt.kdl`).
 - **Run anywhere**: Linux, macOS, Windows (with optional DirectWrite text shaping, Win32 printing, and ODBC), and WebAssembly for the render core.
 
 > `.rpt` is the native, proprietary file format of SAP Crystal Reports, a trademark of SAP SE. **rpt-forge** is an independent clean-room/reverse-engineered implementation; it is not associated with, endorsed by, or sponsored by SAP SE, and requires no SAP software to run.
@@ -30,10 +30,10 @@ Point it at a `.rpt` file and it can:
 
 | Binary | Crate | Purpose |
 | --- | --- | --- |
-| **`rpt`** | [`apps/rpt-cli`](apps/rpt-cli) | Inspection, SQL extraction, formula validation, JSON/KDL export, and byte-level write hygiene (`anonymize`, `reencode`, `patch`) |
-| **`rpt-render`** | [`apps/rpt-render-cli`](apps/rpt-render-cli) | Headless CLI renderer to paginated, archival, and accessible PDF from saved data, live DBs, or XML/XSD datasets |
+| **`rpt`** | [`apps/rpt-cli`](apps/rpt-cli) | Inspection, SQL extraction, formula validation, JSON/KDL export, verified `.rpt` → `.rpt.kdl` migration (`migrate`), and byte-level write hygiene (`anonymize`, `reencode`, `patch`) |
+| **`rpt-render`** | [`apps/rpt-render-cli`](apps/rpt-render-cli) | Headless CLI renderer (`.rpt` or `.rpt.kdl`) to paginated, archival, and accessible PDF from saved data, live DBs, or XML/XSD datasets, with `--font-dir` for pinned container fonts |
 | **`rpt-viewer`** | [`apps/rpt-viewer`](apps/rpt-viewer/README.md) | Native Windows desktop viewer with Win32 GDI rendering, thumbnails, group-tree outline, object inspector, zoom, live search, print preview, printing, and PDF/SVG/HTML/CSV/JSON/XLSX export |
-| **`rpt-mcp`** | [`apps/rpt-mcp`](apps/rpt-mcp/README.md) | Pure-Rust stdio [Model Context Protocol](https://modelcontextprotocol.io/) server exposing 18 tools for inspecting, checking, evaluating, exporting, rendering, and anonymizing `.rpt` files |
+| **`rpt-mcp`** | [`apps/rpt-mcp`](apps/rpt-mcp/README.md) | Pure-Rust stdio [Model Context Protocol](https://modelcontextprotocol.io/) server exposing 19 tools for inspecting, migrating, checking, evaluating, exporting, rendering, and anonymizing `.rpt` and `.rpt.kdl` files |
 
 ---
 
@@ -106,6 +106,7 @@ Prefer containers? Build the static `scratch`-based [Docker image](docs/project/
 rpt inspect report.rpt              # Crystal version, summary info, streams, coverage
 rpt json-dump report.rpt out.json   # exhaustive deterministic JSON export
 rpt kdl report.rpt out.kdl          # sparse, human-readable KDL export
+rpt migrate report.rpt -o out.rpt.kdl  # convert to verified .rpt.kdl + extracted sidecar assets
 rpt sql report.rpt                  # generated and stored SQL commands with provenance
 rpt formulas report.rpt             # static check every formula; exits 1 on error
 rpt anonymize report.rpt clean.rpt  # strip authoring metadata into a clean round-tripped .rpt
@@ -114,8 +115,9 @@ rpt anonymize report.rpt clean.rpt  # strip authoring metadata into a clean roun
 ### Render Reports (`rpt-render`)
 
 ```sh
-# Saved data, parameters, and checked archival / accessible PDF
+# Saved data (or .rpt.kdl), parameters, pinned font dir, and checked archival / accessible PDF
 rpt-render report.rpt -o out.pdf
+rpt-render out.rpt.kdl --font-dir ./corp-fonts --db -o out.pdf
 rpt-render report.rpt -p Region=West -p Region=East > out.pdf
 rpt-render report.rpt --pdfa 2b -o archive.pdf
 rpt-render report.rpt --pdfua --lang en-US --title "Report Title" -o accessible.pdf  # add --alt <Obj>=<text> for figures
@@ -139,7 +141,7 @@ Opens the report in a native Win32 window with page thumbnails, a group-tree out
 
 ### AI Assistant Server (`rpt-mcp`)
 
-Register `rpt-mcp` as a stdio MCP server (see [`apps/rpt-mcp/README.md`](apps/rpt-mcp/README.md) for all 18 tools):
+Register `rpt-mcp` as a stdio MCP server (see [`apps/rpt-mcp/README.md`](apps/rpt-mcp/README.md) for all 19 tools):
 
 ```json
 {
@@ -175,7 +177,7 @@ Additional recipes — live databases, custom `RowSource` adapters, multi-format
 > ⚠️ Pre-1.0: internal Rust crate APIs are still evolving and may change between minor releases.
 
 - **Decoding, Formulas & Rendering are mature.** The binary decode pipeline (OLE2/CFBF container, decryption, decompression, record tree, subreports, maps, prompt groups, packed memo saved data) round-trips losslessly across the test corpus. On top of it sit the JSON/KDL exporters, the Crystal/Basic formula engine + UFL registry, dynamic LOVs, banded pagination, conditional formatting & highlighting, 2D/3D charts, cross-tabs, WMF/EMF/EMF+ playback, multiple live/file data sources, 5 output-backend crates (PDF, SVG, HTML, XLSX, CSV/TSV/JSON, and native Win32 print), `rpt-viewer`, and `rpt-mcp`.
-- **Open-format conversion & migration bridge.** Binary `.rpt` writing stays intentionally byte-level (`rpt reencode`, `rpt patch`, `rpt anonymize`). Full render-fidelity bidirectional **`.rpt.kdl`** serialization and parsing (`rpt-kdl`) is shipped — proven Page-IR-identical across all committed corpus reports — as a clean, Git- and AI-friendly open representation for inspecting, lightly adjusting during transition, and migrating off `.rpt` (with direct `.rpt.kdl` loading and `rpt migrate` next — no visual designer or competing authoring ecosystem); see the [roadmap](docs/project/roadmap.md).
+- **Open-format conversion & migration bridge.** Binary `.rpt` writing stays intentionally byte-level (`rpt reencode`, `rpt patch`, `rpt anonymize`). Full render-fidelity bidirectional **`.rpt.kdl`** serialization and parsing (`rpt-kdl`) — proven Page-IR-identical across all 183 committed corpus reports — is shipped alongside `rpt migrate`, direct `.rpt.kdl` loading in `rpt-render` and `rpt-mcp`, and single-call `get_migration_brief` extraction (no visual designer or competing authoring ecosystem); see the [roadmap](docs/project/roadmap.md).
 
 See the [support matrix](docs/reader/02-support-matrix.md) for the feature-by-feature breakdown.
 

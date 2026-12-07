@@ -53,6 +53,17 @@ impl FontProvider {
         }
     }
 
+    /// Faces from one explicit directory plus the bundled fallback — no OS font scan.
+    ///
+    /// Designed for Linux/Docker deployments that mount licensed corporate `.ttf`/`.otf` fonts
+    /// while staying completely isolated from whatever faces happen to be installed on the host.
+    pub fn from_dir(dir: impl Into<PathBuf>) -> FontProvider {
+        FontProvider {
+            local_dirs: vec![dir.into()],
+            use_system_fonts: false,
+        }
+    }
+
     /// The provider a [`FontSource`] names — the metrics-side counterpart of [`FontSource::load`], so
     /// one value configures both halves of the font stack (the faces layout measures with and the
     /// faces a backend embeds) and they cannot drift apart.
@@ -60,6 +71,7 @@ impl FontProvider {
         match source {
             FontSource::System => FontProvider::system(),
             FontSource::Bundled => FontProvider::bundled(),
+            FontSource::Dir(dir) => FontProvider::from_dir(dir),
         }
     }
 

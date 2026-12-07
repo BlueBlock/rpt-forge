@@ -31,7 +31,7 @@ pub fn export_report(args: &Value, cache: &mut ReportCache) -> Result<Value, Too
     let max_chars = opt_usize(args, "maxChars")?.unwrap_or(DEFAULT_INLINE_MAX_CHARS);
 
     let cached = cache.load(path_arg)?;
-    let report = cached.rpt.report();
+    let report = cached.report();
 
     let text = match format.as_str() {
         "kdl" => rpt_kdl::to_kdl_string(report),
@@ -47,11 +47,21 @@ pub fn export_report(args: &Value, cache: &mut ReportCache) -> Result<Value, Too
     if let Some(out_str) = out_arg {
         let out_path = resolve_output_path(out_str, None)?;
         write_bytes(&out_path, text.as_bytes())?;
+        let mut written_assets = Vec::new();
+        if format == "kdl" {
+            let base = out_path.parent().unwrap_or_else(|| Path::new(""));
+            for asset in rpt_kdl::assets(report) {
+                let dest = base.join(&asset.path);
+                write_bytes(&dest, &asset.bytes)?;
+                written_assets.push(asset.path);
+            }
+        }
         return Ok(json!({
             "path": cached.path.display().to_string(),
             "format": format,
             "out": out_path.display().to_string(),
             "bytes": text.len(),
+            "assets": written_assets,
         }));
     }
 
@@ -84,13 +94,23 @@ pub fn render_report(args: &Value, cache: &mut ReportCache) -> Result<Value, Too
         None => Locale::default(),
     };
 
+    let font_dir_arg = opt_str(args, "fontDir")?;
+    let fonts = match font_dir_arg {
+        Some(dir) => {
+            let dir_path = crate::cache::resolve_dir_path(dir)?;
+            rpt_render::FontSource::Dir(dir_path)
+        }
+        None => rpt_render::FontSource::Bundled,
+    };
+
     let cached = cache.load(path_arg)?;
-    let report = cached.rpt.report();
+    let report = cached.report();
     let pages = render_with(
         report,
         RenderOptions {
             params,
             locale,
+            fonts: fonts.clone(),
             ..RenderOptions::default()
         },
     );
@@ -114,8 +134,14 @@ pub fn render_report(args: &Value, cache: &mut ReportCache) -> Result<Value, Too
                 ToolError::msg("rendering to `pdf` requires an `out` file path")
             })?;
             let out_path = resolve_output_path(out_str, Some("pdf"))?;
-            let bytes = try_render_document(&pages, &PdfOptions::default())
-                .map_err(|e| ToolError::msg(format!("PDF render failed: {e}")))?;
+            let bytes = try_render_document(
+                &pages,
+                &PdfOptions {
+                    fonts: fonts.clone(),
+                    ..PdfOptions::default()
+                },
+            )
+            .map_err(|e| ToolError::msg(format!("PDF render failed: {e}")))?;
             write_bytes(&out_path, &bytes)?;
             Ok(json!({
                 "path": cached.path.display().to_string(),
@@ -290,7 +316,10 @@ pub fn anonymize_report(args: &Value, cache: &mut ReportCache) -> Result<Value, 
 
     let cached = cache.load(path_arg)?;
     let source_path = cached.path.clone();
-    let (bytes, report) = cached.rpt.anonymize().map_err(|e| {
+    let rpt_handle = cached.rpt().ok_or_else(|| {
+        ToolError::msg("`anonymize_report` only applies to binary .rpt files, not .rpt.kdl")
+    })?;
+    let (bytes, report) = rpt_handle.anonymize().map_err(|e| {
         ToolError::msg(format!(
             "anonymize failed for `{}`: {}",
             source_path.display(),

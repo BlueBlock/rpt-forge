@@ -90,15 +90,17 @@ stop expanding the format:
 - Verified exact Page-IR equality (`orig_pages.pages == parsed_pages.pages`) across every valid `.rpt` file in the
   committed corpus (183/183 reports) in `kdl_corpus_roundtrip`.
 
-### Stage 2 — Direct `.rpt.kdl` Loading & Closed-Loop AI Migration Workflows *(Next — Final Bridge Stage)*
+### Stage 2 — Direct `.rpt.kdl` Loading & Closed-Loop AI Migration Workflows *(Shipped — Bridge Complete)*
 
-- Teach `ReportDocument::load`, `rpt-render`, and `rpt-mcp` to load `.rpt.kdl` (with sidecar assets) directly alongside
-  `.rpt`, and add `rpt migrate <input.rpt> -o <out.rpt.kdl>` so teams in mid-transition can version, diff, and tweak
-  reports in Git without SAP Crystal Reports Designer while verifying output against the original `.rpt`.
-- Sharpen `rpt-mcp` and `rpt` CLI for **migrating off `.rpt`**: single-call migration summaries (tables, joins, SQL,
-  parameters, formulas, groupings, conditional rules, subreport wiring) and deterministic ground-truth verification
-  helpers (CSV/JSON rows + rendered PDF/PNG pages) so AI agents can translate a `.rpt` into modern stacks and diff
-  against `rpt-forge` in a closed loop.
+- Shipped first-class `.rpt.kdl` / `.kdl` loading (with sibling sidecar asset hydration) across
+  `ReportDocument::load` (`rpt-render`), `rpt-render` CLI, and `rpt-mcp`.
+- Shipped `rpt migrate <input.rpt> -o <out.rpt.kdl>` in `apps/rpt-cli` with post-write disk round-trip verification
+  (KDL idempotency + sidecar asset equality) and `--json` CI reporting.
+- Shipped `get_migration_brief` in `apps/rpt-mcp` (single-call recursive migration specification: tables, joins,
+  generated SQL, Add Command SQL, parameters, validated formulas, summaries, running totals, groups/sorts, layout
+  inventory, charts, cross-tabs + measures, and subreport links) plus `FontSource::Dir` / `--font-dir <dir>` across
+  `rpt-text`, `rpt-render`, `rpt-render` CLI, and `rpt-mcp` for reproducible corporate-font rendering in Linux/Docker
+  CI.
 
 ---
 
