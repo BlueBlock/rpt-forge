@@ -572,3 +572,361 @@ fn parse_errors_are_structured() {
         Err(rpt_kdl::Error::InvalidColor { .. })
     ));
 }
+
+#[test]
+fn roundtrip_stage1b_render_fidelity_fields() {
+    let mut report = Report {
+        version: 700,
+        summary_info: SummaryInfo {
+            created: Some(129_952_224_000_000_000),
+            last_saved: Some(129_953_088_000_000_000),
+            ..Default::default()
+        },
+        ..Default::default()
+    };
+
+    // Formula with non-default null_treatment.
+    report.data_definition.field_definitions.push(FieldDef {
+        name: "SafeRatio".into(),
+        value_type: FieldValueType::Number,
+        kind: FieldKindData::Formula(FormulaField {
+            text: Formula("{t.a} / {t.b}".into()),
+            syntax: FormulaSyntax::Crystal,
+            null_treatment: FormulaNullTreatment::DefaultValue,
+            ..Default::default()
+        }),
+        ..Default::default()
+    });
+
+    // Group with hierarchical_options.
+    report.data_definition.groups.push(Group {
+        condition_field: "{emp.id}".into(),
+        sort: Sort {
+            field: "{emp.id}".into(),
+            direction: SortDirection::AscendingOrder,
+            kind: SortKind::GroupSortField,
+            topn: None,
+        },
+        hierarchical_options: Some(HierarchicalGroupOptions {
+            enabled: true,
+            parent_id_field: "emp.manager_id".into(),
+            instance_id_field: "emp.id".into(),
+            group_indent: Twips(360),
+        }),
+        ..Default::default()
+    });
+
+    // String field with custom exact line spacing.
+    let string_field = ReportObject {
+        name: "NotesField".into(),
+        bounds: Rect {
+            left: Twips(0),
+            top: Twips(0),
+            width: Twips(2880),
+            height: Twips(360),
+        },
+        kind: ReportObjectKind::Field(Box::new(FieldObject {
+            data_source: "{emp.notes}".into(),
+            ref_kind: FieldRefKind::DatabaseField,
+            value_type: FieldValueType::String,
+            format: Some(FieldFormat {
+                string: StringFieldFormat {
+                    enable_word_wrap: true,
+                    indent: IndentAndSpacingFormat {
+                        left_indent: Twips(120),
+                        right_indent: Twips(60),
+                        first_line_indent: Twips(240),
+                        line_spacing: LineSpacing {
+                            spacing_type: LineSpacingType::Exact,
+                            raw: 280,
+                        },
+                    },
+                    ..Default::default()
+                },
+                ..Default::default()
+            }),
+            ..Default::default()
+        })),
+        ..Default::default()
+    };
+
+    // Text object with per-paragraph alignment, indent, multiple line spacing, and embedded
+    // field run carrying its own FieldFormat.
+    let rich_text = ReportObject {
+        name: "SummaryText".into(),
+        bounds: Rect {
+            left: Twips(0),
+            top: Twips(400),
+            width: Twips(5760),
+            height: Twips(720),
+        },
+        kind: ReportObjectKind::Text(TextObject {
+            display: "Total: {emp.salary}".into(),
+            paragraphs: vec![Paragraph {
+                runs: vec![
+                    TextRun {
+                        text: "Total: ".into(),
+                        ..Default::default()
+                    },
+                    TextRun {
+                        text: "{emp.salary}".into(),
+                        field_ref: Some("{emp.salary}".into()),
+                        format: Some(FieldFormat {
+                            common: CommonFieldFormat {
+                                suppress_if_duplicated: true,
+                                use_system_defaults: false,
+                            },
+                            numeric: NumericFieldFormat {
+                                decimal_places: 2,
+                                currency_symbol: CurrencySymbolFormat::FloatingSymbol,
+                                ..Default::default()
+                            },
+                            ..Default::default()
+                        }),
+                        ..Default::default()
+                    },
+                ],
+                indent: IndentAndSpacingFormat {
+                    left_indent: Twips(180),
+                    right_indent: Twips(90),
+                    first_line_indent: Twips(-180),
+                    line_spacing: LineSpacing {
+                        spacing_type: LineSpacingType::Multiple,
+                        raw: 0x0001_8000, // 1.5x
+                    },
+                },
+                horizontal_alignment: Alignment::Justified,
+            }],
+            ..Default::default()
+        }),
+        ..Default::default()
+    };
+
+    // Chart exercising extended styling, axes, definition refs, and per-element fonts.
+    let chart = ReportObject {
+        name: "RevenueChart".into(),
+        bounds: Rect {
+            left: Twips(0),
+            top: Twips(1200),
+            width: Twips(7200),
+            height: Twips(4320),
+        },
+        kind: ReportObjectKind::Chart(Box::new(ChartObject {
+            data_refs: vec!["Sum({emp.salary})".into()],
+            category_refs: vec!["{emp.dept}".into()],
+            definition: ChartDefinition {
+                layout_type: ChartLayoutType::Group,
+                graph_type: ChartGraphType::Bar,
+                graph_subtype: 3,
+                title: "Revenue by Dept".into(),
+                legend_visible: true,
+                legend_position: ChartLegendPosition::BottomCenter,
+                is_vertical_bar: true,
+                bar_size: ChartBarSize::Small,
+                pie_size: ChartPieSize::Average,
+                slice_detachment: ChartSliceDetachment::LargestSlice,
+                marker_size: ChartMarkerSize::Large,
+                marker_shape: ChartMarkerShape::Diamond,
+                chart_color: ChartColorMode::BlackAndWhite,
+                data_point: ChartDataPoint::ShowLabel,
+                data_value_number_format: ChartNumberFormat::CurrencyTwoDecimal,
+                legend_layout: ChartLegendLayout::Amount,
+                group_axis_gridlines: ChartGridType::Major,
+                series_axis_gridlines: ChartGridType::Minor,
+                value_axis_gridlines: ChartGridType::Both,
+                value_axis2_gridlines: ChartGridType::Major,
+                value_axis_min: -10.5,
+                value_axis_max: 250.25,
+                value_axis2_min: 0.0,
+                value_axis2_max: 100.0,
+                series_axis_min: 1.0,
+                series_axis_max: 5.0,
+                value_axis_number_format: ChartNumberFormat::CurrencyNoDecimal,
+                value_axis2_number_format: ChartNumberFormat::PercentOneDecimal,
+                series_axis_number_format: ChartNumberFormat::OneDecimal,
+                value_axis_auto_range: true,
+                value_axis2_auto_range: false,
+                series_axis_auto_range: true,
+                value_axis_auto_scale: true,
+                value_axis2_auto_scale: true,
+                series_axis_auto_scale: false,
+                value_axis_division_method: ChartDivisionMethod::Manual,
+                value_axis2_division_method: ChartDivisionMethod::Automatic,
+                series_axis_division_method: ChartDivisionMethod::Manual,
+                value_axis_divisions: 5,
+                value_axis2_divisions: 0,
+                series_axis_divisions: 3,
+                data_labels_show_value: true,
+                data_refs: vec!["Sum ({emp.salary}, {emp.dept})".into()],
+                category_refs: vec!["{emp.dept}".into()],
+                element_fonts: vec![
+                    ChartElementFont {
+                        name: "Georgia".into(),
+                        is_default: false,
+                        weight: 700,
+                        italic: true,
+                    },
+                    ChartElementFont {
+                        name: "Arial".into(),
+                        is_default: true,
+                        weight: 400,
+                        italic: false,
+                    },
+                ],
+                ..Default::default()
+            },
+        })),
+        ..Default::default()
+    };
+
+    // Cross-tab with dimension date period and non-default grid_format cells.
+    let mut cells = vec![CrossTabCellFormat::default(); 20];
+    cells[2] = CrossTabCellFormat {
+        flags: 0x10,
+        background_color: Some(Color {
+            r: 0xEE,
+            g: 0xF4,
+            b: 0xFF,
+            a: 255,
+        }),
+        enabled: true,
+    };
+    let crosstab = ReportObject {
+        name: "RegionMatrix".into(),
+        bounds: Rect {
+            left: Twips(0),
+            top: Twips(5600),
+            width: Twips(7200),
+            height: Twips(2400),
+        },
+        kind: ReportObjectKind::CrossTab(CrossTabObject {
+            rows: vec![CrossTabDimension {
+                field_ref: "{emp.dept}".into(),
+                suppress_subtotal: false,
+                suppress_label: false,
+                period: None,
+            }],
+            columns: vec![CrossTabDimension {
+                field_ref: "{emp.hire_date}".into(),
+                suppress_subtotal: true,
+                suppress_label: false,
+                period: Some(GroupCondition::Quarterly),
+            }],
+            grid_format: CrossTabGridFormat {
+                cell_count: 20,
+                style: CrossTabGridOptions {
+                    show_grid: true,
+                    row_grand_total_color: Some(Color {
+                        r: 0xDD,
+                        g: 0xDD,
+                        b: 0xDD,
+                        a: 255,
+                    }),
+                    ..Default::default()
+                },
+                cells,
+            },
+            options: CrossTabGridOptions {
+                show_grid: true,
+                ..Default::default()
+            },
+            ..Default::default()
+        }),
+        ..Default::default()
+    };
+
+    report.report_definition.areas.push(Area {
+        kind: AreaSectionKind::Detail,
+        name: "Details".into(),
+        sections: vec![Section {
+            kind: AreaSectionKind::Detail,
+            name: "DetailSection1".into(),
+            height: Twips(8400),
+            objects: vec![string_field, rich_text, chart, crosstab],
+            ..Default::default()
+        }],
+        ..Default::default()
+    });
+
+    let parsed = roundtrip(&report);
+
+    // 0. SummaryInfo FILETIME timestamps (FileCreationDate / ModificationDate).
+    assert_eq!(parsed.summary_info.created, Some(129_952_224_000_000_000));
+    assert_eq!(
+        parsed.summary_info.last_saved,
+        Some(129_953_088_000_000_000)
+    );
+
+    // 1. Formula null_treatment.
+    match &parsed.data_definition.field_definitions[0].kind {
+        FieldKindData::Formula(ff) => {
+            assert_eq!(ff.null_treatment, FormulaNullTreatment::DefaultValue);
+        }
+        other => panic!("expected formula, got {other:?}"),
+    }
+
+    // 2. Group hierarchical_options.
+    assert_eq!(
+        parsed.data_definition.groups[0].hierarchical_options,
+        report.data_definition.groups[0].hierarchical_options
+    );
+
+    // 3. String field exact line spacing.
+    let parsed_objs = &parsed.report_definition.areas[0].sections[0].objects;
+    if let ReportObjectKind::Field(f) = &parsed_objs[0].kind {
+        assert_eq!(
+            f.format.as_ref().unwrap().string.indent.line_spacing,
+            LineSpacing {
+                spacing_type: LineSpacingType::Exact,
+                raw: 280,
+            }
+        );
+    } else {
+        panic!("expected string field");
+    }
+
+    // 4. Paragraph indent, alignment, multiple line spacing, and embedded TextRun format.
+    if let ReportObjectKind::Text(t) = &parsed_objs[1].kind {
+        assert_eq!(t.paragraphs.len(), 1);
+        assert_eq!(t.paragraphs[0].horizontal_alignment, Alignment::Justified);
+        assert_eq!(t.paragraphs[0].indent.left_indent, Twips(180));
+        assert_eq!(t.paragraphs[0].indent.first_line_indent, Twips(-180));
+        assert_eq!(
+            t.paragraphs[0].indent.line_spacing,
+            LineSpacing {
+                spacing_type: LineSpacingType::Multiple,
+                raw: 0x0001_8000,
+            }
+        );
+        let run_fmt = t.paragraphs[0].runs[1].format.as_ref().expect("run format");
+        assert!(run_fmt.common.suppress_if_duplicated);
+        assert_eq!(run_fmt.numeric.decimal_places, 2);
+        assert_eq!(
+            run_fmt.numeric.currency_symbol,
+            CurrencySymbolFormat::FloatingSymbol
+        );
+    } else {
+        panic!("expected text object");
+    }
+
+    // 5. Full ChartDefinition equality.
+    if let (ReportObjectKind::Chart(orig_c), ReportObjectKind::Chart(parsed_c)) = (
+        &report.report_definition.areas[0].sections[0].objects[2].kind,
+        &parsed_objs[2].kind,
+    ) {
+        assert_eq!(parsed_c.definition, orig_c.definition);
+    } else {
+        panic!("expected chart object");
+    }
+
+    // 6. CrossTab dimension period and grid_format.
+    if let (ReportObjectKind::CrossTab(orig_ct), ReportObjectKind::CrossTab(parsed_ct)) = (
+        &report.report_definition.areas[0].sections[0].objects[3].kind,
+        &parsed_objs[3].kind,
+    ) {
+        assert_eq!(parsed_ct.columns[0].period, Some(GroupCondition::Quarterly));
+        assert_eq!(parsed_ct.grid_format, orig_ct.grid_format);
+    } else {
+        panic!("expected crosstab object");
+    }
+}

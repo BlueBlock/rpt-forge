@@ -1,12 +1,14 @@
-//! Full-corpus lossless `.rpt` → `rpt-kdl` → `Report` round-trip proof (Stage 1 gate).
+//! Full-corpus lossless `.rpt` → `rpt-kdl` → `Report` round-trip and exact Page-IR proof
+//! (Stage 1 / 1B gate).
 //!
 //! Walks every committed `.rpt` fixture across `tests/fixtures/reports/`, `tests/meridian/`, and
 //! `tests/solstice/` and verifies:
 //! 1. `rpt_kdl::to_kdl_string` → `rpt_kdl::from_kdl_str_with_assets` succeeds on 100% of reports.
 //! 2. Re-exporting the parsed `Report` produces byte-identical KDL (`kdl1 == kdl2`) and identical
 //!    extracted assets (`assets1 == assets2`).
-//! 3. Rendering the parsed `Report` (with saved data re-attached) via `rpt_render::render`
-//!    produces the exact same page count and draw-op count as the originally decoded `.rpt`.
+//! 3. Rendering every valid parsed `Report` (with saved data re-attached and a frozen clock) via
+//!    `rpt_render::render_with` produces exact Page-IR equality (`orig_pages.pages == parsed_pages.pages`)
+//!    against the originally decoded `.rpt`.
 #![allow(missing_docs)]
 
 use std::collections::HashMap;
@@ -123,19 +125,36 @@ fn corpus_kdl_roundtrip_is_lossless_and_idempotent() {
     );
 }
 
+fn attach_saved_data(dst: &mut rpt_reader::model::Report, src: &rpt_reader::model::Report) {
+    dst.saved_data = src.saved_data.clone();
+    for (p_sub, o_sub) in dst.subreports.iter_mut().zip(src.subreports.iter()) {
+        attach_saved_data(&mut p_sub.report, &o_sub.report);
+    }
+}
+
 #[test]
 fn offline_reports_render_equivalently_after_kdl_roundtrip() {
     let root = rpt_test_support::workspace_root();
-    let samples = [
-        "tests/fixtures/reports/worrall/SportsTeams.rpt",
-        "tests/fixtures/reports/worrall/AlphaISOsByCountry.rpt",
-        "tests/fixtures/reports/benbrahim777/Customer List.rpt",
-        "tests/fixtures/reports/benbrahim777/Top5USA.rpt",
-    ];
-    for rel in samples {
-        let path = root.join(rel);
-        let rpt =
-            rpt_reader::Rpt::open(&path).unwrap_or_else(|e| panic!("failed to open {rel}: {e}"));
+    let mut files = Vec::new();
+    for rel in ["tests/fixtures/reports", "tests/meridian", "tests/solstice"] {
+        collect_rpt_files(&root.join(rel), &mut files);
+    }
+
+    // Freeze PrintDate/PrintTime so both renders see identical wall-clock special fields.
+    let fixed_clock = rpt_render::DateTimeSpecials::from_unix_seconds(1_781_524_800);
+
+    let mut checked = 0usize;
+    let mut failures = Vec::new();
+
+    for path in &files {
+        let rel = path
+            .strip_prefix(&root)
+            .unwrap_or(path)
+            .display()
+            .to_string();
+        let Ok(rpt) = rpt_reader::Rpt::open(path) else {
+            continue;
+        };
         let orig = rpt.report();
         let kdl = rpt_kdl::to_kdl_string(orig);
         let asset_map: HashMap<String, Vec<u8>> = rpt_kdl::assets(orig)
@@ -144,31 +163,74 @@ fn offline_reports_render_equivalently_after_kdl_roundtrip() {
             .collect();
         let mut parsed = rpt_kdl::from_kdl_str_with_assets(&kdl, |p| asset_map.get(p).cloned())
             .unwrap_or_else(|e| panic!("failed to parse KDL for {rel}: {e}"));
-        // Saved data is cached row data (not report definition) and lives outside KDL.
-        parsed.saved_data = orig.saved_data.clone();
-        for (p_sub, o_sub) in parsed.subreports.iter_mut().zip(orig.subreports.iter()) {
-            p_sub.report.saved_data = o_sub.report.saved_data.clone();
-        }
+        attach_saved_data(&mut parsed, orig);
 
-        let orig_pages = rpt_render::render(orig);
-        let parsed_pages = rpt_render::render(&parsed);
-        assert_eq!(
-            orig_pages.pages.len(),
-            parsed_pages.pages.len(),
-            "{rel}: page count mismatch after KDL round-trip"
-        );
-        for (i, (op, pp)) in orig_pages
-            .pages
-            .iter()
-            .zip(parsed_pages.pages.iter())
-            .enumerate()
-        {
-            assert_eq!(
-                op.ops.len(),
-                pp.ops.len(),
-                "{rel}: page {} draw-op count mismatch after KDL round-trip",
-                i + 1
-            );
+        let opts1 = rpt_render::RenderOptions {
+            as_of: Some(fixed_clock),
+            ..Default::default()
+        };
+        let opts2 = rpt_render::RenderOptions {
+            as_of: Some(fixed_clock),
+            ..Default::default()
+        };
+        let orig_pages = rpt_render::render_with(orig, opts1);
+        let parsed_pages = rpt_render::render_with(&parsed, opts2);
+        checked += 1;
+
+        if orig_pages.pages != parsed_pages.pages {
+            if orig_pages.pages.len() != parsed_pages.pages.len() {
+                failures.push(format!(
+                    "{rel}: page count {} != {}",
+                    orig_pages.pages.len(),
+                    parsed_pages.pages.len()
+                ));
+            } else {
+                for (i, (op, pp)) in orig_pages
+                    .pages
+                    .iter()
+                    .zip(parsed_pages.pages.iter())
+                    .enumerate()
+                {
+                    if op != pp {
+                        if op.ops.len() != pp.ops.len() {
+                            failures.push(format!(
+                                "{rel}: page {} op count {} != {}",
+                                i + 1,
+                                op.ops.len(),
+                                pp.ops.len()
+                            ));
+                        } else if let Some((j, (a, b))) = op
+                            .ops
+                            .iter()
+                            .zip(pp.ops.iter())
+                            .enumerate()
+                            .find(|(_, (a, b))| a != b)
+                        {
+                            failures.push(format!(
+                                "{rel}: page {} op #{j} mismatch:\n  orig:   {a:?}\n  parsed: {b:?}",
+                                i + 1
+                            ));
+                        } else {
+                            failures.push(format!(
+                                "{rel}: page {} metadata mismatch (width/height/size)",
+                                i + 1
+                            ));
+                        }
+                        break;
+                    }
+                }
+            }
         }
     }
+
+    assert!(
+        checked >= 100,
+        "expected to render-check at least 100 corpus reports, checked {checked}"
+    );
+    assert!(
+        failures.is_empty(),
+        "Page-IR render-equivalence failures across {checked} reports ({}):\n{}",
+        failures.len(),
+        failures.join("\n")
+    );
 }

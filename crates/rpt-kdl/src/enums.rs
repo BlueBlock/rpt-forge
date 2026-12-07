@@ -6,18 +6,20 @@
 
 use kdl::KdlValue;
 use rpt_model::{
-    AMPMFormat, Alignment, AreaSectionKind, BooleanOutputType, CalendarType, ChartCategoryPeriod,
-    ChartGraphType, ChartGridType, ChartLayoutType, ChartLegendPosition, ChartViewAngle,
+    AMPMFormat, Alignment, AreaSectionKind, BooleanOutputType, CalendarType, ChartBarSize,
+    ChartCategoryPeriod, ChartColorMode, ChartDataPoint, ChartDivisionMethod, ChartGraphType,
+    ChartGridType, ChartLayoutType, ChartLegendLayout, ChartLegendPosition, ChartMarkerShape,
+    ChartMarkerSize, ChartNumberFormat, ChartPieSize, ChartSliceDetachment, ChartViewAngle,
     ConnectionInfoKind, CurrencyPosition, CurrencySymbolFormat, DateOrder, DateSystemDefaultType,
     DateTimeOrder, DayFormat, DayOfWeekEnclosure, DayOfWeekFormat, DayOfWeekPosition,
     DiscreteOrRangeKind, EraFormat, EvaluationConditionType, FieldRefKind, FieldValueType,
-    FormulaSyntax, FormulaVariableScope, HighlightOperator, HourFormat, HyperlinkType, LineStyle,
-    LovSourceKind, MinuteFormat, MonthFormat, NegativeFormat, PaperOrientation, PaperSize,
-    PaperSource, ParameterDisplayType, ParameterSortOrder, ParameterType, ParameterValueKind,
-    PictureType, PrinterDuplex, RangeBoundType, ReadingOrder, ReportKind, ReportStyle,
-    ResetConditionType, RoundingFormat, SecondFormat, SortDirection, SpecialFieldType,
-    SummaryOperation, TableJoinKind, TableLinkOperator, TextFormat, TimeBase, VerticalAlignment,
-    YearFormat,
+    FormulaNullTreatment, FormulaSyntax, FormulaVariableScope, HighlightOperator, HourFormat,
+    HyperlinkType, LineSpacingType, LineStyle, LovSourceKind, MinuteFormat, MonthFormat,
+    NegativeFormat, PaperOrientation, PaperSize, PaperSource, ParameterDisplayType,
+    ParameterSortOrder, ParameterType, ParameterValueKind, PictureType, PrinterDuplex,
+    RangeBoundType, ReadingOrder, ReportKind, ReportStyle, ResetConditionType, RoundingFormat,
+    SecondFormat, SortDirection, SpecialFieldType, SummaryOperation, TableJoinKind,
+    TableLinkOperator, TextFormat, TimeBase, VerticalAlignment, YearFormat,
 };
 
 /// A kebab token as a KDL string value.
@@ -27,6 +29,11 @@ fn tok(s: &str) -> KdlValue {
 
 /// A raw engine ordinal as a KDL integer value (the `Other`/`Code` fallback form).
 fn raw(code: i32) -> KdlValue {
+    KdlValue::Integer(code as i128)
+}
+
+/// A raw byte ordinal as a KDL integer value (for chart enums carrying `Other(u8)`).
+fn raw_u8(code: u8) -> KdlValue {
     KdlValue::Integer(code as i128)
 }
 
@@ -798,5 +805,132 @@ pub(crate) fn lov_source_kind(v: LovSourceKind) -> KdlValue {
         LovSourceKind::StoredProcedure => tok("stored-procedure"),
         LovSourceKind::Command => tok("command"),
         LovSourceKind::Other(c) => raw(c),
+    }
+}
+
+/// SDK `CrFormulaNullTreatmentEnum` — per-formula null handling mode.
+pub(crate) fn formula_null_treatment(v: FormulaNullTreatment) -> KdlValue {
+    match v {
+        FormulaNullTreatment::Exception => tok("exception"),
+        FormulaNullTreatment::DefaultValue => tok("default-value"),
+    }
+}
+
+/// SDK `LineSpacingType` — whether line spacing is a multiple or exact twip pitch.
+pub(crate) fn line_spacing_type(v: LineSpacingType) -> KdlValue {
+    match v {
+        LineSpacingType::Multiple => tok("multiple"),
+        LineSpacingType::Exact => tok("exact"),
+        LineSpacingType::Other(c) => raw(c),
+    }
+}
+
+/// [`ChartBarSize`] — bar/riser width preset.
+pub(crate) fn chart_bar_size(v: ChartBarSize) -> KdlValue {
+    match v {
+        ChartBarSize::Min => tok("min"),
+        ChartBarSize::Small => tok("small"),
+        ChartBarSize::Average => tok("average"),
+        ChartBarSize::Large => tok("large"),
+        ChartBarSize::Max => tok("max"),
+        ChartBarSize::Other(c) => raw_u8(c),
+    }
+}
+
+/// [`ChartPieSize`] — pie/doughnut radius preset.
+pub(crate) fn chart_pie_size(v: ChartPieSize) -> KdlValue {
+    match v {
+        ChartPieSize::Max => tok("max"),
+        ChartPieSize::Large => tok("large"),
+        ChartPieSize::Average => tok("average"),
+        ChartPieSize::Small => tok("small"),
+        ChartPieSize::Min => tok("min"),
+        ChartPieSize::Other(c) => raw_u8(c),
+    }
+}
+
+/// [`ChartSliceDetachment`] — which pie/doughnut slice is pulled out.
+pub(crate) fn chart_slice_detachment(v: ChartSliceDetachment) -> KdlValue {
+    match v {
+        ChartSliceDetachment::NoDetachment => tok("none"),
+        ChartSliceDetachment::SmallestSlice => tok("smallest"),
+        ChartSliceDetachment::LargestSlice => tok("largest"),
+        ChartSliceDetachment::Other(c) => raw_u8(c),
+    }
+}
+
+/// [`ChartMarkerSize`] — data-point marker size preset.
+pub(crate) fn chart_marker_size(v: ChartMarkerSize) -> KdlValue {
+    match v {
+        ChartMarkerSize::Small => tok("small"),
+        ChartMarkerSize::MediumSmall => tok("medium-small"),
+        ChartMarkerSize::Medium => tok("medium"),
+        ChartMarkerSize::MediumLarge => tok("medium-large"),
+        ChartMarkerSize::Large => tok("large"),
+        ChartMarkerSize::Other(c) => raw_u8(c),
+    }
+}
+
+/// [`ChartMarkerShape`] — data-point marker shape preset.
+pub(crate) fn chart_marker_shape(v: ChartMarkerShape) -> KdlValue {
+    match v {
+        ChartMarkerShape::Rectangle => tok("rectangle"),
+        ChartMarkerShape::Circle => tok("circle"),
+        ChartMarkerShape::Diamond => tok("diamond"),
+        ChartMarkerShape::Triangle => tok("triangle"),
+        ChartMarkerShape::Other(c) => raw_u8(c),
+    }
+}
+
+/// [`ChartColorMode`] — colour vs. black-and-white chart mode.
+pub(crate) fn chart_color_mode(v: ChartColorMode) -> KdlValue {
+    match v {
+        ChartColorMode::Color => tok("color"),
+        ChartColorMode::BlackAndWhite => tok("black-and-white"),
+        ChartColorMode::Other(c) => raw_u8(c),
+    }
+}
+
+/// [`ChartDataPoint`] — what label a chart prints beside each data point.
+pub(crate) fn chart_data_point(v: ChartDataPoint) -> KdlValue {
+    match v {
+        ChartDataPoint::None => tok("none"),
+        ChartDataPoint::ShowLabel => tok("show-label"),
+        ChartDataPoint::ShowValue => tok("show-value"),
+        ChartDataPoint::Other(c) => raw_u8(c),
+    }
+}
+
+/// [`ChartLegendLayout`] — what a legend entry displays beside its key.
+pub(crate) fn chart_legend_layout(v: ChartLegendLayout) -> KdlValue {
+    match v {
+        ChartLegendLayout::Percentage => tok("percentage"),
+        ChartLegendLayout::Amount => tok("amount"),
+        ChartLegendLayout::Custom => tok("custom"),
+        ChartLegendLayout::Other(c) => raw_u8(c),
+    }
+}
+
+/// [`ChartNumberFormat`] — numeric formatting preset for chart axes and data values.
+pub(crate) fn chart_number_format(v: ChartNumberFormat) -> KdlValue {
+    match v {
+        ChartNumberFormat::NoDecimal => tok("no-decimal"),
+        ChartNumberFormat::OneDecimal => tok("one-decimal"),
+        ChartNumberFormat::TwoDecimal => tok("two-decimal"),
+        ChartNumberFormat::CurrencyNoDecimal => tok("currency-no-decimal"),
+        ChartNumberFormat::CurrencyTwoDecimal => tok("currency-two-decimal"),
+        ChartNumberFormat::PercentNoDecimal => tok("percent-no-decimal"),
+        ChartNumberFormat::PercentOneDecimal => tok("percent-one-decimal"),
+        ChartNumberFormat::PercentTwoDecimal => tok("percent-two-decimal"),
+        ChartNumberFormat::Other(c) => raw_u8(c),
+    }
+}
+
+/// [`ChartDivisionMethod`] — automatic vs. manual axis division count.
+pub(crate) fn chart_division_method(v: ChartDivisionMethod) -> KdlValue {
+    match v {
+        ChartDivisionMethod::Automatic => tok("automatic"),
+        ChartDivisionMethod::Manual => tok("manual"),
+        ChartDivisionMethod::Other(c) => raw_u8(c),
     }
 }

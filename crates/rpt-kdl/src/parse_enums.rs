@@ -6,18 +6,20 @@
 
 use kdl::{KdlNode, KdlValue};
 use rpt_model::{
-    AMPMFormat, Alignment, AreaSectionKind, BooleanOutputType, CalendarType, ChartCategoryPeriod,
-    ChartGraphType, ChartGridType, ChartLayoutType, ChartLegendPosition, ChartViewAngle,
+    AMPMFormat, Alignment, AreaSectionKind, BooleanOutputType, CalendarType, ChartBarSize,
+    ChartCategoryPeriod, ChartColorMode, ChartDataPoint, ChartDivisionMethod, ChartGraphType,
+    ChartGridType, ChartLayoutType, ChartLegendLayout, ChartLegendPosition, ChartMarkerShape,
+    ChartMarkerSize, ChartNumberFormat, ChartPieSize, ChartSliceDetachment, ChartViewAngle,
     ConnectionInfoKind, CurrencyPosition, CurrencySymbolFormat, DateOrder, DateSystemDefaultType,
     DateTimeOrder, DayFormat, DayOfWeekEnclosure, DayOfWeekFormat, DayOfWeekPosition,
     DiscreteOrRangeKind, EraFormat, EvaluationConditionType, FieldRefKind, FieldValueType,
-    FormulaSyntax, FormulaVariableScope, HighlightOperator, HourFormat, HyperlinkType, LineStyle,
-    LovSourceKind, MinuteFormat, MonthFormat, NegativeFormat, PaperOrientation, PaperSize,
-    PaperSource, ParameterDisplayType, ParameterSortOrder, ParameterType, ParameterValueKind,
-    PictureType, PrinterDuplex, RangeBoundType, ReadingOrder, ReportKind, ReportStyle,
-    ResetConditionType, RoundingFormat, SecondFormat, SortDirection, SpecialFieldType,
-    SummaryOperation, TableJoinKind, TableLinkOperator, TextFormat, TimeBase, VerticalAlignment,
-    YearFormat,
+    FormulaNullTreatment, FormulaSyntax, FormulaVariableScope, HighlightOperator, HourFormat,
+    HyperlinkType, LineSpacingType, LineStyle, LovSourceKind, MinuteFormat, MonthFormat,
+    NegativeFormat, PaperOrientation, PaperSize, PaperSource, ParameterDisplayType,
+    ParameterSortOrder, ParameterType, ParameterValueKind, PictureType, PrinterDuplex,
+    RangeBoundType, ReadingOrder, ReportKind, ReportStyle, ResetConditionType, RoundingFormat,
+    SecondFormat, SortDirection, SpecialFieldType, SummaryOperation, TableJoinKind,
+    TableLinkOperator, TextFormat, TimeBase, VerticalAlignment, YearFormat,
 };
 
 use crate::error::Error;
@@ -40,6 +42,32 @@ fn parse_with_raw<T>(
             value: s.clone(),
         }),
         KdlValue::Integer(_) => Ok(from_raw(val_to_int::<i32>(node, key, val, "i32")?)),
+        other => Err(Error::InvalidValue {
+            node: node.name().value().to_string(),
+            key: key.to_string(),
+            expected: enum_name,
+            found: other.to_string(),
+        }),
+    }
+}
+
+/// Parse an enum that carries an `Other(u8)` integer fallback.
+fn parse_with_raw_u8<T>(
+    node: &KdlNode,
+    key: &str,
+    val: &KdlValue,
+    enum_name: &'static str,
+    from_str: fn(&str) -> Option<T>,
+    from_raw: fn(u8) -> T,
+) -> Result<T, Error> {
+    match val {
+        KdlValue::String(s) => from_str(s).ok_or_else(|| Error::UnknownEnum {
+            node: node.name().value().to_string(),
+            key: key.to_string(),
+            enum_name,
+            value: s.clone(),
+        }),
+        KdlValue::Integer(_) => Ok(from_raw(val_to_int::<u8>(node, key, val, "u8")?)),
         other => Err(Error::InvalidValue {
             node: node.name().value().to_string(),
             key: key.to_string(),
@@ -1517,5 +1545,270 @@ pub(crate) fn lov_source_kind(
             })
         },
         LovSourceKind::Other,
+    )
+}
+
+pub(crate) fn formula_null_treatment(
+    node: &KdlNode,
+    key: &str,
+    val: &KdlValue,
+) -> Result<FormulaNullTreatment, Error> {
+    parse_token_only(node, key, val, "FormulaNullTreatment", |s| {
+        Some(match s {
+            "exception" => FormulaNullTreatment::Exception,
+            "default-value" => FormulaNullTreatment::DefaultValue,
+            _ => return None,
+        })
+    })
+}
+
+pub(crate) fn line_spacing_type(
+    node: &KdlNode,
+    key: &str,
+    val: &KdlValue,
+) -> Result<LineSpacingType, Error> {
+    parse_with_raw(
+        node,
+        key,
+        val,
+        "LineSpacingType",
+        |s| {
+            Some(match s {
+                "multiple" => LineSpacingType::Multiple,
+                "exact" => LineSpacingType::Exact,
+                _ => return None,
+            })
+        },
+        LineSpacingType::Other,
+    )
+}
+
+pub(crate) fn chart_bar_size(
+    node: &KdlNode,
+    key: &str,
+    val: &KdlValue,
+) -> Result<ChartBarSize, Error> {
+    parse_with_raw_u8(
+        node,
+        key,
+        val,
+        "ChartBarSize",
+        |s| {
+            Some(match s {
+                "min" => ChartBarSize::Min,
+                "small" => ChartBarSize::Small,
+                "average" => ChartBarSize::Average,
+                "large" => ChartBarSize::Large,
+                "max" => ChartBarSize::Max,
+                _ => return None,
+            })
+        },
+        ChartBarSize::Other,
+    )
+}
+
+pub(crate) fn chart_pie_size(
+    node: &KdlNode,
+    key: &str,
+    val: &KdlValue,
+) -> Result<ChartPieSize, Error> {
+    parse_with_raw_u8(
+        node,
+        key,
+        val,
+        "ChartPieSize",
+        |s| {
+            Some(match s {
+                "max" => ChartPieSize::Max,
+                "large" => ChartPieSize::Large,
+                "average" => ChartPieSize::Average,
+                "small" => ChartPieSize::Small,
+                "min" => ChartPieSize::Min,
+                _ => return None,
+            })
+        },
+        ChartPieSize::Other,
+    )
+}
+
+pub(crate) fn chart_slice_detachment(
+    node: &KdlNode,
+    key: &str,
+    val: &KdlValue,
+) -> Result<ChartSliceDetachment, Error> {
+    parse_with_raw_u8(
+        node,
+        key,
+        val,
+        "ChartSliceDetachment",
+        |s| {
+            Some(match s {
+                "none" => ChartSliceDetachment::NoDetachment,
+                "smallest" => ChartSliceDetachment::SmallestSlice,
+                "largest" => ChartSliceDetachment::LargestSlice,
+                _ => return None,
+            })
+        },
+        ChartSliceDetachment::Other,
+    )
+}
+
+pub(crate) fn chart_marker_size(
+    node: &KdlNode,
+    key: &str,
+    val: &KdlValue,
+) -> Result<ChartMarkerSize, Error> {
+    parse_with_raw_u8(
+        node,
+        key,
+        val,
+        "ChartMarkerSize",
+        |s| {
+            Some(match s {
+                "small" => ChartMarkerSize::Small,
+                "medium-small" => ChartMarkerSize::MediumSmall,
+                "medium" => ChartMarkerSize::Medium,
+                "medium-large" => ChartMarkerSize::MediumLarge,
+                "large" => ChartMarkerSize::Large,
+                _ => return None,
+            })
+        },
+        ChartMarkerSize::Other,
+    )
+}
+
+pub(crate) fn chart_marker_shape(
+    node: &KdlNode,
+    key: &str,
+    val: &KdlValue,
+) -> Result<ChartMarkerShape, Error> {
+    parse_with_raw_u8(
+        node,
+        key,
+        val,
+        "ChartMarkerShape",
+        |s| {
+            Some(match s {
+                "rectangle" => ChartMarkerShape::Rectangle,
+                "circle" => ChartMarkerShape::Circle,
+                "diamond" => ChartMarkerShape::Diamond,
+                "triangle" => ChartMarkerShape::Triangle,
+                _ => return None,
+            })
+        },
+        ChartMarkerShape::Other,
+    )
+}
+
+pub(crate) fn chart_color_mode(
+    node: &KdlNode,
+    key: &str,
+    val: &KdlValue,
+) -> Result<ChartColorMode, Error> {
+    parse_with_raw_u8(
+        node,
+        key,
+        val,
+        "ChartColorMode",
+        |s| {
+            Some(match s {
+                "color" => ChartColorMode::Color,
+                "black-and-white" => ChartColorMode::BlackAndWhite,
+                _ => return None,
+            })
+        },
+        ChartColorMode::Other,
+    )
+}
+
+pub(crate) fn chart_data_point(
+    node: &KdlNode,
+    key: &str,
+    val: &KdlValue,
+) -> Result<ChartDataPoint, Error> {
+    parse_with_raw_u8(
+        node,
+        key,
+        val,
+        "ChartDataPoint",
+        |s| {
+            Some(match s {
+                "none" => ChartDataPoint::None,
+                "show-label" => ChartDataPoint::ShowLabel,
+                "show-value" => ChartDataPoint::ShowValue,
+                _ => return None,
+            })
+        },
+        ChartDataPoint::Other,
+    )
+}
+
+pub(crate) fn chart_legend_layout(
+    node: &KdlNode,
+    key: &str,
+    val: &KdlValue,
+) -> Result<ChartLegendLayout, Error> {
+    parse_with_raw_u8(
+        node,
+        key,
+        val,
+        "ChartLegendLayout",
+        |s| {
+            Some(match s {
+                "percentage" => ChartLegendLayout::Percentage,
+                "amount" => ChartLegendLayout::Amount,
+                "custom" => ChartLegendLayout::Custom,
+                _ => return None,
+            })
+        },
+        ChartLegendLayout::Other,
+    )
+}
+
+pub(crate) fn chart_number_format(
+    node: &KdlNode,
+    key: &str,
+    val: &KdlValue,
+) -> Result<ChartNumberFormat, Error> {
+    parse_with_raw_u8(
+        node,
+        key,
+        val,
+        "ChartNumberFormat",
+        |s| {
+            Some(match s {
+                "no-decimal" => ChartNumberFormat::NoDecimal,
+                "one-decimal" => ChartNumberFormat::OneDecimal,
+                "two-decimal" => ChartNumberFormat::TwoDecimal,
+                "currency-no-decimal" => ChartNumberFormat::CurrencyNoDecimal,
+                "currency-two-decimal" => ChartNumberFormat::CurrencyTwoDecimal,
+                "percent-no-decimal" => ChartNumberFormat::PercentNoDecimal,
+                "percent-one-decimal" => ChartNumberFormat::PercentOneDecimal,
+                "percent-two-decimal" => ChartNumberFormat::PercentTwoDecimal,
+                _ => return None,
+            })
+        },
+        ChartNumberFormat::Other,
+    )
+}
+
+pub(crate) fn chart_division_method(
+    node: &KdlNode,
+    key: &str,
+    val: &KdlValue,
+) -> Result<ChartDivisionMethod, Error> {
+    parse_with_raw_u8(
+        node,
+        key,
+        val,
+        "ChartDivisionMethod",
+        |s| {
+            Some(match s {
+                "automatic" => ChartDivisionMethod::Automatic,
+                "manual" => ChartDivisionMethod::Manual,
+                _ => return None,
+            })
+        },
+        ChartDivisionMethod::Other,
     )
 }

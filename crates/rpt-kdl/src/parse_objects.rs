@@ -2,19 +2,23 @@
 
 use kdl::{KdlNode, KdlValue};
 use rpt_model::{
-    BlobFieldObject, Border, BoxShape, ChartDefinition, ChartObject, CommonFieldFormat,
-    Conditioned, CrossTabDimension, CrossTabGridOptions, CrossTabObject, DrawingShape, FieldFormat,
-    FieldHeadingObject, FieldObject, Formula, HighlightCondition, Hyperlink, LineShape, MapObject,
-    ObjectFormat, Paragraph, PictureObject, Rect, ReportObject, ReportObjectKind, SubreportLink,
-    SubreportObject, TextObject, TextRotationAngle, TextRun, Twips,
+    Alignment, BlobFieldObject, Border, BoxShape, ChartDefinition, ChartDivisionMethod,
+    ChartElementFont, ChartNumberFormat, ChartObject, CommonFieldFormat, Conditioned,
+    CrossTabCellFormat, CrossTabDimension, CrossTabGridFormat, CrossTabGridOptions, CrossTabObject,
+    DrawingShape, FieldFormat, FieldHeadingObject, FieldObject, Formula, GroupCondition,
+    HighlightCondition, Hyperlink, LineShape, MapObject, ObjectFormat, Paragraph, PictureObject,
+    Rect, ReportObject, ReportObjectKind, SubreportLink, SubreportObject, TextObject,
+    TextRotationAngle, TextRun, Twips,
 };
 
 use crate::error::Error;
+use crate::objects::CHART_ELEMENT_FONT_SLOTS;
 use crate::parse_enums as enums;
 use crate::parse_format as format;
 use crate::parse_util::{
-    children, flag, opt_color_prop, opt_int_prop, opt_str_arg, opt_str_prop, opt_twips_prop, prop,
-    req_str_arg, req_str_prop, req_val_arg, str_prop_or_empty, twips_prop_or_zero, val_to_int,
+    children, flag, opt_color_prop, opt_f64_prop, opt_int_prop, opt_str_arg, opt_str_prop,
+    opt_twips_prop, prop, req_str_arg, req_str_prop, req_val_arg, str_prop_or_empty,
+    twips_prop_or_zero, val_to_int,
 };
 
 /// Parse one object node inside a `section`.
@@ -139,11 +143,14 @@ fn parse_drawing_bounds_and_shape(node: &KdlNode) -> Result<(Rect, DrawingShape)
     let line_thickness = twips_prop_or_zero(node, "thickness")?;
     let extend_to_bottom_of_section = flag(node, "extend-to-bottom")?;
 
+    let width = opt_twips_prop(node, "w")?.unwrap_or_else(|| Twips(right.0.saturating_sub(left.0)));
+    let height =
+        opt_twips_prop(node, "h")?.unwrap_or_else(|| Twips(bottom.0.saturating_sub(top.0)));
     let bounds = Rect {
         left,
         top,
-        width: Twips(right.0.saturating_sub(left.0)),
-        height: Twips(bottom.0.saturating_sub(top.0)),
+        width,
+        height,
     };
     let shape = DrawingShape {
         right,
@@ -240,35 +247,10 @@ fn parse_field(node: &KdlNode, rest: &[&KdlNode]) -> Result<FieldObject, Error> 
     for child in rest {
         match child.name().value() {
             "font" => f.font_color = format::parse_font_node(child)?,
-            "numeric" => {
-                field_fmt.numeric = format::parse_numeric_node(child)?;
-                has_format = true;
-            }
-            "currency-numeric" => {
-                field_fmt.currency_numeric = format::parse_numeric_node(child)?;
-                has_format = true;
-            }
-            "date" => {
-                field_fmt.date = format::parse_date_node(child)?;
-                has_format = true;
-            }
-            "time" => {
-                field_fmt.time = format::parse_time_node(child)?;
-                has_format = true;
-            }
-            "date-time" => {
-                field_fmt.date_time = format::parse_date_time_node(child)?;
-                has_format = true;
-            }
-            "string" => {
-                field_fmt.string = format::parse_string_node(child)?;
-                has_format = true;
-            }
-            "boolean" => {
-                field_fmt.boolean = format::parse_boolean_node(child)?;
-                has_format = true;
-            }
             "highlight" => f.highlights.push(parse_highlight(child)?),
+            _ if try_parse_field_format_child(child, &mut field_fmt)? => {
+                has_format = true;
+            }
             other => {
                 return Err(Error::UnexpectedNode {
                     found: other.to_string(),
@@ -365,12 +347,53 @@ fn parse_text(node: &KdlNode, rest: &[&KdlNode]) -> Result<TextObject, Error> {
         {
             t.text = last_lit.text.clone();
         }
+        // In a paragraph where some runs carry explicit font overrides and earlier runs omitted
+        // their font because they matched the object's base font, restore `Some(base_font)` on
+        // the inheriting runs so layout's first-font lookup sees the true leading run font rather
+        // than jumping to a later overridden run. Re-export stays idempotent because
+        // `run_font_override` suppresses any run font equal to `t.font_color.font`.
+        let base_font = &t.font_color.font;
+        if *base_font != rpt_model::Font::default() {
+            for p in &mut t.paragraphs {
+                if p.runs.iter().any(|r| r.font.is_some()) {
+                    for r in &mut p.runs {
+                        if r.font.is_none() {
+                            r.font = Some(base_font.clone());
+                        }
+                    }
+                }
+            }
+        }
     }
 
     Ok(t)
 }
 
+/// Try to apply one field-format child node (`numeric`, `date`, `string`, …) to `field_fmt`.
+/// Returns `Ok(true)` if handled, `Ok(false)` if `child` is a different node kind.
+fn try_parse_field_format_child(
+    child: &KdlNode,
+    field_fmt: &mut FieldFormat,
+) -> Result<bool, Error> {
+    match child.name().value() {
+        "numeric" => field_fmt.numeric = format::parse_numeric_node(child)?,
+        "currency-numeric" => field_fmt.currency_numeric = format::parse_numeric_node(child)?,
+        "date" => field_fmt.date = format::parse_date_node(child)?,
+        "time" => field_fmt.time = format::parse_time_node(child)?,
+        "date-time" => field_fmt.date_time = format::parse_date_time_node(child)?,
+        "string" => field_fmt.string = format::parse_string_node(child)?,
+        "boolean" => field_fmt.boolean = format::parse_boolean_node(child)?,
+        _ => return Ok(false),
+    }
+    Ok(true)
+}
+
 fn parse_paragraph(node: &KdlNode) -> Result<Paragraph, Error> {
+    let horizontal_alignment = match prop(node, "align") {
+        Some(v) => enums::alignment(node, "align", v)?,
+        None => Alignment::default(),
+    };
+    let indent = format::parse_indent_props(node)?;
     let mut runs = Vec::new();
     for child in children(node) {
         match child.name().value() {
@@ -378,18 +401,27 @@ fn parse_paragraph(node: &KdlNode) -> Result<Paragraph, Error> {
                 let text = opt_str_arg(child, 0)?.unwrap_or("").to_string();
                 let field_ref = opt_str_prop(child, "ref")?.map(str::to_string);
                 let character_spacing = twips_prop_or_zero(child, "char-spacing")?;
+                let suppress_if_duplicated = flag(child, "suppress-if-duplicated")?;
+                let use_system_defaults = flag(child, "use-system-defaults")?;
+                let mut has_format = suppress_if_duplicated || use_system_defaults;
+                let mut field_fmt = FieldFormat {
+                    common: CommonFieldFormat {
+                        suppress_if_duplicated,
+                        use_system_defaults,
+                    },
+                    ..Default::default()
+                };
                 let mut font = None;
                 for rc in children(child) {
-                    match rc.name().value() {
-                        "font" => {
-                            font = Some(format::parse_font_node(rc)?.font);
-                        }
-                        other => {
-                            return Err(Error::UnexpectedNode {
-                                found: other.to_string(),
-                                context: "run".to_string(),
-                            });
-                        }
+                    if rc.name().value() == "font" {
+                        font = Some(format::parse_font_node(rc)?.font);
+                    } else if try_parse_field_format_child(rc, &mut field_fmt)? {
+                        has_format = true;
+                    } else {
+                        return Err(Error::UnexpectedNode {
+                            found: rc.name().value().to_string(),
+                            context: "run".to_string(),
+                        });
                     }
                 }
                 runs.push(TextRun {
@@ -397,7 +429,7 @@ fn parse_paragraph(node: &KdlNode) -> Result<Paragraph, Error> {
                     font,
                     field_ref,
                     character_spacing,
-                    format: None,
+                    format: has_format.then_some(field_fmt),
                 });
             }
             other => {
@@ -410,7 +442,8 @@ fn parse_paragraph(node: &KdlNode) -> Result<Paragraph, Error> {
     }
     Ok(Paragraph {
         runs,
-        ..Default::default()
+        indent,
+        horizontal_alignment,
     })
 }
 
@@ -490,6 +523,71 @@ fn parse_subreport_object(node: &KdlNode, rest: &[&KdlNode]) -> Result<Subreport
     Ok(s)
 }
 
+struct ParsedChartAxis {
+    min: f64,
+    max: f64,
+    number_format: ChartNumberFormat,
+    auto_range: bool,
+    auto_scale: bool,
+    division_method: ChartDivisionMethod,
+    divisions: u32,
+}
+
+fn parse_chart_axis(node: &KdlNode) -> Result<ParsedChartAxis, Error> {
+    let min = opt_f64_prop(node, "min")?.unwrap_or(0.0);
+    let max = opt_f64_prop(node, "max")?.unwrap_or(0.0);
+    let number_format = match prop(node, "format") {
+        Some(v) => enums::chart_number_format(node, "format", v)?,
+        None => ChartNumberFormat::default(),
+    };
+    let auto_range = flag(node, "auto-range")?;
+    let auto_scale = flag(node, "auto-scale")?;
+    let division_method = match prop(node, "division-method") {
+        Some(v) => enums::chart_division_method(node, "division-method", v)?,
+        None => ChartDivisionMethod::default(),
+    };
+    let divisions = opt_int_prop::<u32>(node, "divisions", "u32")?.unwrap_or(0);
+    Ok(ParsedChartAxis {
+        min,
+        max,
+        number_format,
+        auto_range,
+        auto_scale,
+        division_method,
+        divisions,
+    })
+}
+
+fn parse_chart_element_fonts(node: &KdlNode) -> Result<Vec<ChartElementFont>, Error> {
+    let mut out: Vec<ChartElementFont> = Vec::new();
+    for child in children(node) {
+        let name_tok = child.name().value();
+        let (idx, font_name) =
+            if let Some(slot_idx) = CHART_ELEMENT_FONT_SLOTS.iter().position(|s| *s == name_tok) {
+                (slot_idx, opt_str_arg(child, 0)?.unwrap_or("").to_string())
+            } else if name_tok == "slot" {
+                let idx_val = req_val_arg(child, 0, "element font slot index")?;
+                let idx = val_to_int::<usize>(child, "arg #0", idx_val, "usize")?;
+                (idx, opt_str_arg(child, 1)?.unwrap_or("").to_string())
+            } else {
+                return Err(Error::UnexpectedNode {
+                    found: name_tok.to_string(),
+                    context: "element-fonts".to_string(),
+                });
+            };
+        if out.len() <= idx {
+            out.resize_with(idx + 1, ChartElementFont::default);
+        }
+        out[idx] = ChartElementFont {
+            name: font_name,
+            is_default: flag(child, "default")?,
+            weight: opt_int_prop::<u16>(child, "weight", "u16")?.unwrap_or(0),
+            italic: flag(child, "italic")?,
+        };
+    }
+    Ok(out)
+}
+
 fn parse_chart(node: &KdlNode, rest: &[&KdlNode]) -> Result<ChartObject, Error> {
     let mut def = ChartDefinition::default();
     if let Some(v) = prop(node, "layout-type") {
@@ -509,11 +607,45 @@ fn parse_chart(node: &KdlNode, rest: &[&KdlNode]) -> Result<ChartObject, Error> 
     if let Some(v) = prop(node, "legend-position") {
         def.legend_position = enums::chart_legend_position(node, "legend-position", v)?;
     }
+    def.is_vertical_bar = flag(node, "vertical-bar")?;
+    if let Some(v) = prop(node, "bar-size") {
+        def.bar_size = enums::chart_bar_size(node, "bar-size", v)?;
+    }
+    if let Some(v) = prop(node, "pie-size") {
+        def.pie_size = enums::chart_pie_size(node, "pie-size", v)?;
+    }
+    if let Some(v) = prop(node, "slice-detachment") {
+        def.slice_detachment = enums::chart_slice_detachment(node, "slice-detachment", v)?;
+    }
+    if let Some(v) = prop(node, "marker-size") {
+        def.marker_size = enums::chart_marker_size(node, "marker-size", v)?;
+    }
+    if let Some(v) = prop(node, "marker-shape") {
+        def.marker_shape = enums::chart_marker_shape(node, "marker-shape", v)?;
+    }
+    if let Some(v) = prop(node, "color-mode") {
+        def.chart_color = enums::chart_color_mode(node, "color-mode", v)?;
+    }
+    if let Some(v) = prop(node, "data-point") {
+        def.data_point = enums::chart_data_point(node, "data-point", v)?;
+    }
+    if let Some(v) = prop(node, "data-value-format") {
+        def.data_value_number_format = enums::chart_number_format(node, "data-value-format", v)?;
+    }
+    if let Some(v) = prop(node, "legend-layout") {
+        def.legend_layout = enums::chart_legend_layout(node, "legend-layout", v)?;
+    }
     if let Some(v) = prop(node, "group-gridlines") {
         def.group_axis_gridlines = enums::chart_grid_type(node, "group-gridlines", v)?;
     }
+    if let Some(v) = prop(node, "series-gridlines") {
+        def.series_axis_gridlines = enums::chart_grid_type(node, "series-gridlines", v)?;
+    }
     if let Some(v) = prop(node, "value-gridlines") {
         def.value_axis_gridlines = enums::chart_grid_type(node, "value-gridlines", v)?;
+    }
+    if let Some(v) = prop(node, "value2-gridlines") {
+        def.value_axis2_gridlines = enums::chart_grid_type(node, "value2-gridlines", v)?;
     }
     def.data_labels_show_value = flag(node, "show-data-labels")?;
     if let Some(v) = prop(node, "view-angle") {
@@ -531,10 +663,49 @@ fn parse_chart(node: &KdlNode, rest: &[&KdlNode]) -> Result<ChartObject, Error> 
             "category" => {
                 category_refs.push(req_str_arg(child, 0, "chart category ref")?.to_string());
             }
+            "def-data" => def
+                .data_refs
+                .push(req_str_arg(child, 0, "chart definition data ref")?.to_string()),
+            "def-category" => def
+                .category_refs
+                .push(req_str_arg(child, 0, "chart definition category ref")?.to_string()),
             "series-color" => {
                 let val = req_val_arg(child, 0, "series color")?;
                 def.series_colors
                     .push(crate::parse_util::parse_color_value(child, "arg #0", val)?);
+            }
+            "value-axis" => {
+                let ax = parse_chart_axis(child)?;
+                def.value_axis_min = ax.min;
+                def.value_axis_max = ax.max;
+                def.value_axis_number_format = ax.number_format;
+                def.value_axis_auto_range = ax.auto_range;
+                def.value_axis_auto_scale = ax.auto_scale;
+                def.value_axis_division_method = ax.division_method;
+                def.value_axis_divisions = ax.divisions;
+            }
+            "value2-axis" => {
+                let ax = parse_chart_axis(child)?;
+                def.value_axis2_min = ax.min;
+                def.value_axis2_max = ax.max;
+                def.value_axis2_number_format = ax.number_format;
+                def.value_axis2_auto_range = ax.auto_range;
+                def.value_axis2_auto_scale = ax.auto_scale;
+                def.value_axis2_division_method = ax.division_method;
+                def.value_axis2_divisions = ax.divisions;
+            }
+            "series-axis" => {
+                let ax = parse_chart_axis(child)?;
+                def.series_axis_min = ax.min;
+                def.series_axis_max = ax.max;
+                def.series_axis_number_format = ax.number_format;
+                def.series_axis_auto_range = ax.auto_range;
+                def.series_axis_auto_scale = ax.auto_scale;
+                def.series_axis_division_method = ax.division_method;
+                def.series_axis_divisions = ax.divisions;
+            }
+            "element-fonts" => {
+                def.element_fonts = parse_chart_element_fonts(child)?;
             }
             other => {
                 return Err(Error::UnexpectedNode {
@@ -581,8 +752,8 @@ fn parse_map(node: &KdlNode, rest: &[&KdlNode]) -> Result<MapObject, Error> {
     Ok(m)
 }
 
-fn parse_crosstab(node: &KdlNode, rest: &[&KdlNode]) -> Result<CrossTabObject, Error> {
-    let options = CrossTabGridOptions {
+fn parse_crosstab_options(node: &KdlNode) -> Result<CrossTabGridOptions, Error> {
+    Ok(CrossTabGridOptions {
         show_grid: flag(node, "show-grid")?,
         show_cell_margins: flag(node, "show-cell-margins")?,
         keep_columns_together: flag(node, "keep-columns-together")?,
@@ -593,16 +764,57 @@ fn parse_crosstab(node: &KdlNode, rest: &[&KdlNode]) -> Result<CrossTabObject, E
         suppress_column_grand_totals: flag(node, "suppress-column-grand-totals")?,
         row_grand_total_color: opt_color_prop(node, "row-grand-total-color")?,
         column_grand_total_color: opt_color_prop(node, "column-grand-total-color")?,
-    };
+    })
+}
+
+fn parse_crosstab_grid_format(node: &KdlNode) -> Result<CrossTabGridFormat, Error> {
+    let cell_count = opt_int_prop::<u16>(node, "cell-count", "u16")?.unwrap_or(0);
+    let cells_len = opt_int_prop::<usize>(node, "cells-len", "usize")?
+        .unwrap_or_else(|| usize::from(cell_count));
+    let style = parse_crosstab_options(node)?;
+    let mut cells = vec![CrossTabCellFormat::default(); cells_len];
+    for child in children(node) {
+        match child.name().value() {
+            "cell" => {
+                let idx_val = req_val_arg(child, 0, "grid cell index")?;
+                let idx = val_to_int::<usize>(child, "arg #0", idx_val, "usize")?;
+                if cells.len() <= idx {
+                    cells.resize_with(idx + 1, CrossTabCellFormat::default);
+                }
+                cells[idx] = CrossTabCellFormat {
+                    flags: opt_int_prop::<u32>(child, "flags", "u32")?.unwrap_or(0),
+                    background_color: opt_color_prop(child, "background")?,
+                    enabled: flag(child, "enabled")?,
+                };
+            }
+            other => {
+                return Err(Error::UnexpectedNode {
+                    found: other.to_string(),
+                    context: "grid-format".to_string(),
+                });
+            }
+        }
+    }
+    Ok(CrossTabGridFormat {
+        cell_count,
+        style,
+        cells,
+    })
+}
+
+fn parse_crosstab(node: &KdlNode, rest: &[&KdlNode]) -> Result<CrossTabObject, Error> {
+    let options = parse_crosstab_options(node)?;
     let column_level_count = opt_int_prop::<u16>(node, "column-level-count", "u16")?.unwrap_or(0);
     let row_level_count = opt_int_prop::<u16>(node, "row-level-count", "u16")?.unwrap_or(0);
 
     let mut rows = Vec::new();
     let mut columns = Vec::new();
+    let mut grid_format = CrossTabGridFormat::default();
     for child in rest {
         match child.name().value() {
             "row" => rows.push(parse_crosstab_dim(child)?),
             "column" => columns.push(parse_crosstab_dim(child)?),
+            "grid-format" => grid_format = parse_crosstab_grid_format(child)?,
             other => {
                 return Err(Error::UnexpectedNode {
                     found: other.to_string(),
@@ -627,7 +839,7 @@ fn parse_crosstab(node: &KdlNode, rest: &[&KdlNode]) -> Result<CrossTabObject, E
         dimensions,
         columns,
         rows,
-        grid_format: Default::default(),
+        grid_format,
         column_level_count,
         row_level_count,
         options,
@@ -635,11 +847,22 @@ fn parse_crosstab(node: &KdlNode, rest: &[&KdlNode]) -> Result<CrossTabObject, E
 }
 
 fn parse_crosstab_dim(node: &KdlNode) -> Result<CrossTabDimension, Error> {
+    let period = match opt_str_prop(node, "period")? {
+        Some(tok) => Some(
+            GroupCondition::from_token(tok).ok_or_else(|| Error::UnknownEnum {
+                node: node.name().value().to_string(),
+                key: "period".to_string(),
+                enum_name: "GroupCondition",
+                value: tok.to_string(),
+            })?,
+        ),
+        None => None,
+    };
     Ok(CrossTabDimension {
         field_ref: req_str_arg(node, 0, "dimension field ref")?.to_string(),
         suppress_subtotal: flag(node, "suppress-subtotal")?,
         suppress_label: flag(node, "suppress-label")?,
-        period: None,
+        period,
     })
 }
 

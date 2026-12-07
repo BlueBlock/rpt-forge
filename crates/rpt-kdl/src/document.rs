@@ -9,12 +9,13 @@
 use rpt_model::{
     Area, AreaFormat, CommandParameter, ConnectionInfo, CustomFunction, DataDefinition, Database,
     DbFieldDef, DiscreteOrRangeKind, DynamicLovBinding, Embed, FieldDef, FieldKindData,
-    FieldValueType, FormulaField, FormulaSyntax, FormulaVariable, Group, GroupAreaFormat,
-    HierarchicalGroupValue, MultiColumn, PageMargins, ParameterField, ParameterRange,
-    ParameterType, ParameterValue, PrintOptions, PromptDefinition, PromptGroup, RangeBoundType,
-    Report, ReportAlert, ReportDefinition, ReportOptions, RunningTotalField, Section,
-    SectionAreaFormatBase, SectionFormat, Sort, SortKind, SpecialField, SqlExpressionField,
-    Subreport, SubreportLink, SummaryField, SummaryInfo, Table, TableLink, TopBottomNSort,
+    FieldValueType, FormulaField, FormulaNullTreatment, FormulaSyntax, FormulaVariable, Group,
+    GroupAreaFormat, HierarchicalGroupOptions, HierarchicalGroupValue, MultiColumn, PageMargins,
+    ParameterField, ParameterRange, ParameterType, ParameterValue, PrintOptions, PromptDefinition,
+    PromptGroup, RangeBoundType, Report, ReportAlert, ReportDefinition, ReportOptions,
+    RunningTotalField, Section, SectionAreaFormatBase, SectionFormat, Sort, SortKind, SpecialField,
+    SqlExpressionField, Subreport, SubreportLink, SummaryField, SummaryInfo, Table, TableLink,
+    TopBottomNSort,
 };
 
 use crate::build::{color, int, twips, Node};
@@ -104,12 +105,12 @@ fn info_node(info: &SummaryInfo) -> Option<Node> {
         author,
         comments,
         keywords,
-        // Authoring provenance (OLE property set); not projected to KDL. The timestamps join the
-        // same group: they say when the file was written, not what the report is.
+        // Authoring provenance not surfaced by report special fields.
         revision_number: _,
         last_saved_by: _,
-        created: _,
-        last_saved: _,
+        // Rendered by Crystal's `FileCreationDate` and `ModificationDate`/`ModificationTime` special fields.
+        created,
+        last_saved,
         last_printed: _,
         save_with_preview,
     } = info;
@@ -118,19 +119,26 @@ fn info_node(info: &SummaryInfo) -> Option<Node> {
         && author.is_empty()
         && comments.is_empty()
         && keywords.is_empty()
+        && created.is_none()
+        && last_saved.is_none()
         && !*save_with_preview
     {
         return None;
     }
-    Some(
-        Node::new("info")
-            .str_if("title", title)
-            .str_if("subject", subject)
-            .str_if("author", author)
-            .str_if("comments", comments)
-            .str_if("keywords", keywords)
-            .flag("save-with-preview", *save_with_preview),
-    )
+    let mut n = Node::new("info")
+        .str_if("title", title)
+        .str_if("subject", subject)
+        .str_if("author", author)
+        .str_if("comments", comments)
+        .str_if("keywords", keywords)
+        .flag("save-with-preview", *save_with_preview);
+    if let Some(ts) = created {
+        n = n.prop("created", int(*ts));
+    }
+    if let Some(ts) = last_saved {
+        n = n.prop("last-saved", int(*ts));
+    }
+    Some(n)
 }
 
 fn page_node(po: &PrintOptions) -> Node {
@@ -550,13 +558,17 @@ fn formula_node(n: Node, ff: &FormulaField) -> Node {
         options,
         number_of_bytes,
         syntax,
-        // Decoded formula editor setting; not projected to KDL (keeps the export surface unchanged).
-        null_treatment: _,
+        null_treatment,
     } = ff;
     n.prop_if(
         *syntax != FormulaSyntax::default(),
         "syntax",
         enums::formula_syntax(*syntax),
+    )
+    .prop_if(
+        *null_treatment != FormulaNullTreatment::default(),
+        "null-treatment",
+        enums::formula_null_treatment(*null_treatment),
     )
     .prop_if(*options != 0, "options", int(*options))
     .prop_if(*number_of_bytes != 0, "bytes", int(*number_of_bytes))
@@ -806,8 +818,7 @@ fn group_nodes(groups: &[Group]) -> Vec<Node> {
                 date_condition,
                 area_format,
                 hierarchical,
-                // Hierarchical-grouping options have no KDL surface.
-                hierarchical_options: _,
+                hierarchical_options,
             } = g;
             let Sort {
                 field,
@@ -863,6 +874,21 @@ fn group_nodes(groups: &[Group]) -> Vec<Node> {
                     .arg(value_name.as_str())
                     .arg(condition.as_str())
             }));
+            if let Some(HierarchicalGroupOptions {
+                enabled,
+                parent_id_field,
+                instance_id_field,
+                group_indent,
+            }) = hierarchical_options
+            {
+                n = n.child(
+                    Node::new("hierarchy")
+                        .flag("enabled", *enabled)
+                        .str_if("parent", parent_id_field)
+                        .str_if("instance", instance_id_field)
+                        .prop_if(group_indent.0 != 0, "indent", twips(*group_indent)),
+                );
+            }
             n
         })
         .collect()

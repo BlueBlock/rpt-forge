@@ -6,7 +6,8 @@
 
 use rpt_model::{
     BooleanFieldFormat, Border, DateFieldFormat, DateTimeFieldFormat, FieldFormat, Font, FontColor,
-    NumericFieldFormat, StringFieldFormat, TimeFieldFormat,
+    IndentAndSpacingFormat, LineSpacing, LineSpacingType, NumericFieldFormat, StringFieldFormat,
+    TimeFieldFormat,
 };
 
 use crate::build::{color, int, Node};
@@ -193,6 +194,31 @@ fn date_time_node(dtf: &DateTimeFieldFormat) -> Option<Node> {
     )
 }
 
+/// Append non-default indentation and line-spacing properties from [`IndentAndSpacingFormat`].
+pub(crate) fn apply_indent_props(n: Node, indent: &IndentAndSpacingFormat) -> Node {
+    let IndentAndSpacingFormat {
+        left_indent,
+        right_indent,
+        first_line_indent,
+        line_spacing,
+    } = indent;
+    let default_ls = LineSpacing::default();
+    let ls_differs = *line_spacing != default_ls;
+    n.prop_if(
+        first_line_indent.0 != 0,
+        "first-line-indent",
+        int(first_line_indent.0),
+    )
+    .prop_if(left_indent.0 != 0, "left-indent", int(left_indent.0))
+    .prop_if(right_indent.0 != 0, "right-indent", int(right_indent.0))
+    .prop_if(
+        line_spacing.spacing_type != LineSpacingType::Multiple,
+        "line-spacing-type",
+        enums::line_spacing_type(line_spacing.spacing_type),
+    )
+    .prop_if(ls_differs, "line-spacing", int(line_spacing.raw))
+}
+
 fn string_node(sf: &StringFieldFormat) -> Option<Node> {
     let d = StringFieldFormat::default();
     let StringFieldFormat {
@@ -206,46 +232,28 @@ fn string_node(sf: &StringFieldFormat) -> Option<Node> {
         && *enable_word_wrap == d.enable_word_wrap
         && *max_number_of_lines == d.max_number_of_lines
         && *reading_order == d.reading_order
-        && indent.first_line_indent.0 == 0
-        && indent.left_indent.0 == 0
-        && indent.right_indent.0 == 0
+        && *indent == d.indent
     {
         return None;
     }
-    Some(
-        Node::new("string")
-            .prop_if(
-                *text_format != d.text_format,
-                "text-format",
-                enums::text_format(*text_format),
-            )
-            .flag("word-wrap", *enable_word_wrap)
-            .prop_if(
-                *max_number_of_lines != d.max_number_of_lines,
-                "max-lines",
-                int(i32::from(*max_number_of_lines)),
-            )
-            .prop_if(
-                *reading_order != d.reading_order,
-                "reading-order",
-                enums::reading_order(*reading_order),
-            )
-            .prop_if(
-                indent.first_line_indent.0 != 0,
-                "first-line-indent",
-                int(indent.first_line_indent.0),
-            )
-            .prop_if(
-                indent.left_indent.0 != 0,
-                "left-indent",
-                int(indent.left_indent.0),
-            )
-            .prop_if(
-                indent.right_indent.0 != 0,
-                "right-indent",
-                int(indent.right_indent.0),
-            ),
-    )
+    let n = Node::new("string")
+        .prop_if(
+            *text_format != d.text_format,
+            "text-format",
+            enums::text_format(*text_format),
+        )
+        .flag("word-wrap", *enable_word_wrap)
+        .prop_if(
+            *max_number_of_lines != d.max_number_of_lines,
+            "max-lines",
+            int(i32::from(*max_number_of_lines)),
+        )
+        .prop_if(
+            *reading_order != d.reading_order,
+            "reading-order",
+            enums::reading_order(*reading_order),
+        );
+    Some(apply_indent_props(n, indent))
 }
 
 fn numeric_node(name: &str, nf: &NumericFieldFormat) -> Option<Node> {

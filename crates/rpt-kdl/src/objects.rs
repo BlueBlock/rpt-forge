@@ -7,11 +7,15 @@
 
 use kdl::KdlValue;
 use rpt_model::{
-    Alignment, Border, BoxShape, ChartDefinition, ChartGraphType, ChartLegendPosition, ChartObject,
-    CommonFieldFormat, CrossTabDimension, CrossTabGridOptions, CrossTabObject, DrawingShape,
-    FieldHeadingObject, FieldObject, FieldRefKind, FieldValueType, Hyperlink, LineShape, MapObject,
-    ObjectFormat, Paragraph, PictureObject, ReadingOrder, Rect, ReportObject, ReportObjectKind,
-    SubreportObject, TextObject, TextRotationAngle, Twips, VerticalAlignment,
+    Alignment, Border, BoxShape, ChartBarSize, ChartColorMode, ChartDataPoint, ChartDefinition,
+    ChartDivisionMethod, ChartElementFont, ChartGraphType, ChartGridType, ChartLegendLayout,
+    ChartLegendPosition, ChartMarkerShape, ChartMarkerSize, ChartNumberFormat, ChartObject,
+    ChartPieSize, ChartSliceDetachment, CommonFieldFormat, CrossTabCellFormat, CrossTabDimension,
+    CrossTabGridFormat, CrossTabGridOptions, CrossTabObject, DrawingShape, FieldFormat,
+    FieldHeadingObject, FieldObject, FieldRefKind, FieldValueType, Hyperlink,
+    IndentAndSpacingFormat, LineShape, MapObject, ObjectFormat, Paragraph, PictureObject,
+    ReadingOrder, Rect, ReportObject, ReportObjectKind, SubreportObject, TextObject,
+    TextRotationAngle, Twips, VerticalAlignment,
 };
 
 use crate::build::{color, int, twips, Node};
@@ -177,15 +181,31 @@ fn run_font_override<'a>(
 }
 
 fn paragraph_has_detail(p: &Paragraph, base: &rpt_model::Font) -> bool {
-    p.runs.iter().any(|r| {
-        r.field_ref.is_some()
-            || run_font_override(r, base).is_some()
-            || r.character_spacing != Twips(0)
-    })
+    p.horizontal_alignment != Alignment::default()
+        || p.indent != IndentAndSpacingFormat::default()
+        || p.runs.iter().any(|r| {
+            r.field_ref.is_some()
+                || run_font_override(r, base).is_some()
+                || r.character_spacing != Twips(0)
+                || r.format
+                    .as_ref()
+                    .is_some_and(|f| *f != FieldFormat::default())
+        })
 }
 
 fn paragraph_node(p: &Paragraph, base: &rpt_model::Font) -> Node {
-    Node::new("paragraph").children(p.runs.iter().map(|r| {
+    let Paragraph {
+        runs,
+        indent,
+        horizontal_alignment,
+    } = p;
+    let n = Node::new("paragraph").prop_if(
+        *horizontal_alignment != Alignment::default(),
+        "align",
+        enums::alignment(*horizontal_alignment),
+    );
+    let n = format::apply_indent_props(n, indent);
+    n.children(runs.iter().map(|r| {
         let mut run = Node::new("run").arg(r.text.as_str());
         if let Some(reference) = &r.field_ref {
             run = run.prop("ref", reference.as_str());
@@ -195,6 +215,18 @@ fn paragraph_node(p: &Paragraph, base: &rpt_model::Font) -> Node {
             "char-spacing",
             twips(r.character_spacing),
         );
+        if let Some(fmt) = &r.format {
+            if *fmt != FieldFormat::default() {
+                let CommonFieldFormat {
+                    suppress_if_duplicated,
+                    use_system_defaults,
+                } = &fmt.common;
+                run = run
+                    .flag("suppress-if-duplicated", *suppress_if_duplicated)
+                    .flag("use-system-defaults", *use_system_defaults)
+                    .children(format::field_format_nodes(fmt));
+            }
+        }
         if let Some(font) = run_font_override(r, base) {
             run = run.child_opt(format::font_node(&rpt_model::FontColor {
                 font: font.clone(),
@@ -226,7 +258,10 @@ fn field_heading_node(name: &str, bounds: &Rect, h: &FieldHeadingObject) -> Node
 }
 
 /// Append a [`DrawingShape`]'s end-point geometry and stroke, shared by line and box.
-fn apply_drawing_shape(n: Node, s: &DrawingShape) -> Node {
+/// Emits `w=` / `h=` sparsely only when `bounds.width` / `bounds.height` diverges from
+/// `(right - left)` / `(bottom - top)` (for example, lines/boxes whose end coordinate is relative
+/// to a later section).
+fn apply_drawing_shape(n: Node, bounds: &Rect, s: &DrawingShape) -> Node {
     let DrawingShape {
         right,
         bottom,
@@ -234,8 +269,12 @@ fn apply_drawing_shape(n: Node, s: &DrawingShape) -> Node {
         extend_to_bottom_of_section,
         end_section_index,
     } = s;
+    let derived_w = right.0.saturating_sub(bounds.left.0);
+    let derived_h = bottom.0.saturating_sub(bounds.top.0);
     n.prop("x2", twips(*right))
         .prop("y2", twips(*bottom))
+        .prop_if(bounds.width.0 != derived_w, "w", twips(bounds.width))
+        .prop_if(bounds.height.0 != derived_h, "h", twips(bounds.height))
         .prop_if(
             *end_section_index != 0,
             "end-section-index",
@@ -251,7 +290,7 @@ fn line_node(name: &str, bounds: &Rect, l: &LineShape) -> Node {
         .arg(name)
         .prop("x", twips(bounds.left))
         .prop("y", twips(bounds.top));
-    apply_drawing_shape(n, shape)
+    apply_drawing_shape(n, bounds, shape)
 }
 
 fn box_node(name: &str, bounds: &Rect, b: &BoxShape) -> Node {
@@ -264,7 +303,7 @@ fn box_node(name: &str, bounds: &Rect, b: &BoxShape) -> Node {
         .arg(name)
         .prop("x", twips(bounds.left))
         .prop("y", twips(bounds.top));
-    apply_drawing_shape(n, shape)
+    apply_drawing_shape(n, bounds, shape)
         .prop_if(
             corner_ellipse_width.0 != 0,
             "corner-width",
@@ -336,6 +375,93 @@ fn subreport_object_node(name: &str, bounds: &Rect, s: &SubreportObject) -> Node
         }))
 }
 
+/// Fixed slot names for [`ChartDefinition::element_fonts`] indices `0..10`.
+pub(crate) const CHART_ELEMENT_FONT_SLOTS: [&str; 10] = [
+    "title",
+    "subtitle",
+    "footnote",
+    "group-title",
+    "data-title",
+    "series-title",
+    "legend",
+    "group-label",
+    "data-label",
+    "series-label",
+];
+
+/// Per-axis scale/division configuration passed to [`chart_axis_node`].
+struct ChartAxisSpec {
+    name: &'static str,
+    min: f64,
+    max: f64,
+    number_format: ChartNumberFormat,
+    auto_range: bool,
+    auto_scale: bool,
+    division_method: ChartDivisionMethod,
+    divisions: u32,
+}
+
+/// Emit a sparse axis-scale child node (`value-axis`, `value2-axis`, or `series-axis`) when any
+/// setting on that axis deviates from its default.
+fn chart_axis_node(ax: ChartAxisSpec) -> Option<Node> {
+    let emit_min = ax.min.is_finite() && ax.min != 0.0;
+    let emit_max = ax.max.is_finite() && ax.max != 0.0;
+    if !emit_min
+        && !emit_max
+        && ax.number_format == ChartNumberFormat::default()
+        && !ax.auto_range
+        && !ax.auto_scale
+        && ax.division_method == ChartDivisionMethod::default()
+        && ax.divisions == 0
+    {
+        return None;
+    }
+    Some(
+        Node::new(ax.name)
+            .prop_if(emit_min, "min", ax.min)
+            .prop_if(emit_max, "max", ax.max)
+            .prop_if(
+                ax.number_format != ChartNumberFormat::default(),
+                "format",
+                enums::chart_number_format(ax.number_format),
+            )
+            .flag("auto-range", ax.auto_range)
+            .flag("auto-scale", ax.auto_scale)
+            .prop_if(
+                ax.division_method != ChartDivisionMethod::default(),
+                "division-method",
+                enums::chart_division_method(ax.division_method),
+            )
+            .prop_if(ax.divisions != 0, "divisions", int(ax.divisions)),
+    )
+}
+
+fn chart_element_fonts_node(fonts: &[ChartElementFont]) -> Option<Node> {
+    if fonts.is_empty() {
+        return None;
+    }
+    Some(
+        Node::new("element-fonts").children(fonts.iter().enumerate().map(|(i, ef)| {
+            let ChartElementFont {
+                name,
+                is_default,
+                weight,
+                italic,
+            } = ef;
+            let n = if let Some(slot) = CHART_ELEMENT_FONT_SLOTS.get(i) {
+                Node::new(slot).arg_if(!name.is_empty(), name.as_str())
+            } else {
+                Node::new("slot")
+                    .arg(int(i as i64))
+                    .arg_if(!name.is_empty(), name.as_str())
+            };
+            n.flag("default", *is_default)
+                .prop_if(*weight != 0, "weight", int(*weight))
+                .flag("italic", *italic)
+        })),
+    )
+}
+
 fn chart_node(name: &str, bounds: &Rect, c: &ChartObject) -> Node {
     let ChartObject {
         data_refs,
@@ -355,14 +481,47 @@ fn chart_node(name: &str, bounds: &Rect, c: &ChartObject) -> Node {
         category_period,
         legend_visible,
         legend_position,
+        is_vertical_bar,
+        bar_size,
+        pie_size,
+        slice_detachment,
+        marker_size,
+        marker_shape,
+        chart_color,
+        data_point,
+        data_value_number_format,
+        legend_layout,
         group_axis_gridlines,
+        series_axis_gridlines,
         value_axis_gridlines,
+        value_axis2_gridlines,
+        value_axis_min,
+        value_axis_max,
+        value_axis2_min,
+        value_axis2_max,
+        series_axis_min,
+        series_axis_max,
+        value_axis_number_format,
+        value_axis2_number_format,
+        series_axis_number_format,
+        value_axis_auto_range,
+        value_axis2_auto_range,
+        series_axis_auto_range,
+        value_axis_auto_scale,
+        value_axis2_auto_scale,
+        series_axis_auto_scale,
+        value_axis_division_method,
+        value_axis2_division_method,
+        series_axis_division_method,
+        value_axis_divisions,
+        value_axis2_divisions,
+        series_axis_divisions,
         data_labels_show_value,
         series_colors,
         view_angle,
-        // RAS `DataFields`/`ConditionFields` summary-form strings are not emitted to KDL — the chart's
-        // bare data/category refs (from `ChartObject` above) are the KDL surface.
-        ..
+        data_refs: def_data_refs,
+        category_refs: def_category_refs,
+        element_fonts,
     } = definition;
     let mut n = xywh(Node::new("chart").arg(name), bounds)
         .prop_if(
@@ -388,15 +547,71 @@ fn chart_node(name: &str, bounds: &Rect, c: &ChartObject) -> Node {
             "legend-position",
             enums::chart_legend_position(*legend_position),
         )
+        .flag("vertical-bar", *is_vertical_bar)
         .prop_if(
-            *group_axis_gridlines != rpt_model::ChartGridType::default(),
+            *bar_size != ChartBarSize::default(),
+            "bar-size",
+            enums::chart_bar_size(*bar_size),
+        )
+        .prop_if(
+            *pie_size != ChartPieSize::default(),
+            "pie-size",
+            enums::chart_pie_size(*pie_size),
+        )
+        .prop_if(
+            *slice_detachment != ChartSliceDetachment::default(),
+            "slice-detachment",
+            enums::chart_slice_detachment(*slice_detachment),
+        )
+        .prop_if(
+            *marker_size != ChartMarkerSize::default(),
+            "marker-size",
+            enums::chart_marker_size(*marker_size),
+        )
+        .prop_if(
+            *marker_shape != ChartMarkerShape::default(),
+            "marker-shape",
+            enums::chart_marker_shape(*marker_shape),
+        )
+        .prop_if(
+            *chart_color != ChartColorMode::default(),
+            "color-mode",
+            enums::chart_color_mode(*chart_color),
+        )
+        .prop_if(
+            *data_point != ChartDataPoint::default(),
+            "data-point",
+            enums::chart_data_point(*data_point),
+        )
+        .prop_if(
+            *data_value_number_format != ChartNumberFormat::default(),
+            "data-value-format",
+            enums::chart_number_format(*data_value_number_format),
+        )
+        .prop_if(
+            *legend_layout != ChartLegendLayout::default(),
+            "legend-layout",
+            enums::chart_legend_layout(*legend_layout),
+        )
+        .prop_if(
+            *group_axis_gridlines != ChartGridType::default(),
             "group-gridlines",
             enums::chart_grid_type(*group_axis_gridlines),
         )
         .prop_if(
-            *value_axis_gridlines != rpt_model::ChartGridType::default(),
+            *series_axis_gridlines != ChartGridType::default(),
+            "series-gridlines",
+            enums::chart_grid_type(*series_axis_gridlines),
+        )
+        .prop_if(
+            *value_axis_gridlines != ChartGridType::default(),
             "value-gridlines",
             enums::chart_grid_type(*value_axis_gridlines),
+        )
+        .prop_if(
+            *value_axis2_gridlines != ChartGridType::default(),
+            "value2-gridlines",
+            enums::chart_grid_type(*value_axis2_gridlines),
         )
         .flag("show-data-labels", *data_labels_show_value)
         .prop_if(
@@ -414,10 +629,51 @@ fn chart_node(name: &str, bounds: &Rect, c: &ChartObject) -> Node {
                 .map(|r| Node::new("category").arg(r.as_str())),
         )
         .children(
+            def_data_refs
+                .iter()
+                .map(|r| Node::new("def-data").arg(r.as_str())),
+        )
+        .children(
+            def_category_refs
+                .iter()
+                .map(|r| Node::new("def-category").arg(r.as_str())),
+        )
+        .children(
             series_colors
                 .iter()
                 .map(|c| Node::new("series-color").arg(color(*c))),
         )
+        .child_opt(chart_axis_node(ChartAxisSpec {
+            name: "value-axis",
+            min: *value_axis_min,
+            max: *value_axis_max,
+            number_format: *value_axis_number_format,
+            auto_range: *value_axis_auto_range,
+            auto_scale: *value_axis_auto_scale,
+            division_method: *value_axis_division_method,
+            divisions: *value_axis_divisions,
+        }))
+        .child_opt(chart_axis_node(ChartAxisSpec {
+            name: "value2-axis",
+            min: *value_axis2_min,
+            max: *value_axis2_max,
+            number_format: *value_axis2_number_format,
+            auto_range: *value_axis2_auto_range,
+            auto_scale: *value_axis2_auto_scale,
+            division_method: *value_axis2_division_method,
+            divisions: *value_axis2_divisions,
+        }))
+        .child_opt(chart_axis_node(ChartAxisSpec {
+            name: "series-axis",
+            min: *series_axis_min,
+            max: *series_axis_max,
+            number_format: *series_axis_number_format,
+            auto_range: *series_axis_auto_range,
+            auto_scale: *series_axis_auto_scale,
+            division_method: *series_axis_division_method,
+            divisions: *series_axis_divisions,
+        }))
+        .child_opt(chart_element_fonts_node(element_fonts))
 }
 
 fn map_node(name: &str, bounds: &Rect, m: &MapObject) -> Node {
@@ -444,20 +700,7 @@ fn map_node(name: &str, bounds: &Rect, m: &MapObject) -> Node {
         )
 }
 
-fn crosstab_node(name: &str, bounds: &Rect, ct: &CrossTabObject) -> Node {
-    let CrossTabObject {
-        // The row/column bindings, redundant with the `columns` / `rows` axis-split view below.
-        field_refs: _,
-        // The combined dimension list, a superset of `columns` + `rows`.
-        dimensions: _,
-        columns,
-        rows,
-        // Engine-internal grid-region format template; not a render/authoring fact.
-        grid_format: _,
-        column_level_count,
-        row_level_count,
-        options,
-    } = ct;
+fn apply_crosstab_options(n: Node, options: &CrossTabGridOptions) -> Node {
     let CrossTabGridOptions {
         show_grid,
         show_cell_margins,
@@ -470,7 +713,7 @@ fn crosstab_node(name: &str, bounds: &Rect, ct: &CrossTabObject) -> Node {
         row_grand_total_color,
         column_grand_total_color,
     } = options;
-    let mut n = xywh(Node::new("crosstab").arg(name), bounds)
+    let mut n = n
         .flag("show-grid", *show_grid)
         .flag("show-cell-margins", *show_cell_margins)
         .flag("keep-columns-together", *keep_columns_together)
@@ -481,7 +724,67 @@ fn crosstab_node(name: &str, bounds: &Rect, ct: &CrossTabObject) -> Node {
         .flag(
             "suppress-column-grand-totals",
             *suppress_column_grand_totals,
-        )
+        );
+    if let Some(c) = row_grand_total_color {
+        n = n.prop("row-grand-total-color", color(*c));
+    }
+    if let Some(c) = column_grand_total_color {
+        n = n.prop("column-grand-total-color", color(*c));
+    }
+    n
+}
+
+fn crosstab_grid_format_node(gf: &CrossTabGridFormat) -> Option<Node> {
+    if *gf == CrossTabGridFormat::default() {
+        return None;
+    }
+    let CrossTabGridFormat {
+        cell_count,
+        style,
+        cells,
+    } = gf;
+    let n = Node::new("grid-format")
+        .prop_if(*cell_count != 0, "cell-count", int(*cell_count))
+        .prop_if(
+            cells.len() != usize::from(*cell_count),
+            "cells-len",
+            int(cells.len() as i64),
+        );
+    let n = apply_crosstab_options(n, style);
+    Some(n.children(cells.iter().enumerate().filter_map(|(i, cell)| {
+        if *cell == CrossTabCellFormat::default() {
+            return None;
+        }
+        let CrossTabCellFormat {
+            flags,
+            background_color,
+            enabled,
+        } = cell;
+        let mut cn = Node::new("cell")
+            .arg(int(i as i64))
+            .prop_if(*flags != 0, "flags", int(*flags))
+            .flag("enabled", *enabled);
+        if let Some(bg) = background_color {
+            cn = cn.prop("background", color(*bg));
+        }
+        Some(cn)
+    })))
+}
+
+fn crosstab_node(name: &str, bounds: &Rect, ct: &CrossTabObject) -> Node {
+    let CrossTabObject {
+        // The row/column bindings, redundant with the `columns` / `rows` axis-split view below.
+        field_refs: _,
+        // The combined dimension list, a superset of `columns` + `rows`.
+        dimensions: _,
+        columns,
+        rows,
+        grid_format,
+        column_level_count,
+        row_level_count,
+        options,
+    } = ct;
+    let n = apply_crosstab_options(xywh(Node::new("crosstab").arg(name), bounds), options)
         .prop_if(
             *column_level_count != 0,
             "column-level-count",
@@ -492,18 +795,13 @@ fn crosstab_node(name: &str, bounds: &Rect, ct: &CrossTabObject) -> Node {
             "row-level-count",
             int(*row_level_count),
         );
-    if let Some(c) = row_grand_total_color {
-        n = n.prop("row-grand-total-color", color(*c));
-    }
-    if let Some(c) = column_grand_total_color {
-        n = n.prop("column-grand-total-color", color(*c));
-    }
     let dim = |node_name: &'static str| {
         move |d: &CrossTabDimension| {
             Node::new(node_name)
                 .arg(d.field_ref.as_str())
                 .flag("suppress-subtotal", d.suppress_subtotal)
                 .flag("suppress-label", d.suppress_label)
+                .opt_str("period", d.period.as_ref().map(|c| c.token()))
         }
     };
     // No measure children: a cross-tab's measures are the report's own summary definitions, which
@@ -520,6 +818,7 @@ fn crosstab_node(name: &str, bounds: &Rect, ct: &CrossTabObject) -> Node {
             .filter(|d| !d.field_ref.is_empty())
             .map(dim("column")),
     )
+    .child_opt(crosstab_grid_format_node(grid_format))
 }
 
 /// Append the shared [`ObjectFormat`] / border surface every object carries.

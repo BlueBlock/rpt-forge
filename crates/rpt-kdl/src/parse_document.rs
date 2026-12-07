@@ -5,11 +5,11 @@ use rpt_model::{
     Area, AreaFormat, AreaSectionKind, CommandParameter, ConnectionInfo, CustomFunction,
     DataDefinition, Database, DbFieldDef, DynamicLovBinding, Embed, FieldDef, FieldKindData,
     Formula, FormulaField, FormulaVariable, Group, GroupAreaFormat, GroupCondition,
-    HierarchicalGroupValue, MultiColumn, PageMargins, ParameterField, ParameterRange,
-    ParameterValue, PrintOptions, PromptDefinition, PromptGroup, Report, ReportAlert,
-    ReportDefinition, ReportOptions, RunningTotalField, Section, SectionAreaFormatBase,
-    SectionFormat, Sort, SortKind, SpecialField, SqlExpressionField, Subreport, SubreportLink,
-    SummaryField, SummaryInfo, Table, TableLink, TopBottomNSort, Twips,
+    HierarchicalGroupOptions, HierarchicalGroupValue, MultiColumn, PageMargins, ParameterField,
+    ParameterRange, ParameterValue, PrintOptions, PromptDefinition, PromptGroup, Report,
+    ReportAlert, ReportDefinition, ReportOptions, RunningTotalField, Section,
+    SectionAreaFormatBase, SectionFormat, Sort, SortKind, SpecialField, SqlExpressionField,
+    Subreport, SubreportLink, SummaryField, SummaryInfo, Table, TableLink, TopBottomNSort, Twips,
 };
 
 use crate::error::Error;
@@ -206,6 +206,8 @@ fn parse_info_node(node: &KdlNode) -> Result<SummaryInfo, Error> {
         author: str_prop_or_empty(node, "author")?,
         comments: str_prop_or_empty(node, "comments")?,
         keywords: str_prop_or_empty(node, "keywords")?,
+        created: opt_int_prop::<u64>(node, "created", "u64")?,
+        last_saved: opt_int_prop::<u64>(node, "last-saved", "u64")?,
         save_with_preview: flag(node, "save-with-preview")?,
         ..Default::default()
     })
@@ -487,6 +489,10 @@ fn parse_formula_field(node: &KdlNode) -> Result<FormulaField, Error> {
         Some(v) => enums::formula_syntax(node, "syntax", v)?,
         None => Default::default(),
     };
+    let null_treatment = match prop(node, "null-treatment") {
+        Some(v) => enums::formula_null_treatment(node, "null-treatment", v)?,
+        None => Default::default(),
+    };
     let options = opt_int_prop::<i32>(node, "options", "i32")?.unwrap_or(0);
     let number_of_bytes = opt_int_prop::<i32>(node, "bytes", "i32")?.unwrap_or(0);
     Ok(FormulaField {
@@ -494,7 +500,7 @@ fn parse_formula_field(node: &KdlNode) -> Result<FormulaField, Error> {
         options,
         number_of_bytes,
         syntax,
-        null_treatment: Default::default(),
+        null_treatment,
     })
 }
 
@@ -655,6 +661,7 @@ fn parse_group_node(node: &KdlNode) -> Result<Group, Error> {
 
     let mut topn = None;
     let mut hierarchical = Vec::new();
+    let mut hierarchical_options = None;
     for child in children(node) {
         match child.name().value() {
             "top-n" => {
@@ -669,6 +676,14 @@ fn parse_group_node(node: &KdlNode) -> Result<Group, Error> {
                 hierarchical.push(HierarchicalGroupValue {
                     value_name: req_str_arg(child, 0, "specified value name")?.to_string(),
                     condition: req_str_arg(child, 1, "specified value condition")?.to_string(),
+                });
+            }
+            "hierarchy" => {
+                hierarchical_options = Some(HierarchicalGroupOptions {
+                    enabled: flag(child, "enabled")?,
+                    parent_id_field: str_prop_or_empty(child, "parent")?,
+                    instance_id_field: str_prop_or_empty(child, "instance")?,
+                    group_indent: twips_prop_or_zero(child, "indent")?,
                 });
             }
             other => {
@@ -692,7 +707,7 @@ fn parse_group_node(node: &KdlNode) -> Result<Group, Error> {
         date_condition,
         area_format,
         hierarchical,
-        hierarchical_options: Default::default(),
+        hierarchical_options,
     })
 }
 

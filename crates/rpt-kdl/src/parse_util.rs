@@ -169,6 +169,23 @@ pub(crate) fn opt_f32_prop(node: &KdlNode, key: &str) -> Result<Option<f32>, Err
     }
 }
 
+/// Read an optional `f64` property (accepting both KDL floats and integers).
+pub(crate) fn opt_f64_prop(node: &KdlNode, key: &str) -> Result<Option<f64>, Error> {
+    let Some(val) = prop(node, key) else {
+        return Ok(None);
+    };
+    match val {
+        KdlValue::Float(f) => Ok(Some(*f)),
+        KdlValue::Integer(i) => Ok(Some(*i as f64)),
+        other => Err(Error::InvalidValue {
+            node: node.name().value().to_string(),
+            key: key.to_string(),
+            expected: "number",
+            found: other.to_string(),
+        }),
+    }
+}
+
 /// Read an optional [`Twips`] property.
 pub(crate) fn opt_twips_prop(node: &KdlNode, key: &str) -> Result<Option<Twips>, Error> {
     Ok(opt_int_prop::<i32>(node, key, "i32")?.map(Twips))

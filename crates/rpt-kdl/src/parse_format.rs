@@ -3,7 +3,8 @@
 use kdl::KdlNode;
 use rpt_model::{
     BooleanFieldFormat, Border, Color, DateFieldFormat, DateTimeFieldFormat, Font, FontColor,
-    IndentAndSpacingFormat, NumericFieldFormat, StringFieldFormat, TimeFieldFormat, Twips,
+    IndentAndSpacingFormat, LineSpacing, NumericFieldFormat, StringFieldFormat, TimeFieldFormat,
+    Twips,
 };
 
 use crate::error::Error;
@@ -211,6 +212,25 @@ pub(crate) fn parse_date_time_node(node: &KdlNode) -> Result<DateTimeFieldFormat
     Ok(dtf)
 }
 
+/// Parse optional indentation and line-spacing properties into an [`IndentAndSpacingFormat`].
+pub(crate) fn parse_indent_props(node: &KdlNode) -> Result<IndentAndSpacingFormat, Error> {
+    let mut line_spacing = LineSpacing::default();
+    if let Some(v) = prop(node, "line-spacing-type") {
+        line_spacing.spacing_type = enums::line_spacing_type(node, "line-spacing-type", v)?;
+    }
+    if let Some(raw) = opt_int_prop::<u32>(node, "line-spacing", "u32")? {
+        line_spacing.raw = raw;
+    }
+    Ok(IndentAndSpacingFormat {
+        first_line_indent: Twips(
+            opt_int_prop::<i32>(node, "first-line-indent", "i32")?.unwrap_or(0),
+        ),
+        left_indent: Twips(opt_int_prop::<i32>(node, "left-indent", "i32")?.unwrap_or(0)),
+        right_indent: Twips(opt_int_prop::<i32>(node, "right-indent", "i32")?.unwrap_or(0)),
+        line_spacing,
+    })
+}
+
 /// Parse a `string` child node into a [`StringFieldFormat`].
 pub(crate) fn parse_string_node(node: &KdlNode) -> Result<StringFieldFormat, Error> {
     let mut sf = StringFieldFormat::default();
@@ -226,14 +246,7 @@ pub(crate) fn parse_string_node(node: &KdlNode) -> Result<StringFieldFormat, Err
     if let Some(v) = prop(node, "reading-order") {
         sf.reading_order = enums::reading_order(node, "reading-order", v)?;
     }
-    sf.indent = IndentAndSpacingFormat {
-        first_line_indent: Twips(
-            opt_int_prop::<i32>(node, "first-line-indent", "i32")?.unwrap_or(0),
-        ),
-        left_indent: Twips(opt_int_prop::<i32>(node, "left-indent", "i32")?.unwrap_or(0)),
-        right_indent: Twips(opt_int_prop::<i32>(node, "right-indent", "i32")?.unwrap_or(0)),
-        ..Default::default()
-    };
+    sf.indent = parse_indent_props(node)?;
     Ok(sf)
 }
 

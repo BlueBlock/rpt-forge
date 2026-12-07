@@ -80,15 +80,17 @@ stop expanding the format:
   parse cleanly, re-export to byte-identical KDL, preserve byte-identical extracted assets, and render identically on
   sampled offline reports.
 
-### Stage 1B — Full Render-Fidelity `.rpt.kdl` Projection *(Next)*
+### Stage 1B — Full Render-Fidelity `.rpt.kdl` Projection *(Shipped)*
 
-- Project the remaining render-affecting fields currently skipped by `rpt-kdl` export: extended `ChartDefinition`
-  styling/axis properties (bar orientation, axis bounds/number formats, data-point labels, legend layout),
-  `Paragraph.indent` / `horizontal_alignment`, and `CrossTabObject.grid_format`.
-- Verify render equivalence across chart- and cross-tab-heavy corpus reports so converting `.rpt` → `.rpt.kdl` loses
-  zero semantic or visual fidelity.
+- Projected all remaining render-affecting model fields in [`crates/rpt-kdl`](../../crates/rpt-kdl): complete
+  `ChartDefinition` styling/axes/element-fonts/definition-refs (no wildcard skips), `Paragraph.indent` (including
+  `line_spacing`) & `horizontal_alignment`, `TextRun.format` for embedded fields, `CrossTabDimension.period` &
+  `CrossTabObject.grid_format`, `FormulaField.null_treatment`, `Group.hierarchical_options`, drawing-shape `w`/`h`,
+  mixed-font paragraph inheritance, and `SummaryInfo` `created`/`last-saved` timestamps.
+- Verified exact Page-IR equality (`orig_pages.pages == parsed_pages.pages`) across every valid `.rpt` file in the
+  committed corpus (183/183 reports) in `kdl_corpus_roundtrip`.
 
-### Stage 2 — Direct `.rpt.kdl` Loading & Closed-Loop AI Migration Workflows *(Final Bridge Stage)*
+### Stage 2 — Direct `.rpt.kdl` Loading & Closed-Loop AI Migration Workflows *(Next — Final Bridge Stage)*
 
 - Teach `ReportDocument::load`, `rpt-render`, and `rpt-mcp` to load `.rpt.kdl` (with sidecar assets) directly alongside
   `.rpt`, and add `rpt migrate <input.rpt> -o <out.rpt.kdl>` so teams in mid-transition can version, diff, and tweak
