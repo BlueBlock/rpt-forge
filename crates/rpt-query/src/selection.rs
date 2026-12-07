@@ -400,15 +400,16 @@ fn sql_time_literal(t: &Time, dialect: Dialect) -> String {
         Dialect::MsSql => format!("CAST('{text}' AS time(0))"),
         Dialect::Sqlite => format!("'{text}'"),
         Dialect::Odbc => format!("{{t '{text}'}}"),
+        Dialect::Oracle => format!("TO_DATE('{text}', 'HH24:MI:SS')"),
         _ => format!("TIME '{text}'"),
     }
 }
 
-/// A boolean literal: `TRUE`/`FALSE`, or `1`/`0` on SQL Server, ODBC, and DB2.
+/// A boolean literal: `TRUE`/`FALSE`, or `1`/`0` on SQL Server, ODBC, DB2, and Oracle.
 fn bool_literal(b: bool, dialect: Dialect) -> String {
     match (dialect, b) {
-        (Dialect::MsSql | Dialect::Odbc | Dialect::Db2, true) => "1".to_string(),
-        (Dialect::MsSql | Dialect::Odbc | Dialect::Db2, false) => "0".to_string(),
+        (Dialect::MsSql | Dialect::Odbc | Dialect::Db2 | Dialect::Oracle, true) => "1".to_string(),
+        (Dialect::MsSql | Dialect::Odbc | Dialect::Db2 | Dialect::Oracle, false) => "0".to_string(),
         (_, true) => "TRUE".to_string(),
         (_, false) => "FALSE".to_string(),
     }

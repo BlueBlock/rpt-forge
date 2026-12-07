@@ -56,10 +56,10 @@ High-fidelity execution is what makes `rpt-forge` trustworthy both as a Day-1 SA
 oracle when verifying migrated reports:
 
 - **Enterprise data & query parity:** Prioritize **PostgreSQL**, **SQL Server (MSSQL)**, and **IBM DB2 / Oracle**
-  readiness — DB2/Oracle SQL dialect support in `rpt-query`, cross-platform `unixODBC` support in `rpt-db-odbc`, and
-  real-world SQL/parameter edge cases across PostgreSQL, MSSQL, SQLite, ODBC, and XML/JSON/CSV adapters *(shipped:
-  `QESession` stored-procedure call routing across dialects in `rpt-query`/`rpt sql` and host-pushed `--json`/`--csv`
-  with stdin, joins, and subreport `ScopeData` in `rpt-render`; pure-Rust MySQL/MariaDB deferred unless demanded)*.
+  readiness — real-world SQL/parameter edge cases across PostgreSQL, MSSQL, DB2, Oracle, SQLite, ODBC, and
+  XML/JSON/CSV adapters *(shipped: `QESession` stored-procedure call routing, IBM DB2 & Oracle SQL dialects across
+  `rpt-query`/`rpt sql`/`rpt-mcp`/`rpt-db-odbc`, and host-pushed `--json`/`--csv` with stdin, joins, and subreport
+  `ScopeData` in `rpt-render`; pure-Rust MySQL/MariaDB deferred unless demanded)*.
 - **Visual, layout & formula parity:** Close remaining chart/axis edge cases (scatter/gantt/weekly axis labels),
   geographic `MapObject` rendering, and rare record families (OLAP grids, Alerts, Flash/Xcelsius, XML/XSLT export
   definitions) as clean-room probe fixtures arrive *(shipped: multi-level N×M cross-tabs with full-axis

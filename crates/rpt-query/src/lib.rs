@@ -163,6 +163,12 @@ pub enum Dialect {
     /// literals, ANSI `DATE`/`TIME`/`TIMESTAMP` literals, and `CALL "schema"."proc"(...)` for
     /// stored procedures. Always built by the hand-rolled path.
     Db2,
+    /// Oracle Database: ANSI `"…"` quoting, `TO_CHAR(x)` text casts (with ISO `TO_CHAR` date/time
+    /// formats and `CASE` boolean conversion), `1 = 1` for always-true join predicates, `1`/`0`
+    /// boolean literals, ANSI `DATE`/`TIMESTAMP` literals, `TO_DATE(..., 'HH24:MI:SS')` time
+    /// literals, and `CALL "schema"."proc"(...)` for stored procedures. Always built by the
+    /// hand-rolled path.
+    Oracle,
 }
 
 impl Dialect {
@@ -177,6 +183,7 @@ impl Dialect {
             Dialect::MsSql => format!("CAST({expr} AS NVARCHAR(MAX))"),
             Dialect::Odbc => expr.to_string(),
             Dialect::Db2 => format!("VARCHAR({expr})"),
+            Dialect::Oracle => format!("TO_CHAR({expr})"),
         }
     }
 
@@ -194,6 +201,17 @@ impl Dialect {
     /// - a boolean (`bit`): `true` / `false`, with a null kept null;
     /// - everything else: `NVARCHAR(MAX)`.
     pub(crate) fn cast_value(self, expr: &str, vt: FieldValueType) -> String {
+        if self == Dialect::Oracle {
+            return match vt {
+                FieldValueType::Date => format!("TO_CHAR({expr}, 'YYYY-MM-DD')"),
+                FieldValueType::DateTime => format!("TO_CHAR({expr}, 'YYYY-MM-DD HH24:MI:SS')"),
+                FieldValueType::Time => format!("TO_CHAR({expr}, 'HH24:MI:SS')"),
+                FieldValueType::Boolean => format!(
+                    "CASE WHEN {expr} IS NULL THEN NULL WHEN {expr} <> 0 THEN 'true' ELSE 'false' END"
+                ),
+                _ => self.cast_text(expr),
+            };
+        }
         if self == Dialect::Db2 {
             return match vt {
                 FieldValueType::Boolean => format!(
@@ -225,7 +243,7 @@ impl Dialect {
     /// the keyword, `1 = 1` where it does not (SQL Server).
     fn always_true(self) -> &'static str {
         match self {
-            Dialect::MsSql | Dialect::Odbc | Dialect::Db2 => "1 = 1",
+            Dialect::MsSql | Dialect::Odbc | Dialect::Db2 | Dialect::Oracle => "1 = 1",
             _ => "TRUE",
         }
     }
@@ -261,9 +279,9 @@ fn cast_expr(dialect: Dialect, alias: &str, field: &str) -> Expr {
         Dialect::Postgres => Expr::cust_with_expr("$1::text", colref),
         Dialect::Sqlite => colref.cast_as(Alias::new("TEXT")),
         Dialect::Mysql => colref.cast_as(Alias::new("CHAR")),
-        // Not reached: SQL Server, ODBC, and DB2 are always built by hand (see `build_query_full`).
+        // Not reached: SQL Server, ODBC, DB2, and Oracle are always built by hand (see `build_query_full`).
         Dialect::MsSql => colref.cast_as(Alias::new("NVARCHAR(MAX)")),
-        Dialect::Odbc | Dialect::Db2 => colref,
+        Dialect::Odbc | Dialect::Db2 | Dialect::Oracle => colref,
     }
 }
 
@@ -278,7 +296,7 @@ fn cast_raw_expr(dialect: Dialect, raw: &str) -> Expr {
         Dialect::Mysql => inner.cast_as(Alias::new("CHAR")),
         // Not reached: SQL Server and ODBC are always built by hand (see `build_query_full`).
         Dialect::MsSql => inner.cast_as(Alias::new("NVARCHAR(MAX)")),
-        Dialect::Odbc | Dialect::Db2 => inner,
+        Dialect::Odbc | Dialect::Db2 | Dialect::Oracle => inner,
     }
 }
 
@@ -415,6 +433,7 @@ pub fn build_query_full(
             | Dialect::Odbc
             | Dialect::Mysql
             | Dialect::Db2
+            | Dialect::Oracle
     ) {
         selection.and_then(|formula| {
             let pushed = push_down_selection_for(formula, &columns, params, dialect);
@@ -443,7 +462,11 @@ pub fn build_query_full(
 
     // SQL Server and ODBC are always built by hand: `sea-query` has no SQL Server or uncast ODBC
     // backend, and SQL Server's text conversions are typed per column.
-    let sql = if has_command || matches!(dialect, Dialect::MsSql | Dialect::Odbc | Dialect::Db2) {
+    let sql = if has_command
+        || matches!(
+            dialect,
+            Dialect::MsSql | Dialect::Odbc | Dialect::Db2 | Dialect::Oracle
+        ) {
         build_sql_raw(database, &order, &columns, dialect, where_sql.as_deref())
     } else {
         build_sql_seaquery(database, &order, &columns, dialect, where_sql.as_deref())
@@ -603,7 +626,9 @@ fn build_sql_seaquery(
         Dialect::Sqlite => q.to_string(SqliteQueryBuilder),
         Dialect::Mysql => q.to_string(MysqlQueryBuilder),
         // Not reached: SQL Server and ODBC are always built by hand (see `build_query_full`).
-        Dialect::MsSql | Dialect::Odbc | Dialect::Db2 => q.to_string(PostgresQueryBuilder),
+        Dialect::MsSql | Dialect::Odbc | Dialect::Db2 | Dialect::Oracle => {
+            q.to_string(PostgresQueryBuilder)
+        }
     }
 }
 
@@ -1799,6 +1824,50 @@ mod tests {
             q.sql.contains(
                 r#"CASE WHEN "orders"."paid" IS NULL THEN NULL WHEN "orders"."paid" <> 0 THEN 'true' ELSE 'false' END"#
             ),
+            "{}",
+            q.sql
+        );
+        assert!(q.sql.contains("LEFT JOIN"), "{}", q.sql);
+        assert!(q.sql.contains("DATE '2024-01-15'"), "{}", q.sql);
+        assert!(q.sql.contains(r#""orders"."paid" = 1"#), "{}", q.sql);
+    }
+
+    #[test]
+    fn oracle_dialect_quotes_casts_joins_and_pushes_down_selection() {
+        let db = Database {
+            tables: vec![
+                table(
+                    "orders",
+                    &[
+                        ("id", FieldValueType::Int32s),
+                        ("ordered_on", FieldValueType::Date),
+                        ("paid", FieldValueType::Boolean),
+                    ],
+                ),
+                table("customers", &[("id", FieldValueType::Int32s)]),
+            ],
+            links: vec![link_with_op(
+                TableJoinKind::LeftOuter,
+                TableLinkOperator::Equal,
+                "orders",
+                "customers",
+                &["id"],
+                &["id"],
+            )],
+        };
+        let q = build_query_full(
+            &db,
+            &[],
+            Some("{orders.ordered_on} >= #2024-01-15# and {orders.paid} = true"),
+            &[],
+            Dialect::Oracle,
+        )
+        .unwrap();
+        assert!(q.not_pushed.is_empty(), "{:?}", q.not_pushed);
+        assert!(q.sql.contains(r#"TO_CHAR("orders"."id")"#), "{}", q.sql);
+        assert!(
+            q.sql
+                .contains(r#"TO_CHAR("orders"."ordered_on", 'YYYY-MM-DD')"#),
             "{}",
             q.sql
         );

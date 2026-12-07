@@ -37,8 +37,8 @@ USAGE:
     rpt sql <file.rpt> [--dialect <d>] [--json] [--color | --no-color]
 
 OPTIONS:
-    --dialect <d>   SQL dialect for the generated query: postgres (default), mssql, db2, sqlite,
-                    mysql, odbc
+    --dialect <d>   SQL dialect for the generated query: postgres (default), mssql, db2, oracle,
+                    sqlite, mysql, odbc
     --json          emit as JSON
     --color         force coloring on even when piped (e.g. `rpt sql f.rpt --color | less -R`)
     --no-color      force coloring off
@@ -289,6 +289,7 @@ fn dialect_name(d: Dialect) -> &'static str {
         Dialect::MsSql => "mssql",
         Dialect::Odbc => "odbc",
         Dialect::Db2 => "db2",
+        Dialect::Oracle => "oracle",
     }
 }
 
@@ -302,6 +303,7 @@ pub(crate) fn parse_dialect(name: Option<&str>) -> Result<Dialect, CliError> {
         Some("mssql") | Some("sqlserver") | Some("tsql") => Ok(Dialect::MsSql),
         Some("odbc") | Some("ansi") => Ok(Dialect::Odbc),
         Some("db2") | Some("ibmdb2") | Some("db2i") | Some("as400") => Ok(Dialect::Db2),
+        Some("oracle") | Some("ora") | Some("plsql") => Ok(Dialect::Oracle),
         Some(other) => Err(CliError::usage(format!(
             "unknown --dialect '{other}' (expected postgres, sqlite, mysql, mssql, or odbc)"
         ))),
@@ -501,7 +503,8 @@ mod tests {
         assert_eq!(parse_dialect(Some("SQLServer")).unwrap(), Dialect::MsSql);
         assert_eq!(parse_dialect(Some("db2")).unwrap(), Dialect::Db2);
         assert_eq!(parse_dialect(Some("AS400")).unwrap(), Dialect::Db2);
-        assert!(parse_dialect(Some("oracle")).is_err());
+        assert_eq!(parse_dialect(Some("oracle")).unwrap(), Dialect::Oracle);
+        assert!(parse_dialect(Some("bogus")).is_err());
     }
 
     #[test]

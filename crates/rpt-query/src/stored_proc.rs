@@ -183,7 +183,7 @@ pub fn build_stored_proc_call(
                 format!("EXEC {quoted_proc} {}", args.join(", "))
             }
         }
-        Dialect::Mysql | Dialect::Db2 => {
+        Dialect::Mysql | Dialect::Db2 | Dialect::Oracle => {
             let args: Vec<String> = params
                 .iter()
                 .map(|(_, val)| sql_literal(val, dialect))
@@ -218,7 +218,9 @@ fn sql_literal(val: &Value, dialect: Dialect) -> String {
     match val {
         Value::Null => "NULL".to_string(),
         Value::Bool(b) => match dialect {
-            Dialect::MsSql | Dialect::Db2 => if *b { "1" } else { "0" }.to_string(),
+            Dialect::MsSql | Dialect::Db2 | Dialect::Oracle => {
+                if *b { "1" } else { "0" }.to_string()
+            }
             Dialect::Postgres | Dialect::Mysql | Dialect::Sqlite | Dialect::Odbc => {
                 if *b { "TRUE" } else { "FALSE" }.to_string()
             }
@@ -254,7 +256,7 @@ fn format_date(d: Date, dialect: Dialect) -> String {
     match dialect {
         Dialect::MsSql => format!("CAST('{iso}' AS date)"),
         Dialect::Sqlite => format!("'{iso}'"),
-        Dialect::Postgres | Dialect::Mysql | Dialect::Odbc | Dialect::Db2 => {
+        Dialect::Postgres | Dialect::Mysql | Dialect::Odbc | Dialect::Db2 | Dialect::Oracle => {
             format!("DATE '{iso}'")
         }
     }
@@ -265,6 +267,7 @@ fn format_time(t: Time, dialect: Dialect) -> String {
     match dialect {
         Dialect::MsSql => format!("CAST('{iso}' AS time)"),
         Dialect::Sqlite => format!("'{iso}'"),
+        Dialect::Oracle => format!("TO_DATE('{iso}', 'HH24:MI:SS')"),
         Dialect::Postgres | Dialect::Mysql | Dialect::Odbc | Dialect::Db2 => {
             format!("TIME '{iso}'")
         }
@@ -279,7 +282,7 @@ fn format_datetime(d: Date, t: Time, dialect: Dialect) -> String {
     match dialect {
         Dialect::MsSql => format!("CAST('{iso}' AS datetime2)"),
         Dialect::Sqlite => format!("'{iso}'"),
-        Dialect::Postgres | Dialect::Mysql | Dialect::Odbc | Dialect::Db2 => {
+        Dialect::Postgres | Dialect::Mysql | Dialect::Odbc | Dialect::Db2 | Dialect::Oracle => {
             format!("TIMESTAMP '{iso}'")
         }
     }
@@ -312,6 +315,10 @@ mod tests {
         assert_eq!(
             build_stored_proc_call("ERP.SP_SALES", &params, Dialect::Db2),
             r#"CALL "ERP"."SP_SALES"('East', DATE '2026-01-15', 1)"#
+        );
+        assert_eq!(
+            build_stored_proc_call("HR.SP_SALES", &params, Dialect::Oracle),
+            r#"CALL "HR"."SP_SALES"('East', DATE '2026-01-15', 1)"#
         );
     }
 

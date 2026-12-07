@@ -169,6 +169,8 @@ pub fn detect_dialect(dbms_or_hint: &str) -> Dialect {
         || lower.contains("ibm i")
     {
         Dialect::Db2
+    } else if lower.contains("oracle") {
+        Dialect::Oracle
     } else {
         Dialect::Odbc
     }
@@ -470,6 +472,6 @@ mod tests {
         assert_eq!(detect_dialect("IBM i Access ODBC Driver"), Dialect::Db2);
         assert_eq!(detect_dialect("iSeries Access ODBC Driver"), Dialect::Db2);
         assert_eq!(detect_dialect("ACCESS"), Dialect::Odbc);
-        assert_eq!(detect_dialect("Oracle"), Dialect::Odbc);
+        assert_eq!(detect_dialect("Oracle"), Dialect::Oracle);
     }
 }
