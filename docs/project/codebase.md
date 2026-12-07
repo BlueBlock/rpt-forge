@@ -1,6 +1,6 @@
 # The codebase
 
-`rpt-forge` is a Cargo workspace of **32 members** in two layers: the **reader** (the load-bearing crates below) and a
+`rpt-forge` is a Cargo workspace of **33 members** in two layers: the **reader** (the load-bearing crates below) and a
 **rendering, data, and application layer** built on top of it. The split mirrors the decode-then-render flow and enforces two
 load-bearing boundaries: **stored facts vs. derived values**, and **reader vs. render pipeline**. The latter is
 compiler-enforced: the format-neutral `rpt-model` crate holds the semantic model as pure data, so every pipeline crate
@@ -8,11 +8,11 @@ depends on it and links **no decoder** (no CFB, no inflate). Only the `rpt-rende
 depends on `rpt-reader`. The rendering layer has its own guided walkthrough —
 [Rendering](../rendering/README.md) — covering how the pieces compose and the public API for driving a render.
 
-**Directory layout.** The **27 library crates** live under `crates/`; the **5 binaries** live under `apps/` — `rpt-cli`
+**Directory layout.** The **27 library crates** live under `crates/`; the **6 binaries** live under `apps/` — `rpt-cli`
 (the `rpt` inspector/exporter), `rpt-render-cli` (the `rpt-render` headless renderer), `rpt-viewer` (the native Windows
-desktop viewer), `rpt-mcp` (the stdio MCP server), and the dev-only `meridian-seed` fixture generator. Nothing in
-`crates/` builds a `[[bin]]`, so the publishable libraries stay cleanly separated from the deployable tools. The tables
-below group members by *layer*, not by directory; the five under `apps/` are marked.
+desktop viewer), `rpt-mcp` (the stdio MCP server), and the two dev-only fixture seed generators (`meridian-seed` and
+`solstice-seed`). Nothing in `crates/` builds a `[[bin]]`, so the publishable libraries stay cleanly separated from the
+deployable tools. The tables below group members by *layer*, not by directory; the six under `apps/` are marked.
 
 ## Reader crates
 
@@ -60,11 +60,12 @@ never links them.
 | `rpt-viewer`           | Binary (`rpt-viewer`), `apps/`: native Windows desktop viewer built on Win32 GDI (`rpt-render-winprint`) with thumbnails, group-tree outline, object inspector, live search, interactive print preview, and PDF/SVG/HTML/CSV/JSON/XLSX export. |
 | `rpt-mcp`              | Binary (`rpt-mcp`), `apps/`: pure-Rust stdio [Model Context Protocol](https://modelcontextprotocol.io/) server exposing 18 tools for inspecting, searching, validating, evaluating, exporting, rendering, and anonymizing `.rpt` files. |
 
-Two dev-only members round out the workspace to **32**. **`rpt-test-support`** is a crate of shared test helpers
+Three dev-only members round out the workspace to **33**. **`rpt-test-support`** is a crate of shared test helpers
 (fixture-path resolution, hand-built saved-data batches), pulled in under `[dev-dependencies]` only. **`meridian-seed`**
-(under `apps/`) is a standalone binary that deterministically generates the synthetic "Meridian Global Logistics"
-render-test seed database — emitting portable PostgreSQL/SQLite SQL (DDL + data) from a single fixed PRNG seed, so the
-render-parity fixtures are reproducible without shipping a database dump.
+and **`solstice-seed`** (under `apps/`) are standalone binaries that deterministically generate the synthetic
+"Meridian Global Logistics" and "Solstice Energy & Grid Systems" render-test seed databases — emitting portable
+PostgreSQL/SQLite SQL (DDL + data) from fixed PRNG seeds, so the render-parity fixtures are reproducible without shipping
+a database dump.
 
 ### The stored-vs-derived boundary
 

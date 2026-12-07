@@ -8,17 +8,25 @@ changes).
 
 ## [Unreleased]
 
-### Security & CI
+### Testing & Corpus
+- Added the **Solstice Energy & Grid Systems** synthetic reporting corpus scaffold (`tests/solstice/`), deterministic
+  seed generator (`apps/solstice-seed`), PostgreSQL init hooks, and contract specification
+  (`docs/project/solstice-corpus-requirements.md`).
+
+### Dependencies & CI
+- Migrated `rpt-query` to `sea-query 1.0.2`, added `rust-cache` to non-release CI jobs, pinned Docker's base Rust image
+  by SHA-256 digest, and added Dependabot rules for `kdl` (MSRV 1.92) and `fontdb`.
 - Added `rustdoc` lint gating (`RUSTDOCFLAGS=-D warnings`), `cargo-deny` license allowlist enforcement, workspace SPDX
   SBOM release uploads + signed SBOM attestations, `zizmor` workflow linting, OpenSSF Scorecard, and `cargo-fuzz`
   targets (`fuzz_rpt_reader`, `fuzz_formula`, `fuzz_metafile`).
 - Hardened OOM allocation paths in `metafile` and `rpt-reader` field-table decoding uncovered by fuzzing.
 
 ### Documentation & Repository Hygiene
-- Synced workspace architecture, build, pipeline, CLI, saved-data, and formula-engine documentation across `docs/` and
-  `CONTRIBUTING.md` with the 32-member `rpt-forge` workspace and new security workflows.
+- Synced workspace architecture, build, pipeline, CLI, saved-data, Page IR, testing-parity, and formula-engine
+  documentation across `docs/` and `CONTRIBUTING.md` with the 33-member `rpt-forge` workspace and new security/corpus
+  workflows.
 - Added [`apps/rpt-viewer/README.md`](apps/rpt-viewer/README.md), `CHANGELOG.md`, and GitHub issue/PR templates.
-- Audited crate descriptions and removed leftover machine-specific path comments.
+- Audited crate descriptions, removed leftover machine-specific path comments, and refreshed `THIRD-PARTY-NOTICES.md`.
 
 ## [0.5.0] - 2026-12-06
 

@@ -19,9 +19,9 @@ Regenerate with `scripts/gen-third-party-notices.sh`.
 
 ## Summary
 
-- [`Apache-2.0`](#apache-2.0) — 179 crates
+- [`Apache-2.0`](#apache-2.0) — 177 crates
 - [`MIT`](#mit) — 38 crates
-- [`MPL-2.0`](#mpl-2.0) — 31 crates
+- [`MPL-2.0`](#mpl-2.0) — 32 crates
 - [`BSD-3-Clause`](#bsd-3-clause) — 5 crates
 - [`Unicode-3.0`](#unicode-3.0) — 5 crates
 - [`ISC`](#isc) — 4 crates
@@ -30,7 +30,7 @@ Regenerate with `scripts/gen-third-party-notices.sh`.
 
 ## Apache License 2.0 (`Apache-2.0`)
 
-179 crates are distributed under the terms below:
+177 crates are distributed under the terms below:
 
 - **adler2 2.0.1**
 - **arrayvec 0.7.8**
@@ -87,7 +87,6 @@ Regenerate with `scripts/gen-third-party-notices.sh`.
 - **hybrid-array 0.4.13**
 - **image-webp 0.2.4**
 - **indexmap 2.14.0**
-- **inherent 1.0.13**
 - **itoa 1.0.18**
 - **kdl 6.5.0**
 - **krilla 0.8.2**
@@ -136,12 +135,12 @@ Regenerate with `scripts/gen-third-party-notices.sh`.
 - **read-fonts 0.39.2** — Copyright 2019 Colin Rothfels
 - **roxmltree 0.20.0**
 - **rustc-hash 2.1.3**
-- **rustls 0.23.46**
+- **rustls 0.23.48**
 - **rustls-native-certs 0.8.5**
 - **rustls-pki-types 1.15.1** — Copyright 2023 Dirkjan Ochtman
 - **ryu 1.0.23**
 - **scopeguard 1.2.0**
-- **sea-query 0.32.7**
+- **sea-query 1.0.2**
 - **secrecy 0.10.3**
 - **security-framework 3.7.0**
 - **security-framework-sys 2.17.0**
@@ -149,7 +148,7 @@ Regenerate with `scripts/gen-third-party-notices.sh`.
 - **serde 1.0.229**
 - **serde_core 1.0.229**
 - **serde_derive 1.0.229**
-- **serde_json 1.0.151**
+- **serde_json 1.0.154**
 - **sha2 0.11.0**
 - **simdutf8 0.1.5**
 - **siphasher 1.0.3**
@@ -189,19 +188,18 @@ Regenerate with `scripts/gen-third-party-notices.sh`.
 - **weezl 0.1.12**
 - **whoami 2.1.2**
 - **widestring 1.2.1**
-- **windows 0.61.3** — Copyright (c) Microsoft Corporation.
-- **windows-collections 0.2.0** — Copyright (c) Microsoft Corporation.
-- **windows-core 0.61.2** — Copyright (c) Microsoft Corporation.
-- **windows-future 0.2.1** — Copyright (c) Microsoft Corporation.
-- **windows-implement 0.60.2** — Copyright (c) Microsoft Corporation.
-- **windows-interface 0.59.3** — Copyright (c) Microsoft Corporation.
-- **windows-link 0.1.3** — Copyright (c) Microsoft Corporation.
+- **windows 0.101.0** — Copyright (c) Microsoft Corporation.
+- **windows-collections 0.101.0** — Copyright (c) Microsoft Corporation.
+- **windows-core 0.101.0** — Copyright (c) Microsoft Corporation.
+- **windows-future 0.101.0** — Copyright (c) Microsoft Corporation.
+- **windows-link 0.101.0** — Copyright (c) Microsoft Corporation.
 - **windows-link 0.2.1** — Copyright (c) Microsoft Corporation.
-- **windows-numerics 0.2.0** — Copyright (c) Microsoft Corporation.
-- **windows-result 0.3.4** — Copyright (c) Microsoft Corporation.
-- **windows-strings 0.4.2** — Copyright (c) Microsoft Corporation.
+- **windows-numerics 0.101.0** — Copyright (c) Microsoft Corporation.
+- **windows-reference 0.101.0** — Copyright (c) Microsoft Corporation.
+- **windows-result 0.101.0** — Copyright (c) Microsoft Corporation.
+- **windows-strings 0.101.0** — Copyright (c) Microsoft Corporation.
 - **windows-sys 0.61.2** — Copyright (c) Microsoft Corporation.
-- **windows-threading 0.1.0** — Copyright (c) Microsoft Corporation.
+- **windows-time 0.101.0** — Copyright (c) Microsoft Corporation.
 - **write-fonts 0.48.1** — Copyright 2019 Colin Rothfels
 - **x509-cert 0.2.5**
 - **xmp-writer 0.3.3**
@@ -453,7 +451,7 @@ Apache License
 - **synstructure 0.13.2** — Copyright 2016 Nika Layzell
 - **tokio 1.54.1** — Copyright (c) Tokio Contributors
 - **tokio-postgres-rustls 0.14.0** — Copyright (c) 2019 Jasper Hugo
-- **tokio-util 0.7.18** — Copyright (c) Tokio Contributors
+- **tokio-util 0.7.20** — Copyright (c) Tokio Contributors
 - **tracing 0.1.44** — Copyright (c) 2019 Tokio Contributors
 - **tracing-attributes 0.1.31** — Copyright (c) 2019 Tokio Contributors
 - **tracing-core 0.1.36** — Copyright (c) 2014 Mathijs van de Nes
@@ -516,7 +514,7 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ## Mozilla Public License 2.0 (`MPL-2.0`)
 
-31 crates are distributed under the terms below:
+32 crates are distributed under the terms below:
 
 - **meridian-seed 0.5.0**
 - **rpt-cli 0.5.0**
@@ -549,6 +547,7 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 - **rpt-text 0.5.0**
 - **rpt-text-directwrite 0.5.0**
 - **rpt-viewer 0.5.0**
+- **solstice-seed 0.5.0**
 
 Terms, reproduced from the copy shipped by `meridian-seed 0.5.0`:
 

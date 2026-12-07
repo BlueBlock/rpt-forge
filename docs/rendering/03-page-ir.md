@@ -48,11 +48,12 @@ distorting. `Fill` (the default, used for pre-sized chart-island rasters and pla
 axes. The PDF backend implements `Contain` by computing the centered fitted sub-rect from the decoded image's pixel
 dimensions. A binary column is fetched raw (no `::text` cast) and carried through the pipeline as `Value::Bytes`; the
 Postgres `\x`
-hex-escape `bytea` text form is still accepted and decoded back to the original bytes (saved-data path). An **EMF**
-(Enhanced Metafile) picture is a vector command stream, not raster bytes, so it is parsed by the standalone `metafile`
-crate and replayed instead: `rpt-layout` implements that crate's `MetafileSink`, turning each resolved shape into a
-native draw-op (line / polygon / ellipse / rect / text) scaled into the object's box. A bad or truncated stream falls
-back to the placeholder with a diagnostic. WMF and OLE-embedded presentations are still placeholders.
+hex-escape `bytea` text form is still accepted and decoded back to the original bytes (saved-data path). **EMF**
+(Enhanced Metafile), embedded **EMF+** (GDI+), and **WMF** (Windows Metafile, placeable and bare) pictures are vector
+command streams, not raster bytes, so they are parsed by the standalone `metafile` crate and replayed instead:
+`rpt-layout` implements that crate's `MetafileSink`, turning each resolved shape into a native draw-op (line / polygon /
+ellipse / rect / text) scaled into the object's box. A bad or truncated stream falls back to the placeholder with a
+diagnostic. OLE-embedded presentations remain placeholders.
 
 ## Coordinate model
 
@@ -74,8 +75,9 @@ never reach the caller. Each `Diagnostic` carries a severity, a kind, a message,
 
 Two families arrive there, in one vocabulary:
 
-- **Layout/render fidelity.** An object that falls back to a placeholder box (a chart with no plottable group series, a
-  WMF / OLE-embedded picture), an unimplemented formula builtin, a runtime formula error, a substituted font.
+- **Layout/render fidelity.** An object that falls back to a placeholder box (a chart with no plottable group series, an
+  unrecognized metafile construct or OLE-embedded picture), an unimplemented formula builtin, a runtime formula error, a
+  substituted font.
 - **Data-pipeline fail-open.** The record pipeline is deliberately fail-open — a record-selection formula that errors
   **drops the row**, a `{@formula}` that errors resolves to `Null`, a group-selection failure **keeps** the group, an
   unsupported group condition falls back to raw-value grouping, and a cell that will not parse as its declared type is

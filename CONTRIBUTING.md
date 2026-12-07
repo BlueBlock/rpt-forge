@@ -27,7 +27,7 @@ require them). Keep all portable library crates 100% safe Rust.
 
 ## Workspace layout
 
-The workspace has **32 members** (27 library crates under `crates/`, 5 binaries under `apps/`). See
+The workspace has **33 members** (27 library crates under `crates/`, 6 binaries under `apps/`). See
 [`docs/project/codebase.md`](docs/project/codebase.md) for the complete crate map; the core layers are:
 
 | Layer | Crates | Role |
@@ -37,7 +37,7 @@ The workspace has **32 members** (27 library crates under `crates/`, 5 binaries 
 | **Data & Query** | `rpt-data`, `rpt-query`, `rpt-db-postgres`, `rpt-db-sqlite`, `rpt-db-mssql`, `rpt-db-odbc`, `rpt-db-xml`, `rpt-db-json` | Record selection, sorting, grouping, summaries, SQL generation, and pluggable `RowSource` adapters (saved data, live DBs, XML/XSD, JSON/CSV). |
 | **Layout & Text** | `rpt-layout`, `rpt-pages`, `rpt-text`, `rpt-text-directwrite`, `metafile`, `rpt-render` | Banded paginator, charts, cross-tabs, vector metafile playback (EMF/WMF/EMF+), text shaping, backend-agnostic Page IR, and the `ReportDocument` orchestrator. |
 | **Output Backends** | `rpt-render-pdf`, `rpt-render-svg`, `rpt-render-csv`, `rpt-render-xlsx`, `rpt-render-winprint`, `rpt-render-util` | `PageBackend` targets: PDF (with PDF/A & PDF/UA-1), SVG/HTML, CSV/TSV/JSON, XLSX, and native Windows GDI printing. |
-| **Applications** | `rpt-cli` (`rpt`), `rpt-render-cli` (`rpt-render`), `rpt-viewer`, `rpt-mcp`, `meridian-seed` | Inspection/hygiene CLI, headless PDF renderer CLI, native Windows desktop viewer, stdio MCP server, and deterministic fixture seed generator. |
+| **Applications** | `rpt-cli` (`rpt`), `rpt-render-cli` (`rpt-render`), `rpt-viewer`, `rpt-mcp`, `meridian-seed`, `solstice-seed` | Inspection/hygiene CLI, headless PDF renderer CLI, native Windows desktop viewer, stdio MCP server, and deterministic fixture seed generators. |
 
 **The boundaries are load-bearing:**
 
