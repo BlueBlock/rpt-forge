@@ -149,7 +149,8 @@ pub fn connection_string_from_model(conn: &ConnectionInfo) -> Option<String> {
 /// - PostgreSQL → [`Dialect::Postgres`]
 /// - MySQL / MariaDB → [`Dialect::Mysql`]
 /// - SQLite → [`Dialect::Sqlite`]
-/// - Everything else (Access, Oracle, DB2, Sybase, generic ODBC) → [`Dialect::Odbc`] (ANSI
+/// - IBM DB2 (LUW, IBM i / AS400, iSeries, z/OS) → [`Dialect::Db2`]
+/// - Everything else (Access, Oracle, Sybase, generic ODBC) → [`Dialect::Odbc`] (ANSI
 ///   quoting, uncast columns converted on fetch by the ODBC driver, ODBC escape-sequence literals)
 pub fn detect_dialect(dbms_or_hint: &str) -> Dialect {
     let lower = dbms_or_hint.to_ascii_lowercase();
@@ -161,6 +162,13 @@ pub fn detect_dialect(dbms_or_hint: &str) -> Dialect {
         Dialect::Mysql
     } else if lower.contains("sqlite") {
         Dialect::Sqlite
+    } else if lower.contains("db2")
+        || lower.contains("iseries")
+        || lower.contains("as/400")
+        || lower.contains("as400")
+        || lower.contains("ibm i")
+    {
+        Dialect::Db2
     } else {
         Dialect::Odbc
     }
@@ -458,6 +466,9 @@ mod tests {
         assert_eq!(detect_dialect("MySQL"), Dialect::Mysql);
         assert_eq!(detect_dialect("MariaDB"), Dialect::Mysql);
         assert_eq!(detect_dialect("SQLite3"), Dialect::Sqlite);
+        assert_eq!(detect_dialect("DB2/LINUXX8664"), Dialect::Db2);
+        assert_eq!(detect_dialect("IBM i Access ODBC Driver"), Dialect::Db2);
+        assert_eq!(detect_dialect("iSeries Access ODBC Driver"), Dialect::Db2);
         assert_eq!(detect_dialect("ACCESS"), Dialect::Odbc);
         assert_eq!(detect_dialect("Oracle"), Dialect::Odbc);
     }
