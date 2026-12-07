@@ -79,7 +79,10 @@ const AS_OF_UNIX: i64 = 1_700_000_000;
 /// The fixtures [`fixture_params`] supplies parameter values for. Asserted to be present in the
 /// collected corpus, so renaming a report out from under its values fails by name rather than by
 /// quietly rendering it down to its static headers again.
-const PARAMETERIZED: &[&str] = &["meridian/sales/01_customer_statement"];
+const PARAMETERIZED: &[&str] = &[
+    "meridian/sales/01_customer_statement",
+    "solstice/hardware/01_customer_statement",
+];
 
 /// The report parameter values a fixture renders with — the harness's stand-in for what an operator
 /// would be prompted for. A fixture not listed here renders with none, which is correct for a report
@@ -108,6 +111,23 @@ fn fixture_params(stem: &str) -> Parameters {
                     Value::Number(15.0),
                     Value::Number(370.0),
                     Value::Number(393.0),
+                ]),
+            ),
+        ],
+        // Solstice per-customer statement: 156 (Canyon Grid Partners, 0 open invoices),
+        // 385 (Prairie Electric Co-op, 3 open invoices), 195 (Mesa Power Co., 7 open invoices, CAD).
+        "solstice/hardware/01_customer_statement" => vec![
+            (
+                "StatementDate",
+                Value::DateTime(Date::new(2023, 11, 14), Time::new(0, 0, 0)),
+            ),
+            ("ReportingCurrency", Value::Number(0.0)),
+            (
+                "Customer",
+                Value::Array(vec![
+                    Value::Number(156.0),
+                    Value::Number(385.0),
+                    Value::Number(195.0),
                 ]),
             ),
         ],
@@ -664,26 +684,23 @@ fn walk_rpt(base: &Path, dir: &Path, out: &mut Vec<(String, PathBuf)>) {
     }
 }
 
-/// Collect the self-contained Meridian fixtures: the one seed `tests/meridian/sql/meridian.sql` fans out
-/// to every `.rpt` found recursively under `tests/meridian/reports/`, each with a baseline at
-/// `tests/meridian/baselines/page-ir/<relpath>.json`. Contributes nothing when the seed or the reports are
-/// absent (corpus authoring is ongoing), so an empty corpus never panics. In check mode a report whose
-/// baseline has not been blessed yet is counted as skipped rather than failed; bless mode still renders
-/// it to create the baseline.
-fn collect_meridian_fixtures(bless: bool, skipped: &mut usize) -> Vec<Fixture> {
-    let root = repo_root().join("tests/meridian");
-    let Ok(tables_sql) = std::fs::read_to_string(root.join("sql/meridian.sql")) else {
+/// Collect a self-contained synthetic corpus (Meridian or Solstice): its single seed SQL plus
+/// helper views fan out to every `.rpt` found recursively under `tests/<name>/reports/`, each
+/// mapped to `tests/<name>/baselines/page-ir/<relpath>.json`.
+fn collect_corpus_fixtures(
+    name: &str,
+    sql_rel: &str,
+    views_rel: &str,
+    bless: bool,
+    skipped: &mut usize,
+) -> Vec<Fixture> {
+    let root = repo_root().join("tests").join(name);
+    let Ok(tables_sql) = std::fs::read_to_string(root.join(sql_rel)) else {
         return Vec::new();
     };
-    // The Meridian schema has dependent views (pg-init/25-meridian-views.sql) that some reports'
-    // SQL Expression fields query. `meridian.sql` only manages the base tables, so a self-contained
-    // re-seed must first DROP the views (else `DROP TABLE` fails on the dependency) and then recreate
-    // them afterwards — otherwise re-seeding a warm DB either aborts on the view dependency or leaves
-    // a view-backed report unable to fetch.
-    let views_sql =
-        std::fs::read_to_string(root.join("sql/pg-init/25-meridian-views.sql")).unwrap_or_default();
+    let views_sql = std::fs::read_to_string(root.join(views_rel)).unwrap_or_default();
     let sql = format!(
-        "DROP VIEW IF EXISTS invoice_payment_totals, exchange_rate_latest CASCADE;\n{tables_sql}\n{views_sql}"
+        "DROP SCHEMA IF EXISTS public CASCADE;\nCREATE SCHEMA public;\n{tables_sql}\n{views_sql}"
     );
     let reports_base = root.join("reports");
     let mut reports = Vec::new();
@@ -695,7 +712,7 @@ fn collect_meridian_fixtures(bless: bool, skipped: &mut usize) -> Vec<Fixture> {
         let baseline_ir = ir_root.join(format!("{rel}.json"));
         if !bless && !baseline_ir.exists() {
             eprintln!(
-                "SKIP meridian/{rel}: baseline not blessed yet ({})",
+                "SKIP {name}/{rel}: baseline not blessed yet ({})",
                 baseline_ir.display()
             );
             *skipped += 1;
@@ -705,7 +722,7 @@ fn collect_meridian_fixtures(bless: bool, skipped: &mut usize) -> Vec<Fixture> {
             sql: sql.clone(),
             baseline_ir,
             rpt,
-            stem: format!("meridian/{rel}"),
+            stem: format!("{name}/{rel}"),
         });
     }
     out
@@ -723,7 +740,20 @@ fn postgres_fixtures_match_baselines() {
     let bless = std::env::var_os("RPT_BLESS").is_some();
     let mut skipped = 0usize;
     let mut fixtures = collect_fixtures(&mut skipped);
-    fixtures.extend(collect_meridian_fixtures(bless, &mut skipped));
+    fixtures.extend(collect_corpus_fixtures(
+        "meridian",
+        "sql/meridian.sql",
+        "sql/pg-init/25-meridian-views.sql",
+        bless,
+        &mut skipped,
+    ));
+    fixtures.extend(collect_corpus_fixtures(
+        "solstice",
+        "sql/solstice.sql",
+        "sql/pg-init/25-solstice-views.sql",
+        bless,
+        &mut skipped,
+    ));
     fixtures.sort_by(|a, b| a.stem.cmp(&b.stem));
 
     // A stem whose report was renamed keeps its baseline and silently loses its parameter values,

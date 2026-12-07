@@ -1,0 +1,7344 @@
+// document
+{
+  "sections": {
+    "Area1Section1": {
+      "band": "ReportHeader"
+    },
+    "Area1Section2": {
+      "band": "ReportHeader"
+    },
+    "ReportFooterSection1": {
+      "band": "ReportFooter"
+    },
+    "ReportHeaderSection1": {
+      "band": "ReportHeader"
+    },
+    "Section1": {
+      "band": "ReportHeader"
+    },
+    "Section2": {
+      "band": "PageHeader"
+    },
+    "Section3": {
+      "band": "Detail"
+    },
+    "Section4": {
+      "band": "ReportFooter"
+    },
+    "Section5": {
+      "band": "PageFooter"
+    },
+    "nameFooterSection1": {
+      "band": "GroupFooter",
+      "group_level": 0
+    },
+    "nameHeaderSection1": {
+      "band": "GroupHeader",
+      "group_level": 0
+    },
+    "statusidFooterSection1": {
+      "band": "GroupFooter",
+      "group_level": 0
+    },
+    "statusidHeaderSection1": {
+      "band": "GroupHeader",
+      "group_level": 0
+    }
+  }
+}
+// page 1
+{
+  "number": 1,
+  "size": {
+    "width": 15840,
+    "height": 12240
+  },
+  "origin": {
+    "x": 720,
+    "y": 720
+  },
+  "ops": [
+    {
+      "op": "Image",
+      "bounds": {
+        "left": 0,
+        "top": 80,
+        "width": 792,
+        "height": 792
+      },
+      "image_id": "Picture1",
+      "fit": "Fill",
+      "source": {
+        "section": "Section1",
+        "object_name": "Picture1",
+        "kind": "Image",
+        "instance": 0
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 960,
+        "top": 120,
+        "width": 13440,
+        "height": 240
+      },
+      "text": "SOLSTICE ENERGY & GRID SYSTEMS",
+      "font": {
+        "family": "Arial",
+        "size_pt": 10.0,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 27,
+        "g": 42,
+        "b": 56
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 3360,
+        "ascent": 160,
+        "line_height": 240
+      },
+      "source": {
+        "section": "Section1",
+        "object_name": "CompanyWordmark",
+        "kind": "Text",
+        "instance": 1
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 960,
+        "top": 380,
+        "width": 13440,
+        "height": 420
+      },
+      "text": "Executive Operations & Revenue Dashboard",
+      "font": {
+        "family": "Arial",
+        "size_pt": 16.0,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 27,
+        "g": 42,
+        "b": 56
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 7168,
+        "ascent": 256,
+        "line_height": 384
+      },
+      "source": {
+        "section": "Section1",
+        "object_name": "ReportTitleField",
+        "kind": "Field",
+        "instance": 2
+      }
+    },
+    {
+      "op": "Line",
+      "from": {
+        "x": 0,
+        "y": 980
+      },
+      "to": {
+        "x": 14400,
+        "y": 980
+      },
+      "stroke": {
+        "color": {
+          "a": 255,
+          "r": 217,
+          "g": 119,
+          "b": 6
+        },
+        "width": 20,
+        "style": "Single"
+      },
+      "source": {
+        "section": "Section1",
+        "object_name": "HeaderAccentRule",
+        "kind": "Line",
+        "instance": 3
+      }
+    },
+    {
+      "op": "Rect",
+      "bounds": {
+        "left": 0,
+        "top": 2080,
+        "width": 3420,
+        "height": 1040
+      },
+      "fill": {
+        "Solid": {
+          "a": 255,
+          "r": 244,
+          "g": 246,
+          "b": 248
+        }
+      },
+      "stroke": {
+        "color": {
+          "a": 255,
+          "r": 203,
+          "g": 213,
+          "b": 225
+        },
+        "width": 10,
+        "style": "Single"
+      },
+      "corner_radius": 0,
+      "source": {
+        "section": "Area1Section1",
+        "object_name": "KpiCard1",
+        "kind": "Box",
+        "instance": 4
+      }
+    },
+    {
+      "op": "Rect",
+      "bounds": {
+        "left": 3660,
+        "top": 2080,
+        "width": 3420,
+        "height": 1040
+      },
+      "fill": {
+        "Solid": {
+          "a": 255,
+          "r": 244,
+          "g": 246,
+          "b": 248
+        }
+      },
+      "stroke": {
+        "color": {
+          "a": 255,
+          "r": 203,
+          "g": 213,
+          "b": 225
+        },
+        "width": 10,
+        "style": "Single"
+      },
+      "corner_radius": 0,
+      "source": {
+        "section": "Area1Section1",
+        "object_name": "KpiCard2",
+        "kind": "Box",
+        "instance": 5
+      }
+    },
+    {
+      "op": "Rect",
+      "bounds": {
+        "left": 7320,
+        "top": 2080,
+        "width": 3420,
+        "height": 1040
+      },
+      "fill": {
+        "Solid": {
+          "a": 255,
+          "r": 244,
+          "g": 246,
+          "b": 248
+        }
+      },
+      "stroke": {
+        "color": {
+          "a": 255,
+          "r": 203,
+          "g": 213,
+          "b": 225
+        },
+        "width": 10,
+        "style": "Single"
+      },
+      "corner_radius": 0,
+      "source": {
+        "section": "Area1Section1",
+        "object_name": "KpiCard3",
+        "kind": "Box",
+        "instance": 6
+      }
+    },
+    {
+      "op": "Rect",
+      "bounds": {
+        "left": 10980,
+        "top": 2080,
+        "width": 3420,
+        "height": 1040
+      },
+      "fill": {
+        "Solid": {
+          "a": 255,
+          "r": 244,
+          "g": 246,
+          "b": 248
+        }
+      },
+      "stroke": {
+        "color": {
+          "a": 255,
+          "r": 203,
+          "g": 213,
+          "b": 225
+        },
+        "width": 10,
+        "style": "Single"
+      },
+      "corner_radius": 0,
+      "source": {
+        "section": "Area1Section1",
+        "object_name": "KpiCard4",
+        "kind": "Box",
+        "instance": 7
+      }
+    },
+    {
+      "op": "Line",
+      "from": {
+        "x": 0,
+        "y": 2080
+      },
+      "to": {
+        "x": 3420,
+        "y": 2080
+      },
+      "stroke": {
+        "color": {
+          "a": 255,
+          "r": 217,
+          "g": 119,
+          "b": 6
+        },
+        "width": 40,
+        "style": "Single"
+      },
+      "source": {
+        "section": "Area1Section1",
+        "object_name": "KpiAcc1",
+        "kind": "Line",
+        "instance": 8
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 140,
+        "top": 2200,
+        "width": 3140,
+        "height": 200
+      },
+      "text": "TOTAL COMMERCIAL REVENUE (USD)",
+      "font": {
+        "family": "Arial",
+        "size_pt": 7.5,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 100,
+        "g": 116,
+        "b": 139
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 2520,
+        "ascent": 120,
+        "line_height": 180
+      },
+      "source": {
+        "section": "Area1Section1",
+        "object_name": "KpiLbl1",
+        "kind": "Text",
+        "instance": 9
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 140,
+        "top": 2480,
+        "width": 3140,
+        "height": 420
+      },
+      "text": " 26,277,191.77",
+      "font": {
+        "family": "Arial",
+        "size_pt": 16.0,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 27,
+        "g": 42,
+        "b": 56
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 2508,
+        "ascent": 256,
+        "line_height": 384
+      },
+      "source": {
+        "section": "Area1Section1",
+        "object_name": "KpiVal1",
+        "kind": "Field",
+        "instance": 10
+      }
+    },
+    {
+      "op": "Line",
+      "from": {
+        "x": 3660,
+        "y": 2080
+      },
+      "to": {
+        "x": 7080,
+        "y": 2080
+      },
+      "stroke": {
+        "color": {
+          "a": 255,
+          "r": 45,
+          "g": 106,
+          "b": 79
+        },
+        "width": 40,
+        "style": "Single"
+      },
+      "source": {
+        "section": "Area1Section1",
+        "object_name": "KpiAcc2",
+        "kind": "Line",
+        "instance": 11
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 3800,
+        "top": 2200,
+        "width": 3140,
+        "height": 200
+      },
+      "text": "TOTAL SALES ORDERS",
+      "font": {
+        "family": "Arial",
+        "size_pt": 7.5,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 100,
+        "g": 116,
+        "b": 139
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 1512,
+        "ascent": 120,
+        "line_height": 180
+      },
+      "source": {
+        "section": "Area1Section1",
+        "object_name": "KpiLbl2",
+        "kind": "Text",
+        "instance": 12
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 3800,
+        "top": 2480,
+        "width": 3140,
+        "height": 420
+      },
+      "text": " 1,500",
+      "font": {
+        "family": "Arial",
+        "size_pt": 16.0,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 45,
+        "g": 106,
+        "b": 79
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 1075,
+        "ascent": 256,
+        "line_height": 384
+      },
+      "source": {
+        "section": "Area1Section1",
+        "object_name": "KpiVal2",
+        "kind": "Field",
+        "instance": 13
+      }
+    },
+    {
+      "op": "Line",
+      "from": {
+        "x": 7320,
+        "y": 2080
+      },
+      "to": {
+        "x": 10740,
+        "y": 2080
+      },
+      "stroke": {
+        "color": {
+          "a": 255,
+          "r": 217,
+          "g": 119,
+          "b": 6
+        },
+        "width": 40,
+        "style": "Single"
+      },
+      "source": {
+        "section": "Area1Section1",
+        "object_name": "KpiAcc3",
+        "kind": "Line",
+        "instance": 14
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 7460,
+        "top": 2200,
+        "width": 3140,
+        "height": 200
+      },
+      "text": "AVERAGE ORDER VALUE (USD)",
+      "font": {
+        "family": "Arial",
+        "size_pt": 7.5,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 100,
+        "g": 116,
+        "b": 139
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 2100,
+        "ascent": 120,
+        "line_height": 180
+      },
+      "source": {
+        "section": "Area1Section1",
+        "object_name": "KpiLbl3",
+        "kind": "Text",
+        "instance": 15
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 7460,
+        "top": 2480,
+        "width": 3140,
+        "height": 420
+      },
+      "text": " 17,518.13",
+      "font": {
+        "family": "Arial",
+        "size_pt": 16.0,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 27,
+        "g": 42,
+        "b": 56
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 1792,
+        "ascent": 256,
+        "line_height": 384
+      },
+      "source": {
+        "section": "Area1Section1",
+        "object_name": "KpiVal3",
+        "kind": "Field",
+        "instance": 16
+      }
+    },
+    {
+      "op": "Line",
+      "from": {
+        "x": 10980,
+        "y": 2080
+      },
+      "to": {
+        "x": 14400,
+        "y": 2080
+      },
+      "stroke": {
+        "color": {
+          "a": 255,
+          "r": 45,
+          "g": 106,
+          "b": 79
+        },
+        "width": 40,
+        "style": "Single"
+      },
+      "source": {
+        "section": "Area1Section1",
+        "object_name": "KpiAcc4",
+        "kind": "Line",
+        "instance": 17
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 11120,
+        "top": 2200,
+        "width": 3140,
+        "height": 200
+      },
+      "text": "ACTIVE OPERATING REGIONS",
+      "font": {
+        "family": "Arial",
+        "size_pt": 7.5,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 100,
+        "g": 116,
+        "b": 139
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 2016,
+        "ascent": 120,
+        "line_height": 180
+      },
+      "source": {
+        "section": "Area1Section1",
+        "object_name": "KpiLbl4",
+        "kind": "Text",
+        "instance": 18
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 11120,
+        "top": 2480,
+        "width": 3140,
+        "height": 420
+      },
+      "text": " 5",
+      "font": {
+        "family": "Arial",
+        "size_pt": 16.0,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 45,
+        "g": 106,
+        "b": 79
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 358,
+        "ascent": 256,
+        "line_height": 384
+      },
+      "source": {
+        "section": "Area1Section1",
+        "object_name": "KpiVal4",
+        "kind": "Field",
+        "instance": 19
+      }
+    },
+    {
+      "op": "Rect",
+      "bounds": {
+        "left": 0,
+        "top": 6320,
+        "width": 6800,
+        "height": 300
+      },
+      "fill": {
+        "Solid": {
+          "a": 255,
+          "r": 27,
+          "g": 42,
+          "b": 56
+        }
+      },
+      "stroke": {
+        "color": {
+          "a": 255,
+          "r": 27,
+          "g": 42,
+          "b": 56
+        },
+        "width": 10,
+        "style": "Single"
+      },
+      "corner_radius": 0,
+      "source": {
+        "section": "Section1",
+        "object_name": "TblHdr",
+        "kind": "Box",
+        "instance": 21
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 0,
+        "top": 3340,
+        "width": 6800,
+        "height": 220
+      },
+      "text": "COMMERCIAL REVENUE BY REGION (USD)",
+      "font": {
+        "family": "Arial",
+        "size_pt": 9.0,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 27,
+        "g": 42,
+        "b": 56
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 3427,
+        "ascent": 144,
+        "line_height": 216
+      },
+      "source": {
+        "section": "Section1",
+        "object_name": "SubTitle",
+        "kind": "Text",
+        "instance": 22
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 0,
+        "top": 3610,
+        "width": 6800,
+        "height": 332
+      },
+      "text": "Revenue (USD) by Region",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.25,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 34,
+        "g": 34,
+        "b": 34
+      },
+      "align": "Center",
+      "rotation": 0.0,
+      "metrics": null,
+      "source": {
+        "section": "Section1",
+        "object_name": "RegionalRevBarChart",
+        "kind": "Chart",
+        "instance": null
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 0,
+        "top": 5839,
+        "width": 577,
+        "height": 220
+      },
+      "text": "0",
+      "font": {
+        "family": "Arial",
+        "size_pt": 4.5,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 34,
+        "g": 34,
+        "b": 34
+      },
+      "align": "Right",
+      "rotation": 0.0,
+      "metrics": null,
+      "source": {
+        "section": "Section1",
+        "object_name": "RegionalRevBarChart",
+        "kind": "Chart",
+        "instance": null
+      }
+    },
+    {
+      "op": "Line",
+      "from": {
+        "x": 637,
+        "y": 5730
+      },
+      "to": {
+        "x": 5040,
+        "y": 5730
+      },
+      "stroke": {
+        "color": {
+          "a": 255,
+          "r": 221,
+          "g": 221,
+          "b": 221
+        },
+        "width": 10,
+        "style": "Single"
+      },
+      "source": {
+        "section": "Section1",
+        "object_name": "RegionalRevBarChart",
+        "kind": "Chart",
+        "instance": null
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 0,
+        "top": 5620,
+        "width": 577,
+        "height": 220
+      },
+      "text": "2000000",
+      "font": {
+        "family": "Arial",
+        "size_pt": 4.5,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 34,
+        "g": 34,
+        "b": 34
+      },
+      "align": "Right",
+      "rotation": 0.0,
+      "metrics": null,
+      "source": {
+        "section": "Section1",
+        "object_name": "RegionalRevBarChart",
+        "kind": "Chart",
+        "instance": null
+      }
+    },
+    {
+      "op": "Line",
+      "from": {
+        "x": 637,
+        "y": 5510
+      },
+      "to": {
+        "x": 5040,
+        "y": 5510
+      },
+      "stroke": {
+        "color": {
+          "a": 255,
+          "r": 221,
+          "g": 221,
+          "b": 221
+        },
+        "width": 10,
+        "style": "Single"
+      },
+      "source": {
+        "section": "Section1",
+        "object_name": "RegionalRevBarChart",
+        "kind": "Chart",
+        "instance": null
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 0,
+        "top": 5400,
+        "width": 577,
+        "height": 220
+      },
+      "text": "4000000",
+      "font": {
+        "family": "Arial",
+        "size_pt": 4.5,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 34,
+        "g": 34,
+        "b": 34
+      },
+      "align": "Right",
+      "rotation": 0.0,
+      "metrics": null,
+      "source": {
+        "section": "Section1",
+        "object_name": "RegionalRevBarChart",
+        "kind": "Chart",
+        "instance": null
+      }
+    },
+    {
+      "op": "Line",
+      "from": {
+        "x": 637,
+        "y": 5290
+      },
+      "to": {
+        "x": 5040,
+        "y": 5290
+      },
+      "stroke": {
+        "color": {
+          "a": 255,
+          "r": 221,
+          "g": 221,
+          "b": 221
+        },
+        "width": 10,
+        "style": "Single"
+      },
+      "source": {
+        "section": "Section1",
+        "object_name": "RegionalRevBarChart",
+        "kind": "Chart",
+        "instance": null
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 0,
+        "top": 5180,
+        "width": 577,
+        "height": 220
+      },
+      "text": "6000000",
+      "font": {
+        "family": "Arial",
+        "size_pt": 4.5,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 34,
+        "g": 34,
+        "b": 34
+      },
+      "align": "Right",
+      "rotation": 0.0,
+      "metrics": null,
+      "source": {
+        "section": "Section1",
+        "object_name": "RegionalRevBarChart",
+        "kind": "Chart",
+        "instance": null
+      }
+    },
+    {
+      "op": "Line",
+      "from": {
+        "x": 637,
+        "y": 5071
+      },
+      "to": {
+        "x": 5040,
+        "y": 5071
+      },
+      "stroke": {
+        "color": {
+          "a": 255,
+          "r": 221,
+          "g": 221,
+          "b": 221
+        },
+        "width": 10,
+        "style": "Single"
+      },
+      "source": {
+        "section": "Section1",
+        "object_name": "RegionalRevBarChart",
+        "kind": "Chart",
+        "instance": null
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 0,
+        "top": 4961,
+        "width": 577,
+        "height": 220
+      },
+      "text": "8000000",
+      "font": {
+        "family": "Arial",
+        "size_pt": 4.5,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 34,
+        "g": 34,
+        "b": 34
+      },
+      "align": "Right",
+      "rotation": 0.0,
+      "metrics": null,
+      "source": {
+        "section": "Section1",
+        "object_name": "RegionalRevBarChart",
+        "kind": "Chart",
+        "instance": null
+      }
+    },
+    {
+      "op": "Line",
+      "from": {
+        "x": 637,
+        "y": 4851
+      },
+      "to": {
+        "x": 5040,
+        "y": 4851
+      },
+      "stroke": {
+        "color": {
+          "a": 255,
+          "r": 221,
+          "g": 221,
+          "b": 221
+        },
+        "width": 10,
+        "style": "Single"
+      },
+      "source": {
+        "section": "Section1",
+        "object_name": "RegionalRevBarChart",
+        "kind": "Chart",
+        "instance": null
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 0,
+        "top": 4741,
+        "width": 577,
+        "height": 220
+      },
+      "text": "10000000",
+      "font": {
+        "family": "Arial",
+        "size_pt": 4.5,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 34,
+        "g": 34,
+        "b": 34
+      },
+      "align": "Right",
+      "rotation": 0.0,
+      "metrics": null,
+      "source": {
+        "section": "Section1",
+        "object_name": "RegionalRevBarChart",
+        "kind": "Chart",
+        "instance": null
+      }
+    },
+    {
+      "op": "Line",
+      "from": {
+        "x": 637,
+        "y": 4631
+      },
+      "to": {
+        "x": 5040,
+        "y": 4631
+      },
+      "stroke": {
+        "color": {
+          "a": 255,
+          "r": 221,
+          "g": 221,
+          "b": 221
+        },
+        "width": 10,
+        "style": "Single"
+      },
+      "source": {
+        "section": "Section1",
+        "object_name": "RegionalRevBarChart",
+        "kind": "Chart",
+        "instance": null
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 0,
+        "top": 4521,
+        "width": 577,
+        "height": 220
+      },
+      "text": "12000000",
+      "font": {
+        "family": "Arial",
+        "size_pt": 4.5,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 34,
+        "g": 34,
+        "b": 34
+      },
+      "align": "Right",
+      "rotation": 0.0,
+      "metrics": null,
+      "source": {
+        "section": "Section1",
+        "object_name": "RegionalRevBarChart",
+        "kind": "Chart",
+        "instance": null
+      }
+    },
+    {
+      "op": "Line",
+      "from": {
+        "x": 637,
+        "y": 4412
+      },
+      "to": {
+        "x": 5040,
+        "y": 4412
+      },
+      "stroke": {
+        "color": {
+          "a": 255,
+          "r": 221,
+          "g": 221,
+          "b": 221
+        },
+        "width": 10,
+        "style": "Single"
+      },
+      "source": {
+        "section": "Section1",
+        "object_name": "RegionalRevBarChart",
+        "kind": "Chart",
+        "instance": null
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 0,
+        "top": 4302,
+        "width": 577,
+        "height": 220
+      },
+      "text": "14000000",
+      "font": {
+        "family": "Arial",
+        "size_pt": 4.5,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 34,
+        "g": 34,
+        "b": 34
+      },
+      "align": "Right",
+      "rotation": 0.0,
+      "metrics": null,
+      "source": {
+        "section": "Section1",
+        "object_name": "RegionalRevBarChart",
+        "kind": "Chart",
+        "instance": null
+      }
+    },
+    {
+      "op": "Line",
+      "from": {
+        "x": 637,
+        "y": 4192
+      },
+      "to": {
+        "x": 5040,
+        "y": 4192
+      },
+      "stroke": {
+        "color": {
+          "a": 255,
+          "r": 221,
+          "g": 221,
+          "b": 221
+        },
+        "width": 10,
+        "style": "Single"
+      },
+      "source": {
+        "section": "Section1",
+        "object_name": "RegionalRevBarChart",
+        "kind": "Chart",
+        "instance": null
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 0,
+        "top": 4082,
+        "width": 577,
+        "height": 220
+      },
+      "text": "16000000",
+      "font": {
+        "family": "Arial",
+        "size_pt": 4.5,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 34,
+        "g": 34,
+        "b": 34
+      },
+      "align": "Right",
+      "rotation": 0.0,
+      "metrics": null,
+      "source": {
+        "section": "Section1",
+        "object_name": "RegionalRevBarChart",
+        "kind": "Chart",
+        "instance": null
+      }
+    },
+    {
+      "op": "Line",
+      "from": {
+        "x": 637,
+        "y": 3972
+      },
+      "to": {
+        "x": 5040,
+        "y": 3972
+      },
+      "stroke": {
+        "color": {
+          "a": 255,
+          "r": 221,
+          "g": 221,
+          "b": 221
+        },
+        "width": 10,
+        "style": "Single"
+      },
+      "source": {
+        "section": "Section1",
+        "object_name": "RegionalRevBarChart",
+        "kind": "Chart",
+        "instance": null
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 0,
+        "top": 3862,
+        "width": 577,
+        "height": 220
+      },
+      "text": "18000000",
+      "font": {
+        "family": "Arial",
+        "size_pt": 4.5,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 34,
+        "g": 34,
+        "b": 34
+      },
+      "align": "Right",
+      "rotation": 0.0,
+      "metrics": null,
+      "source": {
+        "section": "Section1",
+        "object_name": "RegionalRevBarChart",
+        "kind": "Chart",
+        "instance": null
+      }
+    },
+    {
+      "op": "Line",
+      "from": {
+        "x": 637,
+        "y": 3972
+      },
+      "to": {
+        "x": 637,
+        "y": 5949
+      },
+      "stroke": {
+        "color": {
+          "a": 255,
+          "r": 85,
+          "g": 85,
+          "b": 85
+        },
+        "width": 15,
+        "style": "Single"
+      },
+      "source": {
+        "section": "Section1",
+        "object_name": "RegionalRevBarChart",
+        "kind": "Chart",
+        "instance": null
+      }
+    },
+    {
+      "op": "Line",
+      "from": {
+        "x": 637,
+        "y": 5949
+      },
+      "to": {
+        "x": 5040,
+        "y": 5949
+      },
+      "stroke": {
+        "color": {
+          "a": 255,
+          "r": 85,
+          "g": 85,
+          "b": 85
+        },
+        "width": 15,
+        "style": "Single"
+      },
+      "source": {
+        "section": "Section1",
+        "object_name": "RegionalRevBarChart",
+        "kind": "Chart",
+        "instance": null
+      }
+    },
+    {
+      "op": "Line",
+      "from": {
+        "x": 637,
+        "y": 3972
+      },
+      "to": {
+        "x": 5040,
+        "y": 3972
+      },
+      "stroke": {
+        "color": {
+          "a": 255,
+          "r": 85,
+          "g": 85,
+          "b": 85
+        },
+        "width": 15,
+        "style": "Single"
+      },
+      "source": {
+        "section": "Section1",
+        "object_name": "RegionalRevBarChart",
+        "kind": "Chart",
+        "instance": null
+      }
+    },
+    {
+      "op": "Line",
+      "from": {
+        "x": 5040,
+        "y": 3972
+      },
+      "to": {
+        "x": 5040,
+        "y": 5949
+      },
+      "stroke": {
+        "color": {
+          "a": 255,
+          "r": 85,
+          "g": 85,
+          "b": 85
+        },
+        "width": 15,
+        "style": "Single"
+      },
+      "source": {
+        "section": "Section1",
+        "object_name": "RegionalRevBarChart",
+        "kind": "Chart",
+        "instance": null
+      }
+    },
+    {
+      "op": "Rect",
+      "bounds": {
+        "left": 813,
+        "top": 5686,
+        "width": 528,
+        "height": 263
+      },
+      "fill": {
+        "Solid": {
+          "a": 255,
+          "r": 58,
+          "g": 101,
+          "b": 152
+        }
+      },
+      "stroke": null,
+      "corner_radius": 0,
+      "source": {
+        "section": "Section1",
+        "object_name": "RegionalRevBarChart",
+        "kind": "Chart",
+        "instance": null
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 637,
+        "top": 5979,
+        "width": 880,
+        "height": 291
+      },
+      "text": "Asia Pacific",
+      "font": {
+        "family": "Arial",
+        "size_pt": 3.75,
+        "bold": true,
+        "italic": true,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 34,
+        "g": 34,
+        "b": 34
+      },
+      "align": "Center",
+      "rotation": 0.0,
+      "metrics": null,
+      "source": {
+        "section": "Section1",
+        "object_name": "RegionalRevBarChart",
+        "kind": "Chart",
+        "instance": null
+      }
+    },
+    {
+      "op": "Rect",
+      "bounds": {
+        "left": 1693,
+        "top": 5284,
+        "width": 528,
+        "height": 665
+      },
+      "fill": {
+        "Solid": {
+          "a": 255,
+          "r": 239,
+          "g": 162,
+          "b": 82
+        }
+      },
+      "stroke": null,
+      "corner_radius": 0,
+      "source": {
+        "section": "Section1",
+        "object_name": "RegionalRevBarChart",
+        "kind": "Chart",
+        "instance": null
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 1517,
+        "top": 5979,
+        "width": 880,
+        "height": 291
+      },
+      "text": "Europe",
+      "font": {
+        "family": "Arial",
+        "size_pt": 3.75,
+        "bold": true,
+        "italic": true,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 34,
+        "g": 34,
+        "b": 34
+      },
+      "align": "Center",
+      "rotation": 0.0,
+      "metrics": null,
+      "source": {
+        "section": "Section1",
+        "object_name": "RegionalRevBarChart",
+        "kind": "Chart",
+        "instance": null
+      }
+    },
+    {
+      "op": "Rect",
+      "bounds": {
+        "left": 2573,
+        "top": 5937,
+        "width": 528,
+        "height": 12
+      },
+      "fill": {
+        "Solid": {
+          "a": 255,
+          "r": 0,
+          "g": 148,
+          "b": 112
+        }
+      },
+      "stroke": null,
+      "corner_radius": 0,
+      "source": {
+        "section": "Section1",
+        "object_name": "RegionalRevBarChart",
+        "kind": "Chart",
+        "instance": null
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 2397,
+        "top": 5979,
+        "width": 880,
+        "height": 291
+      },
+      "text": "Latin America",
+      "font": {
+        "family": "Arial",
+        "size_pt": 3.75,
+        "bold": true,
+        "italic": true,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 34,
+        "g": 34,
+        "b": 34
+      },
+      "align": "Center",
+      "rotation": 0.0,
+      "metrics": null,
+      "source": {
+        "section": "Section1",
+        "object_name": "RegionalRevBarChart",
+        "kind": "Chart",
+        "instance": null
+      }
+    },
+    {
+      "op": "Rect",
+      "bounds": {
+        "left": 3453,
+        "top": 5933,
+        "width": 528,
+        "height": 16
+      },
+      "fill": {
+        "Solid": {
+          "a": 255,
+          "r": 221,
+          "g": 88,
+          "b": 31
+        }
+      },
+      "stroke": null,
+      "corner_radius": 0,
+      "source": {
+        "section": "Section1",
+        "object_name": "RegionalRevBarChart",
+        "kind": "Chart",
+        "instance": null
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 3277,
+        "top": 5979,
+        "width": 880,
+        "height": 291
+      },
+      "text": "Middle East & Africa",
+      "font": {
+        "family": "Arial",
+        "size_pt": 3.75,
+        "bold": true,
+        "italic": true,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 34,
+        "g": 34,
+        "b": 34
+      },
+      "align": "Center",
+      "rotation": 0.0,
+      "metrics": null,
+      "source": {
+        "section": "Section1",
+        "object_name": "RegionalRevBarChart",
+        "kind": "Chart",
+        "instance": null
+      }
+    },
+    {
+      "op": "Rect",
+      "bounds": {
+        "left": 4333,
+        "top": 4022,
+        "width": 528,
+        "height": 1927
+      },
+      "fill": {
+        "Solid": {
+          "a": 255,
+          "r": 162,
+          "g": 45,
+          "b": 98
+        }
+      },
+      "stroke": null,
+      "corner_radius": 0,
+      "source": {
+        "section": "Section1",
+        "object_name": "RegionalRevBarChart",
+        "kind": "Chart",
+        "instance": null
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 4157,
+        "top": 5979,
+        "width": 880,
+        "height": 291
+      },
+      "text": "North America",
+      "font": {
+        "family": "Arial",
+        "size_pt": 3.75,
+        "bold": true,
+        "italic": true,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 34,
+        "g": 34,
+        "b": 34
+      },
+      "align": "Center",
+      "rotation": 0.0,
+      "metrics": null,
+      "source": {
+        "section": "Section1",
+        "object_name": "RegionalRevBarChart",
+        "kind": "Chart",
+        "instance": null
+      }
+    },
+    {
+      "op": "Rect",
+      "bounds": {
+        "left": 5145,
+        "top": 4506,
+        "width": 1610,
+        "height": 1140
+      },
+      "fill": null,
+      "stroke": {
+        "color": {
+          "a": 255,
+          "r": 85,
+          "g": 85,
+          "b": 85
+        },
+        "width": 12,
+        "style": "Single"
+      },
+      "corner_radius": 0,
+      "source": {
+        "section": "Section1",
+        "object_name": "RegionalRevBarChart",
+        "kind": "Chart",
+        "instance": null
+      }
+    },
+    {
+      "op": "Rect",
+      "bounds": {
+        "left": 5190,
+        "top": 4581,
+        "width": 150,
+        "height": 150
+      },
+      "fill": {
+        "Solid": {
+          "a": 255,
+          "r": 58,
+          "g": 101,
+          "b": 152
+        }
+      },
+      "stroke": null,
+      "corner_radius": 0,
+      "source": {
+        "section": "Section1",
+        "object_name": "RegionalRevBarChart",
+        "kind": "Chart",
+        "instance": null
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 5400,
+        "top": 4581,
+        "width": 1310,
+        "height": 140
+      },
+      "text": "Asia Pacific",
+      "font": {
+        "family": "Arial",
+        "size_pt": 3.75,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 34,
+        "g": 34,
+        "b": 34
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": null,
+      "source": {
+        "section": "Section1",
+        "object_name": "RegionalRevBarChart",
+        "kind": "Chart",
+        "instance": null
+      }
+    },
+    {
+      "op": "Rect",
+      "bounds": {
+        "left": 5190,
+        "top": 4791,
+        "width": 150,
+        "height": 150
+      },
+      "fill": {
+        "Solid": {
+          "a": 255,
+          "r": 239,
+          "g": 162,
+          "b": 82
+        }
+      },
+      "stroke": null,
+      "corner_radius": 0,
+      "source": {
+        "section": "Section1",
+        "object_name": "RegionalRevBarChart",
+        "kind": "Chart",
+        "instance": null
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 5400,
+        "top": 4791,
+        "width": 1310,
+        "height": 140
+      },
+      "text": "Europe",
+      "font": {
+        "family": "Arial",
+        "size_pt": 3.75,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 34,
+        "g": 34,
+        "b": 34
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": null,
+      "source": {
+        "section": "Section1",
+        "object_name": "RegionalRevBarChart",
+        "kind": "Chart",
+        "instance": null
+      }
+    },
+    {
+      "op": "Rect",
+      "bounds": {
+        "left": 5190,
+        "top": 5001,
+        "width": 150,
+        "height": 150
+      },
+      "fill": {
+        "Solid": {
+          "a": 255,
+          "r": 0,
+          "g": 148,
+          "b": 112
+        }
+      },
+      "stroke": null,
+      "corner_radius": 0,
+      "source": {
+        "section": "Section1",
+        "object_name": "RegionalRevBarChart",
+        "kind": "Chart",
+        "instance": null
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 5400,
+        "top": 5001,
+        "width": 1310,
+        "height": 140
+      },
+      "text": "Latin America",
+      "font": {
+        "family": "Arial",
+        "size_pt": 3.75,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 34,
+        "g": 34,
+        "b": 34
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": null,
+      "source": {
+        "section": "Section1",
+        "object_name": "RegionalRevBarChart",
+        "kind": "Chart",
+        "instance": null
+      }
+    },
+    {
+      "op": "Rect",
+      "bounds": {
+        "left": 5190,
+        "top": 5211,
+        "width": 150,
+        "height": 150
+      },
+      "fill": {
+        "Solid": {
+          "a": 255,
+          "r": 221,
+          "g": 88,
+          "b": 31
+        }
+      },
+      "stroke": null,
+      "corner_radius": 0,
+      "source": {
+        "section": "Section1",
+        "object_name": "RegionalRevBarChart",
+        "kind": "Chart",
+        "instance": null
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 5400,
+        "top": 5211,
+        "width": 1310,
+        "height": 140
+      },
+      "text": "Middle East & Africa",
+      "font": {
+        "family": "Arial",
+        "size_pt": 3.75,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 34,
+        "g": 34,
+        "b": 34
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": null,
+      "source": {
+        "section": "Section1",
+        "object_name": "RegionalRevBarChart",
+        "kind": "Chart",
+        "instance": null
+      }
+    },
+    {
+      "op": "Rect",
+      "bounds": {
+        "left": 5190,
+        "top": 5421,
+        "width": 150,
+        "height": 150
+      },
+      "fill": {
+        "Solid": {
+          "a": 255,
+          "r": 162,
+          "g": 45,
+          "b": 98
+        }
+      },
+      "stroke": null,
+      "corner_radius": 0,
+      "source": {
+        "section": "Section1",
+        "object_name": "RegionalRevBarChart",
+        "kind": "Chart",
+        "instance": null
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 5400,
+        "top": 5421,
+        "width": 1310,
+        "height": 140
+      },
+      "text": "North America",
+      "font": {
+        "family": "Arial",
+        "size_pt": 3.75,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 34,
+        "g": 34,
+        "b": 34
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": null,
+      "source": {
+        "section": "Section1",
+        "object_name": "RegionalRevBarChart",
+        "kind": "Chart",
+        "instance": null
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 80,
+        "top": 6380,
+        "width": 2800,
+        "height": 200
+      },
+      "text": "REGION",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.0,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 255,
+        "g": 255,
+        "b": 255
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 537,
+        "ascent": 128,
+        "line_height": 192
+      },
+      "source": {
+        "section": "Section1",
+        "object_name": "HReg",
+        "kind": "Text",
+        "instance": 24
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 2920,
+        "top": 6380,
+        "width": 1300,
+        "height": 200
+      },
+      "text": "ORDERS",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.0,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 255,
+        "g": 255,
+        "b": 255
+      },
+      "align": "Right",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 537,
+        "ascent": 128,
+        "line_height": 192
+      },
+      "source": {
+        "section": "Section1",
+        "object_name": "HOrd",
+        "kind": "Text",
+        "instance": 25
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 4300,
+        "top": 6380,
+        "width": 2400,
+        "height": 200
+      },
+      "text": "REVENUE (USD)",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.0,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 255,
+        "g": 255,
+        "b": 255
+      },
+      "align": "Right",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 1164,
+        "ascent": 128,
+        "line_height": 192
+      },
+      "source": {
+        "section": "Section1",
+        "object_name": "HRev",
+        "kind": "Text",
+        "instance": 26
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 80,
+        "top": 6695,
+        "width": 2800,
+        "height": 190
+      },
+      "text": "Asia Pacific",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 27,
+        "g": 42,
+        "b": 56
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 1142,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "nameFooterSection1",
+        "object_name": "FReg",
+        "kind": "Field",
+        "instance": 27
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 2920,
+        "top": 6695,
+        "width": 1300,
+        "height": 190
+      },
+      "text": " 1,225",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 71,
+        "g": 85,
+        "b": 105
+      },
+      "align": "Right",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 510,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "nameFooterSection1",
+        "object_name": "FOrd",
+        "kind": "Field",
+        "instance": 28
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 4300,
+        "top": 6695,
+        "width": 2400,
+        "height": 190
+      },
+      "text": " 2,399,712.68",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 34,
+        "g": 34,
+        "b": 34
+      },
+      "align": "Right",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 1237,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "nameFooterSection1",
+        "object_name": "FRev",
+        "kind": "Field",
+        "instance": 29
+      }
+    },
+    {
+      "op": "Rect",
+      "bounds": {
+        "left": 0,
+        "top": 6920,
+        "width": 15840,
+        "height": 260
+      },
+      "fill": {
+        "Solid": {
+          "a": 255,
+          "r": 244,
+          "g": 246,
+          "b": 248
+        }
+      },
+      "stroke": null,
+      "corner_radius": 0,
+      "source": {
+        "section": "nameFooterSection1",
+        "object_name": null,
+        "kind": "Section",
+        "instance": null
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 80,
+        "top": 6955,
+        "width": 2800,
+        "height": 190
+      },
+      "text": "Europe",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 27,
+        "g": 42,
+        "b": 56
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 571,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "nameFooterSection1",
+        "object_name": "FReg",
+        "kind": "Field",
+        "instance": 30
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 2920,
+        "top": 6955,
+        "width": 1300,
+        "height": 190
+      },
+      "text": " 76",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 71,
+        "g": 85,
+        "b": 105
+      },
+      "align": "Right",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 255,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "nameFooterSection1",
+        "object_name": "FOrd",
+        "kind": "Field",
+        "instance": 31
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 4300,
+        "top": 6955,
+        "width": 2400,
+        "height": 190
+      },
+      "text": " 6,062,551.22",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 34,
+        "g": 34,
+        "b": 34
+      },
+      "align": "Right",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 1237,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "nameFooterSection1",
+        "object_name": "FRev",
+        "kind": "Field",
+        "instance": 32
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 80,
+        "top": 7215,
+        "width": 2800,
+        "height": 190
+      },
+      "text": "Latin America",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 27,
+        "g": 42,
+        "b": 56
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 1237,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "nameFooterSection1",
+        "object_name": "FReg",
+        "kind": "Field",
+        "instance": 33
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 2920,
+        "top": 7215,
+        "width": 1300,
+        "height": 190
+      },
+      "text": " 13",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 71,
+        "g": 85,
+        "b": 105
+      },
+      "align": "Right",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 255,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "nameFooterSection1",
+        "object_name": "FOrd",
+        "kind": "Field",
+        "instance": 34
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 4300,
+        "top": 7215,
+        "width": 2400,
+        "height": 190
+      },
+      "text": " 114,560.60",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 34,
+        "g": 34,
+        "b": 34
+      },
+      "align": "Right",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 1047,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "nameFooterSection1",
+        "object_name": "FRev",
+        "kind": "Field",
+        "instance": 35
+      }
+    },
+    {
+      "op": "Rect",
+      "bounds": {
+        "left": 0,
+        "top": 7440,
+        "width": 15840,
+        "height": 260
+      },
+      "fill": {
+        "Solid": {
+          "a": 255,
+          "r": 244,
+          "g": 246,
+          "b": 248
+        }
+      },
+      "stroke": null,
+      "corner_radius": 0,
+      "source": {
+        "section": "nameFooterSection1",
+        "object_name": null,
+        "kind": "Section",
+        "instance": null
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 80,
+        "top": 7475,
+        "width": 2800,
+        "height": 190
+      },
+      "text": "Middle East & Africa",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 27,
+        "g": 42,
+        "b": 56
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 1904,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "nameFooterSection1",
+        "object_name": "FReg",
+        "kind": "Field",
+        "instance": 36
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 2920,
+        "top": 7475,
+        "width": 1300,
+        "height": 190
+      },
+      "text": " 6",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 71,
+        "g": 85,
+        "b": 105
+      },
+      "align": "Right",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 170,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "nameFooterSection1",
+        "object_name": "FOrd",
+        "kind": "Field",
+        "instance": 37
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 4300,
+        "top": 7475,
+        "width": 2400,
+        "height": 190
+      },
+      "text": " 150,456.41",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 34,
+        "g": 34,
+        "b": 34
+      },
+      "align": "Right",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 1047,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "nameFooterSection1",
+        "object_name": "FRev",
+        "kind": "Field",
+        "instance": 38
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 80,
+        "top": 7735,
+        "width": 2800,
+        "height": 190
+      },
+      "text": "North America",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 27,
+        "g": 42,
+        "b": 56
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 1237,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "nameFooterSection1",
+        "object_name": "FReg",
+        "kind": "Field",
+        "instance": 39
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 2920,
+        "top": 7735,
+        "width": 1300,
+        "height": 190
+      },
+      "text": " 180",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 71,
+        "g": 85,
+        "b": 105
+      },
+      "align": "Right",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 340,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "nameFooterSection1",
+        "object_name": "FOrd",
+        "kind": "Field",
+        "instance": 40
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 4300,
+        "top": 7735,
+        "width": 2400,
+        "height": 190
+      },
+      "text": " 17,549,910.85",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 34,
+        "g": 34,
+        "b": 34
+      },
+      "align": "Right",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 1332,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "nameFooterSection1",
+        "object_name": "FRev",
+        "kind": "Field",
+        "instance": 41
+      }
+    },
+    {
+      "op": "Line",
+      "from": {
+        "x": 0,
+        "y": 7980
+      },
+      "to": {
+        "x": 6800,
+        "y": 7980
+      },
+      "stroke": {
+        "color": {
+          "a": 255,
+          "r": 217,
+          "g": 119,
+          "b": 6
+        },
+        "width": 15,
+        "style": "Single"
+      },
+      "source": {
+        "section": "Section4",
+        "object_name": "RfRule",
+        "kind": "Line",
+        "instance": 42
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 80,
+        "top": 8020,
+        "width": 4100,
+        "height": 200
+      },
+      "text": "Total Commercial Revenue:",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 27,
+        "g": 42,
+        "b": 56
+      },
+      "align": "Right",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 2380,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "Section4",
+        "object_name": "TotL",
+        "kind": "Text",
+        "instance": 43
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 4300,
+        "top": 8020,
+        "width": 2400,
+        "height": 200
+      },
+      "text": " 26,277,191.77",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 217,
+        "g": 119,
+        "b": 6
+      },
+      "align": "Right",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 1332,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "Section4",
+        "object_name": "TotV",
+        "kind": "Field",
+        "instance": 44
+      }
+    },
+    {
+      "op": "Rect",
+      "bounds": {
+        "left": 0,
+        "top": 3320,
+        "width": 7000,
+        "height": 4940
+      },
+      "fill": null,
+      "stroke": {
+        "color": {
+          "a": 255,
+          "r": 0,
+          "g": 0,
+          "b": 0
+        },
+        "width": 10,
+        "style": "Single"
+      },
+      "corner_radius": 0,
+      "source": {
+        "section": "Area1Section2",
+        "object_name": "Subreport1",
+        "kind": "Box",
+        "instance": 20
+      }
+    },
+    {
+      "op": "Rect",
+      "bounds": {
+        "left": 0,
+        "top": 3320,
+        "width": 7000,
+        "height": 4940
+      },
+      "fill": null,
+      "stroke": {
+        "color": {
+          "a": 255,
+          "r": 0,
+          "g": 0,
+          "b": 0
+        },
+        "width": 10,
+        "style": "Single"
+      },
+      "corner_radius": 0,
+      "source": {
+        "section": "Area1Section2",
+        "object_name": "Subreport1",
+        "kind": "Box",
+        "instance": 20
+      }
+    },
+    {
+      "op": "Rect",
+      "bounds": {
+        "left": 7400,
+        "top": 6320,
+        "width": 6800,
+        "height": 300
+      },
+      "fill": {
+        "Solid": {
+          "a": 255,
+          "r": 27,
+          "g": 42,
+          "b": 56
+        }
+      },
+      "stroke": {
+        "color": {
+          "a": 255,
+          "r": 27,
+          "g": 42,
+          "b": 56
+        },
+        "width": 10,
+        "style": "Single"
+      },
+      "corner_radius": 0,
+      "source": {
+        "section": "Section1",
+        "object_name": "TblHdr",
+        "kind": "Box",
+        "instance": 46
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 7400,
+        "top": 3340,
+        "width": 6800,
+        "height": 220
+      },
+      "text": "INSTALLED GENERATION CAPACITY BY SOURCE (MW)",
+      "font": {
+        "family": "Arial",
+        "size_pt": 9.0,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 27,
+        "g": 42,
+        "b": 56
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 4435,
+        "ascent": 144,
+        "line_height": 216
+      },
+      "source": {
+        "section": "Section1",
+        "object_name": "SubTitle",
+        "kind": "Text",
+        "instance": 47
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 7400,
+        "top": 3610,
+        "width": 6800,
+        "height": 332
+      },
+      "text": "Capacity (MW) by Energy Source",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.25,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 34,
+        "g": 34,
+        "b": 34
+      },
+      "align": "Center",
+      "rotation": 0.0,
+      "metrics": null,
+      "source": {
+        "section": "Section1",
+        "object_name": "GenerationMixDoughnutChart",
+        "kind": "Chart",
+        "instance": null
+      }
+    },
+    {
+      "op": "Polygon",
+      "points": [
+        {
+          "x": 9780,
+          "y": 4193
+        },
+        {
+          "x": 9809,
+          "y": 4194
+        },
+        {
+          "x": 9838,
+          "y": 4195
+        },
+        {
+          "x": 9868,
+          "y": 4198
+        },
+        {
+          "x": 9897,
+          "y": 4201
+        },
+        {
+          "x": 9926,
+          "y": 4206
+        },
+        {
+          "x": 9955,
+          "y": 4211
+        },
+        {
+          "x": 9984,
+          "y": 4218
+        },
+        {
+          "x": 10013,
+          "y": 4225
+        },
+        {
+          "x": 10041,
+          "y": 4233
+        },
+        {
+          "x": 10069,
+          "y": 4242
+        },
+        {
+          "x": 10097,
+          "y": 4252
+        },
+        {
+          "x": 10124,
+          "y": 4263
+        },
+        {
+          "x": 10151,
+          "y": 4275
+        },
+        {
+          "x": 10177,
+          "y": 4288
+        },
+        {
+          "x": 10203,
+          "y": 4302
+        },
+        {
+          "x": 10229,
+          "y": 4317
+        },
+        {
+          "x": 10254,
+          "y": 4332
+        },
+        {
+          "x": 10279,
+          "y": 4348
+        },
+        {
+          "x": 10303,
+          "y": 4365
+        },
+        {
+          "x": 10326,
+          "y": 4383
+        },
+        {
+          "x": 10349,
+          "y": 4402
+        },
+        {
+          "x": 10371,
+          "y": 4421
+        },
+        {
+          "x": 10393,
+          "y": 4441
+        },
+        {
+          "x": 10414,
+          "y": 4462
+        },
+        {
+          "x": 10434,
+          "y": 4484
+        },
+        {
+          "x": 10453,
+          "y": 4506
+        },
+        {
+          "x": 10472,
+          "y": 4529
+        },
+        {
+          "x": 10490,
+          "y": 4552
+        },
+        {
+          "x": 10507,
+          "y": 4576
+        },
+        {
+          "x": 10523,
+          "y": 4601
+        },
+        {
+          "x": 10539,
+          "y": 4626
+        },
+        {
+          "x": 10553,
+          "y": 4651
+        },
+        {
+          "x": 10567,
+          "y": 4677
+        },
+        {
+          "x": 10580,
+          "y": 4704
+        },
+        {
+          "x": 10592,
+          "y": 4731
+        },
+        {
+          "x": 10603,
+          "y": 4758
+        },
+        {
+          "x": 10613,
+          "y": 4786
+        },
+        {
+          "x": 10622,
+          "y": 4814
+        },
+        {
+          "x": 10631,
+          "y": 4842
+        },
+        {
+          "x": 10638,
+          "y": 4871
+        },
+        {
+          "x": 10645,
+          "y": 4899
+        },
+        {
+          "x": 10650,
+          "y": 4928
+        },
+        {
+          "x": 10654,
+          "y": 4957
+        },
+        {
+          "x": 10658,
+          "y": 4987
+        },
+        {
+          "x": 10660,
+          "y": 5016
+        },
+        {
+          "x": 10662,
+          "y": 5046
+        },
+        {
+          "x": 10662,
+          "y": 5075
+        },
+        {
+          "x": 10662,
+          "y": 5103
+        },
+        {
+          "x": 10661,
+          "y": 5133
+        },
+        {
+          "x": 10658,
+          "y": 5162
+        },
+        {
+          "x": 10263,
+          "y": 5123
+        },
+        {
+          "x": 10264,
+          "y": 5107
+        },
+        {
+          "x": 10265,
+          "y": 5091
+        },
+        {
+          "x": 10265,
+          "y": 5076
+        },
+        {
+          "x": 10265,
+          "y": 5059
+        },
+        {
+          "x": 10264,
+          "y": 5043
+        },
+        {
+          "x": 10263,
+          "y": 5027
+        },
+        {
+          "x": 10261,
+          "y": 5011
+        },
+        {
+          "x": 10258,
+          "y": 4995
+        },
+        {
+          "x": 10255,
+          "y": 4979
+        },
+        {
+          "x": 10252,
+          "y": 4963
+        },
+        {
+          "x": 10248,
+          "y": 4948
+        },
+        {
+          "x": 10243,
+          "y": 4932
+        },
+        {
+          "x": 10238,
+          "y": 4917
+        },
+        {
+          "x": 10232,
+          "y": 4901
+        },
+        {
+          "x": 10226,
+          "y": 4886
+        },
+        {
+          "x": 10220,
+          "y": 4872
+        },
+        {
+          "x": 10213,
+          "y": 4857
+        },
+        {
+          "x": 10205,
+          "y": 4843
+        },
+        {
+          "x": 10197,
+          "y": 4829
+        },
+        {
+          "x": 10189,
+          "y": 4815
+        },
+        {
+          "x": 10180,
+          "y": 4801
+        },
+        {
+          "x": 10170,
+          "y": 4788
+        },
+        {
+          "x": 10160,
+          "y": 4775
+        },
+        {
+          "x": 10150,
+          "y": 4763
+        },
+        {
+          "x": 10139,
+          "y": 4750
+        },
+        {
+          "x": 10128,
+          "y": 4739
+        },
+        {
+          "x": 10117,
+          "y": 4727
+        },
+        {
+          "x": 10105,
+          "y": 4716
+        },
+        {
+          "x": 10093,
+          "y": 4705
+        },
+        {
+          "x": 10080,
+          "y": 4695
+        },
+        {
+          "x": 10067,
+          "y": 4685
+        },
+        {
+          "x": 10054,
+          "y": 4676
+        },
+        {
+          "x": 10041,
+          "y": 4667
+        },
+        {
+          "x": 10027,
+          "y": 4659
+        },
+        {
+          "x": 10013,
+          "y": 4650
+        },
+        {
+          "x": 9998,
+          "y": 4643
+        },
+        {
+          "x": 9984,
+          "y": 4636
+        },
+        {
+          "x": 9969,
+          "y": 4629
+        },
+        {
+          "x": 9954,
+          "y": 4623
+        },
+        {
+          "x": 9939,
+          "y": 4618
+        },
+        {
+          "x": 9923,
+          "y": 4613
+        },
+        {
+          "x": 9908,
+          "y": 4608
+        },
+        {
+          "x": 9892,
+          "y": 4604
+        },
+        {
+          "x": 9876,
+          "y": 4601
+        },
+        {
+          "x": 9860,
+          "y": 4598
+        },
+        {
+          "x": 9844,
+          "y": 4595
+        },
+        {
+          "x": 9828,
+          "y": 4593
+        },
+        {
+          "x": 9812,
+          "y": 4592
+        },
+        {
+          "x": 9796,
+          "y": 4591
+        },
+        {
+          "x": 9780,
+          "y": 4591
+        }
+      ],
+      "closed": true,
+      "fill": {
+        "Solid": {
+          "a": 255,
+          "r": 58,
+          "g": 101,
+          "b": 152
+        }
+      },
+      "stroke": {
+        "color": {
+          "a": 255,
+          "r": 255,
+          "g": 255,
+          "b": 255
+        },
+        "width": 20,
+        "style": "Single"
+      },
+      "source": {
+        "section": "Section1",
+        "object_name": "GenerationMixDoughnutChart",
+        "kind": "Chart",
+        "instance": null
+      }
+    },
+    {
+      "op": "Polygon",
+      "points": [
+        {
+          "x": 10658,
+          "y": 5162
+        },
+        {
+          "x": 10655,
+          "y": 5192
+        },
+        {
+          "x": 10650,
+          "y": 5221
+        },
+        {
+          "x": 10645,
+          "y": 5250
+        },
+        {
+          "x": 10639,
+          "y": 5279
+        },
+        {
+          "x": 10631,
+          "y": 5308
+        },
+        {
+          "x": 10623,
+          "y": 5336
+        },
+        {
+          "x": 10614,
+          "y": 5365
+        },
+        {
+          "x": 10604,
+          "y": 5392
+        },
+        {
+          "x": 10593,
+          "y": 5420
+        },
+        {
+          "x": 10581,
+          "y": 5447
+        },
+        {
+          "x": 10568,
+          "y": 5474
+        },
+        {
+          "x": 10554,
+          "y": 5500
+        },
+        {
+          "x": 10539,
+          "y": 5526
+        },
+        {
+          "x": 10524,
+          "y": 5551
+        },
+        {
+          "x": 10507,
+          "y": 5576
+        },
+        {
+          "x": 10490,
+          "y": 5600
+        },
+        {
+          "x": 10472,
+          "y": 5623
+        },
+        {
+          "x": 10453,
+          "y": 5646
+        },
+        {
+          "x": 10434,
+          "y": 5668
+        },
+        {
+          "x": 10414,
+          "y": 5690
+        },
+        {
+          "x": 10393,
+          "y": 5711
+        },
+        {
+          "x": 10371,
+          "y": 5731
+        },
+        {
+          "x": 10349,
+          "y": 5751
+        },
+        {
+          "x": 10326,
+          "y": 5769
+        },
+        {
+          "x": 10302,
+          "y": 5787
+        },
+        {
+          "x": 10278,
+          "y": 5805
+        },
+        {
+          "x": 10253,
+          "y": 5821
+        },
+        {
+          "x": 10228,
+          "y": 5836
+        },
+        {
+          "x": 10202,
+          "y": 5851
+        },
+        {
+          "x": 10176,
+          "y": 5865
+        },
+        {
+          "x": 10149,
+          "y": 5877
+        },
+        {
+          "x": 10122,
+          "y": 5889
+        },
+        {
+          "x": 10094,
+          "y": 5900
+        },
+        {
+          "x": 10066,
+          "y": 5911
+        },
+        {
+          "x": 10038,
+          "y": 5920
+        },
+        {
+          "x": 10010,
+          "y": 5928
+        },
+        {
+          "x": 9981,
+          "y": 5935
+        },
+        {
+          "x": 9952,
+          "y": 5941
+        },
+        {
+          "x": 9923,
+          "y": 5947
+        },
+        {
+          "x": 9894,
+          "y": 5951
+        },
+        {
+          "x": 9864,
+          "y": 5954
+        },
+        {
+          "x": 9835,
+          "y": 5957
+        },
+        {
+          "x": 9805,
+          "y": 5958
+        },
+        {
+          "x": 9776,
+          "y": 5958
+        },
+        {
+          "x": 9747,
+          "y": 5958
+        },
+        {
+          "x": 9717,
+          "y": 5956
+        },
+        {
+          "x": 9746,
+          "y": 5560
+        },
+        {
+          "x": 9762,
+          "y": 5561
+        },
+        {
+          "x": 9778,
+          "y": 5561
+        },
+        {
+          "x": 9794,
+          "y": 5561
+        },
+        {
+          "x": 9810,
+          "y": 5560
+        },
+        {
+          "x": 9826,
+          "y": 5559
+        },
+        {
+          "x": 9842,
+          "y": 5557
+        },
+        {
+          "x": 9858,
+          "y": 5555
+        },
+        {
+          "x": 9874,
+          "y": 5552
+        },
+        {
+          "x": 9890,
+          "y": 5548
+        },
+        {
+          "x": 9906,
+          "y": 5544
+        },
+        {
+          "x": 9922,
+          "y": 5540
+        },
+        {
+          "x": 9937,
+          "y": 5535
+        },
+        {
+          "x": 9953,
+          "y": 5529
+        },
+        {
+          "x": 9968,
+          "y": 5523
+        },
+        {
+          "x": 9983,
+          "y": 5517
+        },
+        {
+          "x": 9997,
+          "y": 5510
+        },
+        {
+          "x": 10012,
+          "y": 5502
+        },
+        {
+          "x": 10026,
+          "y": 5494
+        },
+        {
+          "x": 10040,
+          "y": 5485
+        },
+        {
+          "x": 10054,
+          "y": 5476
+        },
+        {
+          "x": 10067,
+          "y": 5467
+        },
+        {
+          "x": 10080,
+          "y": 5457
+        },
+        {
+          "x": 10092,
+          "y": 5447
+        },
+        {
+          "x": 10105,
+          "y": 5436
+        },
+        {
+          "x": 10117,
+          "y": 5425
+        },
+        {
+          "x": 10128,
+          "y": 5414
+        },
+        {
+          "x": 10139,
+          "y": 5402
+        },
+        {
+          "x": 10150,
+          "y": 5389
+        },
+        {
+          "x": 10160,
+          "y": 5377
+        },
+        {
+          "x": 10170,
+          "y": 5364
+        },
+        {
+          "x": 10180,
+          "y": 5351
+        },
+        {
+          "x": 10189,
+          "y": 5337
+        },
+        {
+          "x": 10197,
+          "y": 5323
+        },
+        {
+          "x": 10205,
+          "y": 5309
+        },
+        {
+          "x": 10213,
+          "y": 5294
+        },
+        {
+          "x": 10220,
+          "y": 5280
+        },
+        {
+          "x": 10227,
+          "y": 5265
+        },
+        {
+          "x": 10233,
+          "y": 5250
+        },
+        {
+          "x": 10238,
+          "y": 5234
+        },
+        {
+          "x": 10243,
+          "y": 5219
+        },
+        {
+          "x": 10248,
+          "y": 5203
+        },
+        {
+          "x": 10252,
+          "y": 5188
+        },
+        {
+          "x": 10256,
+          "y": 5172
+        },
+        {
+          "x": 10259,
+          "y": 5156
+        },
+        {
+          "x": 10261,
+          "y": 5139
+        },
+        {
+          "x": 10263,
+          "y": 5123
+        }
+      ],
+      "closed": true,
+      "fill": {
+        "Solid": {
+          "a": 255,
+          "r": 239,
+          "g": 162,
+          "b": 82
+        }
+      },
+      "stroke": {
+        "color": {
+          "a": 255,
+          "r": 255,
+          "g": 255,
+          "b": 255
+        },
+        "width": 20,
+        "style": "Single"
+      },
+      "source": {
+        "section": "Section1",
+        "object_name": "GenerationMixDoughnutChart",
+        "kind": "Chart",
+        "instance": null
+      }
+    },
+    {
+      "op": "Polygon",
+      "points": [
+        {
+          "x": 9717,
+          "y": 5956
+        },
+        {
+          "x": 9688,
+          "y": 5954
+        },
+        {
+          "x": 9658,
+          "y": 5950
+        },
+        {
+          "x": 9629,
+          "y": 5945
+        },
+        {
+          "x": 9600,
+          "y": 5940
+        },
+        {
+          "x": 9571,
+          "y": 5933
+        },
+        {
+          "x": 9542,
+          "y": 5926
+        },
+        {
+          "x": 9514,
+          "y": 5917
+        },
+        {
+          "x": 9485,
+          "y": 5908
+        },
+        {
+          "x": 9458,
+          "y": 5897
+        },
+        {
+          "x": 9430,
+          "y": 5886
+        },
+        {
+          "x": 9403,
+          "y": 5874
+        },
+        {
+          "x": 9377,
+          "y": 5861
+        },
+        {
+          "x": 9350,
+          "y": 5847
+        },
+        {
+          "x": 9325,
+          "y": 5832
+        },
+        {
+          "x": 9300,
+          "y": 5816
+        },
+        {
+          "x": 9275,
+          "y": 5799
+        },
+        {
+          "x": 9251,
+          "y": 5782
+        },
+        {
+          "x": 9489,
+          "y": 5464
+        },
+        {
+          "x": 9502,
+          "y": 5474
+        },
+        {
+          "x": 9516,
+          "y": 5483
+        },
+        {
+          "x": 9530,
+          "y": 5491
+        },
+        {
+          "x": 9544,
+          "y": 5500
+        },
+        {
+          "x": 9558,
+          "y": 5507
+        },
+        {
+          "x": 9573,
+          "y": 5515
+        },
+        {
+          "x": 9588,
+          "y": 5521
+        },
+        {
+          "x": 9603,
+          "y": 5528
+        },
+        {
+          "x": 9618,
+          "y": 5533
+        },
+        {
+          "x": 9634,
+          "y": 5538
+        },
+        {
+          "x": 9649,
+          "y": 5543
+        },
+        {
+          "x": 9665,
+          "y": 5547
+        },
+        {
+          "x": 9681,
+          "y": 5551
+        },
+        {
+          "x": 9697,
+          "y": 5554
+        },
+        {
+          "x": 9713,
+          "y": 5556
+        },
+        {
+          "x": 9729,
+          "y": 5558
+        },
+        {
+          "x": 9746,
+          "y": 5560
+        }
+      ],
+      "closed": true,
+      "fill": {
+        "Solid": {
+          "a": 255,
+          "r": 0,
+          "g": 148,
+          "b": 112
+        }
+      },
+      "stroke": {
+        "color": {
+          "a": 255,
+          "r": 255,
+          "g": 255,
+          "b": 255
+        },
+        "width": 20,
+        "style": "Single"
+      },
+      "source": {
+        "section": "Section1",
+        "object_name": "GenerationMixDoughnutChart",
+        "kind": "Chart",
+        "instance": null
+      }
+    },
+    {
+      "op": "Polygon",
+      "points": [
+        {
+          "x": 9251,
+          "y": 5782
+        },
+        {
+          "x": 9227,
+          "y": 5764
+        },
+        {
+          "x": 9204,
+          "y": 5745
+        },
+        {
+          "x": 9182,
+          "y": 5725
+        },
+        {
+          "x": 9161,
+          "y": 5704
+        },
+        {
+          "x": 9140,
+          "y": 5683
+        },
+        {
+          "x": 9120,
+          "y": 5661
+        },
+        {
+          "x": 9100,
+          "y": 5638
+        },
+        {
+          "x": 9082,
+          "y": 5615
+        },
+        {
+          "x": 9064,
+          "y": 5591
+        },
+        {
+          "x": 9047,
+          "y": 5567
+        },
+        {
+          "x": 9031,
+          "y": 5542
+        },
+        {
+          "x": 9015,
+          "y": 5516
+        },
+        {
+          "x": 9001,
+          "y": 5490
+        },
+        {
+          "x": 8987,
+          "y": 5463
+        },
+        {
+          "x": 8975,
+          "y": 5436
+        },
+        {
+          "x": 8963,
+          "y": 5409
+        },
+        {
+          "x": 8952,
+          "y": 5381
+        },
+        {
+          "x": 8942,
+          "y": 5353
+        },
+        {
+          "x": 8933,
+          "y": 5325
+        },
+        {
+          "x": 8925,
+          "y": 5296
+        },
+        {
+          "x": 8919,
+          "y": 5267
+        },
+        {
+          "x": 8913,
+          "y": 5238
+        },
+        {
+          "x": 8908,
+          "y": 5208
+        },
+        {
+          "x": 8904,
+          "y": 5179
+        },
+        {
+          "x": 8901,
+          "y": 5149
+        },
+        {
+          "x": 8899,
+          "y": 5119
+        },
+        {
+          "x": 8898,
+          "y": 5090
+        },
+        {
+          "x": 8898,
+          "y": 5061
+        },
+        {
+          "x": 8899,
+          "y": 5031
+        },
+        {
+          "x": 8901,
+          "y": 5001
+        },
+        {
+          "x": 8904,
+          "y": 4972
+        },
+        {
+          "x": 8908,
+          "y": 4942
+        },
+        {
+          "x": 8913,
+          "y": 4913
+        },
+        {
+          "x": 8919,
+          "y": 4884
+        },
+        {
+          "x": 8926,
+          "y": 4855
+        },
+        {
+          "x": 8934,
+          "y": 4826
+        },
+        {
+          "x": 8943,
+          "y": 4797
+        },
+        {
+          "x": 8953,
+          "y": 4769
+        },
+        {
+          "x": 8964,
+          "y": 4742
+        },
+        {
+          "x": 8975,
+          "y": 4714
+        },
+        {
+          "x": 8988,
+          "y": 4687
+        },
+        {
+          "x": 9002,
+          "y": 4661
+        },
+        {
+          "x": 9016,
+          "y": 4635
+        },
+        {
+          "x": 9031,
+          "y": 4609
+        },
+        {
+          "x": 9048,
+          "y": 4584
+        },
+        {
+          "x": 9065,
+          "y": 4560
+        },
+        {
+          "x": 9083,
+          "y": 4536
+        },
+        {
+          "x": 9101,
+          "y": 4512
+        },
+        {
+          "x": 9121,
+          "y": 4490
+        },
+        {
+          "x": 9141,
+          "y": 4468
+        },
+        {
+          "x": 9162,
+          "y": 4447
+        },
+        {
+          "x": 9183,
+          "y": 4426
+        },
+        {
+          "x": 9206,
+          "y": 4406
+        },
+        {
+          "x": 9229,
+          "y": 4387
+        },
+        {
+          "x": 9252,
+          "y": 4369
+        },
+        {
+          "x": 9276,
+          "y": 4352
+        },
+        {
+          "x": 9301,
+          "y": 4335
+        },
+        {
+          "x": 9326,
+          "y": 4319
+        },
+        {
+          "x": 9352,
+          "y": 4304
+        },
+        {
+          "x": 9379,
+          "y": 4290
+        },
+        {
+          "x": 9405,
+          "y": 4277
+        },
+        {
+          "x": 9432,
+          "y": 4265
+        },
+        {
+          "x": 9460,
+          "y": 4254
+        },
+        {
+          "x": 9488,
+          "y": 4243
+        },
+        {
+          "x": 9516,
+          "y": 4234
+        },
+        {
+          "x": 9545,
+          "y": 4226
+        },
+        {
+          "x": 9574,
+          "y": 4218
+        },
+        {
+          "x": 9603,
+          "y": 4212
+        },
+        {
+          "x": 9632,
+          "y": 4206
+        },
+        {
+          "x": 9662,
+          "y": 4202
+        },
+        {
+          "x": 9691,
+          "y": 4198
+        },
+        {
+          "x": 9721,
+          "y": 4196
+        },
+        {
+          "x": 9751,
+          "y": 4194
+        },
+        {
+          "x": 9780,
+          "y": 4193
+        },
+        {
+          "x": 9780,
+          "y": 4591
+        },
+        {
+          "x": 9764,
+          "y": 4591
+        },
+        {
+          "x": 9748,
+          "y": 4592
+        },
+        {
+          "x": 9731,
+          "y": 4593
+        },
+        {
+          "x": 9715,
+          "y": 4595
+        },
+        {
+          "x": 9699,
+          "y": 4598
+        },
+        {
+          "x": 9683,
+          "y": 4601
+        },
+        {
+          "x": 9667,
+          "y": 4604
+        },
+        {
+          "x": 9651,
+          "y": 4608
+        },
+        {
+          "x": 9635,
+          "y": 4613
+        },
+        {
+          "x": 9620,
+          "y": 4618
+        },
+        {
+          "x": 9604,
+          "y": 4624
+        },
+        {
+          "x": 9589,
+          "y": 4630
+        },
+        {
+          "x": 9574,
+          "y": 4637
+        },
+        {
+          "x": 9559,
+          "y": 4644
+        },
+        {
+          "x": 9545,
+          "y": 4652
+        },
+        {
+          "x": 9531,
+          "y": 4660
+        },
+        {
+          "x": 9517,
+          "y": 4669
+        },
+        {
+          "x": 9503,
+          "y": 4678
+        },
+        {
+          "x": 9490,
+          "y": 4687
+        },
+        {
+          "x": 9477,
+          "y": 4697
+        },
+        {
+          "x": 9464,
+          "y": 4708
+        },
+        {
+          "x": 9452,
+          "y": 4719
+        },
+        {
+          "x": 9440,
+          "y": 4730
+        },
+        {
+          "x": 9429,
+          "y": 4742
+        },
+        {
+          "x": 9418,
+          "y": 4754
+        },
+        {
+          "x": 9407,
+          "y": 4766
+        },
+        {
+          "x": 9397,
+          "y": 4779
+        },
+        {
+          "x": 9387,
+          "y": 4792
+        },
+        {
+          "x": 9377,
+          "y": 4806
+        },
+        {
+          "x": 9368,
+          "y": 4819
+        },
+        {
+          "x": 9360,
+          "y": 4833
+        },
+        {
+          "x": 9352,
+          "y": 4848
+        },
+        {
+          "x": 9345,
+          "y": 4862
+        },
+        {
+          "x": 9338,
+          "y": 4877
+        },
+        {
+          "x": 9331,
+          "y": 4892
+        },
+        {
+          "x": 9325,
+          "y": 4908
+        },
+        {
+          "x": 9320,
+          "y": 4923
+        },
+        {
+          "x": 9315,
+          "y": 4939
+        },
+        {
+          "x": 9310,
+          "y": 4954
+        },
+        {
+          "x": 9307,
+          "y": 4970
+        },
+        {
+          "x": 9303,
+          "y": 4986
+        },
+        {
+          "x": 9301,
+          "y": 5003
+        },
+        {
+          "x": 9298,
+          "y": 5019
+        },
+        {
+          "x": 9297,
+          "y": 5035
+        },
+        {
+          "x": 9295,
+          "y": 5051
+        },
+        {
+          "x": 9295,
+          "y": 5068
+        },
+        {
+          "x": 9295,
+          "y": 5083
+        },
+        {
+          "x": 9295,
+          "y": 5100
+        },
+        {
+          "x": 9297,
+          "y": 5116
+        },
+        {
+          "x": 9298,
+          "y": 5132
+        },
+        {
+          "x": 9300,
+          "y": 5149
+        },
+        {
+          "x": 9303,
+          "y": 5165
+        },
+        {
+          "x": 9306,
+          "y": 5181
+        },
+        {
+          "x": 9310,
+          "y": 5197
+        },
+        {
+          "x": 9315,
+          "y": 5213
+        },
+        {
+          "x": 9319,
+          "y": 5228
+        },
+        {
+          "x": 9325,
+          "y": 5244
+        },
+        {
+          "x": 9331,
+          "y": 5259
+        },
+        {
+          "x": 9337,
+          "y": 5274
+        },
+        {
+          "x": 9344,
+          "y": 5289
+        },
+        {
+          "x": 9352,
+          "y": 5303
+        },
+        {
+          "x": 9360,
+          "y": 5318
+        },
+        {
+          "x": 9368,
+          "y": 5332
+        },
+        {
+          "x": 9377,
+          "y": 5346
+        },
+        {
+          "x": 9386,
+          "y": 5359
+        },
+        {
+          "x": 9396,
+          "y": 5372
+        },
+        {
+          "x": 9406,
+          "y": 5385
+        },
+        {
+          "x": 9417,
+          "y": 5398
+        },
+        {
+          "x": 9428,
+          "y": 5410
+        },
+        {
+          "x": 9440,
+          "y": 5421
+        },
+        {
+          "x": 9451,
+          "y": 5433
+        },
+        {
+          "x": 9464,
+          "y": 5444
+        },
+        {
+          "x": 9476,
+          "y": 5454
+        },
+        {
+          "x": 9489,
+          "y": 5464
+        }
+      ],
+      "closed": true,
+      "fill": {
+        "Solid": {
+          "a": 255,
+          "r": 221,
+          "g": 88,
+          "b": 31
+        }
+      },
+      "stroke": {
+        "color": {
+          "a": 255,
+          "r": 255,
+          "g": 255,
+          "b": 255
+        },
+        "width": 20,
+        "style": "Single"
+      },
+      "source": {
+        "section": "Section1",
+        "object_name": "GenerationMixDoughnutChart",
+        "kind": "Chart",
+        "instance": null
+      }
+    },
+    {
+      "op": "Rect",
+      "bounds": {
+        "left": 12205,
+        "top": 4506,
+        "width": 1950,
+        "height": 1140
+      },
+      "fill": null,
+      "stroke": {
+        "color": {
+          "a": 255,
+          "r": 85,
+          "g": 85,
+          "b": 85
+        },
+        "width": 12,
+        "style": "Single"
+      },
+      "corner_radius": 0,
+      "source": {
+        "section": "Section1",
+        "object_name": "GenerationMixDoughnutChart",
+        "kind": "Chart",
+        "instance": null
+      }
+    },
+    {
+      "op": "Rect",
+      "bounds": {
+        "left": 12250,
+        "top": 4581,
+        "width": 150,
+        "height": 150
+      },
+      "fill": {
+        "Solid": {
+          "a": 255,
+          "r": 58,
+          "g": 101,
+          "b": 152
+        }
+      },
+      "stroke": null,
+      "corner_radius": 0,
+      "source": {
+        "section": "Section1",
+        "object_name": "GenerationMixDoughnutChart",
+        "kind": "Chart",
+        "instance": null
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 12460,
+        "top": 4581,
+        "width": 983,
+        "height": 140
+      },
+      "text": "Battery Storage",
+      "font": {
+        "family": "Arial",
+        "size_pt": 3.75,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 34,
+        "g": 34,
+        "b": 34
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": null,
+      "source": {
+        "section": "Section1",
+        "object_name": "GenerationMixDoughnutChart",
+        "kind": "Chart",
+        "instance": null
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 13483,
+        "top": 4581,
+        "width": 627,
+        "height": 140
+      },
+      "text": "26.6%",
+      "font": {
+        "family": "Arial",
+        "size_pt": 3.75,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 34,
+        "g": 34,
+        "b": 34
+      },
+      "align": "Right",
+      "rotation": 0.0,
+      "metrics": null,
+      "source": {
+        "section": "Section1",
+        "object_name": "GenerationMixDoughnutChart",
+        "kind": "Chart",
+        "instance": null
+      }
+    },
+    {
+      "op": "Rect",
+      "bounds": {
+        "left": 12250,
+        "top": 4791,
+        "width": 150,
+        "height": 150
+      },
+      "fill": {
+        "Solid": {
+          "a": 255,
+          "r": 239,
+          "g": 162,
+          "b": 82
+        }
+      },
+      "stroke": null,
+      "corner_radius": 0,
+      "source": {
+        "section": "Section1",
+        "object_name": "GenerationMixDoughnutChart",
+        "kind": "Chart",
+        "instance": null
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 12460,
+        "top": 4791,
+        "width": 983,
+        "height": 140
+      },
+      "text": "Onshore & Offshore Wind",
+      "font": {
+        "family": "Arial",
+        "size_pt": 3.75,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 34,
+        "g": 34,
+        "b": 34
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": null,
+      "source": {
+        "section": "Section1",
+        "object_name": "GenerationMixDoughnutChart",
+        "kind": "Chart",
+        "instance": null
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 13483,
+        "top": 4791,
+        "width": 627,
+        "height": 140
+      },
+      "text": "24.6%",
+      "font": {
+        "family": "Arial",
+        "size_pt": 3.75,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 34,
+        "g": 34,
+        "b": 34
+      },
+      "align": "Right",
+      "rotation": 0.0,
+      "metrics": null,
+      "source": {
+        "section": "Section1",
+        "object_name": "GenerationMixDoughnutChart",
+        "kind": "Chart",
+        "instance": null
+      }
+    },
+    {
+      "op": "Rect",
+      "bounds": {
+        "left": 12250,
+        "top": 5001,
+        "width": 150,
+        "height": 150
+      },
+      "fill": {
+        "Solid": {
+          "a": 255,
+          "r": 0,
+          "g": 148,
+          "b": 112
+        }
+      },
+      "stroke": null,
+      "corner_radius": 0,
+      "source": {
+        "section": "Section1",
+        "object_name": "GenerationMixDoughnutChart",
+        "kind": "Chart",
+        "instance": null
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 12460,
+        "top": 5001,
+        "width": 983,
+        "height": 140
+      },
+      "text": "Run-of-River Hydro",
+      "font": {
+        "family": "Arial",
+        "size_pt": 3.75,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 34,
+        "g": 34,
+        "b": 34
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": null,
+      "source": {
+        "section": "Section1",
+        "object_name": "GenerationMixDoughnutChart",
+        "kind": "Chart",
+        "instance": null
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 13483,
+        "top": 5001,
+        "width": 627,
+        "height": 140
+      },
+      "text": "9.1%",
+      "font": {
+        "family": "Arial",
+        "size_pt": 3.75,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 34,
+        "g": 34,
+        "b": 34
+      },
+      "align": "Right",
+      "rotation": 0.0,
+      "metrics": null,
+      "source": {
+        "section": "Section1",
+        "object_name": "GenerationMixDoughnutChart",
+        "kind": "Chart",
+        "instance": null
+      }
+    },
+    {
+      "op": "Rect",
+      "bounds": {
+        "left": 12250,
+        "top": 5211,
+        "width": 150,
+        "height": 150
+      },
+      "fill": {
+        "Solid": {
+          "a": 255,
+          "r": 221,
+          "g": 88,
+          "b": 31
+        }
+      },
+      "stroke": null,
+      "corner_radius": 0,
+      "source": {
+        "section": "Section1",
+        "object_name": "GenerationMixDoughnutChart",
+        "kind": "Chart",
+        "instance": null
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 12460,
+        "top": 5211,
+        "width": 983,
+        "height": 140
+      },
+      "text": "Utility Solar",
+      "font": {
+        "family": "Arial",
+        "size_pt": 3.75,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 34,
+        "g": 34,
+        "b": 34
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": null,
+      "source": {
+        "section": "Section1",
+        "object_name": "GenerationMixDoughnutChart",
+        "kind": "Chart",
+        "instance": null
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 13483,
+        "top": 5211,
+        "width": 627,
+        "height": 140
+      },
+      "text": "39.8%",
+      "font": {
+        "family": "Arial",
+        "size_pt": 3.75,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 34,
+        "g": 34,
+        "b": 34
+      },
+      "align": "Right",
+      "rotation": 0.0,
+      "metrics": null,
+      "source": {
+        "section": "Section1",
+        "object_name": "GenerationMixDoughnutChart",
+        "kind": "Chart",
+        "instance": null
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 12460,
+        "top": 5421,
+        "width": 983,
+        "height": 140
+      },
+      "text": "Total:",
+      "font": {
+        "family": "Arial",
+        "size_pt": 3.75,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 34,
+        "g": 34,
+        "b": 34
+      },
+      "align": "Right",
+      "rotation": 0.0,
+      "metrics": null,
+      "source": {
+        "section": "Section1",
+        "object_name": "GenerationMixDoughnutChart",
+        "kind": "Chart",
+        "instance": null
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 13483,
+        "top": 5421,
+        "width": 627,
+        "height": 140
+      },
+      "text": "100.0%",
+      "font": {
+        "family": "Arial",
+        "size_pt": 3.75,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 34,
+        "g": 34,
+        "b": 34
+      },
+      "align": "Right",
+      "rotation": 0.0,
+      "metrics": null,
+      "source": {
+        "section": "Section1",
+        "object_name": "GenerationMixDoughnutChart",
+        "kind": "Chart",
+        "instance": null
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 7480,
+        "top": 6380,
+        "width": 2800,
+        "height": 200
+      },
+      "text": "ENERGY SOURCE",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.0,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 255,
+        "g": 255,
+        "b": 255
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 1164,
+        "ascent": 128,
+        "line_height": 192
+      },
+      "source": {
+        "section": "Section1",
+        "object_name": "HSrc",
+        "kind": "Text",
+        "instance": 49
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 10320,
+        "top": 6380,
+        "width": 1300,
+        "height": 200
+      },
+      "text": "SITES",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.0,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 255,
+        "g": 255,
+        "b": 255
+      },
+      "align": "Right",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 448,
+        "ascent": 128,
+        "line_height": 192
+      },
+      "source": {
+        "section": "Section1",
+        "object_name": "HSites",
+        "kind": "Text",
+        "instance": 50
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 11700,
+        "top": 6380,
+        "width": 2400,
+        "height": 200
+      },
+      "text": "CAPACITY (MW)",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.0,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 255,
+        "g": 255,
+        "b": 255
+      },
+      "align": "Right",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 1164,
+        "ascent": 128,
+        "line_height": 192
+      },
+      "source": {
+        "section": "Section1",
+        "object_name": "HMw",
+        "kind": "Text",
+        "instance": 51
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 7480,
+        "top": 6695,
+        "width": 2800,
+        "height": 190
+      },
+      "text": "Battery Storage",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 27,
+        "g": 42,
+        "b": 56
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 1428,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "nameFooterSection1",
+        "object_name": "FSrc",
+        "kind": "Field",
+        "instance": 52
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 10320,
+        "top": 6695,
+        "width": 1300,
+        "height": 190
+      },
+      "text": " 33",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 71,
+        "g": 85,
+        "b": 105
+      },
+      "align": "Right",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 255,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "nameFooterSection1",
+        "object_name": "FSites",
+        "kind": "Field",
+        "instance": 53
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 11700,
+        "top": 6695,
+        "width": 2400,
+        "height": 190
+      },
+      "text": " 3,464.52",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 45,
+        "g": 106,
+        "b": 79
+      },
+      "align": "Right",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 856,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "nameFooterSection1",
+        "object_name": "FMw",
+        "kind": "Field",
+        "instance": 54
+      }
+    },
+    {
+      "op": "Rect",
+      "bounds": {
+        "left": 7400,
+        "top": 6920,
+        "width": 15840,
+        "height": 260
+      },
+      "fill": {
+        "Solid": {
+          "a": 255,
+          "r": 244,
+          "g": 246,
+          "b": 248
+        }
+      },
+      "stroke": null,
+      "corner_radius": 0,
+      "source": {
+        "section": "nameFooterSection1",
+        "object_name": null,
+        "kind": "Section",
+        "instance": null
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 7480,
+        "top": 6955,
+        "width": 2800,
+        "height": 190
+      },
+      "text": "Onshore & Offshore Wind",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 27,
+        "g": 42,
+        "b": 56
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 2189,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "nameFooterSection1",
+        "object_name": "FSrc",
+        "kind": "Field",
+        "instance": 55
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 10320,
+        "top": 6955,
+        "width": 1300,
+        "height": 190
+      },
+      "text": " 30",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 71,
+        "g": 85,
+        "b": 105
+      },
+      "align": "Right",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 255,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "nameFooterSection1",
+        "object_name": "FSites",
+        "kind": "Field",
+        "instance": 56
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 11700,
+        "top": 6955,
+        "width": 2400,
+        "height": 190
+      },
+      "text": " 3,205.02",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 45,
+        "g": 106,
+        "b": 79
+      },
+      "align": "Right",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 856,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "nameFooterSection1",
+        "object_name": "FMw",
+        "kind": "Field",
+        "instance": 57
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 7480,
+        "top": 7215,
+        "width": 2800,
+        "height": 190
+      },
+      "text": "Run-of-River Hydro",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 27,
+        "g": 42,
+        "b": 56
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 1713,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "nameFooterSection1",
+        "object_name": "FSrc",
+        "kind": "Field",
+        "instance": 58
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 10320,
+        "top": 7215,
+        "width": 1300,
+        "height": 190
+      },
+      "text": " 16",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 71,
+        "g": 85,
+        "b": 105
+      },
+      "align": "Right",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 255,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "nameFooterSection1",
+        "object_name": "FSites",
+        "kind": "Field",
+        "instance": 59
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 11700,
+        "top": 7215,
+        "width": 2400,
+        "height": 190
+      },
+      "text": " 1,185.81",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 45,
+        "g": 106,
+        "b": 79
+      },
+      "align": "Right",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 856,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "nameFooterSection1",
+        "object_name": "FMw",
+        "kind": "Field",
+        "instance": 60
+      }
+    },
+    {
+      "op": "Rect",
+      "bounds": {
+        "left": 7400,
+        "top": 7440,
+        "width": 15840,
+        "height": 260
+      },
+      "fill": {
+        "Solid": {
+          "a": 255,
+          "r": 244,
+          "g": 246,
+          "b": 248
+        }
+      },
+      "stroke": null,
+      "corner_radius": 0,
+      "source": {
+        "section": "nameFooterSection1",
+        "object_name": null,
+        "kind": "Section",
+        "instance": null
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 7480,
+        "top": 7475,
+        "width": 2800,
+        "height": 190
+      },
+      "text": "Utility Solar",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 27,
+        "g": 42,
+        "b": 56
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 1237,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "nameFooterSection1",
+        "object_name": "FSrc",
+        "kind": "Field",
+        "instance": 61
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 10320,
+        "top": 7475,
+        "width": 1300,
+        "height": 190
+      },
+      "text": " 41",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 71,
+        "g": 85,
+        "b": 105
+      },
+      "align": "Right",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 255,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "nameFooterSection1",
+        "object_name": "FSites",
+        "kind": "Field",
+        "instance": 62
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 11700,
+        "top": 7475,
+        "width": 2400,
+        "height": 190
+      },
+      "text": " 5,185.41",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 45,
+        "g": 106,
+        "b": 79
+      },
+      "align": "Right",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 856,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "nameFooterSection1",
+        "object_name": "FMw",
+        "kind": "Field",
+        "instance": 63
+      }
+    },
+    {
+      "op": "Line",
+      "from": {
+        "x": 7400,
+        "y": 7720
+      },
+      "to": {
+        "x": 14200,
+        "y": 7720
+      },
+      "stroke": {
+        "color": {
+          "a": 255,
+          "r": 45,
+          "g": 106,
+          "b": 79
+        },
+        "width": 15,
+        "style": "Single"
+      },
+      "source": {
+        "section": "Section4",
+        "object_name": "RfRule",
+        "kind": "Line",
+        "instance": 64
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 7480,
+        "top": 7760,
+        "width": 4100,
+        "height": 200
+      },
+      "text": "Total Fleet Capacity (MW):",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 27,
+        "g": 42,
+        "b": 56
+      },
+      "align": "Right",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 2475,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "Section4",
+        "object_name": "TotL",
+        "kind": "Text",
+        "instance": 65
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 11700,
+        "top": 7760,
+        "width": 2400,
+        "height": 200
+      },
+      "text": " 13,040.76",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 45,
+        "g": 106,
+        "b": 79
+      },
+      "align": "Right",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 952,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "Section4",
+        "object_name": "TotV",
+        "kind": "Field",
+        "instance": 66
+      }
+    },
+    {
+      "op": "Rect",
+      "bounds": {
+        "left": 7400,
+        "top": 3320,
+        "width": 7000,
+        "height": 4680
+      },
+      "fill": null,
+      "stroke": {
+        "color": {
+          "a": 255,
+          "r": 0,
+          "g": 0,
+          "b": 0
+        },
+        "width": 10,
+        "style": "Single"
+      },
+      "corner_radius": 0,
+      "source": {
+        "section": "Area1Section2",
+        "object_name": "Subreport2",
+        "kind": "Box",
+        "instance": 45
+      }
+    },
+    {
+      "op": "Rect",
+      "bounds": {
+        "left": 7400,
+        "top": 3320,
+        "width": 7000,
+        "height": 4680
+      },
+      "fill": null,
+      "stroke": {
+        "color": {
+          "a": 255,
+          "r": 0,
+          "g": 0,
+          "b": 0
+        },
+        "width": 10,
+        "style": "Single"
+      },
+      "corner_radius": 0,
+      "source": {
+        "section": "Area1Section2",
+        "object_name": "Subreport2",
+        "kind": "Box",
+        "instance": 45
+      }
+    },
+    {
+      "op": "Line",
+      "from": {
+        "x": 0,
+        "y": 10460
+      },
+      "to": {
+        "x": 14400,
+        "y": 10460
+      },
+      "stroke": {
+        "color": {
+          "a": 255,
+          "r": 203,
+          "g": 213,
+          "b": 225
+        },
+        "width": 10,
+        "style": "Single"
+      },
+      "source": {
+        "section": "Section5",
+        "object_name": "FooterTopRule",
+        "kind": "Line",
+        "instance": 67
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 0,
+        "top": 10520,
+        "width": 4600,
+        "height": 220
+      },
+      "text": "Solstice Energy & Grid Systems · Synthetic Demo Data",
+      "font": {
+        "family": "Arial",
+        "size_pt": 7.0,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 100,
+        "g": 116,
+        "b": 139
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 3640,
+        "ascent": 112,
+        "line_height": 168
+      },
+      "source": {
+        "section": "Section5",
+        "object_name": "FooterLeftText",
+        "kind": "Text",
+        "instance": 68
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 6200,
+        "top": 10520,
+        "width": 2000,
+        "height": 220
+      },
+      "text": "11/14/2023",
+      "font": {
+        "family": "Arial",
+        "size_pt": 7.0,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 100,
+        "g": 116,
+        "b": 139
+      },
+      "align": "Center",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 700,
+        "ascent": 112,
+        "line_height": 168
+      },
+      "source": {
+        "section": "Section5",
+        "object_name": "FooterPrintDate",
+        "kind": "Field",
+        "instance": 69
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 12200,
+        "top": 10520,
+        "width": 2200,
+        "height": 220
+      },
+      "text": "Page 1 of 2",
+      "font": {
+        "family": "Arial",
+        "size_pt": 7.0,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 100,
+        "g": 116,
+        "b": 139
+      },
+      "align": "Right",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 770,
+        "ascent": 112,
+        "line_height": 168
+      },
+      "source": {
+        "section": "Section5",
+        "object_name": "FooterPageNofM",
+        "kind": "Field",
+        "instance": 70
+      }
+    }
+  ]
+}
+// page 2
+{
+  "number": 2,
+  "size": {
+    "width": 15840,
+    "height": 12240
+  },
+  "origin": {
+    "x": 720,
+    "y": 720
+  },
+  "ops": [
+    {
+      "op": "Rect",
+      "bounds": {
+        "left": 0,
+        "top": 400,
+        "width": 14000,
+        "height": 300
+      },
+      "fill": {
+        "Solid": {
+          "a": 255,
+          "r": 27,
+          "g": 42,
+          "b": 56
+        }
+      },
+      "stroke": {
+        "color": {
+          "a": 255,
+          "r": 27,
+          "g": 42,
+          "b": 56
+        },
+        "width": 10,
+        "style": "Single"
+      },
+      "corner_radius": 0,
+      "source": {
+        "section": "Section1",
+        "object_name": "HdrBg",
+        "kind": "Box",
+        "instance": 72
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 0,
+        "top": 140,
+        "width": 14000,
+        "height": 220
+      },
+      "text": "CAPITAL EXPANSION PORTFOLIO SUMMARY BY STATUS (USD)",
+      "font": {
+        "family": "Arial",
+        "size_pt": 9.0,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 27,
+        "g": 42,
+        "b": 56
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 5140,
+        "ascent": 144,
+        "line_height": 216
+      },
+      "source": {
+        "section": "Section1",
+        "object_name": "SubTitle",
+        "kind": "Text",
+        "instance": 73
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 100,
+        "top": 460,
+        "width": 3200,
+        "height": 200
+      },
+      "text": "PROJECT STATUS",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.0,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 255,
+        "g": 255,
+        "b": 255
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 1254,
+        "ascent": 128,
+        "line_height": 192
+      },
+      "source": {
+        "section": "Section1",
+        "object_name": "HSt",
+        "kind": "Text",
+        "instance": 74
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 3400,
+        "top": 460,
+        "width": 1600,
+        "height": 200
+      },
+      "text": "PROJECTS",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.0,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 255,
+        "g": 255,
+        "b": 255
+      },
+      "align": "Right",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 716,
+        "ascent": 128,
+        "line_height": 192
+      },
+      "source": {
+        "section": "Section1",
+        "object_name": "HCnt",
+        "kind": "Text",
+        "instance": 75
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 5100,
+        "top": 460,
+        "width": 2800,
+        "height": 200
+      },
+      "text": "APPROVED BUDGET (USD)",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.0,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 255,
+        "g": 255,
+        "b": 255
+      },
+      "align": "Right",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 1881,
+        "ascent": 128,
+        "line_height": 192
+      },
+      "source": {
+        "section": "Section1",
+        "object_name": "HBud",
+        "kind": "Text",
+        "instance": 76
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 8000,
+        "top": 460,
+        "width": 2800,
+        "height": 200
+      },
+      "text": "ACTUAL SPEND (USD)",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.0,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 255,
+        "g": 255,
+        "b": 255
+      },
+      "align": "Right",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 1612,
+        "ascent": 128,
+        "line_height": 192
+      },
+      "source": {
+        "section": "Section1",
+        "object_name": "HSpd",
+        "kind": "Text",
+        "instance": 77
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 10900,
+        "top": 460,
+        "width": 3000,
+        "height": 200
+      },
+      "text": "REMAINING / VARIANCE",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.0,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 255,
+        "g": 255,
+        "b": 255
+      },
+      "align": "Right",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 1792,
+        "ascent": 128,
+        "line_height": 192
+      },
+      "source": {
+        "section": "Section1",
+        "object_name": "HVar",
+        "kind": "Text",
+        "instance": 78
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 100,
+        "top": 775,
+        "width": 3200,
+        "height": 190
+      },
+      "text": "2 · Active",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 27,
+        "g": 42,
+        "b": 56
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 952,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "statusidFooterSection1",
+        "object_name": "FSt",
+        "kind": "Field",
+        "instance": 79
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 3400,
+        "top": 775,
+        "width": 1600,
+        "height": 190
+      },
+      "text": " 6",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 34,
+        "g": 34,
+        "b": 34
+      },
+      "align": "Right",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 170,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "statusidFooterSection1",
+        "object_name": "FCnt",
+        "kind": "Field",
+        "instance": 80
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 5100,
+        "top": 775,
+        "width": 2800,
+        "height": 190
+      },
+      "text": " 29,296,439.70",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 34,
+        "g": 34,
+        "b": 34
+      },
+      "align": "Right",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 1190,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "statusidFooterSection1",
+        "object_name": "FBud",
+        "kind": "Field",
+        "instance": 81
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 8000,
+        "top": 775,
+        "width": 2800,
+        "height": 190
+      },
+      "text": " 26,156,953.38",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 34,
+        "g": 34,
+        "b": 34
+      },
+      "align": "Right",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 1190,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "statusidFooterSection1",
+        "object_name": "FSpd",
+        "kind": "Field",
+        "instance": 82
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 10900,
+        "top": 775,
+        "width": 3000,
+        "height": 190
+      },
+      "text": " 3,139,486.31",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 45,
+        "g": 106,
+        "b": 79
+      },
+      "align": "Right",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 1237,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "statusidFooterSection1",
+        "object_name": "FVar",
+        "kind": "Field",
+        "instance": 83
+      }
+    },
+    {
+      "op": "Rect",
+      "bounds": {
+        "left": 0,
+        "top": 1000,
+        "width": 15840,
+        "height": 260
+      },
+      "fill": {
+        "Solid": {
+          "a": 255,
+          "r": 244,
+          "g": 246,
+          "b": 248
+        }
+      },
+      "stroke": null,
+      "corner_radius": 0,
+      "source": {
+        "section": "statusidFooterSection1",
+        "object_name": null,
+        "kind": "Section",
+        "instance": null
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 100,
+        "top": 1035,
+        "width": 3200,
+        "height": 190
+      },
+      "text": "3 · Done",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 27,
+        "g": 42,
+        "b": 56
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 761,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "statusidFooterSection1",
+        "object_name": "FSt",
+        "kind": "Field",
+        "instance": 84
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 3400,
+        "top": 1035,
+        "width": 1600,
+        "height": 190
+      },
+      "text": " 4",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 34,
+        "g": 34,
+        "b": 34
+      },
+      "align": "Right",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 170,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "statusidFooterSection1",
+        "object_name": "FCnt",
+        "kind": "Field",
+        "instance": 85
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 5100,
+        "top": 1035,
+        "width": 2800,
+        "height": 190
+      },
+      "text": " 28,573,965.43",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 34,
+        "g": 34,
+        "b": 34
+      },
+      "align": "Right",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 1190,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "statusidFooterSection1",
+        "object_name": "FBud",
+        "kind": "Field",
+        "instance": 86
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 8000,
+        "top": 1035,
+        "width": 2800,
+        "height": 190
+      },
+      "text": " 28,835,628.11",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 34,
+        "g": 34,
+        "b": 34
+      },
+      "align": "Right",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 1190,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "statusidFooterSection1",
+        "object_name": "FSpd",
+        "kind": "Field",
+        "instance": 87
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 10900,
+        "top": 1035,
+        "width": 3000,
+        "height": 190
+      },
+      "text": "-261,662.68",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 185,
+        "g": 28,
+        "b": 28
+      },
+      "align": "Right",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 1047,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "statusidFooterSection1",
+        "object_name": "FVar",
+        "kind": "Field",
+        "instance": 88
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 100,
+        "top": 1295,
+        "width": 3200,
+        "height": 190
+      },
+      "text": "4 · On Hold",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 27,
+        "g": 42,
+        "b": 56
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 1047,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "statusidFooterSection1",
+        "object_name": "FSt",
+        "kind": "Field",
+        "instance": 89
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 3400,
+        "top": 1295,
+        "width": 1600,
+        "height": 190
+      },
+      "text": " 2",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 34,
+        "g": 34,
+        "b": 34
+      },
+      "align": "Right",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 170,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "statusidFooterSection1",
+        "object_name": "FCnt",
+        "kind": "Field",
+        "instance": 90
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 5100,
+        "top": 1295,
+        "width": 2800,
+        "height": 190
+      },
+      "text": " 28,407,808.08",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 34,
+        "g": 34,
+        "b": 34
+      },
+      "align": "Right",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 1190,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "statusidFooterSection1",
+        "object_name": "FBud",
+        "kind": "Field",
+        "instance": 91
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 8000,
+        "top": 1295,
+        "width": 2800,
+        "height": 190
+      },
+      "text": " 22,738,694.63",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 34,
+        "g": 34,
+        "b": 34
+      },
+      "align": "Right",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 1190,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "statusidFooterSection1",
+        "object_name": "FSpd",
+        "kind": "Field",
+        "instance": 92
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 10900,
+        "top": 1295,
+        "width": 3000,
+        "height": 190
+      },
+      "text": " 5,669,113.45",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 45,
+        "g": 106,
+        "b": 79
+      },
+      "align": "Right",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 1237,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "statusidFooterSection1",
+        "object_name": "FVar",
+        "kind": "Field",
+        "instance": 93
+      }
+    },
+    {
+      "op": "Line",
+      "from": {
+        "x": 0,
+        "y": 1540
+      },
+      "to": {
+        "x": 14000,
+        "y": 1540
+      },
+      "stroke": {
+        "color": {
+          "a": 255,
+          "r": 27,
+          "g": 42,
+          "b": 56
+        },
+        "width": 15,
+        "style": "Single"
+      },
+      "source": {
+        "section": "Section4",
+        "object_name": "RfRule",
+        "kind": "Line",
+        "instance": 94
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 100,
+        "top": 1580,
+        "width": 3200,
+        "height": 200
+      },
+      "text": "Portfolio Total:",
+      "font": {
+        "family": "Arial",
+        "size_pt": 9.0,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 27,
+        "g": 42,
+        "b": 56
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 1612,
+        "ascent": 144,
+        "line_height": 216
+      },
+      "source": {
+        "section": "Section4",
+        "object_name": "GTLbl",
+        "kind": "Text",
+        "instance": 95
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 3400,
+        "top": 1580,
+        "width": 1600,
+        "height": 200
+      },
+      "text": " 12",
+      "font": {
+        "family": "Arial",
+        "size_pt": 9.0,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 27,
+        "g": 42,
+        "b": 56
+      },
+      "align": "Right",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 302,
+        "ascent": 144,
+        "line_height": 216
+      },
+      "source": {
+        "section": "Section4",
+        "object_name": "GTCnt",
+        "kind": "Field",
+        "instance": 96
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 5100,
+        "top": 1580,
+        "width": 2800,
+        "height": 200
+      },
+      "text": " 86,278,213.21",
+      "font": {
+        "family": "Arial",
+        "size_pt": 9.0,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 27,
+        "g": 42,
+        "b": 56
+      },
+      "align": "Right",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 1411,
+        "ascent": 144,
+        "line_height": 216
+      },
+      "source": {
+        "section": "Section4",
+        "object_name": "GTBud",
+        "kind": "Field",
+        "instance": 97
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 8000,
+        "top": 1580,
+        "width": 2800,
+        "height": 200
+      },
+      "text": " 77,731,276.12",
+      "font": {
+        "family": "Arial",
+        "size_pt": 9.0,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 27,
+        "g": 42,
+        "b": 56
+      },
+      "align": "Right",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 1411,
+        "ascent": 144,
+        "line_height": 216
+      },
+      "source": {
+        "section": "Section4",
+        "object_name": "GTSpd",
+        "kind": "Field",
+        "instance": 98
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 10900,
+        "top": 1580,
+        "width": 3000,
+        "height": 200
+      },
+      "text": " 8,546,937.08",
+      "font": {
+        "family": "Arial",
+        "size_pt": 9.0,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 217,
+        "g": 119,
+        "b": 6
+      },
+      "align": "Right",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 1310,
+        "ascent": 144,
+        "line_height": 216
+      },
+      "source": {
+        "section": "Section4",
+        "object_name": "GTVar",
+        "kind": "Field",
+        "instance": 99
+      }
+    },
+    {
+      "op": "Rect",
+      "bounds": {
+        "left": 0,
+        "top": 120,
+        "width": 14400,
+        "height": 2000
+      },
+      "fill": null,
+      "stroke": {
+        "color": {
+          "a": 255,
+          "r": 0,
+          "g": 0,
+          "b": 0
+        },
+        "width": 10,
+        "style": "Single"
+      },
+      "corner_radius": 0,
+      "source": {
+        "section": "Section4",
+        "object_name": "Subreport3",
+        "kind": "Box",
+        "instance": 71
+      }
+    },
+    {
+      "op": "Rect",
+      "bounds": {
+        "left": 0,
+        "top": 120,
+        "width": 14400,
+        "height": 2000
+      },
+      "fill": null,
+      "stroke": {
+        "color": {
+          "a": 255,
+          "r": 0,
+          "g": 0,
+          "b": 0
+        },
+        "width": 10,
+        "style": "Single"
+      },
+      "corner_radius": 0,
+      "source": {
+        "section": "Section4",
+        "object_name": "Subreport3",
+        "kind": "Box",
+        "instance": 71
+      }
+    },
+    {
+      "op": "Line",
+      "from": {
+        "x": 0,
+        "y": 10460
+      },
+      "to": {
+        "x": 14400,
+        "y": 10460
+      },
+      "stroke": {
+        "color": {
+          "a": 255,
+          "r": 203,
+          "g": 213,
+          "b": 225
+        },
+        "width": 10,
+        "style": "Single"
+      },
+      "source": {
+        "section": "Section5",
+        "object_name": "FooterTopRule",
+        "kind": "Line",
+        "instance": 100
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 0,
+        "top": 10520,
+        "width": 4600,
+        "height": 220
+      },
+      "text": "Solstice Energy & Grid Systems · Synthetic Demo Data",
+      "font": {
+        "family": "Arial",
+        "size_pt": 7.0,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 100,
+        "g": 116,
+        "b": 139
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 3640,
+        "ascent": 112,
+        "line_height": 168
+      },
+      "source": {
+        "section": "Section5",
+        "object_name": "FooterLeftText",
+        "kind": "Text",
+        "instance": 101
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 6200,
+        "top": 10520,
+        "width": 2000,
+        "height": 220
+      },
+      "text": "11/14/2023",
+      "font": {
+        "family": "Arial",
+        "size_pt": 7.0,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 100,
+        "g": 116,
+        "b": 139
+      },
+      "align": "Center",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 700,
+        "ascent": 112,
+        "line_height": 168
+      },
+      "source": {
+        "section": "Section5",
+        "object_name": "FooterPrintDate",
+        "kind": "Field",
+        "instance": 102
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 12200,
+        "top": 10520,
+        "width": 2200,
+        "height": 220
+      },
+      "text": "Page 2 of 2",
+      "font": {
+        "family": "Arial",
+        "size_pt": 7.0,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 100,
+        "g": 116,
+        "b": 139
+      },
+      "align": "Right",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 770,
+        "ascent": 112,
+        "line_height": 168
+      },
+      "source": {
+        "section": "Section5",
+        "object_name": "FooterPageNofM",
+        "kind": "Field",
+        "instance": 103
+      }
+    }
+  ]
+}

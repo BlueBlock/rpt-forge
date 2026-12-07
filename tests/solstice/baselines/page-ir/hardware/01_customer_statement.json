@@ -1,0 +1,6767 @@
+// document
+{
+  "sections": {
+    "ReportFooterSection1": {
+      "band": "ReportFooter"
+    },
+    "ReportHeaderSection1": {
+      "band": "ReportHeader"
+    },
+    "Section1": {
+      "band": "ReportHeader"
+    },
+    "Section2": {
+      "band": "PageHeader"
+    },
+    "Section3": {
+      "band": "Detail"
+    },
+    "Section4": {
+      "band": "ReportFooter"
+    },
+    "Section5": {
+      "band": "PageFooter"
+    },
+    "customeridFooterSection1": {
+      "band": "GroupFooter",
+      "group_level": 0
+    },
+    "customeridHeaderSection1": {
+      "band": "GroupHeader",
+      "group_level": 0
+    },
+    "customeridHeaderSection2": {
+      "band": "GroupHeader",
+      "group_level": 0
+    }
+  }
+}
+// page 1
+{
+  "number": 1,
+  "size": {
+    "width": 12240,
+    "height": 15840
+  },
+  "origin": {
+    "x": 720,
+    "y": 720
+  },
+  "ops": [
+    {
+      "op": "Image",
+      "bounds": {
+        "left": 0,
+        "top": 80,
+        "width": 792,
+        "height": 792
+      },
+      "image_id": "Picture1",
+      "fit": "Fill",
+      "source": {
+        "section": "Section1",
+        "object_name": "Picture1",
+        "kind": "Image",
+        "instance": 0
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 960,
+        "top": 120,
+        "width": 9840,
+        "height": 240
+      },
+      "text": "SOLSTICE ENERGY & GRID SYSTEMS",
+      "font": {
+        "family": "Arial",
+        "size_pt": 10.0,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 27,
+        "g": 42,
+        "b": 56
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 3360,
+        "ascent": 160,
+        "line_height": 240
+      },
+      "source": {
+        "section": "Section1",
+        "object_name": "CompanyWordmark",
+        "kind": "Text",
+        "instance": 1
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 960,
+        "top": 380,
+        "width": 9840,
+        "height": 420
+      },
+      "text": "Customer Account Statement",
+      "font": {
+        "family": "Arial",
+        "size_pt": 16.0,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 27,
+        "g": 42,
+        "b": 56
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 4659,
+        "ascent": 256,
+        "line_height": 384
+      },
+      "source": {
+        "section": "Section1",
+        "object_name": "ReportTitleField",
+        "kind": "Field",
+        "instance": 2
+      }
+    },
+    {
+      "op": "Line",
+      "from": {
+        "x": 0,
+        "y": 980
+      },
+      "to": {
+        "x": 10800,
+        "y": 980
+      },
+      "stroke": {
+        "color": {
+          "a": 255,
+          "r": 217,
+          "g": 119,
+          "b": 6
+        },
+        "width": 20,
+        "style": "Single"
+      },
+      "source": {
+        "section": "Section1",
+        "object_name": "HeaderAccentRule",
+        "kind": "Line",
+        "instance": 3
+      }
+    },
+    {
+      "op": "Image",
+      "bounds": {
+        "left": 9680,
+        "top": 2120,
+        "width": 960,
+        "height": 960
+      },
+      "image_id": "CustomerLogoUnderlay#4",
+      "fit": "Contain",
+      "source": {
+        "section": "customeridHeaderSection1",
+        "object_name": "CustomerLogoUnderlay",
+        "kind": "Image",
+        "instance": 4
+      }
+    },
+    {
+      "op": "Rect",
+      "bounds": {
+        "left": 0,
+        "top": 2060,
+        "width": 10800,
+        "height": 1200
+      },
+      "fill": {
+        "Solid": {
+          "a": 255,
+          "r": 244,
+          "g": 246,
+          "b": 248
+        }
+      },
+      "stroke": {
+        "color": {
+          "a": 255,
+          "r": 203,
+          "g": 213,
+          "b": 225
+        },
+        "width": 10,
+        "style": "Single"
+      },
+      "corner_radius": 0,
+      "source": {
+        "section": "customeridHeaderSection2",
+        "object_name": "AcctBanner",
+        "kind": "Box",
+        "instance": 5
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 160,
+        "top": 2140,
+        "width": 7200,
+        "height": 300
+      },
+      "text": "Canyon Grid Partners",
+      "font": {
+        "family": "Arial",
+        "size_pt": 12.0,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 27,
+        "g": 42,
+        "b": 56
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 2688,
+        "ascent": 192,
+        "line_height": 288
+      },
+      "source": {
+        "section": "customeridHeaderSection2",
+        "object_name": "CustName",
+        "kind": "Field",
+        "instance": 6
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 7100,
+        "top": 2160,
+        "width": 1300,
+        "height": 220
+      },
+      "text": "Statement Date:",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 100,
+        "g": 116,
+        "b": 139
+      },
+      "align": "Right",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 1428,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "customeridHeaderSection2",
+        "object_name": "StmtDateLbl",
+        "kind": "Text",
+        "instance": 7
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 8440,
+        "top": 2160,
+        "width": 1160,
+        "height": 220
+      },
+      "text": "11/14/2023",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 217,
+        "g": 119,
+        "b": 6
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 952,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "customeridHeaderSection2",
+        "object_name": "StmtDateVal",
+        "kind": "Field",
+        "instance": 8
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 160,
+        "top": 2460,
+        "width": 8800,
+        "height": 220
+      },
+      "text": "Account: ACCT-00156   |   Tier: STRATEGIC   |   Currency: USD",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 45,
+        "g": 106,
+        "b": 79
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 5185,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "customeridHeaderSection2",
+        "object_name": "CustMeta",
+        "kind": "Field",
+        "instance": 9
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 160,
+        "top": 2700,
+        "width": 7000,
+        "height": 200
+      },
+      "text": "4145 Gridline Blvd",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 34,
+        "g": 34,
+        "b": 34
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 1530,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "customeridHeaderSection2",
+        "object_name": "CustStreet",
+        "kind": "Field",
+        "instance": 10
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 160,
+        "top": 2920,
+        "width": 7000,
+        "height": 200
+      },
+      "text": "Clearvalley, SP003 14374 · United States",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 71,
+        "g": 85,
+        "b": 105
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 3400,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "customeridHeaderSection2",
+        "object_name": "CustCity",
+        "kind": "Field",
+        "instance": 11
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 5600,
+        "top": 2920,
+        "width": 3960,
+        "height": 200
+      },
+      "text": "Credit Limit: 621,945.64 USD   |   Min Floor: 0.00",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.0,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 100,
+        "g": 116,
+        "b": 139
+      },
+      "align": "Right",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 4000,
+        "ascent": 128,
+        "line_height": 192
+      },
+      "source": {
+        "section": "customeridHeaderSection2",
+        "object_name": "CustCredit",
+        "kind": "Field",
+        "instance": 12
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 0,
+        "top": 3380,
+        "width": 4000,
+        "height": 220
+      },
+      "text": "ACCOUNT CONTACTS",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 27,
+        "g": 42,
+        "b": 56
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 1523,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "customeridHeaderSection2",
+        "object_name": "ContactsHeading",
+        "kind": "Text",
+        "instance": 13
+      }
+    },
+    {
+      "op": "Line",
+      "from": {
+        "x": 0,
+        "y": 3640
+      },
+      "to": {
+        "x": 10800,
+        "y": 3640
+      },
+      "stroke": {
+        "color": {
+          "a": 255,
+          "r": 217,
+          "g": 119,
+          "b": 6
+        },
+        "width": 15,
+        "style": "Single"
+      },
+      "source": {
+        "section": "customeridHeaderSection2",
+        "object_name": "ContactsRule",
+        "kind": "Line",
+        "instance": 14
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 80,
+        "top": 3790,
+        "width": 2600,
+        "height": 200
+      },
+      "text": "Maya Morales",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 34,
+        "g": 34,
+        "b": 34
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 1142,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "Section3",
+        "object_name": "CtName",
+        "kind": "Field",
+        "instance": 15
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 2740,
+        "top": 3790,
+        "width": 2600,
+        "height": 200
+      },
+      "text": "Asset Management Lead",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 71,
+        "g": 85,
+        "b": 105
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 1785,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "Section3",
+        "object_name": "CtRole",
+        "kind": "Field",
+        "instance": 16
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 5400,
+        "top": 3790,
+        "width": 3300,
+        "height": 200
+      },
+      "text": "maya.morales@solstice-demo.example",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 27,
+        "g": 42,
+        "b": 56
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 2890,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "Section3",
+        "object_name": "CtEmail",
+        "kind": "Field",
+        "instance": 17
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 8760,
+        "top": 3790,
+        "width": 1980,
+        "height": 200
+      },
+      "text": "+1 (303) 555-0105",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 100,
+        "g": 116,
+        "b": 139
+      },
+      "align": "Right",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 1445,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "Section3",
+        "object_name": "CtPhone",
+        "kind": "Field",
+        "instance": 18
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 80,
+        "top": 4050,
+        "width": 2600,
+        "height": 200
+      },
+      "text": "Zara Keller",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 34,
+        "g": 34,
+        "b": 34
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 1047,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "Section3",
+        "object_name": "CtName",
+        "kind": "Field",
+        "instance": 19
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 2740,
+        "top": 4050,
+        "width": 2600,
+        "height": 200
+      },
+      "text": "Chief Electrical Engineer",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 71,
+        "g": 85,
+        "b": 105
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 2125,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "Section3",
+        "object_name": "CtRole",
+        "kind": "Field",
+        "instance": 20
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 5400,
+        "top": 4050,
+        "width": 3300,
+        "height": 200
+      },
+      "text": "zara.keller@solstice-demo.example",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 27,
+        "g": 42,
+        "b": 56
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 2805,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "Section3",
+        "object_name": "CtEmail",
+        "kind": "Field",
+        "instance": 21
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 8760,
+        "top": 4050,
+        "width": 1980,
+        "height": 200
+      },
+      "text": "+1 (303) 555-0183",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 100,
+        "g": 116,
+        "b": 139
+      },
+      "align": "Right",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 1445,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "Section3",
+        "object_name": "CtPhone",
+        "kind": "Field",
+        "instance": 22
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 0,
+        "top": 4460,
+        "width": 5000,
+        "height": 240
+      },
+      "text": "OPEN INVOICES & AGING DETAIL",
+      "font": {
+        "family": "Arial",
+        "size_pt": 9.0,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 27,
+        "g": 42,
+        "b": 56
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 2822,
+        "ascent": 144,
+        "line_height": 216
+      },
+      "source": {
+        "section": "customeridFooterSection1",
+        "object_name": "OpenInvHeading",
+        "kind": "Text",
+        "instance": 23
+      }
+    },
+    {
+      "op": "Rect",
+      "bounds": {
+        "left": 0,
+        "top": 4760,
+        "width": 10600,
+        "height": 300
+      },
+      "fill": {
+        "Solid": {
+          "a": 255,
+          "r": 27,
+          "g": 42,
+          "b": 56
+        }
+      },
+      "stroke": {
+        "color": {
+          "a": 255,
+          "r": 27,
+          "g": 42,
+          "b": 56
+        },
+        "width": 10,
+        "style": "Single"
+      },
+      "corner_radius": 0,
+      "source": {
+        "section": "Section1",
+        "object_name": "SubHdrBg",
+        "kind": "Box",
+        "instance": 25
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 80,
+        "top": 4820,
+        "width": 1200,
+        "height": 200
+      },
+      "text": "INVOICE #",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.0,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 255,
+        "g": 255,
+        "b": 255
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 806,
+        "ascent": 128,
+        "line_height": 192
+      },
+      "source": {
+        "section": "Section1",
+        "object_name": "HInv",
+        "kind": "Text",
+        "instance": 26
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 1320,
+        "top": 4820,
+        "width": 1300,
+        "height": 200
+      },
+      "text": "INVOICE DATE",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.0,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 255,
+        "g": 255,
+        "b": 255
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 1075,
+        "ascent": 128,
+        "line_height": 192
+      },
+      "source": {
+        "section": "Section1",
+        "object_name": "HIss",
+        "kind": "Text",
+        "instance": 27
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 2660,
+        "top": 4820,
+        "width": 1300,
+        "height": 200
+      },
+      "text": "DUE DATE",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.0,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 255,
+        "g": 255,
+        "b": 255
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 716,
+        "ascent": 128,
+        "line_height": 192
+      },
+      "source": {
+        "section": "Section1",
+        "object_name": "HDue",
+        "kind": "Text",
+        "instance": 28
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 4000,
+        "top": 4820,
+        "width": 2300,
+        "height": 200
+      },
+      "text": "STATUS / AGING",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.0,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 255,
+        "g": 255,
+        "b": 255
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 1254,
+        "ascent": 128,
+        "line_height": 192
+      },
+      "source": {
+        "section": "Section1",
+        "object_name": "HStat",
+        "kind": "Text",
+        "instance": 29
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 6340,
+        "top": 4820,
+        "width": 1360,
+        "height": 200
+      },
+      "text": "GROSS",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.0,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 255,
+        "g": 255,
+        "b": 255
+      },
+      "align": "Right",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 448,
+        "ascent": 128,
+        "line_height": 192
+      },
+      "source": {
+        "section": "Section1",
+        "object_name": "HGross",
+        "kind": "Text",
+        "instance": 30
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 7740,
+        "top": 4820,
+        "width": 1300,
+        "height": 200
+      },
+      "text": "PAID",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.0,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 255,
+        "g": 255,
+        "b": 255
+      },
+      "align": "Right",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 358,
+        "ascent": 128,
+        "line_height": 192
+      },
+      "source": {
+        "section": "Section1",
+        "object_name": "HPaid",
+        "kind": "Text",
+        "instance": 31
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 9080,
+        "top": 4820,
+        "width": 1440,
+        "height": 200
+      },
+      "text": "OPEN BALANCE",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.0,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 255,
+        "g": 255,
+        "b": 255
+      },
+      "align": "Right",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 1075,
+        "ascent": 128,
+        "line_height": 192
+      },
+      "source": {
+        "section": "Section1",
+        "object_name": "HBal",
+        "kind": "Text",
+        "instance": 32
+      }
+    },
+    {
+      "op": "Line",
+      "from": {
+        "x": 0,
+        "y": 5100
+      },
+      "to": {
+        "x": 10600,
+        "y": 5100
+      },
+      "stroke": {
+        "color": {
+          "a": 255,
+          "r": 217,
+          "g": 119,
+          "b": 6
+        },
+        "width": 15,
+        "style": "Single"
+      },
+      "source": {
+        "section": "Section4",
+        "object_name": "SubTotRule",
+        "kind": "Line",
+        "instance": 33
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 6200,
+        "top": 5160,
+        "width": 2800,
+        "height": 220
+      },
+      "text": "Total Open Balance Due:",
+      "font": {
+        "family": "Arial",
+        "size_pt": 9.0,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 27,
+        "g": 42,
+        "b": 56
+      },
+      "align": "Right",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 2318,
+        "ascent": 144,
+        "line_height": 216
+      },
+      "source": {
+        "section": "Section4",
+        "object_name": "SubTotLbl",
+        "kind": "Text",
+        "instance": 34
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 9080,
+        "top": 5160,
+        "width": 1440,
+        "height": 220
+      },
+      "text": "",
+      "font": {
+        "family": "Arial",
+        "size_pt": 9.0,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 27,
+        "g": 42,
+        "b": 56
+      },
+      "align": "Right",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 0,
+        "ascent": 144,
+        "line_height": 216
+      },
+      "source": {
+        "section": "Section4",
+        "object_name": "SubTotAmt",
+        "kind": "Field",
+        "instance": 35
+      }
+    },
+    {
+      "op": "Rect",
+      "bounds": {
+        "left": 0,
+        "top": 4740,
+        "width": 10600,
+        "height": 840
+      },
+      "fill": null,
+      "stroke": {
+        "color": {
+          "a": 255,
+          "r": 0,
+          "g": 0,
+          "b": 0
+        },
+        "width": 10,
+        "style": "Single"
+      },
+      "corner_radius": 0,
+      "source": {
+        "section": "customeridFooterSection1",
+        "object_name": "Subreport1",
+        "kind": "Box",
+        "instance": 24
+      }
+    },
+    {
+      "op": "Rect",
+      "bounds": {
+        "left": 0,
+        "top": 4740,
+        "width": 10600,
+        "height": 840
+      },
+      "fill": null,
+      "stroke": {
+        "color": {
+          "a": 255,
+          "r": 0,
+          "g": 0,
+          "b": 0
+        },
+        "width": 10,
+        "style": "Single"
+      },
+      "corner_radius": 0,
+      "source": {
+        "section": "customeridFooterSection1",
+        "object_name": "Subreport1",
+        "kind": "Box",
+        "instance": 24
+      }
+    },
+    {
+      "op": "Line",
+      "from": {
+        "x": 0,
+        "y": 14060
+      },
+      "to": {
+        "x": 10800,
+        "y": 14060
+      },
+      "stroke": {
+        "color": {
+          "a": 255,
+          "r": 203,
+          "g": 213,
+          "b": 225
+        },
+        "width": 10,
+        "style": "Single"
+      },
+      "source": {
+        "section": "Section5",
+        "object_name": "FooterTopRule",
+        "kind": "Line",
+        "instance": 36
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 0,
+        "top": 14120,
+        "width": 4600,
+        "height": 220
+      },
+      "text": "Solstice Energy & Grid Systems · Synthetic Demo Data",
+      "font": {
+        "family": "Arial",
+        "size_pt": 7.0,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 100,
+        "g": 116,
+        "b": 139
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 3640,
+        "ascent": 112,
+        "line_height": 168
+      },
+      "source": {
+        "section": "Section5",
+        "object_name": "FooterLeftText",
+        "kind": "Text",
+        "instance": 37
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 4600,
+        "top": 14120,
+        "width": 2000,
+        "height": 220
+      },
+      "text": "11/14/2023",
+      "font": {
+        "family": "Arial",
+        "size_pt": 7.0,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 100,
+        "g": 116,
+        "b": 139
+      },
+      "align": "Center",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 700,
+        "ascent": 112,
+        "line_height": 168
+      },
+      "source": {
+        "section": "Section5",
+        "object_name": "FooterPrintDate",
+        "kind": "Field",
+        "instance": 38
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 8600,
+        "top": 14120,
+        "width": 2200,
+        "height": 220
+      },
+      "text": "Page 1 of 3",
+      "font": {
+        "family": "Arial",
+        "size_pt": 7.0,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 100,
+        "g": 116,
+        "b": 139
+      },
+      "align": "Right",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 770,
+        "ascent": 112,
+        "line_height": 168
+      },
+      "source": {
+        "section": "Section5",
+        "object_name": "FooterPageNofM",
+        "kind": "Field",
+        "instance": 39
+      }
+    }
+  ]
+}
+// page 2
+{
+  "number": 2,
+  "size": {
+    "width": 12240,
+    "height": 15840
+  },
+  "origin": {
+    "x": 720,
+    "y": 720
+  },
+  "ops": [
+    {
+      "op": "Image",
+      "bounds": {
+        "left": 9680,
+        "top": 120,
+        "width": 960,
+        "height": 960
+      },
+      "image_id": "CustomerLogoUnderlay#40",
+      "fit": "Contain",
+      "source": {
+        "section": "customeridHeaderSection1",
+        "object_name": "CustomerLogoUnderlay",
+        "kind": "Image",
+        "instance": 40
+      }
+    },
+    {
+      "op": "Rect",
+      "bounds": {
+        "left": 0,
+        "top": 60,
+        "width": 10800,
+        "height": 1200
+      },
+      "fill": {
+        "Solid": {
+          "a": 255,
+          "r": 244,
+          "g": 246,
+          "b": 248
+        }
+      },
+      "stroke": {
+        "color": {
+          "a": 255,
+          "r": 203,
+          "g": 213,
+          "b": 225
+        },
+        "width": 10,
+        "style": "Single"
+      },
+      "corner_radius": 0,
+      "source": {
+        "section": "customeridHeaderSection2",
+        "object_name": "AcctBanner",
+        "kind": "Box",
+        "instance": 41
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 160,
+        "top": 140,
+        "width": 7200,
+        "height": 300
+      },
+      "text": "Mesa Power Co.",
+      "font": {
+        "family": "Arial",
+        "size_pt": 12.0,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 27,
+        "g": 42,
+        "b": 56
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 1881,
+        "ascent": 192,
+        "line_height": 288
+      },
+      "source": {
+        "section": "customeridHeaderSection2",
+        "object_name": "CustName",
+        "kind": "Field",
+        "instance": 42
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 7100,
+        "top": 160,
+        "width": 1300,
+        "height": 220
+      },
+      "text": "Statement Date:",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 100,
+        "g": 116,
+        "b": 139
+      },
+      "align": "Right",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 1428,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "customeridHeaderSection2",
+        "object_name": "StmtDateLbl",
+        "kind": "Text",
+        "instance": 43
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 8440,
+        "top": 160,
+        "width": 1160,
+        "height": 220
+      },
+      "text": "11/14/2023",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 217,
+        "g": 119,
+        "b": 6
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 952,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "customeridHeaderSection2",
+        "object_name": "StmtDateVal",
+        "kind": "Field",
+        "instance": 44
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 160,
+        "top": 460,
+        "width": 8800,
+        "height": 220
+      },
+      "text": "Account: ACCT-00195   |   Tier: STRATEGIC   |   Currency: CAD",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 45,
+        "g": 106,
+        "b": 79
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 5185,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "customeridHeaderSection2",
+        "object_name": "CustMeta",
+        "kind": "Field",
+        "instance": 45
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 160,
+        "top": 700,
+        "width": 7000,
+        "height": 200
+      },
+      "text": "6723 Gridline Blvd",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 34,
+        "g": 34,
+        "b": 34
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 1530,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "customeridHeaderSection2",
+        "object_name": "CustStreet",
+        "kind": "Field",
+        "instance": 46
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 160,
+        "top": 920,
+        "width": 7000,
+        "height": 200
+      },
+      "text": "Granitesprings, SP006 30121 · Canada",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 71,
+        "g": 85,
+        "b": 105
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 3060,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "customeridHeaderSection2",
+        "object_name": "CustCity",
+        "kind": "Field",
+        "instance": 47
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 5600,
+        "top": 920,
+        "width": 3960,
+        "height": 200
+      },
+      "text": "Credit Limit: 6,048,856.80 CAD   |   Min Floor: 0.00",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.0,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 100,
+        "g": 116,
+        "b": 139
+      },
+      "align": "Right",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 4160,
+        "ascent": 128,
+        "line_height": 192
+      },
+      "source": {
+        "section": "customeridHeaderSection2",
+        "object_name": "CustCredit",
+        "kind": "Field",
+        "instance": 48
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 0,
+        "top": 1380,
+        "width": 4000,
+        "height": 220
+      },
+      "text": "ACCOUNT CONTACTS",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 27,
+        "g": 42,
+        "b": 56
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 1523,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "customeridHeaderSection2",
+        "object_name": "ContactsHeading",
+        "kind": "Text",
+        "instance": 49
+      }
+    },
+    {
+      "op": "Line",
+      "from": {
+        "x": 0,
+        "y": 1640
+      },
+      "to": {
+        "x": 10800,
+        "y": 1640
+      },
+      "stroke": {
+        "color": {
+          "a": 255,
+          "r": 217,
+          "g": 119,
+          "b": 6
+        },
+        "width": 15,
+        "style": "Single"
+      },
+      "source": {
+        "section": "customeridHeaderSection2",
+        "object_name": "ContactsRule",
+        "kind": "Line",
+        "instance": 50
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 80,
+        "top": 1790,
+        "width": 2600,
+        "height": 200
+      },
+      "text": "Anika Olsen",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 34,
+        "g": 34,
+        "b": 34
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 1047,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "Section3",
+        "object_name": "CtName",
+        "kind": "Field",
+        "instance": 51
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 2740,
+        "top": 1790,
+        "width": 2600,
+        "height": 200
+      },
+      "text": "Asset Management Lead",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 71,
+        "g": 85,
+        "b": 105
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 1785,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "Section3",
+        "object_name": "CtRole",
+        "kind": "Field",
+        "instance": 52
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 5400,
+        "top": 1790,
+        "width": 3300,
+        "height": 200
+      },
+      "text": "anika.olsen@solstice-demo.example",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 27,
+        "g": 42,
+        "b": 56
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 2805,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "Section3",
+        "object_name": "CtEmail",
+        "kind": "Field",
+        "instance": 53
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 8760,
+        "top": 1790,
+        "width": 1980,
+        "height": 200
+      },
+      "text": "+1 (303) 555-0158",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 100,
+        "g": 116,
+        "b": 139
+      },
+      "align": "Right",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 1445,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "Section3",
+        "object_name": "CtPhone",
+        "kind": "Field",
+        "instance": 54
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 80,
+        "top": 2050,
+        "width": 2600,
+        "height": 200
+      },
+      "text": "Elena Sorensen",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 34,
+        "g": 34,
+        "b": 34
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 1332,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "Section3",
+        "object_name": "CtName",
+        "kind": "Field",
+        "instance": 55
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 2740,
+        "top": 2050,
+        "width": 2600,
+        "height": 200
+      },
+      "text": "Asset Management Lead",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 71,
+        "g": 85,
+        "b": 105
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 1785,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "Section3",
+        "object_name": "CtRole",
+        "kind": "Field",
+        "instance": 56
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 5400,
+        "top": 2050,
+        "width": 3300,
+        "height": 200
+      },
+      "text": "elena.sorensen@solstice-demo.example",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 27,
+        "g": 42,
+        "b": 56
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 3060,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "Section3",
+        "object_name": "CtEmail",
+        "kind": "Field",
+        "instance": 57
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 8760,
+        "top": 2050,
+        "width": 1980,
+        "height": 200
+      },
+      "text": "+1 (303) 555-0177",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 100,
+        "g": 116,
+        "b": 139
+      },
+      "align": "Right",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 1445,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "Section3",
+        "object_name": "CtPhone",
+        "kind": "Field",
+        "instance": 58
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 0,
+        "top": 2460,
+        "width": 5000,
+        "height": 240
+      },
+      "text": "OPEN INVOICES & AGING DETAIL",
+      "font": {
+        "family": "Arial",
+        "size_pt": 9.0,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 27,
+        "g": 42,
+        "b": 56
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 2822,
+        "ascent": 144,
+        "line_height": 216
+      },
+      "source": {
+        "section": "customeridFooterSection1",
+        "object_name": "OpenInvHeading",
+        "kind": "Text",
+        "instance": 59
+      }
+    },
+    {
+      "op": "Rect",
+      "bounds": {
+        "left": 0,
+        "top": 2760,
+        "width": 10600,
+        "height": 300
+      },
+      "fill": {
+        "Solid": {
+          "a": 255,
+          "r": 27,
+          "g": 42,
+          "b": 56
+        }
+      },
+      "stroke": {
+        "color": {
+          "a": 255,
+          "r": 27,
+          "g": 42,
+          "b": 56
+        },
+        "width": 10,
+        "style": "Single"
+      },
+      "corner_radius": 0,
+      "source": {
+        "section": "Section1",
+        "object_name": "SubHdrBg",
+        "kind": "Box",
+        "instance": 61
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 80,
+        "top": 2820,
+        "width": 1200,
+        "height": 200
+      },
+      "text": "INVOICE #",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.0,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 255,
+        "g": 255,
+        "b": 255
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 806,
+        "ascent": 128,
+        "line_height": 192
+      },
+      "source": {
+        "section": "Section1",
+        "object_name": "HInv",
+        "kind": "Text",
+        "instance": 62
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 1320,
+        "top": 2820,
+        "width": 1300,
+        "height": 200
+      },
+      "text": "INVOICE DATE",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.0,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 255,
+        "g": 255,
+        "b": 255
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 1075,
+        "ascent": 128,
+        "line_height": 192
+      },
+      "source": {
+        "section": "Section1",
+        "object_name": "HIss",
+        "kind": "Text",
+        "instance": 63
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 2660,
+        "top": 2820,
+        "width": 1300,
+        "height": 200
+      },
+      "text": "DUE DATE",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.0,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 255,
+        "g": 255,
+        "b": 255
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 716,
+        "ascent": 128,
+        "line_height": 192
+      },
+      "source": {
+        "section": "Section1",
+        "object_name": "HDue",
+        "kind": "Text",
+        "instance": 64
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 4000,
+        "top": 2820,
+        "width": 2300,
+        "height": 200
+      },
+      "text": "STATUS / AGING",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.0,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 255,
+        "g": 255,
+        "b": 255
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 1254,
+        "ascent": 128,
+        "line_height": 192
+      },
+      "source": {
+        "section": "Section1",
+        "object_name": "HStat",
+        "kind": "Text",
+        "instance": 65
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 6340,
+        "top": 2820,
+        "width": 1360,
+        "height": 200
+      },
+      "text": "GROSS",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.0,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 255,
+        "g": 255,
+        "b": 255
+      },
+      "align": "Right",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 448,
+        "ascent": 128,
+        "line_height": 192
+      },
+      "source": {
+        "section": "Section1",
+        "object_name": "HGross",
+        "kind": "Text",
+        "instance": 66
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 7740,
+        "top": 2820,
+        "width": 1300,
+        "height": 200
+      },
+      "text": "PAID",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.0,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 255,
+        "g": 255,
+        "b": 255
+      },
+      "align": "Right",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 358,
+        "ascent": 128,
+        "line_height": 192
+      },
+      "source": {
+        "section": "Section1",
+        "object_name": "HPaid",
+        "kind": "Text",
+        "instance": 67
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 9080,
+        "top": 2820,
+        "width": 1440,
+        "height": 200
+      },
+      "text": "OPEN BALANCE",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.0,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 255,
+        "g": 255,
+        "b": 255
+      },
+      "align": "Right",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 1075,
+        "ascent": 128,
+        "line_height": 192
+      },
+      "source": {
+        "section": "Section1",
+        "object_name": "HBal",
+        "kind": "Text",
+        "instance": 68
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 80,
+        "top": 3120,
+        "width": 1200,
+        "height": 200
+      },
+      "text": "INV-754",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 27,
+        "g": 42,
+        "b": 56
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 666,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "Section3",
+        "object_name": "FInv",
+        "kind": "Field",
+        "instance": 69
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 1320,
+        "top": 3120,
+        "width": 1300,
+        "height": 200
+      },
+      "text": "8/26/2021",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 34,
+        "g": 34,
+        "b": 34
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 765,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "Section3",
+        "object_name": "FIss",
+        "kind": "Field",
+        "instance": 70
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 2660,
+        "top": 3120,
+        "width": 1300,
+        "height": 200
+      },
+      "text": "10/13/2021",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 185,
+        "g": 28,
+        "b": 28
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 850,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "Section3",
+        "object_name": "FDue",
+        "kind": "Field",
+        "instance": 71
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 4000,
+        "top": 3120,
+        "width": 2300,
+        "height": 200
+      },
+      "text": "Partially Paid (762d past due)",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 185,
+        "g": 28,
+        "b": 28
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 2550,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "Section3",
+        "object_name": "FStat",
+        "kind": "Field",
+        "instance": 72
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 6340,
+        "top": 3120,
+        "width": 1360,
+        "height": 200
+      },
+      "text": " 30,153.40",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 34,
+        "g": 34,
+        "b": 34
+      },
+      "align": "Right",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 850,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "Section3",
+        "object_name": "FGross",
+        "kind": "Field",
+        "instance": 73
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 7740,
+        "top": 3120,
+        "width": 1300,
+        "height": 200
+      },
+      "text": " 14,324.38",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 100,
+        "g": 116,
+        "b": 139
+      },
+      "align": "Right",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 850,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "Section3",
+        "object_name": "FPaid",
+        "kind": "Field",
+        "instance": 74
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 9080,
+        "top": 3120,
+        "width": 1440,
+        "height": 200
+      },
+      "text": " 15,829.02",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 185,
+        "g": 28,
+        "b": 28
+      },
+      "align": "Right",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 952,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "Section3",
+        "object_name": "FBal",
+        "kind": "Field",
+        "instance": 75
+      }
+    },
+    {
+      "op": "Rect",
+      "bounds": {
+        "left": 0,
+        "top": 3360,
+        "width": 12240,
+        "height": 280
+      },
+      "fill": {
+        "Solid": {
+          "a": 255,
+          "r": 244,
+          "g": 246,
+          "b": 248
+        }
+      },
+      "stroke": null,
+      "corner_radius": 0,
+      "source": {
+        "section": "Section3",
+        "object_name": null,
+        "kind": "Section",
+        "instance": null
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 80,
+        "top": 3400,
+        "width": 1200,
+        "height": 200
+      },
+      "text": "INV-1019",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 27,
+        "g": 42,
+        "b": 56
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 761,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "Section3",
+        "object_name": "FInv",
+        "kind": "Field",
+        "instance": 76
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 1320,
+        "top": 3400,
+        "width": 1300,
+        "height": 200
+      },
+      "text": "10/26/2021",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 34,
+        "g": 34,
+        "b": 34
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 850,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "Section3",
+        "object_name": "FIss",
+        "kind": "Field",
+        "instance": 77
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 2660,
+        "top": 3400,
+        "width": 1300,
+        "height": 200
+      },
+      "text": "12/13/2021",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 185,
+        "g": 28,
+        "b": 28
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 850,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "Section3",
+        "object_name": "FDue",
+        "kind": "Field",
+        "instance": 78
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 4000,
+        "top": 3400,
+        "width": 2300,
+        "height": 200
+      },
+      "text": "Overdue (701d past due)",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 185,
+        "g": 28,
+        "b": 28
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 1955,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "Section3",
+        "object_name": "FStat",
+        "kind": "Field",
+        "instance": 79
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 6340,
+        "top": 3400,
+        "width": 1360,
+        "height": 200
+      },
+      "text": " 38,237.46",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 34,
+        "g": 34,
+        "b": 34
+      },
+      "align": "Right",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 850,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "Section3",
+        "object_name": "FGross",
+        "kind": "Field",
+        "instance": 80
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 7740,
+        "top": 3400,
+        "width": 1300,
+        "height": 200
+      },
+      "text": " 0.00",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 100,
+        "g": 116,
+        "b": 139
+      },
+      "align": "Right",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 425,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "Section3",
+        "object_name": "FPaid",
+        "kind": "Field",
+        "instance": 81
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 9080,
+        "top": 3400,
+        "width": 1440,
+        "height": 200
+      },
+      "text": " 38,237.46",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 185,
+        "g": 28,
+        "b": 28
+      },
+      "align": "Right",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 952,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "Section3",
+        "object_name": "FBal",
+        "kind": "Field",
+        "instance": 82
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 80,
+        "top": 3680,
+        "width": 1200,
+        "height": 200
+      },
+      "text": "INV-1286",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 27,
+        "g": 42,
+        "b": 56
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 761,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "Section3",
+        "object_name": "FInv",
+        "kind": "Field",
+        "instance": 83
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 1320,
+        "top": 3680,
+        "width": 1300,
+        "height": 200
+      },
+      "text": "6/27/2022",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 34,
+        "g": 34,
+        "b": 34
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 765,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "Section3",
+        "object_name": "FIss",
+        "kind": "Field",
+        "instance": 84
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 2660,
+        "top": 3680,
+        "width": 1300,
+        "height": 200
+      },
+      "text": "8/18/2022",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 185,
+        "g": 28,
+        "b": 28
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 765,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "Section3",
+        "object_name": "FDue",
+        "kind": "Field",
+        "instance": 85
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 4000,
+        "top": 3680,
+        "width": 2300,
+        "height": 200
+      },
+      "text": "Overdue (453d past due)",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 185,
+        "g": 28,
+        "b": 28
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 1955,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "Section3",
+        "object_name": "FStat",
+        "kind": "Field",
+        "instance": 86
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 6340,
+        "top": 3680,
+        "width": 1360,
+        "height": 200
+      },
+      "text": " 207,242.98",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 34,
+        "g": 34,
+        "b": 34
+      },
+      "align": "Right",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 935,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "Section3",
+        "object_name": "FGross",
+        "kind": "Field",
+        "instance": 87
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 7740,
+        "top": 3680,
+        "width": 1300,
+        "height": 200
+      },
+      "text": " 0.00",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 100,
+        "g": 116,
+        "b": 139
+      },
+      "align": "Right",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 425,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "Section3",
+        "object_name": "FPaid",
+        "kind": "Field",
+        "instance": 88
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 9080,
+        "top": 3680,
+        "width": 1440,
+        "height": 200
+      },
+      "text": " 207,242.98",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 185,
+        "g": 28,
+        "b": 28
+      },
+      "align": "Right",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 1047,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "Section3",
+        "object_name": "FBal",
+        "kind": "Field",
+        "instance": 89
+      }
+    },
+    {
+      "op": "Rect",
+      "bounds": {
+        "left": 0,
+        "top": 3920,
+        "width": 12240,
+        "height": 280
+      },
+      "fill": {
+        "Solid": {
+          "a": 255,
+          "r": 244,
+          "g": 246,
+          "b": 248
+        }
+      },
+      "stroke": null,
+      "corner_radius": 0,
+      "source": {
+        "section": "Section3",
+        "object_name": null,
+        "kind": "Section",
+        "instance": null
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 80,
+        "top": 3960,
+        "width": 1200,
+        "height": 200
+      },
+      "text": "INV-384",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 27,
+        "g": 42,
+        "b": 56
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 666,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "Section3",
+        "object_name": "FInv",
+        "kind": "Field",
+        "instance": 90
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 1320,
+        "top": 3960,
+        "width": 1300,
+        "height": 200
+      },
+      "text": "10/16/2022",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 34,
+        "g": 34,
+        "b": 34
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 850,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "Section3",
+        "object_name": "FIss",
+        "kind": "Field",
+        "instance": 91
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 2660,
+        "top": 3960,
+        "width": 1300,
+        "height": 200
+      },
+      "text": "12/8/2022",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 185,
+        "g": 28,
+        "b": 28
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 765,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "Section3",
+        "object_name": "FDue",
+        "kind": "Field",
+        "instance": 92
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 4000,
+        "top": 3960,
+        "width": 2300,
+        "height": 200
+      },
+      "text": "Partially Paid (341d past due)",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 185,
+        "g": 28,
+        "b": 28
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 2550,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "Section3",
+        "object_name": "FStat",
+        "kind": "Field",
+        "instance": 93
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 6340,
+        "top": 3960,
+        "width": 1360,
+        "height": 200
+      },
+      "text": " 35,860.21",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 34,
+        "g": 34,
+        "b": 34
+      },
+      "align": "Right",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 850,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "Section3",
+        "object_name": "FGross",
+        "kind": "Field",
+        "instance": 94
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 7740,
+        "top": 3960,
+        "width": 1300,
+        "height": 200
+      },
+      "text": " 25,009.30",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 100,
+        "g": 116,
+        "b": 139
+      },
+      "align": "Right",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 850,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "Section3",
+        "object_name": "FPaid",
+        "kind": "Field",
+        "instance": 95
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 9080,
+        "top": 3960,
+        "width": 1440,
+        "height": 200
+      },
+      "text": " 10,850.91",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 185,
+        "g": 28,
+        "b": 28
+      },
+      "align": "Right",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 952,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "Section3",
+        "object_name": "FBal",
+        "kind": "Field",
+        "instance": 96
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 80,
+        "top": 4240,
+        "width": 1200,
+        "height": 200
+      },
+      "text": "INV-990",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 27,
+        "g": 42,
+        "b": 56
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 666,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "Section3",
+        "object_name": "FInv",
+        "kind": "Field",
+        "instance": 97
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 1320,
+        "top": 4240,
+        "width": 1300,
+        "height": 200
+      },
+      "text": "11/15/2022",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 34,
+        "g": 34,
+        "b": 34
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 850,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "Section3",
+        "object_name": "FIss",
+        "kind": "Field",
+        "instance": 98
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 2660,
+        "top": 4240,
+        "width": 1300,
+        "height": 200
+      },
+      "text": "1/1/2023",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 185,
+        "g": 28,
+        "b": 28
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 680,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "Section3",
+        "object_name": "FDue",
+        "kind": "Field",
+        "instance": 99
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 4000,
+        "top": 4240,
+        "width": 2300,
+        "height": 200
+      },
+      "text": "Overdue (317d past due)",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 185,
+        "g": 28,
+        "b": 28
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 1955,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "Section3",
+        "object_name": "FStat",
+        "kind": "Field",
+        "instance": 100
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 6340,
+        "top": 4240,
+        "width": 1360,
+        "height": 200
+      },
+      "text": " 78,897.35",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 34,
+        "g": 34,
+        "b": 34
+      },
+      "align": "Right",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 850,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "Section3",
+        "object_name": "FGross",
+        "kind": "Field",
+        "instance": 101
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 7740,
+        "top": 4240,
+        "width": 1300,
+        "height": 200
+      },
+      "text": " 0.00",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 100,
+        "g": 116,
+        "b": 139
+      },
+      "align": "Right",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 425,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "Section3",
+        "object_name": "FPaid",
+        "kind": "Field",
+        "instance": 102
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 9080,
+        "top": 4240,
+        "width": 1440,
+        "height": 200
+      },
+      "text": " 78,897.35",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 185,
+        "g": 28,
+        "b": 28
+      },
+      "align": "Right",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 952,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "Section3",
+        "object_name": "FBal",
+        "kind": "Field",
+        "instance": 103
+      }
+    },
+    {
+      "op": "Rect",
+      "bounds": {
+        "left": 0,
+        "top": 4480,
+        "width": 12240,
+        "height": 280
+      },
+      "fill": {
+        "Solid": {
+          "a": 255,
+          "r": 244,
+          "g": 246,
+          "b": 248
+        }
+      },
+      "stroke": null,
+      "corner_radius": 0,
+      "source": {
+        "section": "Section3",
+        "object_name": null,
+        "kind": "Section",
+        "instance": null
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 80,
+        "top": 4520,
+        "width": 1200,
+        "height": 200
+      },
+      "text": "INV-280",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 27,
+        "g": 42,
+        "b": 56
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 666,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "Section3",
+        "object_name": "FInv",
+        "kind": "Field",
+        "instance": 104
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 1320,
+        "top": 4520,
+        "width": 1300,
+        "height": 200
+      },
+      "text": "4/25/2023",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 34,
+        "g": 34,
+        "b": 34
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 765,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "Section3",
+        "object_name": "FIss",
+        "kind": "Field",
+        "instance": 105
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 2660,
+        "top": 4520,
+        "width": 1300,
+        "height": 200
+      },
+      "text": "6/9/2023",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 185,
+        "g": 28,
+        "b": 28
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 680,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "Section3",
+        "object_name": "FDue",
+        "kind": "Field",
+        "instance": 106
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 4000,
+        "top": 4520,
+        "width": 2300,
+        "height": 200
+      },
+      "text": "Overdue (158d past due)",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 185,
+        "g": 28,
+        "b": 28
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 1955,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "Section3",
+        "object_name": "FStat",
+        "kind": "Field",
+        "instance": 107
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 6340,
+        "top": 4520,
+        "width": 1360,
+        "height": 200
+      },
+      "text": " 219,981.12",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 34,
+        "g": 34,
+        "b": 34
+      },
+      "align": "Right",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 935,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "Section3",
+        "object_name": "FGross",
+        "kind": "Field",
+        "instance": 108
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 7740,
+        "top": 4520,
+        "width": 1300,
+        "height": 200
+      },
+      "text": " 112,206.71",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 100,
+        "g": 116,
+        "b": 139
+      },
+      "align": "Right",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 935,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "Section3",
+        "object_name": "FPaid",
+        "kind": "Field",
+        "instance": 109
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 9080,
+        "top": 4520,
+        "width": 1440,
+        "height": 200
+      },
+      "text": " 107,774.41",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 185,
+        "g": 28,
+        "b": 28
+      },
+      "align": "Right",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 1047,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "Section3",
+        "object_name": "FBal",
+        "kind": "Field",
+        "instance": 110
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 80,
+        "top": 4800,
+        "width": 1200,
+        "height": 200
+      },
+      "text": "INV-960",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 27,
+        "g": 42,
+        "b": 56
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 666,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "Section3",
+        "object_name": "FInv",
+        "kind": "Field",
+        "instance": 111
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 1320,
+        "top": 4800,
+        "width": 1300,
+        "height": 200
+      },
+      "text": "8/14/2023",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 34,
+        "g": 34,
+        "b": 34
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 765,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "Section3",
+        "object_name": "FIss",
+        "kind": "Field",
+        "instance": 112
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 2660,
+        "top": 4800,
+        "width": 1300,
+        "height": 200
+      },
+      "text": "9/21/2023",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 185,
+        "g": 28,
+        "b": 28
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 765,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "Section3",
+        "object_name": "FDue",
+        "kind": "Field",
+        "instance": 113
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 4000,
+        "top": 4800,
+        "width": 2300,
+        "height": 200
+      },
+      "text": "Partially Paid (54d past due)",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 185,
+        "g": 28,
+        "b": 28
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 2465,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "Section3",
+        "object_name": "FStat",
+        "kind": "Field",
+        "instance": 114
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 6340,
+        "top": 4800,
+        "width": 1360,
+        "height": 200
+      },
+      "text": " 340,536.78",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 34,
+        "g": 34,
+        "b": 34
+      },
+      "align": "Right",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 935,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "Section3",
+        "object_name": "FGross",
+        "kind": "Field",
+        "instance": 115
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 7740,
+        "top": 4800,
+        "width": 1300,
+        "height": 200
+      },
+      "text": " 235,086.21",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 100,
+        "g": 116,
+        "b": 139
+      },
+      "align": "Right",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 935,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "Section3",
+        "object_name": "FPaid",
+        "kind": "Field",
+        "instance": 116
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 9080,
+        "top": 4800,
+        "width": 1440,
+        "height": 200
+      },
+      "text": " 105,450.57",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 185,
+        "g": 28,
+        "b": 28
+      },
+      "align": "Right",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 1047,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "Section3",
+        "object_name": "FBal",
+        "kind": "Field",
+        "instance": 117
+      }
+    },
+    {
+      "op": "Line",
+      "from": {
+        "x": 0,
+        "y": 5060
+      },
+      "to": {
+        "x": 10600,
+        "y": 5060
+      },
+      "stroke": {
+        "color": {
+          "a": 255,
+          "r": 217,
+          "g": 119,
+          "b": 6
+        },
+        "width": 15,
+        "style": "Single"
+      },
+      "source": {
+        "section": "Section4",
+        "object_name": "SubTotRule",
+        "kind": "Line",
+        "instance": 118
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 6200,
+        "top": 5120,
+        "width": 2800,
+        "height": 220
+      },
+      "text": "Total Open Balance Due:",
+      "font": {
+        "family": "Arial",
+        "size_pt": 9.0,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 27,
+        "g": 42,
+        "b": 56
+      },
+      "align": "Right",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 2318,
+        "ascent": 144,
+        "line_height": 216
+      },
+      "source": {
+        "section": "Section4",
+        "object_name": "SubTotLbl",
+        "kind": "Text",
+        "instance": 119
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 9080,
+        "top": 5120,
+        "width": 1440,
+        "height": 220
+      },
+      "text": " 564,282.70",
+      "font": {
+        "family": "Arial",
+        "size_pt": 9.0,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 27,
+        "g": 42,
+        "b": 56
+      },
+      "align": "Right",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 1108,
+        "ascent": 144,
+        "line_height": 216
+      },
+      "source": {
+        "section": "Section4",
+        "object_name": "SubTotAmt",
+        "kind": "Field",
+        "instance": 120
+      }
+    },
+    {
+      "op": "Rect",
+      "bounds": {
+        "left": 0,
+        "top": 2740,
+        "width": 10600,
+        "height": 2640
+      },
+      "fill": null,
+      "stroke": {
+        "color": {
+          "a": 255,
+          "r": 0,
+          "g": 0,
+          "b": 0
+        },
+        "width": 10,
+        "style": "Single"
+      },
+      "corner_radius": 0,
+      "source": {
+        "section": "customeridFooterSection1",
+        "object_name": "Subreport1",
+        "kind": "Box",
+        "instance": 60
+      }
+    },
+    {
+      "op": "Rect",
+      "bounds": {
+        "left": 0,
+        "top": 2740,
+        "width": 10600,
+        "height": 2640
+      },
+      "fill": null,
+      "stroke": {
+        "color": {
+          "a": 255,
+          "r": 0,
+          "g": 0,
+          "b": 0
+        },
+        "width": 10,
+        "style": "Single"
+      },
+      "corner_radius": 0,
+      "source": {
+        "section": "customeridFooterSection1",
+        "object_name": "Subreport1",
+        "kind": "Box",
+        "instance": 60
+      }
+    },
+    {
+      "op": "Line",
+      "from": {
+        "x": 0,
+        "y": 14060
+      },
+      "to": {
+        "x": 10800,
+        "y": 14060
+      },
+      "stroke": {
+        "color": {
+          "a": 255,
+          "r": 203,
+          "g": 213,
+          "b": 225
+        },
+        "width": 10,
+        "style": "Single"
+      },
+      "source": {
+        "section": "Section5",
+        "object_name": "FooterTopRule",
+        "kind": "Line",
+        "instance": 121
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 0,
+        "top": 14120,
+        "width": 4600,
+        "height": 220
+      },
+      "text": "Solstice Energy & Grid Systems · Synthetic Demo Data",
+      "font": {
+        "family": "Arial",
+        "size_pt": 7.0,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 100,
+        "g": 116,
+        "b": 139
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 3640,
+        "ascent": 112,
+        "line_height": 168
+      },
+      "source": {
+        "section": "Section5",
+        "object_name": "FooterLeftText",
+        "kind": "Text",
+        "instance": 122
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 4600,
+        "top": 14120,
+        "width": 2000,
+        "height": 220
+      },
+      "text": "11/14/2023",
+      "font": {
+        "family": "Arial",
+        "size_pt": 7.0,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 100,
+        "g": 116,
+        "b": 139
+      },
+      "align": "Center",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 700,
+        "ascent": 112,
+        "line_height": 168
+      },
+      "source": {
+        "section": "Section5",
+        "object_name": "FooterPrintDate",
+        "kind": "Field",
+        "instance": 123
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 8600,
+        "top": 14120,
+        "width": 2200,
+        "height": 220
+      },
+      "text": "Page 2 of 3",
+      "font": {
+        "family": "Arial",
+        "size_pt": 7.0,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 100,
+        "g": 116,
+        "b": 139
+      },
+      "align": "Right",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 770,
+        "ascent": 112,
+        "line_height": 168
+      },
+      "source": {
+        "section": "Section5",
+        "object_name": "FooterPageNofM",
+        "kind": "Field",
+        "instance": 124
+      }
+    }
+  ]
+}
+// page 3
+{
+  "number": 3,
+  "size": {
+    "width": 12240,
+    "height": 15840
+  },
+  "origin": {
+    "x": 720,
+    "y": 720
+  },
+  "ops": [
+    {
+      "op": "Image",
+      "bounds": {
+        "left": 9680,
+        "top": 120,
+        "width": 960,
+        "height": 960
+      },
+      "image_id": "CustomerLogoUnderlay#125",
+      "fit": "Contain",
+      "source": {
+        "section": "customeridHeaderSection1",
+        "object_name": "CustomerLogoUnderlay",
+        "kind": "Image",
+        "instance": 125
+      }
+    },
+    {
+      "op": "Rect",
+      "bounds": {
+        "left": 0,
+        "top": 60,
+        "width": 10800,
+        "height": 1200
+      },
+      "fill": {
+        "Solid": {
+          "a": 255,
+          "r": 244,
+          "g": 246,
+          "b": 248
+        }
+      },
+      "stroke": {
+        "color": {
+          "a": 255,
+          "r": 203,
+          "g": 213,
+          "b": 225
+        },
+        "width": 10,
+        "style": "Single"
+      },
+      "corner_radius": 0,
+      "source": {
+        "section": "customeridHeaderSection2",
+        "object_name": "AcctBanner",
+        "kind": "Box",
+        "instance": 126
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 160,
+        "top": 140,
+        "width": 7200,
+        "height": 300
+      },
+      "text": "Prairie Electric Co-op",
+      "font": {
+        "family": "Arial",
+        "size_pt": 12.0,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 27,
+        "g": 42,
+        "b": 56
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 2956,
+        "ascent": 192,
+        "line_height": 288
+      },
+      "source": {
+        "section": "customeridHeaderSection2",
+        "object_name": "CustName",
+        "kind": "Field",
+        "instance": 127
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 7100,
+        "top": 160,
+        "width": 1300,
+        "height": 220
+      },
+      "text": "Statement Date:",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 100,
+        "g": 116,
+        "b": 139
+      },
+      "align": "Right",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 1428,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "customeridHeaderSection2",
+        "object_name": "StmtDateLbl",
+        "kind": "Text",
+        "instance": 128
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 8440,
+        "top": 160,
+        "width": 1160,
+        "height": 220
+      },
+      "text": "11/14/2023",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 217,
+        "g": 119,
+        "b": 6
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 952,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "customeridHeaderSection2",
+        "object_name": "StmtDateVal",
+        "kind": "Field",
+        "instance": 129
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 160,
+        "top": 460,
+        "width": 8800,
+        "height": 220
+      },
+      "text": "Account: ACCT-00385   |   Tier: STRATEGIC   |   Currency: USD",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 45,
+        "g": 106,
+        "b": 79
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 5185,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "customeridHeaderSection2",
+        "object_name": "CustMeta",
+        "kind": "Field",
+        "instance": 130
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 160,
+        "top": 700,
+        "width": 7000,
+        "height": 200
+      },
+      "text": "2328 Kilowatt Ave",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 34,
+        "g": 34,
+        "b": 34
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 1445,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "customeridHeaderSection2",
+        "object_name": "CustStreet",
+        "kind": "Field",
+        "instance": 131
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 160,
+        "top": 920,
+        "width": 7000,
+        "height": 200
+      },
+      "text": "Beaconbrook, SP001 13172 · United States",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 71,
+        "g": 85,
+        "b": 105
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 3400,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "customeridHeaderSection2",
+        "object_name": "CustCity",
+        "kind": "Field",
+        "instance": 132
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 5600,
+        "top": 920,
+        "width": 3960,
+        "height": 200
+      },
+      "text": "Credit Limit: 2,919,694.04 USD   |   Min Floor: 0.00",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.0,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 100,
+        "g": 116,
+        "b": 139
+      },
+      "align": "Right",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 4160,
+        "ascent": 128,
+        "line_height": 192
+      },
+      "source": {
+        "section": "customeridHeaderSection2",
+        "object_name": "CustCredit",
+        "kind": "Field",
+        "instance": 133
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 0,
+        "top": 1380,
+        "width": 4000,
+        "height": 220
+      },
+      "text": "ACCOUNT CONTACTS",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 27,
+        "g": 42,
+        "b": 56
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 1523,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "customeridHeaderSection2",
+        "object_name": "ContactsHeading",
+        "kind": "Text",
+        "instance": 134
+      }
+    },
+    {
+      "op": "Line",
+      "from": {
+        "x": 0,
+        "y": 1640
+      },
+      "to": {
+        "x": 10800,
+        "y": 1640
+      },
+      "stroke": {
+        "color": {
+          "a": 255,
+          "r": 217,
+          "g": 119,
+          "b": 6
+        },
+        "width": 15,
+        "style": "Single"
+      },
+      "source": {
+        "section": "customeridHeaderSection2",
+        "object_name": "ContactsRule",
+        "kind": "Line",
+        "instance": 135
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 80,
+        "top": 1790,
+        "width": 2600,
+        "height": 200
+      },
+      "text": "Owen Whitaker",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 34,
+        "g": 34,
+        "b": 34
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 1237,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "Section3",
+        "object_name": "CtName",
+        "kind": "Field",
+        "instance": 136
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 2740,
+        "top": 1790,
+        "width": 2600,
+        "height": 200
+      },
+      "text": "Director of Procurement",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 71,
+        "g": 85,
+        "b": 105
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 1955,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "Section3",
+        "object_name": "CtRole",
+        "kind": "Field",
+        "instance": 137
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 5400,
+        "top": 1790,
+        "width": 3300,
+        "height": 200
+      },
+      "text": "owen.whitaker@solstice-demo.example",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 27,
+        "g": 42,
+        "b": 56
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 2975,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "Section3",
+        "object_name": "CtEmail",
+        "kind": "Field",
+        "instance": 138
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 8760,
+        "top": 1790,
+        "width": 1980,
+        "height": 200
+      },
+      "text": "+1 (303) 555-0173",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 100,
+        "g": 116,
+        "b": 139
+      },
+      "align": "Right",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 1445,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "Section3",
+        "object_name": "CtPhone",
+        "kind": "Field",
+        "instance": 139
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 80,
+        "top": 2050,
+        "width": 2600,
+        "height": 200
+      },
+      "text": "Evan Nordin",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 34,
+        "g": 34,
+        "b": 34
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 1047,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "Section3",
+        "object_name": "CtName",
+        "kind": "Field",
+        "instance": 140
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 2740,
+        "top": 2050,
+        "width": 2600,
+        "height": 200
+      },
+      "text": "Asset Management Lead",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 71,
+        "g": 85,
+        "b": 105
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 1785,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "Section3",
+        "object_name": "CtRole",
+        "kind": "Field",
+        "instance": 141
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 5400,
+        "top": 2050,
+        "width": 3300,
+        "height": 200
+      },
+      "text": "evan.nordin@solstice-demo.example",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 27,
+        "g": 42,
+        "b": 56
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 2805,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "Section3",
+        "object_name": "CtEmail",
+        "kind": "Field",
+        "instance": 142
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 8760,
+        "top": 2050,
+        "width": 1980,
+        "height": 200
+      },
+      "text": "+1 (303) 555-0139",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 100,
+        "g": 116,
+        "b": 139
+      },
+      "align": "Right",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 1445,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "Section3",
+        "object_name": "CtPhone",
+        "kind": "Field",
+        "instance": 143
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 0,
+        "top": 2460,
+        "width": 5000,
+        "height": 240
+      },
+      "text": "OPEN INVOICES & AGING DETAIL",
+      "font": {
+        "family": "Arial",
+        "size_pt": 9.0,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 27,
+        "g": 42,
+        "b": 56
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 2822,
+        "ascent": 144,
+        "line_height": 216
+      },
+      "source": {
+        "section": "customeridFooterSection1",
+        "object_name": "OpenInvHeading",
+        "kind": "Text",
+        "instance": 144
+      }
+    },
+    {
+      "op": "Rect",
+      "bounds": {
+        "left": 0,
+        "top": 2760,
+        "width": 10600,
+        "height": 300
+      },
+      "fill": {
+        "Solid": {
+          "a": 255,
+          "r": 27,
+          "g": 42,
+          "b": 56
+        }
+      },
+      "stroke": {
+        "color": {
+          "a": 255,
+          "r": 27,
+          "g": 42,
+          "b": 56
+        },
+        "width": 10,
+        "style": "Single"
+      },
+      "corner_radius": 0,
+      "source": {
+        "section": "Section1",
+        "object_name": "SubHdrBg",
+        "kind": "Box",
+        "instance": 146
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 80,
+        "top": 2820,
+        "width": 1200,
+        "height": 200
+      },
+      "text": "INVOICE #",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.0,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 255,
+        "g": 255,
+        "b": 255
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 806,
+        "ascent": 128,
+        "line_height": 192
+      },
+      "source": {
+        "section": "Section1",
+        "object_name": "HInv",
+        "kind": "Text",
+        "instance": 147
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 1320,
+        "top": 2820,
+        "width": 1300,
+        "height": 200
+      },
+      "text": "INVOICE DATE",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.0,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 255,
+        "g": 255,
+        "b": 255
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 1075,
+        "ascent": 128,
+        "line_height": 192
+      },
+      "source": {
+        "section": "Section1",
+        "object_name": "HIss",
+        "kind": "Text",
+        "instance": 148
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 2660,
+        "top": 2820,
+        "width": 1300,
+        "height": 200
+      },
+      "text": "DUE DATE",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.0,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 255,
+        "g": 255,
+        "b": 255
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 716,
+        "ascent": 128,
+        "line_height": 192
+      },
+      "source": {
+        "section": "Section1",
+        "object_name": "HDue",
+        "kind": "Text",
+        "instance": 149
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 4000,
+        "top": 2820,
+        "width": 2300,
+        "height": 200
+      },
+      "text": "STATUS / AGING",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.0,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 255,
+        "g": 255,
+        "b": 255
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 1254,
+        "ascent": 128,
+        "line_height": 192
+      },
+      "source": {
+        "section": "Section1",
+        "object_name": "HStat",
+        "kind": "Text",
+        "instance": 150
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 6340,
+        "top": 2820,
+        "width": 1360,
+        "height": 200
+      },
+      "text": "GROSS",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.0,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 255,
+        "g": 255,
+        "b": 255
+      },
+      "align": "Right",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 448,
+        "ascent": 128,
+        "line_height": 192
+      },
+      "source": {
+        "section": "Section1",
+        "object_name": "HGross",
+        "kind": "Text",
+        "instance": 151
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 7740,
+        "top": 2820,
+        "width": 1300,
+        "height": 200
+      },
+      "text": "PAID",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.0,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 255,
+        "g": 255,
+        "b": 255
+      },
+      "align": "Right",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 358,
+        "ascent": 128,
+        "line_height": 192
+      },
+      "source": {
+        "section": "Section1",
+        "object_name": "HPaid",
+        "kind": "Text",
+        "instance": 152
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 9080,
+        "top": 2820,
+        "width": 1440,
+        "height": 200
+      },
+      "text": "OPEN BALANCE",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.0,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 255,
+        "g": 255,
+        "b": 255
+      },
+      "align": "Right",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 1075,
+        "ascent": 128,
+        "line_height": 192
+      },
+      "source": {
+        "section": "Section1",
+        "object_name": "HBal",
+        "kind": "Text",
+        "instance": 153
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 80,
+        "top": 3120,
+        "width": 1200,
+        "height": 200
+      },
+      "text": "INV-1182",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 27,
+        "g": 42,
+        "b": 56
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 761,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "Section3",
+        "object_name": "FInv",
+        "kind": "Field",
+        "instance": 154
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 1320,
+        "top": 3120,
+        "width": 1300,
+        "height": 200
+      },
+      "text": "10/27/2022",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 34,
+        "g": 34,
+        "b": 34
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 850,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "Section3",
+        "object_name": "FIss",
+        "kind": "Field",
+        "instance": 155
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 2660,
+        "top": 3120,
+        "width": 1300,
+        "height": 200
+      },
+      "text": "11/28/2022",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 185,
+        "g": 28,
+        "b": 28
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 850,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "Section3",
+        "object_name": "FDue",
+        "kind": "Field",
+        "instance": 156
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 4000,
+        "top": 3120,
+        "width": 2300,
+        "height": 200
+      },
+      "text": "Partially Paid (351d past due)",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 185,
+        "g": 28,
+        "b": 28
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 2550,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "Section3",
+        "object_name": "FStat",
+        "kind": "Field",
+        "instance": 157
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 6340,
+        "top": 3120,
+        "width": 1360,
+        "height": 200
+      },
+      "text": " 88,052.77",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 34,
+        "g": 34,
+        "b": 34
+      },
+      "align": "Right",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 850,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "Section3",
+        "object_name": "FGross",
+        "kind": "Field",
+        "instance": 158
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 7740,
+        "top": 3120,
+        "width": 1300,
+        "height": 200
+      },
+      "text": " 59,535.02",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 100,
+        "g": 116,
+        "b": 139
+      },
+      "align": "Right",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 850,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "Section3",
+        "object_name": "FPaid",
+        "kind": "Field",
+        "instance": 159
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 9080,
+        "top": 3120,
+        "width": 1440,
+        "height": 200
+      },
+      "text": " 28,517.75",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 185,
+        "g": 28,
+        "b": 28
+      },
+      "align": "Right",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 952,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "Section3",
+        "object_name": "FBal",
+        "kind": "Field",
+        "instance": 160
+      }
+    },
+    {
+      "op": "Rect",
+      "bounds": {
+        "left": 0,
+        "top": 3360,
+        "width": 12240,
+        "height": 280
+      },
+      "fill": {
+        "Solid": {
+          "a": 255,
+          "r": 244,
+          "g": 246,
+          "b": 248
+        }
+      },
+      "stroke": null,
+      "corner_radius": 0,
+      "source": {
+        "section": "Section3",
+        "object_name": null,
+        "kind": "Section",
+        "instance": null
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 80,
+        "top": 3400,
+        "width": 1200,
+        "height": 200
+      },
+      "text": "INV-97",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 27,
+        "g": 42,
+        "b": 56
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 571,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "Section3",
+        "object_name": "FInv",
+        "kind": "Field",
+        "instance": 161
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 1320,
+        "top": 3400,
+        "width": 1300,
+        "height": 200
+      },
+      "text": "8/2/2023",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 34,
+        "g": 34,
+        "b": 34
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 680,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "Section3",
+        "object_name": "FIss",
+        "kind": "Field",
+        "instance": 162
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 2660,
+        "top": 3400,
+        "width": 1300,
+        "height": 200
+      },
+      "text": "8/17/2023",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 185,
+        "g": 28,
+        "b": 28
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 765,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "Section3",
+        "object_name": "FDue",
+        "kind": "Field",
+        "instance": 163
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 4000,
+        "top": 3400,
+        "width": 2300,
+        "height": 200
+      },
+      "text": "Open (89d past due)",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 185,
+        "g": 28,
+        "b": 28
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 1615,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "Section3",
+        "object_name": "FStat",
+        "kind": "Field",
+        "instance": 164
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 6340,
+        "top": 3400,
+        "width": 1360,
+        "height": 200
+      },
+      "text": " 52,918.54",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 34,
+        "g": 34,
+        "b": 34
+      },
+      "align": "Right",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 850,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "Section3",
+        "object_name": "FGross",
+        "kind": "Field",
+        "instance": 165
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 7740,
+        "top": 3400,
+        "width": 1300,
+        "height": 200
+      },
+      "text": " 0.00",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 100,
+        "g": 116,
+        "b": 139
+      },
+      "align": "Right",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 425,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "Section3",
+        "object_name": "FPaid",
+        "kind": "Field",
+        "instance": 166
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 9080,
+        "top": 3400,
+        "width": 1440,
+        "height": 200
+      },
+      "text": " 52,918.54",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 185,
+        "g": 28,
+        "b": 28
+      },
+      "align": "Right",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 952,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "Section3",
+        "object_name": "FBal",
+        "kind": "Field",
+        "instance": 167
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 80,
+        "top": 3680,
+        "width": 1200,
+        "height": 200
+      },
+      "text": "INV-1277",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 27,
+        "g": 42,
+        "b": 56
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 761,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "Section3",
+        "object_name": "FInv",
+        "kind": "Field",
+        "instance": 168
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 1320,
+        "top": 3680,
+        "width": 1300,
+        "height": 200
+      },
+      "text": "8/21/2023",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 34,
+        "g": 34,
+        "b": 34
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 765,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "Section3",
+        "object_name": "FIss",
+        "kind": "Field",
+        "instance": 169
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 2660,
+        "top": 3680,
+        "width": 1300,
+        "height": 200
+      },
+      "text": "10/17/2023",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 185,
+        "g": 28,
+        "b": 28
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 850,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "Section3",
+        "object_name": "FDue",
+        "kind": "Field",
+        "instance": 170
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 4000,
+        "top": 3680,
+        "width": 2300,
+        "height": 200
+      },
+      "text": "Partially Paid (28d past due)",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 185,
+        "g": 28,
+        "b": 28
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 2465,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "Section3",
+        "object_name": "FStat",
+        "kind": "Field",
+        "instance": 171
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 6340,
+        "top": 3680,
+        "width": 1360,
+        "height": 200
+      },
+      "text": " 40,800.63",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 34,
+        "g": 34,
+        "b": 34
+      },
+      "align": "Right",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 850,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "Section3",
+        "object_name": "FGross",
+        "kind": "Field",
+        "instance": 172
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 7740,
+        "top": 3680,
+        "width": 1300,
+        "height": 200
+      },
+      "text": " 14,525.37",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 100,
+        "g": 116,
+        "b": 139
+      },
+      "align": "Right",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 850,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "Section3",
+        "object_name": "FPaid",
+        "kind": "Field",
+        "instance": 173
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 9080,
+        "top": 3680,
+        "width": 1440,
+        "height": 200
+      },
+      "text": " 26,275.26",
+      "font": {
+        "family": "Arial",
+        "size_pt": 8.5,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 185,
+        "g": 28,
+        "b": 28
+      },
+      "align": "Right",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 952,
+        "ascent": 136,
+        "line_height": 204
+      },
+      "source": {
+        "section": "Section3",
+        "object_name": "FBal",
+        "kind": "Field",
+        "instance": 174
+      }
+    },
+    {
+      "op": "Line",
+      "from": {
+        "x": 0,
+        "y": 3940
+      },
+      "to": {
+        "x": 10600,
+        "y": 3940
+      },
+      "stroke": {
+        "color": {
+          "a": 255,
+          "r": 217,
+          "g": 119,
+          "b": 6
+        },
+        "width": 15,
+        "style": "Single"
+      },
+      "source": {
+        "section": "Section4",
+        "object_name": "SubTotRule",
+        "kind": "Line",
+        "instance": 175
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 6200,
+        "top": 4000,
+        "width": 2800,
+        "height": 220
+      },
+      "text": "Total Open Balance Due:",
+      "font": {
+        "family": "Arial",
+        "size_pt": 9.0,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 27,
+        "g": 42,
+        "b": 56
+      },
+      "align": "Right",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 2318,
+        "ascent": 144,
+        "line_height": 216
+      },
+      "source": {
+        "section": "Section4",
+        "object_name": "SubTotLbl",
+        "kind": "Text",
+        "instance": 176
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 9080,
+        "top": 4000,
+        "width": 1440,
+        "height": 220
+      },
+      "text": " 107,711.55",
+      "font": {
+        "family": "Arial",
+        "size_pt": 9.0,
+        "bold": true,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 27,
+        "g": 42,
+        "b": 56
+      },
+      "align": "Right",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 1108,
+        "ascent": 144,
+        "line_height": 216
+      },
+      "source": {
+        "section": "Section4",
+        "object_name": "SubTotAmt",
+        "kind": "Field",
+        "instance": 177
+      }
+    },
+    {
+      "op": "Rect",
+      "bounds": {
+        "left": 0,
+        "top": 2740,
+        "width": 10600,
+        "height": 1520
+      },
+      "fill": null,
+      "stroke": {
+        "color": {
+          "a": 255,
+          "r": 0,
+          "g": 0,
+          "b": 0
+        },
+        "width": 10,
+        "style": "Single"
+      },
+      "corner_radius": 0,
+      "source": {
+        "section": "customeridFooterSection1",
+        "object_name": "Subreport1",
+        "kind": "Box",
+        "instance": 145
+      }
+    },
+    {
+      "op": "Rect",
+      "bounds": {
+        "left": 0,
+        "top": 2740,
+        "width": 10600,
+        "height": 1520
+      },
+      "fill": null,
+      "stroke": {
+        "color": {
+          "a": 255,
+          "r": 0,
+          "g": 0,
+          "b": 0
+        },
+        "width": 10,
+        "style": "Single"
+      },
+      "corner_radius": 0,
+      "source": {
+        "section": "customeridFooterSection1",
+        "object_name": "Subreport1",
+        "kind": "Box",
+        "instance": 145
+      }
+    },
+    {
+      "op": "Line",
+      "from": {
+        "x": 0,
+        "y": 14060
+      },
+      "to": {
+        "x": 10800,
+        "y": 14060
+      },
+      "stroke": {
+        "color": {
+          "a": 255,
+          "r": 203,
+          "g": 213,
+          "b": 225
+        },
+        "width": 10,
+        "style": "Single"
+      },
+      "source": {
+        "section": "Section5",
+        "object_name": "FooterTopRule",
+        "kind": "Line",
+        "instance": 178
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 0,
+        "top": 14120,
+        "width": 4600,
+        "height": 220
+      },
+      "text": "Solstice Energy & Grid Systems · Synthetic Demo Data",
+      "font": {
+        "family": "Arial",
+        "size_pt": 7.0,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 100,
+        "g": 116,
+        "b": 139
+      },
+      "align": "Left",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 3640,
+        "ascent": 112,
+        "line_height": 168
+      },
+      "source": {
+        "section": "Section5",
+        "object_name": "FooterLeftText",
+        "kind": "Text",
+        "instance": 179
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 4600,
+        "top": 14120,
+        "width": 2000,
+        "height": 220
+      },
+      "text": "11/14/2023",
+      "font": {
+        "family": "Arial",
+        "size_pt": 7.0,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 100,
+        "g": 116,
+        "b": 139
+      },
+      "align": "Center",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 700,
+        "ascent": 112,
+        "line_height": 168
+      },
+      "source": {
+        "section": "Section5",
+        "object_name": "FooterPrintDate",
+        "kind": "Field",
+        "instance": 180
+      }
+    },
+    {
+      "op": "Text",
+      "bounds": {
+        "left": 8600,
+        "top": 14120,
+        "width": 2200,
+        "height": 220
+      },
+      "text": "Page 3 of 3",
+      "font": {
+        "family": "Arial",
+        "size_pt": 7.0,
+        "bold": false,
+        "italic": false,
+        "underline": false,
+        "strikethrough": false
+      },
+      "color": {
+        "a": 255,
+        "r": 100,
+        "g": 116,
+        "b": 139
+      },
+      "align": "Right",
+      "rotation": 0.0,
+      "metrics": {
+        "advance": 770,
+        "ascent": 112,
+        "line_height": 168
+      },
+      "source": {
+        "section": "Section5",
+        "object_name": "FooterPageNofM",
+        "kind": "Field",
+        "instance": 181
+      }
+    }
+  ]
+}

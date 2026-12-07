@@ -20,7 +20,7 @@ frozen_as_of_unix = 1700000000 # 2023-11-14T22:13:20Z
 [template]
 path = "template/solstice_template.rpt"
 orientation = "portrait"
-status = "planned"
+status = "blessed"
 notes = "Base US Letter template with embedded solstice_logo.png, wordmark, @ReportTitle, Solar Amber rule, and Page N of M footer."
 
 # ============================================================================
@@ -34,7 +34,7 @@ division = "hardware"
 path = "reports/hardware/01_customer_statement.rpt"
 title = "Customer Account Statement"
 orientation = "portrait"
-status = "planned"
+status = "blessed"
 tables = ["customer", "customer_contact", "city", "state_province", "country", "invoice", "invoice_payment_totals", "payment_status"]
 features = [
   "parameters:date,currency,multi-value",
@@ -53,7 +53,7 @@ division = "hardware"
 path = "reports/hardware/02_equipment_catalog.rpt"
 title = "Grid Equipment & Metering Catalog"
 orientation = "portrait"
-status = "planned"
+status = "blessed"
 showcase = true
 tables = ["product", "product_category", "supplier", "unit_of_measure", "currency"]
 features = [
@@ -75,7 +75,7 @@ division = "hardware"
 path = "reports/hardware/05_invoice_aging_crosstab.rpt"
 title = "Accounts Receivable Aging Crosstab"
 orientation = "landscape"
-status = "planned"
+status = "blessed"
 tables = ["invoice", "invoice_payment_totals", "customer", "industry", "payment_status"]
 features = [
   "landscape",
@@ -92,7 +92,7 @@ division = "generation"
 path = "reports/generation/09_contractor_scorecard.rpt"
 title = "Contractor Reliability Scorecard"
 orientation = "portrait"
-status = "planned"
+status = "blessed"
 tables = ["contractor_scorecard", "contractor", "energy_source", "sla_tier"]
 features = [
   "chart:radar",
@@ -109,7 +109,7 @@ division = "executive"
 path = "reports/executive/15_executive_dashboard.rpt"
 title = "Executive Operations & Revenue Dashboard"
 orientation = "landscape"
-status = "planned"
+status = "blessed"
 tables = ["sales_order", "work_order", "contractor_scorecard", "project", "region", "energy_source"]
 features = [
   "landscape",
@@ -125,7 +125,7 @@ division = "projects"
 path = "reports/projects/17_capital_build_gantt.rpt"
 title = "Capital Grid Build-Out Schedule"
 orientation = "landscape"
-status = "planned"
+status = "blessed"
 tables = ["project", "project_task", "site", "region", "employee"]
 features = [
   "landscape",

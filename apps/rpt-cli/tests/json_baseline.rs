@@ -117,6 +117,12 @@ const CORPORA: &[Corpus] = &[
         baselines: "tests/meridian/baselines/json",
         min_reports: 20,
     },
+    Corpus {
+        name: "solstice",
+        reports: "tests/solstice",
+        baselines: "tests/solstice/baselines/json",
+        min_reports: 6,
+    },
 ];
 
 /// One report under test: where it lives, where its baseline lives, and the name that identifies it
