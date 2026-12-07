@@ -58,13 +58,13 @@ A report carrying its own saved data renders to a print-ready PDF in one command
 rpt-render tests/fixtures/reports/worrall/SportsTeams.rpt -o out.pdf
 ```
 
-Below is the first page of the repository's own [Meridian](tests/meridian/) product catalog — a report stored *without* usable saved data, rendered with `--db` directly from the committed synthetic seed database:
+Below is the first page of the repository's own [Solstice](tests/solstice/) Grid Equipment & Metering Catalog — a report stored *without* saved data, rendered with `--db` directly from the committed synthetic seed database:
 
 <div align="center">
-  <img src="docs/assets/example-render.png" alt="A report page rendered by rpt-forge" width="560" />
+  <img src="docs/assets/example-render.png" alt="Solstice Energy & Grid Systems equipment catalog rendered by rpt-forge" width="560" />
 </div>
 
-Everything on the page comes directly from the `.rpt`: embedded logo, nested group hierarchy, banded rows, per-row image fields, multi-currency formatting, conditional hazard flags, and the deferred `Page 1 of 37` footer resolved after pagination.
+Everything on the page comes directly from the `.rpt`: embedded brand logo, 3-level nested group hierarchy, banded rows, per-row image fields, multi-currency formatting, conditional high-voltage safety flags, and the deferred `Page 1 of 60` footer resolved after pagination.
 
 ---
 
