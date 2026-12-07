@@ -175,7 +175,7 @@ Additional recipes — live databases, custom `RowSource` adapters, multi-format
 > ⚠️ Pre-1.0: internal Rust crate APIs are still evolving and may change between minor releases.
 
 - **Decoding, Formulas & Rendering are mature.** The binary decode pipeline (OLE2/CFBF container, decryption, decompression, record tree, subreports, maps, prompt groups, packed memo saved data) round-trips losslessly across the test corpus. On top of it sit the JSON/KDL exporters, the Crystal/Basic formula engine + UFL registry, dynamic LOVs, banded pagination, conditional formatting & highlighting, 2D/3D charts, cross-tabs, WMF/EMF/EMF+ playback, multiple live/file data sources, 5 output-backend crates (PDF, SVG, HTML, XLSX, CSV/TSV/JSON, and native Win32 print), `rpt-viewer`, and `rpt-mcp`.
-- **Writing is currently byte-level.** Records round-trip cleanly (`rpt reencode`), single fields can be patched (`rpt patch`), and authoring metadata can be stripped (`rpt anonymize`), while full semantic model → `.rpt` authoring is on the roadmap.
+- **Writing & RPT-next authoring.** Binary `.rpt` writing is currently byte-level — records round-trip cleanly (`rpt reencode`), single fields can be patched (`rpt patch`), and authoring metadata can be stripped (`rpt anonymize`). Full report authoring is planned via **RPT-next** — bidirectional `.rpt.kdl` source files, single-file `.rptx` bundles, migration tooling, and a live-engine visual designer — alongside optional binary `.rpt` lowering; see the [roadmap](docs/project/roadmap.md).
 
 See the [support matrix](docs/reader/02-support-matrix.md) for the feature-by-feature breakdown.
 
@@ -189,7 +189,7 @@ Full documentation lives under [`docs/`](docs/) — start at the [documentation 
 - **[Inspecting & exporting](docs/reader/README.md)** — typed semantic model, decoder coverage, `rpt` CLI, and library API.
 - **[Rendering](docs/rendering/README.md)** — data pipeline → Page IR → output backends, pagination, typography, `rpt-render` CLI, and verification harnesses.
 - **[Formula engine](docs/formula-engine/README.md)** — Crystal & Basic syntax, bytecode VM, builtins, UFLs, and static validator.
-- **[Workspace & development](docs/project/README.md)** — crate architecture, module boundaries, building, testing, and releasing.
+- **[Workspace, development & roadmap](docs/project/README.md)** — crate architecture, module boundaries, building, testing, releasing, and the [RPT-next roadmap](docs/project/roadmap.md).
 - **[Changelog](CHANGELOG.md)** & **[Security policy](SECURITY.md)** — release history and vulnerability reporting.
 
 ---
