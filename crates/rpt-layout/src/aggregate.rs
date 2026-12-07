@@ -885,15 +885,24 @@ pub(crate) fn chart_stock_series(
     locale: &Locale,
     chart: &m::ChartObject,
 ) -> Vec<crate::chart::StockPoint> {
-    let ohlc = chart.definition.graph_subtype == 101 || chart.data_refs.len() >= 4;
-    let hi_f = chart.data_refs.first().map(|r| inner_field(r));
-    let lo_f = chart
-        .data_refs
+    let data_refs = if !chart.data_refs.is_empty() {
+        &chart.data_refs
+    } else {
+        &chart.definition.data_refs
+    };
+    let cat_refs = if !chart.category_refs.is_empty() {
+        &chart.category_refs
+    } else {
+        &chart.definition.category_refs
+    };
+    let ohlc = chart.definition.graph_subtype == 101 || data_refs.len() >= 4;
+    let hi_f = data_refs.first().map(|r| inner_field(r));
+    let lo_f = data_refs
         .get(1)
-        .or_else(|| chart.data_refs.first())
+        .or_else(|| data_refs.first())
         .map(|r| inner_field(r));
-    let open_f = chart.data_refs.get(2).map(|r| inner_field(r));
-    let close_f = chart.data_refs.get(3).map(|r| inner_field(r));
+    let open_f = data_refs.get(2).map(|r| inner_field(r));
+    let close_f = data_refs.get(3).map(|r| inner_field(r));
     let agg = |field: &Option<String>, rows: &[&Row], op: SummaryOperation| -> Option<f64> {
         let f = field.as_ref()?;
         let mut acc = rpt_data::SummaryAccumulator::new();
@@ -938,7 +947,7 @@ pub(crate) fn chart_stock_series(
             .collect();
     }
     // Fallback: bucket the detail rows on the chart's own "on change of" category.
-    let Some(cref) = chart.category_refs.first() else {
+    let Some(cref) = cat_refs.first() else {
         return Vec::new();
     };
     chart_category_buckets(dataset, locale, cref, chart_label_period(chart))

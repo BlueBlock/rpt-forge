@@ -710,7 +710,12 @@ impl Formatter<'_> {
             def: &chart.definition,
             height: rect.height,
         };
-        let (Some(x_ref), Some(y_ref)) = (chart.data_refs.first(), chart.data_refs.get(1)) else {
+        let data_refs = if !chart.data_refs.is_empty() {
+            &chart.data_refs
+        } else {
+            &chart.definition.data_refs
+        };
+        let (Some(x_ref), Some(y_ref)) = (data_refs.first(), data_refs.get(1)) else {
             self.chart_empty(
                 rect,
                 section_name,
@@ -783,11 +788,14 @@ impl Formatter<'_> {
             def: &chart.definition,
             height: rect.height,
         };
-        let (Some(x_ref), Some(y_ref), Some(size_ref)) = (
-            chart.data_refs.first(),
-            chart.data_refs.get(1),
-            chart.data_refs.get(2),
-        ) else {
+        let data_refs = if !chart.data_refs.is_empty() {
+            &chart.data_refs
+        } else {
+            &chart.definition.data_refs
+        };
+        let (Some(x_ref), Some(y_ref), Some(size_ref)) =
+            (data_refs.first(), data_refs.get(1), data_refs.get(2))
+        else {
             // Fewer than three bindings: degrade to a plain scatter (which itself handles the
             // two-binding case and the empty diagnostic).
             self.emit_chart_scatter(chart, rect, section_name, obj);
