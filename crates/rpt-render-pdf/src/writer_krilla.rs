@@ -1243,15 +1243,16 @@ fn place_glyphs(
         return;
     }
     let mut pen_x = origin.x;
-    for seg in segments {
-        let Some(face) = fonts.face(seg.face) else {
+    for (face_id, range, is_rtl) in visual_segments(&t.text, segments) {
+        let Some(face) = fonts.face(face_id) else {
             continue;
         };
         let Some(shaper) = Shaper::new(&face) else {
             continue;
         };
-        let seg_text = &t.text[seg.range.clone()];
-        let (glyphs, advance) = shaper.shape(seg_text, size, spacing);
+        let seg_text = &t.text[range];
+        let dir = is_rtl.then_some(harfrust::Direction::RightToLeft);
+        let (glyphs, advance) = shaper.shape_directed(seg_text, size, spacing, dir);
         if !glyphs.is_empty() {
             surface.draw_glyphs(
                 Point::from_xy(pen_x, origin.y),
@@ -1264,6 +1265,48 @@ fn place_glyphs(
         }
         pen_x += advance;
     }
+}
+
+/// Reorder single-face logical `segments` into UAX #9 visual left-to-right order, returning
+/// `(face_id, byte_range, is_rtl)` triples. Pure ASCII / LTR text takes a zero-allocation fast
+/// path preserving the exact logical segments.
+fn visual_segments(
+    text: &str,
+    segments: &[rpt_text::FaceRun],
+) -> Vec<(fontdb::ID, std::ops::Range<usize>, bool)> {
+    if text.is_ascii() {
+        return segments
+            .iter()
+            .map(|s| (s.face, s.range.clone(), false))
+            .collect();
+    }
+    let bidi = unicode_bidi::BidiInfo::new(text, None);
+    if !bidi.has_rtl() || bidi.paragraphs.is_empty() {
+        return segments
+            .iter()
+            .map(|s| (s.face, s.range.clone(), false))
+            .collect();
+    }
+    let mut out = Vec::with_capacity(segments.len());
+    for para in &bidi.paragraphs {
+        let (levels, runs) = bidi.visual_runs(para, para.range.clone());
+        for vrun in runs {
+            let is_rtl = levels.get(vrun.start).is_some_and(|lvl| lvl.is_rtl());
+            let mut slice_segs: Vec<(fontdb::ID, std::ops::Range<usize>, bool)> = segments
+                .iter()
+                .filter_map(|seg| {
+                    let start = seg.range.start.max(vrun.start);
+                    let end = seg.range.end.min(vrun.end);
+                    (start < end).then_some((seg.face, start..end, is_rtl))
+                })
+                .collect();
+            if is_rtl {
+                slice_segs.reverse();
+            }
+            out.extend(slice_segs);
+        }
+    }
+    out
 }
 
 /// Underline / strikethrough: thin filled bars across the run's drawn extent (called inside any
@@ -1431,8 +1474,7 @@ impl<'a> Shaper<'a> {
 
     /// Shape one single-face string into krilla glyphs, returning them and the string's total advance
     /// in points. Advances are normalised by the face's units-per-em (as `KrillaGlyph` expects) then
-    /// scaled by `size` for the returned pen advance. LTR/auto direction — each segment is one face
-    /// and, in practice, one script; RTL visual order is deferred.
+    /// scaled by `size` for the returned pen advance.
     ///
     /// `spacing` is [`TextRun::character_spacing`] in points, charged **per Unicode scalar** and added
     /// after the last glyph of each shaped cluster — so a cluster that shapes several scalars into one
@@ -1443,8 +1485,23 @@ impl<'a> Shaper<'a> {
     /// is the per-glyph rule. The extra therefore rides in the glyph advances, which krilla writes as
     /// the run's `TJ` adjustments.
     fn shape(&self, text: &str, size: f32, spacing: f32) -> (Vec<KrillaGlyph>, f32) {
+        self.shape_directed(text, size, spacing, None)
+    }
+
+    /// Shape one single-face string with an optional explicit BiDi `direction` (e.g.
+    /// `Some(harfrust::Direction::RightToLeft)` for UAX #9 RTL visual runs).
+    fn shape_directed(
+        &self,
+        text: &str,
+        size: f32,
+        spacing: f32,
+        direction: Option<harfrust::Direction>,
+    ) -> (Vec<KrillaGlyph>, f32) {
         let mut buffer = harfrust::UnicodeBuffer::new();
         buffer.push_str(text);
+        if let Some(dir) = direction {
+            buffer.set_direction(dir);
+        }
         buffer.guess_segment_properties();
         let output = self.shaper.shape(buffer, &[]);
         let positions = output.glyph_positions();

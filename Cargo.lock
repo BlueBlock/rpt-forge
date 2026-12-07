@@ -1604,6 +1604,7 @@ dependencies = [
  "rpt-test-support",
  "rpt-text",
  "thiserror",
+ "unicode-bidi",
 ]
 
 [[package]]

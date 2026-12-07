@@ -61,10 +61,10 @@ oracle when verifying migrated reports:
   `QESession` stored-procedure call routing across dialects in `rpt-query`/`rpt sql` and host-pushed `--json`/`--csv`
   with stdin, joins, and subreport `ScopeData` in `rpt-render`; pure-Rust MySQL/MariaDB deferred unless demanded)*.
 - **Visual, layout & formula parity:** Close remaining chart/axis edge cases (OHLC stock ticks, scatter/gantt/weekly
-  axis labels), RTL BiDi reordering in `rpt-render-pdf`, opt-in dynamic `PictureObject.location_formula`, geographic
-  `MapObject` rendering, and rare record families (OLAP grids, Alerts, Flash/Xcelsius, XML/XSLT export definitions) as
-  clean-room probe fixtures arrive *(shipped: multi-level N×M cross-tabs with full-axis `GridRowColumnValue` &
-  `CurrentFieldValue` conditional cell/header formatting)*.
+  axis labels), opt-in dynamic `PictureObject.location_formula`, geographic `MapObject` rendering, and rare record
+  families (OLAP grids, Alerts, Flash/Xcelsius, XML/XSLT export definitions) as clean-room probe fixtures arrive
+  *(shipped: multi-level N×M cross-tabs with full-axis `GridRowColumnValue` & `CurrentFieldValue` conditional
+  cell/header formatting, and UAX #9 RTL BiDi visual reordering in `rpt-render-pdf`)*.
 - **Corpus consolidation:** With all 28/28 [Solstice corpus](solstice-corpus-requirements.md) reports committed and
   passing L1/L3 baselines, close remaining L4b visual parity checks and retire legacy `tests/meridian/` fixtures.
 

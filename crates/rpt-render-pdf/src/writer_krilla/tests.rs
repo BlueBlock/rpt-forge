@@ -171,3 +171,27 @@ fn rtl_currency_symbol_renders_to_pdf_without_panicking() {
     let bytes = crate::render_pages(&[page]);
     assert!(bytes.starts_with(b"%PDF-"), "expected valid PDF bytes");
 }
+
+#[test]
+fn visual_segments_reorders_mixed_rtl_and_ltr_runs_per_uax9() {
+    let text = "\u{05e9}\u{05dc}\u{05d5}\u{05dd} 2026";
+    let face = fontdb::ID::dummy();
+    let segs = vec![rpt_text::FaceRun {
+        range: 0..text.len(),
+        face,
+        substituted: false,
+    }];
+    let visual = visual_segments(text, &segs);
+    // In an RTL paragraph ("שלום 2026"), the LTR digits "2026" appear on the left, followed by
+    // the RTL space + Hebrew word on the right.
+    assert!(visual.len() >= 2, "expected split BiDi runs: {visual:?}");
+    let first_text = &text[visual[0].1.clone()];
+    assert_eq!(first_text, "2026");
+    assert!(!visual[0].2, "digits run must be LTR");
+    assert!(
+        visual
+            .iter()
+            .any(|(_, r, rtl)| *rtl && text[r.clone()].contains('\u{05e9}')),
+        "Hebrew run must be flagged RTL: {visual:?}"
+    );
+}
