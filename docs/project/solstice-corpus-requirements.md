@@ -68,26 +68,26 @@ RPT_DB_URL=postgres://rpt:rpt@localhost:55432/rptfixtures \
 The seed generator lives at `apps/solstice-seed/` and emits portable SQL from a single fixed PRNG seed (`SEED = 0x53_4f_4c_53_54_49_43_45`, `"SOLSTICE"`). Running it twice with identical flags must yield byte-identical output.
 
 ### Tiers & dialects
-- **`small` tier** (~10k rows in `grid_telemetry`, the largest table) — committed to `tests/solstice/sql/solstice.sql` for fast CI runs.
-- **`large` tier** (~1M rows in `grid_telemetry`) — generated on demand for query, memory, and pagination benchmarks.
+- **`small` tier** (~10k rows in `telemetry_event`, the largest table) — committed to `tests/solstice/sql/solstice.sql` for fast CI runs.
+- **`large` tier** (~1M rows in `telemetry_event`) — generated on demand for query, memory, and pagination benchmarks.
 - **Dialects:** `--dialect postgres` (primary CI contract) and `--dialect sqlite` (local portability), plus `--ddl-only` to regenerate `apps/solstice-seed/schema.sql`.
 - **Idempotent DDL:** Every seed starts with `DROP TABLE IF EXISTS ... CASCADE` (or safe drop order) so the harness can re-apply it cleanly before each fixture.
 
 ### Required Crystal data types & schema patterns
-1. **Types:** `INTEGER`/`BIGINT` keys; `NUMERIC(p,s)` with positive, zero, and negative values (credits/adjustments); `DATE`; at least one true `TIMESTAMP` column (`grid_telemetry.recorded_at`); `BOOLEAN` flags; short `VARCHAR` codes and long multi-paragraph descriptions (`CanGrow`); explicit nullable columns (`IsNull`/`HasValue`); deterministic generated PNGs in `BYTEA`/`BLOB` columns (equipment images, employee portraits, partner/customer logos).
+1. **Types:** `INTEGER`/`BIGINT` keys; `NUMERIC(p,s)` with positive, zero, and negative values (credits/adjustments); `DATE`; at least one true `TIMESTAMP` column (`telemetry_event.event_time`); `BOOLEAN` flags; short `VARCHAR` codes and long multi-paragraph descriptions (`CanGrow`); explicit nullable columns (`IsNull`/`HasValue`); deterministic generated PNGs in `BYTEA`/`BLOB` columns (equipment images, employee portraits, contractor/supplier/customer logos).
 2. **Hierarchies & joins:**
-   - 4-level **geo hierarchy** (`region` → `country` → `province` → `city` with `latitude`, `longitude`, `population`).
-   - 3-level self-referencing **equipment category hierarchy** (`equipment_category.parent_id`, `depth`).
+   - 4-level **geo hierarchy** (`region` → `country` → `state_province` → `city` with `latitude`, `longitude`, `population`).
+   - 3-level self-referencing **product category hierarchy** (`product_category.parent_id`, `depth`).
    - Self-referencing **org hierarchy** (`department.parent_id`, `employee.manager_id`).
-   - **Commercial chain** (`sales_order` → `order_line`, `invoice` → `invoice_line` → `payment`, multi-currency + daily `exchange_rate`).
-   - **Grid & operations chain** (`generation_site` → `asset_unit`, `dispatch_event` → `dispatch_stage` → `grid_telemetry` + `tariff_charge`), including aliased multi-FK joins (`origin_site_id` & `dest_site_id` → `generation_site`).
+   - **Hardware commercial chain** (`sales_order` → `order_line`, `invoice` → `invoice_line` → `payment`, multi-currency + `exchange_rate`).
+   - **Generation & dispatch chain** (`site`, `contractor` → `service_unit`, `work_order` → `job_stage` → `telemetry_event` + `operating_charge`), including aliased multi-FK joins (`dispatch_site_id` & `target_site_id` → `site`).
    - **Helper SQL views** (`tests/solstice/sql/pg-init/25-solstice-views.sql`) for per-row aggregates (`invoice_payment_totals`) and latest-FX lookups (`exchange_rate_latest`).
 3. **Deliberate statistical signals (so every chart & Top-N tells a real story):**
    - **Pareto ~80/20** customer revenue split → Top-N accounts & `% of Grand Total`.
-   - **Seasonal demand curve** (summer cooling peak + Q4 commercial surge) → line/area trends.
-   - **Mid-year heatwave price spike** in `spot_power_price` (OHLC + volume) and tariff surcharges → Stock/OHLC & stacked bars.
-   - **One chronically under-performing OEM** (`oem_id = 1`) in `oem_scorecard` → Radar & Gauge outlier.
-   - **Right-skewed outage restoration duration** (`restored_at - started_at`) → Histogram & Scatter/Bubble.
+   - **Seasonal demand curve** (Q4 hardware order surge) → line/area trends.
+   - **Mid-year heatwave price spike** in `market_price` (OHLC + volume) and `PEAK_DISPATCH` `operating_charge` rows → Stock/OHLC & stacked bars.
+   - **One chronically under-performing contractor** (`contractor_id = 1`) in `contractor_scorecard` → Radar & Gauge outlier.
+   - **Right-skewed outage restoration duration** (`actual_restore - actual_dispatch`) → Histogram & Scatter/Bubble.
    - **Multi-year solar/wind/storage expansion program** (`project` → `project_task` with dependencies and `% complete`) → Gantt chart.
 
 See [`tests/solstice/SCHEMA.md`](../../tests/solstice/SCHEMA.md) for the complete table-by-table contract.
@@ -108,32 +108,32 @@ Full typography, formatting masks, and step-by-step template build instructions 
 
 All 28 reports are tracked in [`tests/solstice/MANIFEST.toml`](../../tests/solstice/MANIFEST.toml). Authoring is split into two phases so the public showcase and core engine surface land early while preserving a clear path to full Meridian parity plus three new gap-filler probes.
 
-### Phase 1 — Flagship Core (6 reports)
+### Phase 1 — Flagship Core (6 reports, **blessed**)
 
 | ID | Path | Orientation | Primary Features Exercised |
 | --- | --- | --- | --- |
-| **R01** | `commercial/01_account_statement.rpt` | Portrait | Multi-value + Date + Currency `{?Params}`, per-group **linked subreport** (0, 3, and 10 child invoices), `New Page After`, aging formulas, underlay logo |
-| **R02** | `commercial/02_equipment_catalog.rpt` | Portrait | **README flagship** — 3-level nested category groups, per-row `BLOB` equipment image, `CanGrow` technical specs, multi-currency formatting, conditional high-voltage badge, deferred `Page N of M` |
-| **R09** | `grid/09_oem_scorecard.rpt` | Portrait | **Radar chart** + **Gauge chart**, SLA target threshold, conditional Alert Crimson highlight on outlier OEM #1 |
-| **R11** | `grid/11_monthly_generation_trend.rpt` | Portrait | **Line** + **Area** charts, seasonal peak demand curve, monthly date-part grouping |
+| **R01** | `hardware/01_customer_statement.rpt` | Portrait | Multi-value + Date + Currency `{?Params}`, per-group **linked subreport** (0, 3, and 10 child invoices), `New Page After`, aging formulas, underlay logo |
+| **R02** | `hardware/02_equipment_catalog.rpt` | Portrait | **README flagship** — 3-level nested category groups, per-row `BLOB` equipment image, `CanGrow` technical specs, multi-currency formatting, conditional high-voltage badge, deferred `Page N of M` |
+| **R05** | `hardware/05_invoice_aging_crosstab.rpt` | Landscape | Dynamic Cross-Tab, `DateDiff` aging buckets, conditional overdue styling, row/column totals |
+| **R09** | `generation/09_contractor_scorecard.rpt` | Portrait | **Radar chart** + **Gauge chart**, SLA target threshold, conditional Alert Crimson highlight on outlier contractor #1 |
 | **R15** | `executive/15_executive_dashboard.rpt` | Landscape | Multi-chart composite executive layout, KPI summary cards, multiple **unlinked subreports** |
-| **R17** | `projects/17_capital_buildout_gantt.rpt` | Landscape | **Gantt chart** (planned vs. actual bars, phases, `% complete`), nullable `actual_end_date` |
+| **R17** | `projects/17_capital_build_gantt.rpt` | Landscape | **Gantt chart** (planned vs. actual bars, phases, `% complete`), nullable `actual_end_date` |
 
-### Phase 2 — Full Parity + Gap-Filler Probes (22 reports)
+### Phase 2 — Full Parity + Gap-Filler Probes (22 reports, planned)
 
-#### Commercial (4 remaining)
-- **R03** `commercial/03_revenue_by_region_rep.rpt` (Portrait) — Multi-page (5+ pp), repeating group headers `"(continued)"`, brought-forward running subtotals, `Keep Group Together`, zebra striping.
-- **R04** `commercial/04_top10_accounts.rpt` (Portrait) — Group Sort Expert Top-N + "Others", `% of Grand Total`, Pareto bar chart.
-- **R05** `commercial/05_invoice_aging_crosstab.rpt` (Landscape) — Dynamic Cross-Tab, `DateDiff` aging buckets, conditional overdue styling, row/column totals.
-- **R06** `commercial/06_order_pipeline.rpt` (Portrait) — Funnel chart, `Switch`/`Select Case` status formulas, ordered stage lookup.
+#### Hardware (3 remaining)
+- **R03** `hardware/03_revenue_by_region_rep.rpt` (Portrait) — Multi-page (5+ pp), repeating group headers `"(continued)"`, brought-forward running subtotals, `Keep Group Together`, zebra striping.
+- **R04** `hardware/04_top10_customers.rpt` (Portrait) — Group Sort Expert Top-N + "Others", `% of Grand Total`, Pareto bar chart.
+- **R06** `hardware/06_order_pipeline.rpt` (Portrait) — Funnel chart, `Switch`/`Select Case` status formulas, ordered stage lookup.
 
-#### Grid & Telemetry (6 remaining)
-- **R07** `grid/07_grid_operations_manifest.rpt` (Landscape) — High-complexity perf stress report: 20+ tables, aliased multi-FK joins, 5–7 nested groups, high row volume at `large` tier.
-- **R08** `grid/08_telemetry_event_detail.rpt` (Portrait) — True `TIMESTAMP` formatting, nullable thermal sensor values (`IsNull`/`HasValue`), `CanGrow` operator notes.
-- **R10** `grid/10_outage_restoration_analysis.rpt` (Portrait) — **Histogram** (right-skewed restoration hours), **Scatter** + **Bubble** charts (MW lost × duration × customer impact).
-- **R12** `grid/12_generation_mix_split.rpt` (Portrait) — **Pie** + **Doughnut** charts across energy sources (Solar, Wind, Battery, Hydro) with percentages and legends.
-- **R13** `grid/13_spot_power_prices.rpt` (Portrait) — **Stock (OHLC)** chart + traded MWh volume, 4-decimal price formatting, mid-year heatwave spike.
-- **R14** `grid/14_tariff_surcharge_breakdown.rpt` (Portrait) — **Stacked Bar / Column** chart, itemized tariff charge series, `% of group` subtotals.
+#### Generation & Telemetry (7 remaining)
+- **R07** `generation/07_operations_manifest.rpt` (Landscape) — High-complexity perf stress report: aliased multi-FK joins, 5–7 nested groups, high row volume at `large` tier.
+- **R08** `generation/08_telemetry_event_detail.rpt` (Portrait) — True `TIMESTAMP` formatting, nullable `ambient_temp_c` (`IsNull`/`HasValue`), `CanGrow` operator notes.
+- **R10** `generation/10_outage_duration_analysis.rpt` (Portrait) — **Histogram** (right-skewed restoration hours), **Scatter** + **Bubble** charts (MW lost × duration × customer impact).
+- **R11** `generation/11_monthly_output_trend.rpt` (Portrait) — **Line** + **Area** charts, seasonal peak curve, monthly date-part grouping.
+- **R12** `generation/12_generation_mix_split.rpt` (Portrait) — **Pie** + **Doughnut** charts across energy sources (Solar, Wind, Battery, Hydro) with percentages and legends.
+- **R13** `generation/13_energy_spot_prices.rpt` (Portrait) — **Stock (OHLC)** chart + traded MWh volume, 4-decimal price formatting, mid-year heatwave spike.
+- **R14** `generation/14_operating_charge_breakdown.rpt` (Portrait) — **Stacked Bar / Column** chart, itemized operating charge series, `% of group` subtotals.
 
 #### Executive & Projects (3 remaining)
 - **R16** `executive/16_revenue_crosstab.rpt` (Landscape) — Multi-page Cross-Tab spanning horizontal and vertical page breaks, FX conversion via `exchange_rate_latest`.
@@ -147,9 +147,9 @@ All 28 reports are tracked in [`tests/solstice/MANIFEST.toml`](../../tests/solst
 - **P23** `probes/23_summary_ops.rpt` — Full summary operator family (`Sum`, `Average`, `Count`, `DistinctCount`, `Maximum`, `Minimum`, `Median`, `StdDev`, `NthLargest`, `WeightedAverage`).
 - **P24** `probes/24_sql_expression_view.rpt` — Crystal SQL Expressions (`{%Expr}`) and raw SQL Command data sources.
 - **P25** `probes/25_reset_page_number.rpt` — `Reset Page Number After`, `Suppress Blank Section`, `Underlay Following Sections`, `Print at Bottom of Page`.
-- **P26** `probes/26_multi_column_labels.rpt` *(New)* — Multi-column detail layouts (*Format with Multiple Columns*, Across-then-Down and Down-then-Across asset/meter tags).
-- **P27** `probes/27_conditional_formatting_matrix.rpt` *(New)* — Formula-driven font color, background fill, border styles, `Suppress`, rotated text, and dynamic hyperlinks.
-- **P28** `probes/28_rtf_and_running_totals.rpt` *(New)* — Rich-text / HTML-interpreted text fields plus conditional Running Totals (`Evaluate on Formula`, `Reset on Group`).
+- **P26** `probes/26_multicolumn_labels.rpt` *(New)* — Multi-column detail layouts (*Format with Multiple Columns*, Across-then-Down and Down-then-Across customer/contact labels).
+- **P27** `probes/27_conditional_format_matrix.rpt` *(New)* — Formula-driven font color, background fill, border styles, `Suppress`, rotated text, and dynamic hyperlinks.
+- **P28** `probes/28_richtext_running_totals.rpt` *(New)* — Rich-text / HTML-interpreted text fields plus conditional Running Totals (`Evaluate on Formula`, `Reset on Group`).
 
 ---
 
@@ -162,7 +162,7 @@ All 28 reports are tracked in [`tests/solstice/MANIFEST.toml`](../../tests/solst
 4. On delivery of each `.rpt`, run the Section 2 sanitization audit, bless L1 + L3 baselines, and mark the report `status = "blessed"` in `MANIFEST.toml`.
 
 ### Cutover from Meridian to Solstice
-1. **Scaffold (this milestone):** Docs, schema contract, style guide, vector logo, and `MANIFEST.toml` live in `tests/solstice/`.
-2. **Seeder & Harness Wiring:** Implement `apps/solstice-seed/`, commit `tests/solstice/sql/solstice.sql` + `pg-init/`, and register `solstice` alongside `meridian` in `apps/rpt-cli/tests/json_baseline.rs`, `crates/rpt-render/tests/postgres_fixtures.rs`, and `docker-compose.yml`.
-3. **Phase 1 Landing:** Author and bless `solstice_template.rpt` + the 6 Phase 1 flagship reports; update `README.md` and `docs/assets/example-render.png` to showcase Solstice (`02_equipment_catalog.rpt`).
-4. **Phase 2 Completion & Retirement:** Author and bless the remaining 22 reports; once all 28 reports pass CI across L1–L4b, retire `tests/meridian/` and `apps/meridian-seed/`.
+1. **Scaffold (done):** Docs, schema contract, style guide, vector logo, and `MANIFEST.toml` live in `tests/solstice/`.
+2. **Seeder & Harness Wiring (done):** `apps/solstice-seed/`, `tests/solstice/sql/solstice.sql` + `pg-init/`, and `solstice` registration in `apps/rpt-cli/tests/json_baseline.rs`, `crates/rpt-render/tests/postgres_fixtures.rs`, and `docker-compose.yml` are committed.
+3. **Phase 1 Landing (done):** `solstice_template.rpt` + all 6 Phase 1 flagship reports are blessed across L1 and L3, and `README.md` + `docs/assets/example-render.png` showcase `hardware/02_equipment_catalog.rpt`.
+4. **Phase 2 Completion & Retirement (next):** Author and bless the remaining 22 reports; once all 28 reports pass CI across L1–L4b, retire `tests/meridian/` and `apps/meridian-seed/`.

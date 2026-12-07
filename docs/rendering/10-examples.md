@@ -8,11 +8,11 @@ resolution — see [Rendering](README.md); for the CLI, see [the `rpt-render` CL
 The facade and free functions live in the `rpt-render` crate. Examples that open a `.rpt` themselves also use
 `rpt-reader`; those that build a custom data source use `rpt-data` (the record pipeline), `rpt-model` (the semantic
 model types) and `rpt-formula` (the `Value` type); the error-handling example uses `rpt-pages` (`Severity`). Add
-whichever you use to your `Cargo.toml`.
+whichever you use to your `Cargo.toml`, and run `cargo doc --workspace --lib --no-deps --open` for full local API docs.
 
 ## Load and render, zero-config
 
-[`ReportDocument`](https://docs.rs/rpt-render) is the SDK-shaped facade: one object that loads a report, holds its
+`ReportDocument` is the SDK-shaped facade: one object that loads a report, holds its
 decoded model, and exports it. The zero-config exporters (`to_pdf` / `export_pdf_to_disk`) render from the report's
 **saved data** (or, with none, just the static header/footer bands); `to_pdf` cannot fail, and
 `export_pdf_to_disk` fails only on the write.
@@ -42,8 +42,8 @@ To decode without the facade, `rpt_reader::Rpt::open("report.rpt")?.report()` ha
 
 ## Choosing where rows come from: `RenderOptions`
 
-Where the rows come from is [`RenderOptions::datasource`](https://docs.rs/rpt-render), a
-[`RenderSource`](https://docs.rs/rpt-render):
+Where the rows come from is `RenderOptions::datasource`, a
+`RenderSource`:
 
 - `RenderSource::Saved` (the default) — the report's own saved data if present, else zero rows.
 - `RenderSource::Rows(&dyn RowSource)` — a live or custom row feed (see [below](#feeding-a-report-from-your-own-data)).
@@ -81,8 +81,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 ### Parameters and locale
 
 `RenderOptions::params` supplies report parameter current-values so formulas referencing `{?Name}` resolve; it is a
-[`Parameters`](https://docs.rs/rpt-data) map (ignored when the datasource is a pre-built `Dataset`, which carries its
-own). `RenderOptions::locale` is the render [`Locale`](https://docs.rs/rpt-format-value) — separators, month/day names,
+`Parameters` map (ignored when the datasource is a pre-built `Dataset`, which carries its
+own). `RenderOptions::locale` is the render `Locale` — separators, month/day names,
 AM/PM, default decimals — merged with each field's stored format record. `Locale::from_tag("en-US" | "de-DE" | …)` falls
 back to en-US for an unknown tag.
 
@@ -122,9 +122,9 @@ falls back to the Unix epoch and a host that needs a real date must supply this.
 
 ## Picking a backend via the Page IR
 
-Every exporter funnels through one seam: [`render`](https://docs.rs/rpt-render) produces a
-[`PagedDocument`](https://docs.rs/rpt-pages) — the backend-agnostic Page IR of positioned draw-ops in twips — and any
-[`PageBackend`](https://docs.rs/rpt-pages) consumes it via [`render_backend`](https://docs.rs/rpt-render). `PdfBackend`
+Every exporter funnels through one seam: `render` produces a
+`PagedDocument` — the backend-agnostic Page IR of positioned draw-ops in twips — and any
+`PageBackend` consumes it via `render_backend`. `PdfBackend`
 is re-exported directly from `rpt-render`; the other five in-tree backends live in their own crates and plug into the
 exact same seam:
 
@@ -156,7 +156,7 @@ surface a render regression is diffed at, and the handiest thing to snapshot in 
 
 ## Feeding a report from your own data
 
-A report doesn't have to render from its saved data. [`rpt_data::RowSource`](https://docs.rs/rpt-data) is the extension
+A report doesn't have to render from its saved data. `rpt_data::RowSource` is the extension
 point — a schema and the rows:
 
 ```rust
@@ -223,7 +223,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
 ### The saved-data date-typing footgun
 
-[`SavedDataSource`](https://docs.rs/rpt-data) is the built-in source over a report's stored rows, and its two
+`SavedDataSource` is the built-in source over a report's stored rows, and its two
 constructors differ for dates:
 
 - `SavedDataSource::new(saved)` types each column from the saved batch's own schema. But a saved batch stores
@@ -234,7 +234,7 @@ constructors differ for dates:
   saved-data path type dates exactly like the live-DB path.
 
 The zero-config path already uses `from_report` internally; reach for the constructors directly only when building a
-[`Dataset`](https://docs.rs/rpt-data) by hand:
+`Dataset` by hand:
 
 ```rust
 use rpt_data::{build_dataset, SavedDataSource};
@@ -256,7 +256,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 ### Subreports: `ScopeData`
 
 Subreports are nested reports with their own tables. To render them from live data instead of their own saved data,
-supply a [`ScopeData`](https://docs.rs/rpt-data) provider — one method returning a boxed `RowSource` for a given (sub)
+supply a `ScopeData` provider — one method returning a boxed `RowSource` for a given (sub)
 report scope, or `None` to fall back to that scope's saved data:
 
 ```rust

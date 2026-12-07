@@ -216,10 +216,8 @@ is a structurally identical file whose decoded model is unchanged apart from tho
 engine still opens. A report with nothing to remove is returned byte-identical, so the command is idempotent and safe to
 re-run across a corpus.
 
-From Rust the same pass is [`Rpt::anonymize`], which returns the new bytes alongside a report of every value removed and
-what it was replaced with.
-
-[`Rpt::anonymize`]: https://docs.rs/rpt-reader/latest/rpt_reader/struct.Rpt.html#method.anonymize
+From Rust the same pass is `Rpt::anonymize` (see `cargo doc -p rpt-reader --open`), which returns the new bytes
+alongside a report of every value removed and what it was replaced with.
 
 ## Export (`json-dump` / `kdl`)
 

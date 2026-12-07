@@ -181,7 +181,7 @@ Ten jobs in `ci.yml`. Eight gate a release: `check` (guards, `rustfmt`, `clippy`
 
 Three companion security workflows run alongside `ci.yml`:
 
-- **`fuzz.yml`** — runs the `cargo-fuzz` libFuzzer targets under `fuzz/` (`fuzz_rpt_reader`, `fuzz_formula`, `fuzz_metafile`) against untrusted binary and formula inputs.
+- **`fuzz.yml`** — runs the `cargo-fuzz` libFuzzer targets under [`fuzz/`](../../fuzz/README.md) (`fuzz_rpt_reader`, `fuzz_formula`, `fuzz_metafile`) against untrusted binary and formula inputs.
 - **`zizmor.yml`** — static security analysis of all GitHub Actions workflow files.
 - **`scorecard.yml`** — OpenSSF Scorecard supply-chain security checks.
 

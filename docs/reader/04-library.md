@@ -92,7 +92,7 @@ with; it looks like plain text
 Two conventions apply throughout:
 
 - **A variant that carries a `source` never interpolates it.** Printing `{e}` gives that layer's message; printing the
-  `source()` chain gives each cause exactly once. Use [`rpt_reader::error_chain`] to render the whole chain — both
+  `source()` chain gives each cause exactly once. Use `rpt_reader::error_chain` to render the whole chain — both
   binaries do, so they report to one standard. A bare `{e}` on a wrapping variant is the layer's message *without* the
   cause.
 - **An I/O error names the path.** `rpt_reader::IoError` carries the operation and the file, so the commonest failure
@@ -116,8 +116,6 @@ all arrive there. Serializing those pages *can* fail — a font that will not em
 PDF/A or PDF/UA claim the document does not meet — so the PDF backend's `try_*` entry points return a `PdfError`; see
 [Render examples › Error handling](../rendering/10-examples.md#error-handling). So can fetching rows from a live
 database, and that happens in the caller — or, for the CLI, in `rpt-render-cli`'s own `RenderError`.
-
-[`rpt_reader::error_chain`]: https://docs.rs/rpt-reader/latest/rpt_reader/fn.error_chain.html
 
 ---
 

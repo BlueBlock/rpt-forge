@@ -8,10 +8,17 @@ changes).
 
 ## [Unreleased]
 
+### Engine & Layout
+- Fixed Gantt chart grouped numeric series, RTL glyph-range handling, keep-together pagination, and summary SQL field
+  collection.
+
 ### Testing & Corpus
 - Added the **Solstice Energy & Grid Systems** synthetic reporting corpus scaffold (`tests/solstice/`), deterministic
   seed generator (`apps/solstice-seed`), PostgreSQL init hooks, and contract specification
   (`docs/project/solstice-corpus-requirements.md`).
+- Landed and blessed **Solstice Phase 1** (`solstice_template.rpt` plus 6 flagship reports across `hardware/`,
+  `generation/`, `executive/`, and `projects/`) in L1 (`json_baseline`) and L3 (`postgres_fixtures`), and updated
+  `README.md` (`docs/assets/example-render.png`) to showcase `hardware/02_equipment_catalog.rpt`.
 
 ### Dependencies & CI
 - Migrated `rpt-query` to `sea-query 1.0.2`, added `rust-cache` to non-release CI jobs, pinned Docker's base Rust image
@@ -22,11 +29,14 @@ changes).
 - Hardened OOM allocation paths in `metafile` and `rpt-reader` field-table decoding uncovered by fuzzing.
 
 ### Documentation & Repository Hygiene
-- Synced workspace architecture, build, pipeline, CLI, saved-data, Page IR, testing-parity, and formula-engine
-  documentation across `docs/` and `CONTRIBUTING.md` with the 33-member `rpt-forge` workspace and new security/corpus
-  workflows.
-- Added [`apps/rpt-viewer/README.md`](apps/rpt-viewer/README.md), `CHANGELOG.md`, and GitHub issue/PR templates.
-- Audited crate descriptions, removed leftover machine-specific path comments, and refreshed `THIRD-PARTY-NOTICES.md`.
+- Synced workspace architecture, build, pipeline, CLI, saved-data, Page IR, Solstice requirements, testing-parity, and
+  formula-engine documentation across `docs/` and `CONTRIBUTING.md` with the 33-member `rpt-forge` workspace and new
+  security/corpus workflows.
+- Added [`apps/rpt-viewer/README.md`](apps/rpt-viewer/README.md), [`apps/rpt-cli/README.md`](apps/rpt-cli/README.md),
+  [`apps/rpt-render-cli/README.md`](apps/rpt-render-cli/README.md), [`fuzz/README.md`](fuzz/README.md), `CHANGELOG.md`,
+  and GitHub issue/PR templates.
+- Audited `README.md` and crate descriptions, replaced unpublished `docs.rs` links with local rustdoc references,
+  removed leftover machine-specific path comments, and refreshed `THIRD-PARTY-NOTICES.md`.
 
 ## [0.5.0] - 2026-12-06
 
