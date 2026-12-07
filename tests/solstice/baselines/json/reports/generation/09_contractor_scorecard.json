@@ -24,6 +24,22 @@
               "unique_id": ""
             }
           },
+          "length": 130,
+          "long_name": null,
+          "name": "name",
+          "short_name": "name",
+          "value_type": "String"
+        },
+        {
+          "description": null,
+          "formula_form": null,
+          "heading_text": null,
+          "kind": {
+            "Database": {
+              "table_alias": "",
+              "unique_id": ""
+            }
+          },
           "length": 4,
           "long_name": null,
           "name": "contractor_id",
@@ -156,22 +172,6 @@
           "long_name": null,
           "name": "vendor_code",
           "short_name": "vendor_code",
-          "value_type": "String"
-        },
-        {
-          "description": null,
-          "formula_form": null,
-          "heading_text": null,
-          "kind": {
-            "Database": {
-              "table_alias": "",
-              "unique_id": ""
-            }
-          },
-          "length": 130,
-          "long_name": null,
-          "name": "name",
-          "short_name": "name",
           "value_type": "String"
         },
         {
@@ -417,15 +417,117 @@
           "name": "",
           "short_name": null,
           "value_type": "Number"
+        },
+        {
+          "description": null,
+          "formula_form": null,
+          "heading_text": null,
+          "kind": {
+            "Summary": {
+              "group_index": null,
+              "is_percentage_summary": false,
+              "operation": "Average",
+              "operation_parameter": 0,
+              "second_group_for_percentage": null,
+              "secondary_summarized_field": "",
+              "summarized_field": "contractor_scorecard.on_time_pct"
+            }
+          },
+          "length": 8,
+          "long_name": null,
+          "name": "",
+          "short_name": null,
+          "value_type": "Number"
+        },
+        {
+          "description": null,
+          "formula_form": null,
+          "heading_text": null,
+          "kind": {
+            "Summary": {
+              "group_index": null,
+              "is_percentage_summary": false,
+              "operation": "Average",
+              "operation_parameter": 0,
+              "second_group_for_percentage": null,
+              "secondary_summarized_field": "",
+              "summarized_field": "contractor_scorecard.crew_utilization"
+            }
+          },
+          "length": 8,
+          "long_name": null,
+          "name": "",
+          "short_name": null,
+          "value_type": "Number"
+        },
+        {
+          "description": null,
+          "formula_form": null,
+          "heading_text": null,
+          "kind": {
+            "Summary": {
+              "group_index": null,
+              "is_percentage_summary": false,
+              "operation": "Average",
+              "operation_parameter": 0,
+              "second_group_for_percentage": null,
+              "secondary_summarized_field": "",
+              "summarized_field": "contractor_scorecard.cost_index"
+            }
+          },
+          "length": 8,
+          "long_name": null,
+          "name": "",
+          "short_name": null,
+          "value_type": "Number"
+        },
+        {
+          "description": null,
+          "formula_form": null,
+          "heading_text": null,
+          "kind": {
+            "Summary": {
+              "group_index": null,
+              "is_percentage_summary": false,
+              "operation": "Average",
+              "operation_parameter": 0,
+              "second_group_for_percentage": null,
+              "secondary_summarized_field": "",
+              "summarized_field": "@QualityScore"
+            }
+          },
+          "length": 8,
+          "long_name": null,
+          "name": "",
+          "short_name": null,
+          "value_type": "Number"
         }
       ],
       "field_manager_census": {
         "database_fields": 10,
-        "formula_bodies": 12
+        "formula_bodies": 13
       },
       "formula_variables": [],
       "group_selection": "",
       "groups": [
+        {
+          "area_format": {
+            "keep_group_together": false,
+            "repeat_group_header": true,
+            "visible_groups_per_page": 0
+          },
+          "condition_field": "energy_source.name",
+          "date_condition": null,
+          "hierarchical": [],
+          "hierarchical_options": null,
+          "options": {},
+          "sort": {
+            "direction": "AscendingOrder",
+            "field": "energy_source.name",
+            "kind": "GroupSortField",
+            "topn": null
+          }
+        },
         {
           "area_format": {
             "keep_group_together": true,
@@ -450,6 +552,12 @@
       "record_sorts": [
         {
           "direction": "AscendingOrder",
+          "field": "energy_source.name",
+          "kind": "GroupSortField",
+          "topn": null
+        },
+        {
+          "direction": "AscendingOrder",
           "field": "contractor.contractor_id",
           "kind": "GroupSortField",
           "topn": null
@@ -471,7 +579,11 @@
         "contractor_scorecard.safety_incidents",
         "@QualityScore",
         "contractor_scorecard.on_time_pct",
-        "contractor_scorecard.safety_incidents"
+        "contractor_scorecard.safety_incidents",
+        "contractor_scorecard.on_time_pct",
+        "contractor_scorecard.crew_utilization",
+        "contractor_scorecard.cost_index",
+        "@QualityScore"
       ]
     },
     "database": {
@@ -1303,11 +1415,12 @@
                         "bar_size": "Large",
                         "category_period": null,
                         "category_refs": [
+                          "{energy_source.name}",
                           "{contractor.contractor_id}"
                         ],
                         "chart_color": "Color",
                         "data_axis_title": "",
-                        "data_label": "Avg of contractor_scorecard.on_time_pct",
+                        "data_label": "",
                         "data_labels_show_value": false,
                         "data_point": "None",
                         "data_refs": [
@@ -1405,7 +1518,7 @@
                         "series_colors": [],
                         "slice_detachment": "NoDetachment",
                         "subtitle": "",
-                        "title": "Avg On-Time % (Target >= 90%)",
+                        "title": "Fleet Avg On-Time % (Target >= 90%)",
                         "value_axis2_auto_range": true,
                         "value_axis2_auto_scale": false,
                         "value_axis2_division_method": "Automatic",
@@ -1478,6 +1591,7 @@
                         "bar_size": "Large",
                         "category_period": null,
                         "category_refs": [
+                          "{energy_source.name}",
                           "{contractor.contractor_id}"
                         ],
                         "chart_color": "Color",
@@ -1580,7 +1694,7 @@
                         "series_colors": [],
                         "slice_detachment": "NoDetachment",
                         "subtitle": "",
-                        "title": "Contractor Reliability Radar",
+                        "title": "Reliability Radar by Energy Source",
                         "value_axis2_auto_range": true,
                         "value_axis2_auto_scale": false,
                         "value_axis2_division_method": "Automatic",
@@ -1735,7 +1849,7 @@
                     "height": 200,
                     "left": 80,
                     "top": 80,
-                    "width": 2600
+                    "width": 2240
                   },
                   "format": {
                     "can_grow": false,
@@ -1837,9 +1951,9 @@
                   },
                   "bounds": {
                     "height": 200,
-                    "left": 2720,
+                    "left": 2360,
                     "top": 80,
-                    "width": 1700
+                    "width": 2440
                   },
                   "format": {
                     "can_grow": false,
@@ -1941,9 +2055,9 @@
                   },
                   "bounds": {
                     "height": 200,
-                    "left": 4460,
+                    "left": 4840,
                     "top": 80,
-                    "width": 1100
+                    "width": 960
                   },
                   "format": {
                     "can_grow": false,
@@ -2045,9 +2159,9 @@
                   },
                   "bounds": {
                     "height": 200,
-                    "left": 5600,
+                    "left": 5840,
                     "top": 80,
-                    "width": 1040
+                    "width": 960
                   },
                   "format": {
                     "can_grow": false,
@@ -2149,9 +2263,9 @@
                   },
                   "bounds": {
                     "height": 200,
-                    "left": 6680,
+                    "left": 6840,
                     "top": 80,
-                    "width": 980
+                    "width": 880
                   },
                   "format": {
                     "can_grow": false,
@@ -2253,9 +2367,9 @@
                   },
                   "bounds": {
                     "height": 200,
-                    "left": 7700,
+                    "left": 7760,
                     "top": 80,
-                    "width": 1040
+                    "width": 920
                   },
                   "format": {
                     "can_grow": false,
@@ -2357,9 +2471,9 @@
                   },
                   "bounds": {
                     "height": 200,
-                    "left": 8780,
+                    "left": 8720,
                     "top": 80,
-                    "width": 860
+                    "width": 920
                   },
                   "format": {
                     "can_grow": false,
@@ -2564,6 +2678,270 @@
             },
             "clamp_page_footer": false,
             "group": {
+              "keep_group_together": false,
+              "repeat_group_header": true,
+              "visible_groups_per_page": 0
+            },
+            "hide_for_drill_down": false,
+            "visible_records_per_page": 0
+          },
+          "group_level": 0,
+          "kind": "GroupHeader",
+          "name": "nameHeader",
+          "sections": [
+            {
+              "condition_formulas": [],
+              "format": {
+                "background_color": null,
+                "base": {
+                  "keep_together": true,
+                  "new_page_after": false,
+                  "new_page_before": false,
+                  "print_at_bottom_of_page": false,
+                  "reset_page_number_after": false,
+                  "suppress": false
+                },
+                "css_class": null,
+                "page_orientation": null,
+                "suppress_if_blank": false,
+                "underlay_section": false
+              },
+              "height": 340,
+              "kind": "GroupHeader",
+              "name": "nameHeaderSection1",
+              "objects": [
+                {
+                  "border": {
+                    "background_color": null,
+                    "border_color": {
+                      "a": 255,
+                      "b": 0,
+                      "g": 0,
+                      "r": 0
+                    },
+                    "bottom": "NoLine",
+                    "condition_formulas": [],
+                    "has_drop_shadow": false,
+                    "left": "NoLine",
+                    "right": "NoLine",
+                    "tight_horizontal": false,
+                    "top": "NoLine"
+                  },
+                  "bounds": {
+                    "height": 220,
+                    "left": 80,
+                    "top": 60,
+                    "width": 6000
+                  },
+                  "format": {
+                    "can_grow": false,
+                    "close_at_page_break": false,
+                    "condition_formulas": [],
+                    "css_class": null,
+                    "horizontal_alignment": "LeftAlign",
+                    "hyperlink": null,
+                    "keep_together": true,
+                    "suppress": {
+                      "formula": null,
+                      "value": false
+                    },
+                    "text_rotation": "Rotate0",
+                    "tooltip_text": null,
+                    "vertical_alignment": "Top"
+                  },
+                  "kind": {
+                    "Field": {
+                      "data_source": "{energy_source.name}",
+                      "font_color": {
+                        "color": {
+                          "a": 255,
+                          "b": 56,
+                          "g": 42,
+                          "r": 27
+                        },
+                        "condition_formulas": [],
+                        "font": {
+                          "bold": true,
+                          "charset": 0,
+                          "italic": false,
+                          "name": "Arial",
+                          "size_pt": 10.0,
+                          "strikethrough": false,
+                          "underline": false,
+                          "weight": 700
+                        }
+                      },
+                      "format": {
+                        "boolean": {
+                          "output_type": "TrueOrFalse"
+                        },
+                        "common": {
+                          "suppress_if_duplicated": false,
+                          "use_system_defaults": true
+                        },
+                        "currency_numeric": {
+                          "currency_position": "LeadingCurrencyOutsideNegative",
+                          "currency_symbol": "FloatingSymbol",
+                          "currency_symbol_text": "$",
+                          "decimal_places": 2,
+                          "decimal_symbol": ".",
+                          "display_reverse_sign": false,
+                          "negative": "Bracketed",
+                          "one_currency_symbol_per_page": false,
+                          "rounding": "RoundToHundredth",
+                          "suppress_if_zero": false,
+                          "thousand_symbol": ",",
+                          "thousands_separator": true,
+                          "use_lead_zero": true,
+                          "zero_value_string": "<Default Format>"
+                        },
+                        "date": {
+                          "calendar": "GregorianCalendar",
+                          "date_order": "MonthDayYear",
+                          "day": "NumericDay",
+                          "day_of_week": "NoDayOfWeek",
+                          "day_of_week_enclosure": "NotEnclosed",
+                          "day_of_week_position": "LeadingPosition",
+                          "day_of_week_separator": "",
+                          "era": "NoEra",
+                          "first_separator": "/",
+                          "month": "NumericMonth",
+                          "prefix_separator": "",
+                          "second_separator": "/",
+                          "suffix_separator": "",
+                          "system_default": "UseWindowsShortDate",
+                          "year": "LongYear"
+                        },
+                        "date_time": {
+                          "order": "DateThenTime",
+                          "separator": "  "
+                        },
+                        "numeric": {
+                          "currency_position": "LeadingCurrencyInsideNegative",
+                          "currency_symbol": "NoSymbol",
+                          "currency_symbol_text": "",
+                          "decimal_places": 2,
+                          "decimal_symbol": ".",
+                          "display_reverse_sign": false,
+                          "negative": "LeadingMinus",
+                          "one_currency_symbol_per_page": false,
+                          "rounding": "RoundToHundredth",
+                          "suppress_if_zero": false,
+                          "thousand_symbol": ",",
+                          "thousands_separator": true,
+                          "use_lead_zero": true,
+                          "zero_value_string": "<Default Format>"
+                        },
+                        "string": {
+                          "enable_word_wrap": true,
+                          "indent": {
+                            "first_line_indent": 0,
+                            "left_indent": 0,
+                            "line_spacing": {
+                              "raw": 65536,
+                              "spacing_type": "Multiple"
+                            },
+                            "right_indent": 0
+                          },
+                          "max_number_of_lines": 0,
+                          "reading_order": "LeftToRight",
+                          "text_format": "StandardText"
+                        },
+                        "time": {
+                          "am_pm_format": "AMPMAfter",
+                          "am_string": "AM",
+                          "hour": "NoLeadingZeroNumericHour",
+                          "hour_minute_separator": ":",
+                          "minute": "NumericMinute",
+                          "minute_second_separator": ":",
+                          "pm_string": "PM",
+                          "second": "NumericSecond",
+                          "time_base": "TwelveHour"
+                        }
+                      },
+                      "ref_kind": "DatabaseField",
+                      "summary_code": null,
+                      "value_type": "Unknown"
+                    }
+                  },
+                  "name": "GrpSource",
+                  "origin": {
+                    "index": 0
+                  }
+                },
+                {
+                  "border": {
+                    "background_color": null,
+                    "border_color": {
+                      "a": 255,
+                      "b": 6,
+                      "g": 119,
+                      "r": 217
+                    },
+                    "bottom": "NoLine",
+                    "condition_formulas": [],
+                    "has_drop_shadow": false,
+                    "left": "NoLine",
+                    "right": "NoLine",
+                    "tight_horizontal": false,
+                    "top": "SingleLine"
+                  },
+                  "bounds": {
+                    "height": 0,
+                    "left": 0,
+                    "top": 310,
+                    "width": 10800
+                  },
+                  "format": {
+                    "can_grow": false,
+                    "close_at_page_break": false,
+                    "condition_formulas": [],
+                    "css_class": null,
+                    "horizontal_alignment": "DefaultAlign",
+                    "hyperlink": null,
+                    "keep_together": true,
+                    "suppress": {
+                      "formula": null,
+                      "value": false
+                    },
+                    "text_rotation": "Rotate0",
+                    "tooltip_text": null,
+                    "vertical_alignment": "Top"
+                  },
+                  "kind": {
+                    "Line": {
+                      "shape": {
+                        "bottom": 310,
+                        "end_section_index": 3,
+                        "extend_to_bottom_of_section": false,
+                        "line_thickness": 15,
+                        "right": 10800
+                      }
+                    }
+                  },
+                  "name": "GrpSourceRule",
+                  "origin": {
+                    "index": 0
+                  }
+                }
+              ],
+              "width": 0
+            }
+          ]
+        },
+        {
+          "condition_formulas": [],
+          "format": {
+            "base": {
+              "keep_together": false,
+              "new_page_after": false,
+              "new_page_before": false,
+              "print_at_bottom_of_page": false,
+              "reset_page_number_after": false,
+              "suppress": false
+            },
+            "clamp_page_footer": false,
+            "group": {
               "keep_group_together": true,
               "repeat_group_header": false,
               "visible_groups_per_page": 0
@@ -2571,7 +2949,7 @@
             "hide_for_drill_down": false,
             "visible_records_per_page": 0
           },
-          "group_level": 0,
+          "group_level": 1,
           "kind": "GroupHeader",
           "name": "contractoridHeader",
           "sections": [
@@ -2661,7 +3039,7 @@
             "hide_for_drill_down": false,
             "visible_records_per_page": 0
           },
-          "group_level": 0,
+          "group_level": 1,
           "kind": "GroupFooter",
           "name": "contractoridFooter",
           "sections": [
@@ -3666,7 +4044,7 @@
                     "height": 200,
                     "left": 80,
                     "top": 50,
-                    "width": 2600
+                    "width": 2240
                   },
                   "format": {
                     "can_grow": false,
@@ -3828,9 +4206,9 @@
                   },
                   "bounds": {
                     "height": 200,
-                    "left": 2720,
-                    "top": 50,
-                    "width": 1700
+                    "left": 2360,
+                    "top": 55,
+                    "width": 2440
                   },
                   "format": {
                     "can_grow": false,
@@ -3864,7 +4242,7 @@
                           "charset": 0,
                           "italic": false,
                           "name": "Arial",
-                          "size_pt": 8.0,
+                          "size_pt": 7.5,
                           "strikethrough": false,
                           "underline": false,
                           "weight": 400
@@ -3987,9 +4365,9 @@
                   },
                   "bounds": {
                     "height": 200,
-                    "left": 4460,
+                    "left": 4840,
                     "top": 50,
-                    "width": 1100
+                    "width": 960
                   },
                   "format": {
                     "can_grow": false,
@@ -4151,9 +4529,9 @@
                   },
                   "bounds": {
                     "height": 200,
-                    "left": 5600,
+                    "left": 5840,
                     "top": 50,
-                    "width": 1040
+                    "width": 960
                   },
                   "format": {
                     "can_grow": false,
@@ -4310,9 +4688,9 @@
                   },
                   "bounds": {
                     "height": 200,
-                    "left": 6680,
+                    "left": 6840,
                     "top": 50,
-                    "width": 980
+                    "width": 880
                   },
                   "format": {
                     "can_grow": false,
@@ -4469,9 +4847,9 @@
                   },
                   "bounds": {
                     "height": 200,
-                    "left": 7700,
+                    "left": 7760,
                     "top": 50,
-                    "width": 1040
+                    "width": 920
                   },
                   "format": {
                     "can_grow": false,
@@ -4628,9 +5006,9 @@
                   },
                   "bounds": {
                     "height": 200,
-                    "left": 8780,
+                    "left": 8720,
                     "top": 50,
-                    "width": 860
+                    "width": 920
                   },
                   "format": {
                     "can_grow": false,
@@ -4928,6 +5306,688 @@
                     }
                   },
                   "name": "FSla",
+                  "origin": {
+                    "index": 0
+                  }
+                }
+              ],
+              "width": 0
+            }
+          ]
+        },
+        {
+          "condition_formulas": [],
+          "format": {
+            "base": {
+              "keep_together": false,
+              "new_page_after": false,
+              "new_page_before": false,
+              "print_at_bottom_of_page": false,
+              "reset_page_number_after": false,
+              "suppress": false
+            },
+            "clamp_page_footer": false,
+            "group": null,
+            "hide_for_drill_down": false,
+            "visible_records_per_page": 0
+          },
+          "group_level": 0,
+          "kind": "GroupFooter",
+          "name": "nameFooter",
+          "sections": [
+            {
+              "condition_formulas": [],
+              "format": {
+                "background_color": null,
+                "base": {
+                  "keep_together": true,
+                  "new_page_after": false,
+                  "new_page_before": false,
+                  "print_at_bottom_of_page": false,
+                  "reset_page_number_after": false,
+                  "suppress": true
+                },
+                "css_class": null,
+                "page_orientation": null,
+                "suppress_if_blank": false,
+                "underlay_section": false
+              },
+              "height": 1576,
+              "kind": "GroupFooter",
+              "name": "nameFooterSection1",
+              "objects": [
+                {
+                  "border": {
+                    "background_color": null,
+                    "border_color": {
+                      "a": 255,
+                      "b": 0,
+                      "g": 0,
+                      "r": 0
+                    },
+                    "bottom": "NoLine",
+                    "condition_formulas": [],
+                    "has_drop_shadow": false,
+                    "left": "NoLine",
+                    "right": "NoLine",
+                    "tight_horizontal": false,
+                    "top": "NoLine"
+                  },
+                  "bounds": {
+                    "height": 10,
+                    "left": 0,
+                    "top": 0,
+                    "width": 10
+                  },
+                  "format": {
+                    "can_grow": false,
+                    "close_at_page_break": false,
+                    "condition_formulas": [],
+                    "css_class": null,
+                    "horizontal_alignment": "DefaultAlign",
+                    "hyperlink": null,
+                    "keep_together": true,
+                    "suppress": {
+                      "formula": null,
+                      "value": true
+                    },
+                    "text_rotation": "Rotate0",
+                    "tooltip_text": null,
+                    "vertical_alignment": "Top"
+                  },
+                  "kind": {
+                    "Field": {
+                      "data_source": "Average ({contractor_scorecard.on_time_pct}, {energy_source.name})",
+                      "font_color": {
+                        "color": {
+                          "a": 255,
+                          "b": 0,
+                          "g": 0,
+                          "r": 0
+                        },
+                        "condition_formulas": [],
+                        "font": {
+                          "bold": false,
+                          "charset": 0,
+                          "italic": false,
+                          "name": "Arial",
+                          "size_pt": 10.0,
+                          "strikethrough": false,
+                          "underline": false,
+                          "weight": 400
+                        }
+                      },
+                      "format": {
+                        "boolean": {
+                          "output_type": "TrueOrFalse"
+                        },
+                        "common": {
+                          "suppress_if_duplicated": false,
+                          "use_system_defaults": true
+                        },
+                        "currency_numeric": {
+                          "currency_position": "LeadingCurrencyInsideNegative",
+                          "currency_symbol": "NoSymbol",
+                          "currency_symbol_text": "$",
+                          "decimal_places": 2,
+                          "decimal_symbol": ".",
+                          "display_reverse_sign": false,
+                          "negative": "LeadingMinus",
+                          "one_currency_symbol_per_page": false,
+                          "rounding": "RoundToHundredth",
+                          "suppress_if_zero": false,
+                          "thousand_symbol": ",",
+                          "thousands_separator": true,
+                          "use_lead_zero": true,
+                          "zero_value_string": "<Default Format>"
+                        },
+                        "date": {
+                          "calendar": "GregorianCalendar",
+                          "date_order": "YearMonthDay",
+                          "day": "LeadingZeroNumericDay",
+                          "day_of_week": "NoDayOfWeek",
+                          "day_of_week_enclosure": "NotEnclosed",
+                          "day_of_week_position": "LeadingPosition",
+                          "day_of_week_separator": "",
+                          "era": "NoEra",
+                          "first_separator": "-",
+                          "month": "LeadingZeroNumericMonth",
+                          "prefix_separator": "",
+                          "second_separator": "-",
+                          "suffix_separator": "",
+                          "system_default": "UseWindowsShortDate",
+                          "year": "ShortYear"
+                        },
+                        "date_time": {
+                          "order": "DateThenTime",
+                          "separator": "  "
+                        },
+                        "numeric": {
+                          "currency_position": "LeadingCurrencyInsideNegative",
+                          "currency_symbol": "NoSymbol",
+                          "currency_symbol_text": "",
+                          "decimal_places": 2,
+                          "decimal_symbol": ".",
+                          "display_reverse_sign": false,
+                          "negative": "LeadingMinus",
+                          "one_currency_symbol_per_page": false,
+                          "rounding": "RoundToHundredth",
+                          "suppress_if_zero": false,
+                          "thousand_symbol": ",",
+                          "thousands_separator": true,
+                          "use_lead_zero": true,
+                          "zero_value_string": "<Default Format>"
+                        },
+                        "string": {
+                          "enable_word_wrap": true,
+                          "indent": {
+                            "first_line_indent": 0,
+                            "left_indent": 0,
+                            "line_spacing": {
+                              "raw": 65536,
+                              "spacing_type": "Multiple"
+                            },
+                            "right_indent": 0
+                          },
+                          "max_number_of_lines": 0,
+                          "reading_order": "LeftToRight",
+                          "text_format": "StandardText"
+                        },
+                        "time": {
+                          "am_pm_format": "AMPMAfter",
+                          "am_string": " AM",
+                          "hour": "NumericHour",
+                          "hour_minute_separator": ":",
+                          "minute": "NumericMinute",
+                          "minute_second_separator": ":",
+                          "pm_string": " PM",
+                          "second": "NumericSecond",
+                          "time_base": "TwelveHour"
+                        }
+                      },
+                      "ref_kind": "Summary",
+                      "summary_code": 8,
+                      "value_type": "Number"
+                    }
+                  },
+                  "name": "Averageofontimepctname1",
+                  "origin": {
+                    "index": 0
+                  }
+                },
+                {
+                  "border": {
+                    "background_color": null,
+                    "border_color": {
+                      "a": 255,
+                      "b": 0,
+                      "g": 0,
+                      "r": 0
+                    },
+                    "bottom": "NoLine",
+                    "condition_formulas": [],
+                    "has_drop_shadow": false,
+                    "left": "NoLine",
+                    "right": "NoLine",
+                    "tight_horizontal": false,
+                    "top": "NoLine"
+                  },
+                  "bounds": {
+                    "height": 10,
+                    "left": 0,
+                    "top": 0,
+                    "width": 10
+                  },
+                  "format": {
+                    "can_grow": false,
+                    "close_at_page_break": false,
+                    "condition_formulas": [],
+                    "css_class": null,
+                    "horizontal_alignment": "DefaultAlign",
+                    "hyperlink": null,
+                    "keep_together": true,
+                    "suppress": {
+                      "formula": null,
+                      "value": true
+                    },
+                    "text_rotation": "Rotate0",
+                    "tooltip_text": null,
+                    "vertical_alignment": "Top"
+                  },
+                  "kind": {
+                    "Field": {
+                      "data_source": "Average ({contractor_scorecard.crew_utilization}, {energy_source.name})",
+                      "font_color": {
+                        "color": {
+                          "a": 255,
+                          "b": 0,
+                          "g": 0,
+                          "r": 0
+                        },
+                        "condition_formulas": [],
+                        "font": {
+                          "bold": false,
+                          "charset": 0,
+                          "italic": false,
+                          "name": "Arial",
+                          "size_pt": 10.0,
+                          "strikethrough": false,
+                          "underline": false,
+                          "weight": 400
+                        }
+                      },
+                      "format": {
+                        "boolean": {
+                          "output_type": "TrueOrFalse"
+                        },
+                        "common": {
+                          "suppress_if_duplicated": false,
+                          "use_system_defaults": true
+                        },
+                        "currency_numeric": {
+                          "currency_position": "LeadingCurrencyInsideNegative",
+                          "currency_symbol": "NoSymbol",
+                          "currency_symbol_text": "$",
+                          "decimal_places": 2,
+                          "decimal_symbol": ".",
+                          "display_reverse_sign": false,
+                          "negative": "LeadingMinus",
+                          "one_currency_symbol_per_page": false,
+                          "rounding": "RoundToHundredth",
+                          "suppress_if_zero": false,
+                          "thousand_symbol": ",",
+                          "thousands_separator": true,
+                          "use_lead_zero": true,
+                          "zero_value_string": "<Default Format>"
+                        },
+                        "date": {
+                          "calendar": "GregorianCalendar",
+                          "date_order": "YearMonthDay",
+                          "day": "LeadingZeroNumericDay",
+                          "day_of_week": "NoDayOfWeek",
+                          "day_of_week_enclosure": "NotEnclosed",
+                          "day_of_week_position": "LeadingPosition",
+                          "day_of_week_separator": "",
+                          "era": "NoEra",
+                          "first_separator": "-",
+                          "month": "LeadingZeroNumericMonth",
+                          "prefix_separator": "",
+                          "second_separator": "-",
+                          "suffix_separator": "",
+                          "system_default": "UseWindowsShortDate",
+                          "year": "ShortYear"
+                        },
+                        "date_time": {
+                          "order": "DateThenTime",
+                          "separator": "  "
+                        },
+                        "numeric": {
+                          "currency_position": "LeadingCurrencyInsideNegative",
+                          "currency_symbol": "NoSymbol",
+                          "currency_symbol_text": "",
+                          "decimal_places": 2,
+                          "decimal_symbol": ".",
+                          "display_reverse_sign": false,
+                          "negative": "LeadingMinus",
+                          "one_currency_symbol_per_page": false,
+                          "rounding": "RoundToHundredth",
+                          "suppress_if_zero": false,
+                          "thousand_symbol": ",",
+                          "thousands_separator": true,
+                          "use_lead_zero": true,
+                          "zero_value_string": "<Default Format>"
+                        },
+                        "string": {
+                          "enable_word_wrap": true,
+                          "indent": {
+                            "first_line_indent": 0,
+                            "left_indent": 0,
+                            "line_spacing": {
+                              "raw": 65536,
+                              "spacing_type": "Multiple"
+                            },
+                            "right_indent": 0
+                          },
+                          "max_number_of_lines": 0,
+                          "reading_order": "LeftToRight",
+                          "text_format": "StandardText"
+                        },
+                        "time": {
+                          "am_pm_format": "AMPMAfter",
+                          "am_string": " AM",
+                          "hour": "NumericHour",
+                          "hour_minute_separator": ":",
+                          "minute": "NumericMinute",
+                          "minute_second_separator": ":",
+                          "pm_string": " PM",
+                          "second": "NumericSecond",
+                          "time_base": "TwelveHour"
+                        }
+                      },
+                      "ref_kind": "Summary",
+                      "summary_code": 9,
+                      "value_type": "Number"
+                    }
+                  },
+                  "name": "Averageofcrewutilizationname1",
+                  "origin": {
+                    "index": 0
+                  }
+                },
+                {
+                  "border": {
+                    "background_color": null,
+                    "border_color": {
+                      "a": 255,
+                      "b": 0,
+                      "g": 0,
+                      "r": 0
+                    },
+                    "bottom": "NoLine",
+                    "condition_formulas": [],
+                    "has_drop_shadow": false,
+                    "left": "NoLine",
+                    "right": "NoLine",
+                    "tight_horizontal": false,
+                    "top": "NoLine"
+                  },
+                  "bounds": {
+                    "height": 10,
+                    "left": 0,
+                    "top": 0,
+                    "width": 10
+                  },
+                  "format": {
+                    "can_grow": false,
+                    "close_at_page_break": false,
+                    "condition_formulas": [],
+                    "css_class": null,
+                    "horizontal_alignment": "DefaultAlign",
+                    "hyperlink": null,
+                    "keep_together": true,
+                    "suppress": {
+                      "formula": null,
+                      "value": true
+                    },
+                    "text_rotation": "Rotate0",
+                    "tooltip_text": null,
+                    "vertical_alignment": "Top"
+                  },
+                  "kind": {
+                    "Field": {
+                      "data_source": "Average ({contractor_scorecard.cost_index}, {energy_source.name})",
+                      "font_color": {
+                        "color": {
+                          "a": 255,
+                          "b": 0,
+                          "g": 0,
+                          "r": 0
+                        },
+                        "condition_formulas": [],
+                        "font": {
+                          "bold": false,
+                          "charset": 0,
+                          "italic": false,
+                          "name": "Arial",
+                          "size_pt": 10.0,
+                          "strikethrough": false,
+                          "underline": false,
+                          "weight": 400
+                        }
+                      },
+                      "format": {
+                        "boolean": {
+                          "output_type": "TrueOrFalse"
+                        },
+                        "common": {
+                          "suppress_if_duplicated": false,
+                          "use_system_defaults": true
+                        },
+                        "currency_numeric": {
+                          "currency_position": "LeadingCurrencyInsideNegative",
+                          "currency_symbol": "NoSymbol",
+                          "currency_symbol_text": "$",
+                          "decimal_places": 2,
+                          "decimal_symbol": ".",
+                          "display_reverse_sign": false,
+                          "negative": "LeadingMinus",
+                          "one_currency_symbol_per_page": false,
+                          "rounding": "RoundToHundredth",
+                          "suppress_if_zero": false,
+                          "thousand_symbol": ",",
+                          "thousands_separator": true,
+                          "use_lead_zero": true,
+                          "zero_value_string": "<Default Format>"
+                        },
+                        "date": {
+                          "calendar": "GregorianCalendar",
+                          "date_order": "YearMonthDay",
+                          "day": "LeadingZeroNumericDay",
+                          "day_of_week": "NoDayOfWeek",
+                          "day_of_week_enclosure": "NotEnclosed",
+                          "day_of_week_position": "LeadingPosition",
+                          "day_of_week_separator": "",
+                          "era": "NoEra",
+                          "first_separator": "-",
+                          "month": "LeadingZeroNumericMonth",
+                          "prefix_separator": "",
+                          "second_separator": "-",
+                          "suffix_separator": "",
+                          "system_default": "UseWindowsShortDate",
+                          "year": "ShortYear"
+                        },
+                        "date_time": {
+                          "order": "DateThenTime",
+                          "separator": "  "
+                        },
+                        "numeric": {
+                          "currency_position": "LeadingCurrencyInsideNegative",
+                          "currency_symbol": "NoSymbol",
+                          "currency_symbol_text": "",
+                          "decimal_places": 2,
+                          "decimal_symbol": ".",
+                          "display_reverse_sign": false,
+                          "negative": "LeadingMinus",
+                          "one_currency_symbol_per_page": false,
+                          "rounding": "RoundToHundredth",
+                          "suppress_if_zero": false,
+                          "thousand_symbol": ",",
+                          "thousands_separator": true,
+                          "use_lead_zero": true,
+                          "zero_value_string": "<Default Format>"
+                        },
+                        "string": {
+                          "enable_word_wrap": true,
+                          "indent": {
+                            "first_line_indent": 0,
+                            "left_indent": 0,
+                            "line_spacing": {
+                              "raw": 65536,
+                              "spacing_type": "Multiple"
+                            },
+                            "right_indent": 0
+                          },
+                          "max_number_of_lines": 0,
+                          "reading_order": "LeftToRight",
+                          "text_format": "StandardText"
+                        },
+                        "time": {
+                          "am_pm_format": "AMPMAfter",
+                          "am_string": " AM",
+                          "hour": "NumericHour",
+                          "hour_minute_separator": ":",
+                          "minute": "NumericMinute",
+                          "minute_second_separator": ":",
+                          "pm_string": " PM",
+                          "second": "NumericSecond",
+                          "time_base": "TwelveHour"
+                        }
+                      },
+                      "ref_kind": "Summary",
+                      "summary_code": 10,
+                      "value_type": "Number"
+                    }
+                  },
+                  "name": "Averageofcostindexname1",
+                  "origin": {
+                    "index": 0
+                  }
+                },
+                {
+                  "border": {
+                    "background_color": null,
+                    "border_color": {
+                      "a": 255,
+                      "b": 0,
+                      "g": 0,
+                      "r": 0
+                    },
+                    "bottom": "NoLine",
+                    "condition_formulas": [],
+                    "has_drop_shadow": false,
+                    "left": "NoLine",
+                    "right": "NoLine",
+                    "tight_horizontal": false,
+                    "top": "NoLine"
+                  },
+                  "bounds": {
+                    "height": 10,
+                    "left": 0,
+                    "top": 0,
+                    "width": 10
+                  },
+                  "format": {
+                    "can_grow": false,
+                    "close_at_page_break": false,
+                    "condition_formulas": [],
+                    "css_class": null,
+                    "horizontal_alignment": "DefaultAlign",
+                    "hyperlink": null,
+                    "keep_together": true,
+                    "suppress": {
+                      "formula": null,
+                      "value": true
+                    },
+                    "text_rotation": "Rotate0",
+                    "tooltip_text": null,
+                    "vertical_alignment": "Top"
+                  },
+                  "kind": {
+                    "Field": {
+                      "data_source": "Average ({@QualityScore}, {energy_source.name})",
+                      "font_color": {
+                        "color": {
+                          "a": 255,
+                          "b": 0,
+                          "g": 0,
+                          "r": 0
+                        },
+                        "condition_formulas": [],
+                        "font": {
+                          "bold": false,
+                          "charset": 0,
+                          "italic": false,
+                          "name": "Arial",
+                          "size_pt": 10.0,
+                          "strikethrough": false,
+                          "underline": false,
+                          "weight": 400
+                        }
+                      },
+                      "format": {
+                        "boolean": {
+                          "output_type": "TrueOrFalse"
+                        },
+                        "common": {
+                          "suppress_if_duplicated": false,
+                          "use_system_defaults": true
+                        },
+                        "currency_numeric": {
+                          "currency_position": "LeadingCurrencyInsideNegative",
+                          "currency_symbol": "NoSymbol",
+                          "currency_symbol_text": "$",
+                          "decimal_places": 2,
+                          "decimal_symbol": ".",
+                          "display_reverse_sign": false,
+                          "negative": "LeadingMinus",
+                          "one_currency_symbol_per_page": false,
+                          "rounding": "RoundToHundredth",
+                          "suppress_if_zero": false,
+                          "thousand_symbol": ",",
+                          "thousands_separator": true,
+                          "use_lead_zero": true,
+                          "zero_value_string": "<Default Format>"
+                        },
+                        "date": {
+                          "calendar": "GregorianCalendar",
+                          "date_order": "YearMonthDay",
+                          "day": "LeadingZeroNumericDay",
+                          "day_of_week": "NoDayOfWeek",
+                          "day_of_week_enclosure": "NotEnclosed",
+                          "day_of_week_position": "LeadingPosition",
+                          "day_of_week_separator": "",
+                          "era": "NoEra",
+                          "first_separator": "-",
+                          "month": "LeadingZeroNumericMonth",
+                          "prefix_separator": "",
+                          "second_separator": "-",
+                          "suffix_separator": "",
+                          "system_default": "UseWindowsShortDate",
+                          "year": "ShortYear"
+                        },
+                        "date_time": {
+                          "order": "DateThenTime",
+                          "separator": "  "
+                        },
+                        "numeric": {
+                          "currency_position": "LeadingCurrencyInsideNegative",
+                          "currency_symbol": "NoSymbol",
+                          "currency_symbol_text": "",
+                          "decimal_places": 2,
+                          "decimal_symbol": ".",
+                          "display_reverse_sign": false,
+                          "negative": "LeadingMinus",
+                          "one_currency_symbol_per_page": false,
+                          "rounding": "RoundToHundredth",
+                          "suppress_if_zero": false,
+                          "thousand_symbol": ",",
+                          "thousands_separator": true,
+                          "use_lead_zero": true,
+                          "zero_value_string": "<Default Format>"
+                        },
+                        "string": {
+                          "enable_word_wrap": true,
+                          "indent": {
+                            "first_line_indent": 0,
+                            "left_indent": 0,
+                            "line_spacing": {
+                              "raw": 65536,
+                              "spacing_type": "Multiple"
+                            },
+                            "right_indent": 0
+                          },
+                          "max_number_of_lines": 0,
+                          "reading_order": "LeftToRight",
+                          "text_format": "StandardText"
+                        },
+                        "time": {
+                          "am_pm_format": "AMPMAfter",
+                          "am_string": " AM",
+                          "hour": "NumericHour",
+                          "hour_minute_separator": ":",
+                          "minute": "NumericMinute",
+                          "minute_second_separator": ":",
+                          "pm_string": " PM",
+                          "second": "NumericSecond",
+                          "time_base": "TwelveHour"
+                        }
+                      },
+                      "ref_kind": "Summary",
+                      "summary_code": 11,
+                      "value_type": "Number"
+                    }
+                  },
+                  "name": "AverageofQualityScorename1",
                   "origin": {
                     "index": 0
                   }
@@ -5339,7 +6399,7 @@
                     "Line": {
                       "shape": {
                         "bottom": 30,
-                        "end_section_index": 6,
+                        "end_section_index": 8,
                         "extend_to_bottom_of_section": false,
                         "line_thickness": 20,
                         "right": 10800
@@ -5370,9 +6430,9 @@
                   },
                   "bounds": {
                     "height": 220,
-                    "left": 400,
+                    "left": 800,
                     "top": 100,
-                    "width": 4000
+                    "width": 3960
                   },
                   "format": {
                     "can_grow": false,
@@ -5474,9 +6534,9 @@
                   },
                   "bounds": {
                     "height": 220,
-                    "left": 4460,
+                    "left": 4840,
                     "top": 100,
-                    "width": 1100
+                    "width": 960
                   },
                   "format": {
                     "can_grow": false,
@@ -5633,9 +6693,9 @@
                   },
                   "bounds": {
                     "height": 220,
-                    "left": 8780,
+                    "left": 8720,
                     "top": 100,
-                    "width": 860
+                    "width": 920
                   },
                   "format": {
                     "can_grow": false,
@@ -5862,7 +6922,7 @@
                     "Line": {
                       "shape": {
                         "bottom": 20,
-                        "end_section_index": 7,
+                        "end_section_index": 9,
                         "extend_to_bottom_of_section": false,
                         "line_thickness": 10,
                         "right": 10800
@@ -6379,7 +7439,7 @@
       },
       {
         "key": "Saved Date",
-        "value": "2026.12.06 12:51:24 -0500"
+        "value": "2026.12.06 20:28:19 -0500"
       },
       {
         "key": "Build Version",
@@ -6402,11 +7462,11 @@
     "subreports": [],
     "summary_info": {
       "author": "",
-      "comments": "Solstice Phase 1 R09 — Contractor reliability scorecard with Gauge & Radar charts and SLA outlier detection",
+      "comments": "Solstice Phase 1 R09 — Contractor reliability scorecard with Fleet KPI Gauge, Energy-Source Radar chart, and SLA outlier detection",
       "created": 126569431875510000,
       "keywords": "Solstice,Generation,Scorecard,Radar,Gauge",
       "last_printed": null,
-      "last_saved": 134410530839240000,
+      "last_saved": 134410804996360000,
       "last_saved_by": "",
       "revision_number": "12",
       "save_with_preview": false,

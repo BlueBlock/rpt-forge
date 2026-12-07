@@ -2048,7 +2048,7 @@
                     "height": 200,
                     "left": 2460,
                     "top": 80,
-                    "width": 4140
+                    "width": 3940
                   },
                   "format": {
                     "can_grow": false,
@@ -2150,9 +2150,9 @@
                   },
                   "bounds": {
                     "height": 200,
-                    "left": 6640,
+                    "left": 6440,
                     "top": 80,
-                    "width": 1160
+                    "width": 1120
                   },
                   "format": {
                     "can_grow": false,
@@ -2256,7 +2256,7 @@
                     "height": 200,
                     "left": 7840,
                     "top": 80,
-                    "width": 1020
+                    "width": 1160
                   },
                   "format": {
                     "can_grow": false,
@@ -2358,9 +2358,9 @@
                   },
                   "bounds": {
                     "height": 200,
-                    "left": 8900,
+                    "left": 9120,
                     "top": 80,
-                    "width": 1840
+                    "width": 1620
                   },
                   "format": {
                     "can_grow": false,
@@ -3624,7 +3624,7 @@
                     "height": 220,
                     "left": 2460,
                     "top": 60,
-                    "width": 4140
+                    "width": 3940
                   },
                   "format": {
                     "can_grow": false,
@@ -3783,7 +3783,7 @@
                     "height": 400,
                     "left": 2460,
                     "top": 290,
-                    "width": 4140
+                    "width": 3940
                   },
                   "format": {
                     "can_grow": true,
@@ -3940,9 +3940,9 @@
                   },
                   "bounds": {
                     "height": 220,
-                    "left": 6640,
+                    "left": 6440,
                     "top": 60,
-                    "width": 1160
+                    "width": 1120
                   },
                   "format": {
                     "can_grow": false,
@@ -4101,7 +4101,7 @@
                     "height": 220,
                     "left": 7840,
                     "top": 60,
-                    "width": 1020
+                    "width": 1160
                   },
                   "format": {
                     "can_grow": false,
@@ -4258,9 +4258,9 @@
                   },
                   "bounds": {
                     "height": 220,
-                    "left": 8900,
+                    "left": 9120,
                     "top": 60,
-                    "width": 1840
+                    "width": 1620
                   },
                   "format": {
                     "can_grow": false,
@@ -6244,7 +6244,7 @@
       },
       {
         "key": "Saved Date",
-        "value": "2026.12.06 12:45:21 -0500"
+        "value": "2026.12.06 20:27:16 -0500"
       },
       {
         "key": "Build Version",
@@ -6271,7 +6271,7 @@
       "created": 126569431875510000,
       "keywords": "Solstice,Catalog,Hardware",
       "last_printed": null,
-      "last_saved": 134410527210020000,
+      "last_saved": 134410804367460000,
       "last_saved_by": "",
       "revision_number": "12",
       "save_with_preview": false,

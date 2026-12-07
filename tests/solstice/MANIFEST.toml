@@ -148,7 +148,7 @@ division = "hardware"
 path = "reports/hardware/03_revenue_by_region_rep.rpt"
 title = "Revenue by Region & Account Rep"
 orientation = "portrait"
-status = "planned"
+status = "blessed"
 tables = ["sales_order", "order_line", "customer", "employee", "city", "state_province", "country", "region", "exchange_rate_latest"]
 features = [
   "multi-page:5+",
@@ -165,7 +165,7 @@ division = "hardware"
 path = "reports/hardware/04_top10_customers.rpt"
 title = "Top 10 Utility & Commercial Customers"
 orientation = "portrait"
-status = "planned"
+status = "blessed"
 tables = ["sales_order", "customer", "industry", "exchange_rate_latest"]
 features = [
   "group-sort-top-n-with-others",
@@ -180,7 +180,7 @@ division = "hardware"
 path = "reports/hardware/06_order_pipeline.rpt"
 title = "Hardware Order Pipeline"
 orientation = "portrait"
-status = "planned"
+status = "blessed"
 tables = ["sales_order", "order_status", "customer", "industry"]
 features = [
   "chart:funnel",
@@ -197,7 +197,7 @@ division = "generation"
 path = "reports/generation/07_operations_manifest.rpt"
 title = "Grid Operations Master Manifest"
 orientation = "landscape"
-status = "planned"
+status = "blessed"
 tables = [
   "work_order", "job_stage", "telemetry_event", "site", "service_unit",
   "contractor", "energy_source", "sla_tier", "work_order_status",
@@ -218,7 +218,7 @@ division = "generation"
 path = "reports/generation/08_telemetry_event_detail.rpt"
 title = "SCADA Telemetry Event Log"
 orientation = "portrait"
-status = "planned"
+status = "blessed"
 tables = ["telemetry_event", "work_order", "site", "city"]
 features = [
   "timestamp-formatting",
@@ -233,7 +233,7 @@ division = "generation"
 path = "reports/generation/10_outage_duration_analysis.rpt"
 title = "Outage Restoration & Impact Analysis"
 orientation = "portrait"
-status = "planned"
+status = "blessed"
 tables = ["work_order", "energy_source", "sla_tier", "site"]
 features = [
   "chart:histogram",
@@ -249,7 +249,7 @@ division = "generation"
 path = "reports/generation/11_monthly_output_trend.rpt"
 title = "Monthly Dispatch & Energy Volume Trend"
 orientation = "portrait"
-status = "planned"
+status = "blessed"
 tables = ["work_order", "energy_source", "site", "city", "state_province", "country", "region"]
 features = [
   "chart:line",
@@ -265,7 +265,7 @@ division = "generation"
 path = "reports/generation/12_generation_mix_split.rpt"
 title = "Generation Fleet Split by Energy Source"
 orientation = "portrait"
-status = "planned"
+status = "blessed"
 tables = ["site", "work_order", "energy_source", "region"]
 features = [
   "chart:pie",
@@ -280,7 +280,7 @@ division = "generation"
 path = "reports/generation/13_energy_spot_prices.rpt"
 title = "Wholesale Energy & Carbon Spot Prices (OHLC)"
 orientation = "portrait"
-status = "planned"
+status = "blessed"
 tables = ["market_price", "commodity_index"]
 features = [
   "chart:stock-ohlc",
@@ -296,7 +296,7 @@ division = "generation"
 path = "reports/generation/14_operating_charge_breakdown.rpt"
 title = "Operating & Peak-Dispatch Charge Breakdown"
 orientation = "portrait"
-status = "planned"
+status = "blessed"
 tables = ["operating_charge", "charge_type", "work_order", "energy_source", "exchange_rate_latest"]
 features = [
   "chart:stacked-bar",

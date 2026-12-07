@@ -121,7 +121,7 @@ const CORPORA: &[Corpus] = &[
         name: "solstice",
         reports: "tests/solstice",
         baselines: "tests/solstice/baselines/json",
-        min_reports: 6,
+        min_reports: 16,
     },
 ];
 
