@@ -222,6 +222,9 @@ FONTS (default: the bundled Liberation/DejaVu faces, so the render is reproducib
         --font-dir <dir>   lay out and embed `.ttf`/`.otf` faces from <dir> (plus the bundled
                            fallback, with no OS scan). Ideal for mounting licensed corporate fonts
                            into Docker or Linux CI containers reproducibly.
+        --image-dir <dir>  opt-in directory for resolving dynamic PictureObject location formulas
+                           (sandboxed to <dir>; falls back to basename lookup so legacy Windows
+                           paths like 'C:\\Images\\sku.png' resolve cleanly on Linux/Docker).
         --crystal-font-scale
                            scale non-chart/image text glyphs by Crystal SP40's `ForceLargerFonts=0`
                            cell-height factor (`upem / (ascender - descender)`).
@@ -415,6 +418,50 @@ fn parse_csv_delimiter(value: &str) -> Result<u8, String> {
     }
 }
 
+/// Sandboxed directory-backed [`rpt_render::ImageResolver`] for `--image-dir <dir>`.
+///
+/// Resolves relative paths inside `root` (rejecting `..` traversal) and falls back to basename
+/// lookup so legacy Windows formula paths (e.g. `C:\Images\logo.png`) resolve cleanly on Linux.
+struct DirImageResolver {
+    root: std::path::PathBuf,
+}
+
+impl DirImageResolver {
+    fn new(dir: &Path) -> Self {
+        Self {
+            root: std::fs::canonicalize(dir).unwrap_or_else(|_| dir.to_path_buf()),
+        }
+    }
+
+    fn resolve_within_root(&self, rel: &Path) -> Option<std::path::PathBuf> {
+        if rel.is_absolute()
+            || rel
+                .components()
+                .any(|c| matches!(c, std::path::Component::ParentDir))
+        {
+            return None;
+        }
+        let candidate = std::fs::canonicalize(self.root.join(rel)).ok()?;
+        candidate.starts_with(&self.root).then_some(candidate)
+    }
+}
+
+impl rpt_render::ImageResolver for DirImageResolver {
+    fn load(&self, location: &str) -> Option<Vec<u8>> {
+        let normalized = location.trim().replace('\\', "/");
+        if normalized.is_empty() {
+            return None;
+        }
+        let path = self
+            .resolve_within_root(Path::new(&normalized))
+            .or_else(|| {
+                let file_name = normalized.rsplit('/').next().filter(|s| !s.is_empty())?;
+                self.resolve_within_root(Path::new(file_name))
+            })?;
+        std::fs::read(path).ok()
+    }
+}
+
 /// Read a UTF-8 text datasource from `path`, or from stdin when `path == "-"`.
 fn read_text_input(label: &str, path: &str) -> Result<String, RenderError> {
     if path == "-" {
@@ -547,6 +594,9 @@ struct Cli {
     /// `--font-dir <dir>`: take both halves of the font stack from `<dir>` plus the bundled fallback,
     /// with no OS font scan.
     font_dir: Option<std::path::PathBuf>,
+    /// `--image-dir <dir>`: opt-in sandboxed directory for dynamic `PictureObject.location_formula`
+    /// graphic loading.
+    image_dir: Option<std::path::PathBuf>,
     /// `--crystal-font-scale`: apply Crystal SP40's `ForceLargerFonts=0` cell-height font scale
     /// factor when drawing non-chart/image text in PDF output.
     crystal_font_scale: bool,
@@ -797,6 +847,7 @@ fn parse_args(args: impl Iterator<Item = String>) -> Result<Option<Cli>, String>
     let mut quiet = false;
     let mut system_fonts = false;
     let mut font_dir: Option<std::path::PathBuf> = None;
+    let mut image_dir: Option<std::path::PathBuf> = None;
     let mut crystal_font_scale = false;
     let mut pdfa: Option<rpt_render::Conformance> = None;
     let mut pdfua = false;
@@ -844,6 +895,7 @@ fn parse_args(args: impl Iterator<Item = String>) -> Result<Option<Cli>, String>
             "--selection" => selection = Some(check_selection(&take("--selection")?)?),
             "--system-fonts" => system_fonts = true,
             "--font-dir" => font_dir = Some(std::path::PathBuf::from(take("--font-dir")?)),
+            "--image-dir" => image_dir = Some(std::path::PathBuf::from(take("--image-dir")?)),
             "--crystal-font-scale" => crystal_font_scale = true,
             "--pdfa" => pdfa = Some(parse_pdfa(&take("--pdfa")?)?),
             "--pdfua" => pdfua = true,
@@ -977,6 +1029,7 @@ fn parse_args(args: impl Iterator<Item = String>) -> Result<Option<Cli>, String>
         list_sources,
         system_fonts,
         font_dir,
+        image_dir,
         crystal_font_scale,
         conformance,
         tagged,
@@ -1143,6 +1196,7 @@ fn run(cli: &Cli, log: &Log) -> Result<(), RenderError> {
         None
     };
 
+    let image_resolver = cli.image_dir.as_deref().map(DirImageResolver::new);
     // The dataset is already built (its rows were fetched/selected above and its params attached), so
     // hand it to the one render entry point as a pre-built source; scope + locale ride along in the
     // options. The datasource itself already succeeded, so this render cannot fail.
@@ -1154,6 +1208,9 @@ fn run(cli: &Cli, log: &Log) -> Result<(), RenderError> {
             scope: scope_data,
             as_of: Some(as_of),
             fonts,
+            image_resolver: image_resolver
+                .as_ref()
+                .map(|r| r as &dyn rpt_render::ImageResolver),
             ..Default::default()
         },
     );
@@ -2108,5 +2165,38 @@ mod tests {
                 "{bad:?} must be rejected"
             );
         }
+    }
+
+    #[test]
+    fn image_dir_flag_parses_and_sandboxes_dynamic_image_paths() {
+        assert_eq!(
+            cli(&["r.rpt", "--image-dir", "./assets"]).image_dir,
+            Some(std::path::PathBuf::from("./assets"))
+        );
+
+        let dir = std::env::temp_dir().join(format!("rpt-render-imgdir-{}", std::process::id()));
+        let sub = dir.join("products");
+        std::fs::create_dir_all(&sub).expect("create temp image dir");
+        let img = sub.join("sku1.png");
+        let bytes = vec![0x89, b'P', b'N', b'G', 0x0d, 0x0a, 0x1a, 0x0a];
+        std::fs::write(&img, &bytes).expect("write test png");
+
+        let resolver = DirImageResolver::new(&dir);
+        use rpt_render::ImageResolver as _;
+        assert_eq!(
+            resolver.load("products/sku1.png").as_deref(),
+            Some(&bytes[..])
+        );
+        // Basename fallback resolves legacy Windows paths when file is at root.
+        let root_img = dir.join("logo.png");
+        std::fs::write(&root_img, &bytes).expect("write root png");
+        assert_eq!(
+            resolver.load(r"C:\Legacy\Images\logo.png").as_deref(),
+            Some(&bytes[..])
+        );
+        // Parent-dir traversal outside root is refused.
+        assert!(resolver.load("../outside.png").is_none());
+
+        let _ = std::fs::remove_dir_all(&dir);
     }
 }
