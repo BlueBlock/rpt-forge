@@ -1,9 +1,10 @@
 //! Export and parse the rpt-forge semantic report model ([`rpt_model::Report`]) as a
-//! [KDL](https://kdl.dev) document — the human-readable, sparsely-defaulted authoring surface for
-//! a report (RPT-next `.rpt.kdl`).
+//! [KDL](https://kdl.dev) document — a human-readable, sparsely-defaulted open-source
+//! representation (`.rpt.kdl`) for inspecting, diffing, lightly adjusting during transition, and
+//! migrating away from proprietary binary `.rpt` files.
 //!
-//! This is the semantic report-as-source surface: a hand-written bidirectional node mapping (not a
-//! generic serde derive) whose readability *is* the format — construct kinds as node names, the
+//! This is a hand-written bidirectional node mapping (not a generic serde derive) whose readability
+//! *is* the format — construct kinds as node names, the
 //! identifying name as the first argument, scalars as `key=value` properties, nested structs and
 //! `Vec`s as child nodes in model order, and only non-default values emitted. Geometry stays in raw
 //! twips, colors render as `#rrggbb`, enums as kebab-case tokens (an unmapped engine code falls

@@ -10,8 +10,8 @@ Read front to back:
    test layers and how to bless them, the database-backed corpus, and what CI gates a release.
 3. [Solstice corpus requirements](solstice-corpus-requirements.md) — schema contract, sanitization gate, visual style
    guide, and 28-report phased matrix for the **Solstice Energy & Grid Systems** synthetic reporting corpus.
-4. [Roadmap](roadmap.md) — the two-track plan covering legacy `.rpt` parity and **RPT-next** (`.rpt.kdl` / `.rptx`
-   native authoring, migration tooling, and a live-engine visual designer).
+4. [Roadmap](roadmap.md) — the laser-focused mission, scope gate, non-goals, and prioritized plan for high-fidelity
+   `.rpt` runtime parity and open-format migration tooling (`.rpt.kdl`, JSON, SQL, and `rpt-mcp`).
 
 ---
 

@@ -6,12 +6,12 @@
     <img alt="Rust 1.92+" src="https://img.shields.io/badge/rust-1.92%2B-orange.svg">
     <a href="https://github.com/BlueBlock/rpt-forge/releases/tag/v0.5.0"><img alt="Version 0.5.0" src="https://img.shields.io/badge/version-0.5.0-informational.svg"></a>
   </p>
-  <p><strong>An independent, pure-Rust Crystal Reports (<code>.rpt</code>) engine, multi-format renderer, desktop viewer, and MCP server.</strong></p>
+  <p><strong>An independent, pure-Rust Crystal Reports (<code>.rpt</code>) runtime, high-fidelity renderer, and open-format migration bridge.</strong></p>
 </div>
 
 ---
 
-**rpt-forge** reads, evaluates, renders, views, and inspects **Crystal Reports `.rpt`** files in pure Rust — no SAP Crystal Reports runtime, no Windows dependency, and no .NET SDK.
+**rpt-forge** runs, inspects, and converts **Crystal Reports `.rpt`** files in pure Rust — no SAP Crystal Reports runtime, no Windows dependency, and no .NET SDK. Use it to execute legacy `.rpt` portfolios faithfully on Linux/containers, preserve archival reports independently of SAP, or extract clean open specs (`.rpt.kdl`, JSON, SQL, formulas, MCP) and ground-truth outputs to migrate off `.rpt` with verified parity.
 
 Point it at a `.rpt` file and it can:
 
@@ -175,7 +175,7 @@ Additional recipes — live databases, custom `RowSource` adapters, multi-format
 > ⚠️ Pre-1.0: internal Rust crate APIs are still evolving and may change between minor releases.
 
 - **Decoding, Formulas & Rendering are mature.** The binary decode pipeline (OLE2/CFBF container, decryption, decompression, record tree, subreports, maps, prompt groups, packed memo saved data) round-trips losslessly across the test corpus. On top of it sit the JSON/KDL exporters, the Crystal/Basic formula engine + UFL registry, dynamic LOVs, banded pagination, conditional formatting & highlighting, 2D/3D charts, cross-tabs, WMF/EMF/EMF+ playback, multiple live/file data sources, 5 output-backend crates (PDF, SVG, HTML, XLSX, CSV/TSV/JSON, and native Win32 print), `rpt-viewer`, and `rpt-mcp`.
-- **Writing & RPT-next authoring.** Binary `.rpt` writing is currently byte-level — records round-trip cleanly (`rpt reencode`), single fields can be patched (`rpt patch`), and authoring metadata can be stripped (`rpt anonymize`). Bidirectional **`.rpt.kdl`** serialization and parsing (`rpt-kdl`) is shipped as the foundation for **RPT-next** authoring (with direct `.rpt.kdl` loading next, and `.rptx` bundles / a visual designer gated on `.rpt` parity and user demand); see the [roadmap](docs/project/roadmap.md).
+- **Open-format conversion & migration bridge.** Binary `.rpt` writing stays intentionally byte-level (`rpt reencode`, `rpt patch`, `rpt anonymize`). Bidirectional **`.rpt.kdl`** serialization and parsing (`rpt-kdl`) is shipped as a clean, Git- and AI-friendly open representation for inspecting, lightly adjusting during transition, and migrating off `.rpt` (with full render-fidelity KDL projection and direct `.rpt.kdl` loading next — no visual designer or competing authoring ecosystem); see the [roadmap](docs/project/roadmap.md).
 
 See the [support matrix](docs/reader/02-support-matrix.md) for the feature-by-feature breakdown.
 
@@ -189,7 +189,7 @@ Full documentation lives under [`docs/`](docs/) — start at the [documentation 
 - **[Inspecting & exporting](docs/reader/README.md)** — typed semantic model, decoder coverage, `rpt` CLI, and library API.
 - **[Rendering](docs/rendering/README.md)** — data pipeline → Page IR → output backends, pagination, typography, `rpt-render` CLI, and verification harnesses.
 - **[Formula engine](docs/formula-engine/README.md)** — Crystal & Basic syntax, bytecode VM, builtins, UFLs, and static validator.
-- **[Workspace, development & roadmap](docs/project/README.md)** — crate architecture, module boundaries, building, testing, releasing, and the [RPT-next roadmap](docs/project/roadmap.md).
+- **[Workspace, development & roadmap](docs/project/README.md)** — crate architecture, module boundaries, building, testing, releasing, and the [mission & roadmap](docs/project/roadmap.md).
 - **[Changelog](CHANGELOG.md)** & **[Security policy](SECURITY.md)** — release history and vulnerability reporting.
 
 ---
