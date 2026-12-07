@@ -103,6 +103,15 @@ pub fn render_report(args: &Value, cache: &mut ReportCache) -> Result<Value, Too
         None => rpt_render::FontSource::Bundled,
     };
 
+    let image_dir_arg = opt_str(args, "imageDir")?;
+    let image_resolver = match image_dir_arg {
+        Some(dir) => {
+            let dir_path = crate::cache::resolve_dir_path(dir)?;
+            Some(DirImageResolver::new(&dir_path))
+        }
+        None => None,
+    };
+
     let cached = cache.load(path_arg)?;
     let report = cached.report();
     let pages = render_with(
@@ -111,6 +120,9 @@ pub fn render_report(args: &Value, cache: &mut ReportCache) -> Result<Value, Too
             params,
             locale,
             fonts: fonts.clone(),
+            image_resolver: image_resolver
+                .as_ref()
+                .map(|r| r as &dyn rpt_render::ImageResolver),
             ..RenderOptions::default()
         },
     );
@@ -410,6 +422,47 @@ fn finish_text_render(
         "content": content,
         "diagnostics": diagnostics,
     }))
+}
+
+/// Sandboxed directory-backed [`rpt_render::ImageResolver`] for `render_report`'s `imageDir`.
+struct DirImageResolver {
+    root: std::path::PathBuf,
+}
+
+impl DirImageResolver {
+    fn new(dir: &std::path::Path) -> Self {
+        Self {
+            root: std::fs::canonicalize(dir).unwrap_or_else(|_| dir.to_path_buf()),
+        }
+    }
+
+    fn resolve_within_root(&self, rel: &std::path::Path) -> Option<std::path::PathBuf> {
+        if rel.is_absolute()
+            || rel
+                .components()
+                .any(|c| matches!(c, std::path::Component::ParentDir))
+        {
+            return None;
+        }
+        let candidate = std::fs::canonicalize(self.root.join(rel)).ok()?;
+        candidate.starts_with(&self.root).then_some(candidate)
+    }
+}
+
+impl rpt_render::ImageResolver for DirImageResolver {
+    fn load(&self, location: &str) -> Option<Vec<u8>> {
+        let normalized = location.trim().replace('\\', "/");
+        if normalized.is_empty() {
+            return None;
+        }
+        let path = self
+            .resolve_within_root(std::path::Path::new(&normalized))
+            .or_else(|| {
+                let file_name = normalized.rsplit('/').next().filter(|s| !s.is_empty())?;
+                self.resolve_within_root(std::path::Path::new(file_name))
+            })?;
+        std::fs::read(path).ok()
+    }
 }
 
 fn parse_render_params(raw: Option<&Value>) -> Result<Parameters, ToolError> {

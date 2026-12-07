@@ -391,6 +391,10 @@ pub fn list_tools() -> Vec<ToolDefinition> {
                         "type": "string",
                         "description": "Optional directory of `.ttf`/`.otf` font files to load with priority over the bundled fallback (useful for corporate-font PDF parity in containers)."
                     },
+                    "imageDir": {
+                        "type": "string",
+                        "description": "Optional sandboxed directory for resolving dynamic `PictureObject.location_formula` graphic paths (falls back to basename lookup for legacy Windows paths)."
+                    },
                     "dataOnly": {
                         "type": "boolean",
                         "description": "For `xlsx`, emit raw unstyled data cells instead of formatted cells (default: false)."
