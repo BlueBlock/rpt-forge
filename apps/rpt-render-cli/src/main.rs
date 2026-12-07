@@ -14,11 +14,16 @@
 //! ```
 //!
 //! ## Flags
-//! - `--saved` / `--db` / `--xml <path>` (mutually exclusive) — datasource selection; default
-//!   (none) is the report's saved data if present, else empty (only static bands render).
+//! - `--saved` / `--db` / `--xml <path>` / `--json <path>` / `--csv <path>` (mutually exclusive) —
+//!   datasource selection; default (none) is the report's saved data if present, else empty (only
+//!   static bands render).
 //! - `--xml-table <name>` — select a specific table from the `--xml` dataset (optional; overrides
 //!   `QESession` table/join resolution).
 //! - `--xsd <path>` — optional standalone XSD schema file augmenting/overriding `--xml` column types.
+//! - `--json-table <name>` — select a specific table from a multi-table `--json` dataset (optional;
+//!   overrides `QESession` table/join resolution).
+//! - `--csv-delimiter <char|tab>` — field delimiter for `--csv` (default `,`; accepts `tab`/`\t`,
+//!   `comma`, `semicolon`, `pipe`, or a single ASCII byte).
 //! - `--list-fonts` — print the font library a render would use (face count, origins, searched
 //!   directories, generic mappings) and exit; needs no report. `-v` lists every face with its path.
 //! - `--list-sources` — print the report's live data sources and the exact env var to set for each,
@@ -169,6 +174,18 @@ DATASOURCE (default: the report's saved data if present, else empty):
                            resolution.
         --xsd <path>       apply a standalone .xsd schema to --xml (augments/overrides embedded
                            <xs:schema>).
+        --json <path>      load rows (main report + subreports) from a JSON file ('-' reads stdin)
+                           containing either a top-level array of row objects or a multi-table
+                           object {\"Table\": [{...}, ...]}, resolving tables and joins from
+                           QESession when declared.
+        --json-table <name>
+                           select a single table from --json by name instead of QESession
+                           join/table resolution.
+        --csv <path>       load rows from an RFC 4180 CSV/TSV file ('-' reads stdin), binding to
+                           the report's primary table alias and declared column types.
+        --csv-delimiter <char|tab>
+                           field delimiter for --csv (default ','; accepts 'tab'/'\\t', 'comma',
+                           'semicolon', 'pipe', or any single ASCII character).
         --list-sources     print the report's live data sources and the exact env var to set for
                            each, then exit (no render). Use this to discover what `--db` needs.
         --list-fonts       print the font library a render would use — how many faces, where they
@@ -279,6 +296,11 @@ EXAMPLES:
     RPT_DB_URL='postgres://rpt:secret@db.internal:5432/sales' \\
         rpt-render report.rpt --db -o out.pdf -v
 
+    # Push JSON or CSV rows directly from a host app (use '-' to read from stdin)
+    rpt-render invoice.rpt --json payload.json -o invoice.pdf
+    myapp export-rows | rpt-render invoice.rpt --json - -o invoice.pdf
+    rpt-render report.rpt --csv rows.tsv --csv-delimiter tab -o out.pdf
+
     # Use the host's installed faces (this machine's Arial, Calibri, …) instead of the bundled ones
     rpt-render report.rpt --system-fonts -o out.pdf
 
@@ -367,6 +389,45 @@ enum DataMode {
         xsd: Option<String>,
         table: Option<String>,
     },
+    /// `--json <path>`: JSON array or multi-table JSON object (optional `--json-table`).
+    Json { path: String, table: Option<String> },
+    /// `--csv <path>`: RFC 4180 CSV/TSV file (optional `--csv-delimiter`).
+    Csv { path: String, delimiter: u8 },
+}
+
+/// Parse a `--csv-delimiter` value into a single ASCII byte.
+fn parse_csv_delimiter(value: &str) -> Result<u8, String> {
+    match value.to_ascii_lowercase().as_str() {
+        "tab" | "\\t" | "\t" => Ok(b'\t'),
+        "comma" => Ok(b','),
+        "semicolon" => Ok(b';'),
+        "pipe" => Ok(b'|'),
+        _ => {
+            let bytes = value.as_bytes();
+            if bytes.len() == 1 && bytes[0].is_ascii() {
+                Ok(bytes[0])
+            } else {
+                Err(format!(
+                    "--csv-delimiter expects a single ASCII character or 'tab'/'comma'/'semicolon'/'pipe', got {value:?}"
+                ))
+            }
+        }
+    }
+}
+
+/// Read a UTF-8 text datasource from `path`, or from stdin when `path == "-"`.
+fn read_text_input(label: &str, path: &str) -> Result<String, RenderError> {
+    if path == "-" {
+        use std::io::Read as _;
+        let mut buf = String::new();
+        std::io::stdin()
+            .read_to_string(&mut buf)
+            .map_err(|e| RenderError::Io(format!("reading {label} from stdin"), e))?;
+        Ok(buf)
+    } else {
+        std::fs::read_to_string(path)
+            .map_err(|e| RenderError::Io(format!("reading {label} {path:?}"), e))
+    }
 }
 
 /// A `--paper` value: a paper name, case-insensitive, with or without the SDK's `Paper` prefix.
@@ -721,6 +782,10 @@ fn parse_args(args: impl Iterator<Item = String>) -> Result<Option<Cli>, String>
     let mut xml_path: Option<String> = None;
     let mut xml_xsd: Option<String> = None;
     let mut xml_table: Option<String> = None;
+    let mut json_path: Option<String> = None;
+    let mut json_table: Option<String> = None;
+    let mut csv_path: Option<String> = None;
+    let mut csv_delimiter: Option<u8> = None;
     let mut list_sources = false;
     let mut list_fonts = false;
     let mut params: Vec<(String, String)> = Vec::new();
@@ -759,6 +824,12 @@ fn parse_args(args: impl Iterator<Item = String>) -> Result<Option<Cli>, String>
             "--xml" => xml_path = Some(take("--xml")?),
             "--xsd" => xml_xsd = Some(take("--xsd")?),
             "--xml-table" => xml_table = Some(take("--xml-table")?),
+            "--json" => json_path = Some(take("--json")?),
+            "--json-table" => json_table = Some(take("--json-table")?),
+            "--csv" => csv_path = Some(take("--csv")?),
+            "--csv-delimiter" => {
+                csv_delimiter = Some(parse_csv_delimiter(&take("--csv-delimiter")?)?);
+            }
             "--list-sources" => list_sources = true,
             "--list-fonts" => list_fonts = true,
             "-p" | "--param" => {
@@ -818,20 +889,39 @@ fn parse_args(args: impl Iterator<Item = String>) -> Result<Option<Cli>, String>
     }
 
     let input = input.ok_or("missing <file.rpt>")?;
-    if mode_saved && mode_db {
-        return Err("--saved and --db are mutually exclusive".to_string());
+    let mut selected_sources: Vec<&'static str> = Vec::new();
+    if mode_saved {
+        selected_sources.push("--saved");
     }
-    if xml_path.is_some() && mode_saved {
-        return Err("--xml and --saved are mutually exclusive".to_string());
+    if mode_db {
+        selected_sources.push("--db");
     }
-    if xml_path.is_some() && mode_db {
-        return Err("--xml and --db are mutually exclusive".to_string());
+    if xml_path.is_some() {
+        selected_sources.push("--xml");
+    }
+    if json_path.is_some() {
+        selected_sources.push("--json");
+    }
+    if csv_path.is_some() {
+        selected_sources.push("--csv");
+    }
+    if selected_sources.len() > 1 {
+        return Err(format!(
+            "{} and {} are mutually exclusive",
+            selected_sources[0], selected_sources[1]
+        ));
     }
     if xml_table.is_some() && xml_path.is_none() {
         return Err("--xml-table requires --xml".to_string());
     }
     if xml_xsd.is_some() && xml_path.is_none() {
         return Err("--xsd requires --xml".to_string());
+    }
+    if json_table.is_some() && json_path.is_none() {
+        return Err("--json-table requires --json".to_string());
+    }
+    if csv_delimiter.is_some() && csv_path.is_none() {
+        return Err("--csv-delimiter requires --csv".to_string());
     }
     if verbose && quiet {
         return Err("--verbose and --quiet are mutually exclusive".to_string());
@@ -849,15 +939,23 @@ fn parse_args(args: impl Iterator<Item = String>) -> Result<Option<Cli>, String>
         (false, Some(level)) => level,
         (false, None) => rpt_render::Conformance::None,
     };
-    let mode = match (mode_db, mode_saved, xml_path) {
-        (true, _, _) => DataMode::Db,
-        (_, true, _) => DataMode::Saved,
-        (_, _, Some(path)) => DataMode::Xml {
+    let mode = match (mode_db, mode_saved, xml_path, json_path, csv_path) {
+        (true, _, _, _, _) => DataMode::Db,
+        (_, true, _, _, _) => DataMode::Saved,
+        (_, _, Some(path), _, _) => DataMode::Xml {
             path,
             xsd: xml_xsd,
             table: xml_table,
         },
-        (false, false, None) => DataMode::Auto,
+        (_, _, _, Some(path), _) => DataMode::Json {
+            path,
+            table: json_table,
+        },
+        (_, _, _, _, Some(path)) => DataMode::Csv {
+            path,
+            delimiter: csv_delimiter.unwrap_or(b','),
+        },
+        (false, false, None, None, None) => DataMode::Auto,
     };
     let level = if quiet {
         Level::Quiet
@@ -1019,10 +1117,12 @@ fn run(cli: &Cli, log: &Log) -> Result<(), RenderError> {
     let selected_rows = dataset.iter_detail_rows().len();
     let data_diagnostics = rpt_render::data_diagnostics::from_evals(&data_sink.into_diagnostics());
 
-    // With --db or --xml, subreports fetch/resolve rows from that source; otherwise they use saved data.
+    // With --db, --xml, or --json, subreports fetch/resolve rows from that source; otherwise they use saved data.
     #[cfg(feature = "db")]
     let live_scope;
     let scope_data: Option<&dyn rpt_render::ScopeData> = if let Some(ds) = &rows.xml_dataset {
+        Some(ds as &dyn rpt_render::ScopeData)
+    } else if let Some(ds) = &rows.json_dataset {
         Some(ds as &dyn rpt_render::ScopeData)
     } else {
         #[cfg(feature = "db")]
@@ -1220,6 +1320,8 @@ struct ResolvedRows {
     source: Box<dyn RowSource>,
     /// Parsed XML / ADO.NET DataSet (`Some` on the `--xml` path) for subreport scopes.
     xml_dataset: Option<rpt_db_xml::XmlDataSet>,
+    /// Parsed JSON dataset (`Some` on the `--json` path) for subreport scopes.
+    json_dataset: Option<rpt_db_json::JsonDataSet>,
     /// The live-connection resolver, `Some` only on the `--db` path; drives the subreport live fetches.
     #[cfg(feature = "db")]
     resolver: Option<datasource::Resolver>,
@@ -1296,6 +1398,7 @@ fn resolve_rows(
                 Ok(ResolvedRows {
                     source,
                     xml_dataset: None,
+                    json_dataset: None,
                     resolver: Some(resolver),
                     report_label,
                 })
@@ -1357,6 +1460,87 @@ fn resolve_rows(
             Ok(ResolvedRows {
                 source: Box::new(src),
                 xml_dataset: Some(ds),
+                json_dataset: None,
+                #[cfg(feature = "db")]
+                resolver: None,
+                #[cfg(feature = "db")]
+                report_label,
+            })
+        }
+        DataMode::Json { path, table } => {
+            let json = read_text_input("JSON dataset", path)?;
+            let default_table = report
+                .database
+                .tables
+                .first()
+                .map(|t| {
+                    if t.alias.is_empty() {
+                        t.name.as_str()
+                    } else {
+                        t.alias.as_str()
+                    }
+                })
+                .unwrap_or("data");
+            let ds = rpt_db_json::JsonDataSet::parse_any(default_table, &json)
+                .map_err(|e| RenderError::Datasource(e.to_string()))?;
+            let src = if let Some(name) = table {
+                ds.table(name).cloned().ok_or_else(|| {
+                    RenderError::Datasource(format!(
+                        "JSON table {name:?} not found (available JSON tables: {:?})",
+                        ds.table_names()
+                    ))
+                })?
+            } else if !report.database.tables.is_empty() {
+                ds.source_for_report(report).map_err(|e| {
+                    RenderError::Datasource(format!(
+                        "{e} (available JSON tables: {:?}; use --json-table to select explicitly)",
+                        ds.table_names()
+                    ))
+                })?
+            } else {
+                ds.table_names()
+                    .first()
+                    .and_then(|name| ds.table(name))
+                    .cloned()
+                    .ok_or_else(|| {
+                        RenderError::Datasource("JSON dataset contains no tables".to_string())
+                    })?
+            };
+            let row_count = src.rows().len();
+            log.info(
+                Comp::Data,
+                format!(
+                    "datasource: JSON dataset {path:?} ({} table(s), {row_count} row(s))",
+                    ds.table_names().len()
+                ),
+            );
+            Ok(ResolvedRows {
+                source: Box::new(src),
+                xml_dataset: None,
+                json_dataset: Some(ds),
+                #[cfg(feature = "db")]
+                resolver: None,
+                #[cfg(feature = "db")]
+                report_label,
+            })
+        }
+        DataMode::Csv { path, delimiter } => {
+            let csv = read_text_input("CSV dataset", path)?;
+            let opts = rpt_db_json::CsvSourceOptions {
+                delimiter: *delimiter,
+                ..Default::default()
+            };
+            let src = rpt_db_json::CsvRowSource::from_csv_for_report(report, &csv, &opts)
+                .map_err(|e| RenderError::Datasource(e.to_string()))?;
+            let row_count = src.rows().len();
+            log.info(
+                Comp::Data,
+                format!("datasource: CSV dataset {path:?} ({row_count} row(s))"),
+            );
+            Ok(ResolvedRows {
+                source: Box::new(src),
+                xml_dataset: None,
+                json_dataset: None,
                 #[cfg(feature = "db")]
                 resolver: None,
                 #[cfg(feature = "db")]
@@ -1369,6 +1553,7 @@ fn resolve_rows(
                 Ok(ResolvedRows {
                     source: Box::new(SavedDataSource::from_report(sd, report)),
                     xml_dataset: None,
+                    json_dataset: None,
                     #[cfg(feature = "db")]
                     resolver: None,
                     #[cfg(feature = "db")]
@@ -1393,6 +1578,7 @@ fn resolve_rows(
                 Ok(ResolvedRows {
                     source: Box::new(EmptySource),
                     xml_dataset: None,
+                    json_dataset: None,
                     #[cfg(feature = "db")]
                     resolver: None,
                     #[cfg(feature = "db")]
@@ -1882,5 +2068,45 @@ mod tests {
             resolve_locale(&cli(&["r.rpt", "--locale", "xx-XX"]), &log).tag,
             "en-US"
         );
+    }
+
+    #[test]
+    fn json_and_csv_flags_parse_and_enforce_dependencies() {
+        assert!(matches!(
+            cli(&["r.rpt", "--json", "rows.json"]).mode,
+            DataMode::Json { ref path, table: None } if path == "rows.json"
+        ));
+        assert!(matches!(
+            cli(&["r.rpt", "--json", "-", "--json-table", "Orders"]).mode,
+            DataMode::Json { ref path, table: Some(ref t) } if path == "-" && t == "Orders"
+        ));
+        assert!(matches!(
+            cli(&["r.rpt", "--csv", "rows.csv"]).mode,
+            DataMode::Csv { ref path, delimiter: b',' } if path == "rows.csv"
+        ));
+        assert!(matches!(
+            cli(&["r.rpt", "--csv", "rows.tsv", "--csv-delimiter", "tab"]).mode,
+            DataMode::Csv { ref path, delimiter: b'\t' } if path == "rows.tsv"
+        ));
+        assert!(matches!(
+            cli(&["r.rpt", "--csv", "rows.csv", "--csv-delimiter", ";"]).mode,
+            DataMode::Csv {
+                delimiter: b';',
+                ..
+            }
+        ));
+        for bad in [
+            vec!["r.rpt", "--json-table", "Orders"],
+            vec!["r.rpt", "--csv-delimiter", "tab"],
+            vec!["r.rpt", "--json", "a.json", "--csv", "b.csv"],
+            vec!["r.rpt", "--json", "a.json", "--db"],
+            vec!["r.rpt", "--csv", "b.csv", "--saved"],
+            vec!["r.rpt", "--csv", "b.csv", "--csv-delimiter", "multi"],
+        ] {
+            assert!(
+                parse_args(bad.iter().map(|s| s.to_string())).is_err(),
+                "{bad:?} must be rejected"
+            );
+        }
     }
 }

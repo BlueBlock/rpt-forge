@@ -2,9 +2,9 @@
 
 use rpt_data::{Column, Row, RowSource};
 use rpt_formula::eval::Value;
-use rpt_model::FieldValueType;
+use rpt_model::{DbFieldDef, FieldValueType, Report};
 
-use crate::json::{parse_iso_date, parse_iso_datetime};
+use crate::json::{parse_iso_date, parse_iso_datetime, parse_iso_time};
 use crate::SourceError;
 
 /// Options for parsing CSV/TSV into a [`CsvRowSource`].
@@ -43,6 +43,41 @@ impl CsvRowSource {
         csv: &str,
         opts: &CsvSourceOptions,
     ) -> Result<Self, SourceError> {
+        Self::from_csv_with_fields(table_name, csv, opts, &[])
+    }
+
+    /// Parse an RFC 4180 CSV string bound to `report`'s primary table alias and declared column
+    /// types (falling back to `"data"` and automatic type inference when the report declares no
+    /// table schema).
+    ///
+    /// # Errors
+    ///
+    /// Returns [`SourceError::Csv`] if the input has no header row.
+    pub fn from_csv_for_report(
+        report: &Report,
+        csv: &str,
+        opts: &CsvSourceOptions,
+    ) -> Result<Self, SourceError> {
+        let (alias, fields): (&str, &[DbFieldDef]) = match report.database.tables.first() {
+            Some(t) => (
+                if t.alias.is_empty() {
+                    &t.name
+                } else {
+                    &t.alias
+                },
+                t.data_fields.as_slice(),
+            ),
+            None => ("data", &[]),
+        };
+        Self::from_csv_with_fields(alias, csv, opts, fields)
+    }
+
+    fn from_csv_with_fields(
+        table_name: &str,
+        csv: &str,
+        opts: &CsvSourceOptions,
+        declared_fields: &[DbFieldDef],
+    ) -> Result<Self, SourceError> {
         let stripped = csv.strip_prefix('\u{feff}').unwrap_or(csv);
         let records = parse_csv_records(stripped, opts.delimiter as char);
         let Some((header, data_rows)) = records.split_first() else {
@@ -54,9 +89,14 @@ impl CsvRowSource {
 
         let mut columns = Vec::with_capacity(header.len());
         for (ci, col_name) in header.iter().enumerate() {
-            let vtype = infer_csv_column_type(data_rows, ci);
+            let trimmed = col_name.trim();
+            let vtype = declared_fields
+                .iter()
+                .find(|f| f.name.eq_ignore_ascii_case(trimmed))
+                .map(|f| f.value_type)
+                .unwrap_or_else(|| infer_csv_column_type(data_rows, ci));
             columns.push(Column {
-                name: format!("{table_name}.{}", col_name.trim()),
+                name: format!("{table_name}.{trimmed}"),
                 value_type: vtype,
             });
         }
@@ -168,14 +208,28 @@ fn infer_csv_column_type(rows: &[Vec<String>], col: usize) -> FieldValueType {
 fn coerce_csv_value(s: &str, ty: FieldValueType) -> Value {
     let trimmed = s.trim();
     match ty {
-        FieldValueType::Boolean => Value::Bool(trimmed.eq_ignore_ascii_case("true")),
-        FieldValueType::Number => trimmed
+        FieldValueType::Boolean => {
+            Value::Bool(trimmed.eq_ignore_ascii_case("true") || trimmed == "1")
+        }
+        FieldValueType::Number
+        | FieldValueType::Int8s
+        | FieldValueType::Int16s
+        | FieldValueType::Int32s
+        | FieldValueType::Int32u => trimmed
             .parse::<f64>()
             .ok()
             .filter(|v| v.is_finite())
             .map_or_else(|| Value::Str(s.to_string()), Value::Number),
+        FieldValueType::Currency => trimmed
+            .parse::<f64>()
+            .ok()
+            .filter(|v| v.is_finite())
+            .map_or_else(|| Value::Str(s.to_string()), Value::Currency),
         FieldValueType::Date => {
             parse_iso_date(trimmed).map_or_else(|| Value::Str(s.to_string()), Value::Date)
+        }
+        FieldValueType::Time => {
+            parse_iso_time(trimmed).map_or_else(|| Value::Str(s.to_string()), Value::Time)
         }
         FieldValueType::DateTime => parse_iso_datetime(trimmed)
             .map_or_else(|| Value::Str(s.to_string()), |(d, t)| Value::DateTime(d, t)),

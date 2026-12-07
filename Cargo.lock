@@ -1567,6 +1567,7 @@ name = "rpt-render-cli"
 version = "0.5.0"
 dependencies = [
  "rpt-data",
+ "rpt-db-json",
  "rpt-db-mssql",
  "rpt-db-postgres",
  "rpt-db-sqlite",

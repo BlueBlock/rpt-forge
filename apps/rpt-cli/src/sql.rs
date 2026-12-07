@@ -173,7 +173,13 @@ fn collect(
             alias: t.alias.clone(),
             name: t.name.clone(),
             qualified_name: t.qualified_name.clone(),
-            kind: if is_command(t) { "command" } else { "table" },
+            kind: if is_command(t) {
+                "command"
+            } else if rpt_query::is_stored_proc_table(t) {
+                "stored-procedure"
+            } else {
+                "table"
+            },
             subreport: subreport.map(str::to_string),
         });
         record_connection(&t.connection, &table_label(&t.alias, subreport), conns);

@@ -26,7 +26,7 @@ mod stored_proc;
 mod used_fields;
 
 pub use selection::{push_down_selection_for, push_down_selection_with_params, PushDown};
-pub use stored_proc::build_stored_proc_call;
+pub use stored_proc::{build_stored_proc_call, is_stored_proc_table, stored_proc_name};
 pub use used_fields::{prune_database, used_database_fields};
 
 /// Re-exported so callers can name the parameter-value type used by [`build_query_full`] /
@@ -323,6 +323,42 @@ pub fn build_query_full(
     if database.tables.is_empty() {
         return Err(QueryError::NoTables);
     }
+
+    // Stored-procedure routing: a single stored-procedure table invokes the procedure via
+    // dialect-native syntax (`EXEC` / `CALL` / `{CALL}` / Postgres SRF `SELECT ... FROM proc(...)`)
+    // instead of `SELECT ... FROM "proc"`.
+    if database.tables.len() == 1 && is_stored_proc_table(&database.tables[0]) {
+        let t = &database.tables[0];
+        let mut columns: Vec<QueryColumn> = t
+            .data_fields
+            .iter()
+            .map(|f| QueryColumn {
+                alias: t.alias.clone(),
+                field: f.name.clone(),
+                value_type: f.value_type,
+                expr: None,
+            })
+            .collect();
+        if dialect == Dialect::Postgres {
+            for (name, text) in sql_exprs {
+                columns.push(QueryColumn {
+                    alias: String::new(),
+                    field: name.clone(),
+                    value_type: FieldValueType::String,
+                    expr: Some(text.clone()),
+                });
+            }
+        }
+        return Ok(stored_proc::build_stored_proc_query(
+            t,
+            &[],
+            columns,
+            selection,
+            params,
+            dialect,
+        ));
+    }
+
     let order = join_order(database);
 
     // Columns in placement order: every placed table's fields, keyed by its alias.
@@ -420,6 +456,57 @@ pub fn build_query_for_report(
     params: &[(String, Value)],
     dialect: Dialect,
 ) -> Result<SqlQuery, QueryError> {
+    // Stored-procedure routing with report-level SP parameter fallback:
+    // - On Postgres, column projection is named (`SELECT "alias"."col"::text FROM proc(...)`), so
+    //   pruning unused columns is safe.
+    // - On `EXEC` / `CALL` / `{CALL}` dialects, the procedure returns its full declared result set
+    //   positionally, so all declared `data_fields` are preserved in stored order.
+    if report.database.tables.len() == 1 && is_stored_proc_table(&report.database.tables[0]) {
+        let fallback_sp_params: Vec<String> = report
+            .data_definition
+            .parameter_fields()
+            .filter(|(_, pf)| {
+                pf.parameter_type == rpt_model::ParameterType::StoreProcedureParameter
+            })
+            .map(|(fd, _)| fd.name.clone())
+            .collect();
+        let db = if dialect == Dialect::Postgres {
+            let used = used_database_fields(report);
+            prune_database(&report.database, &used)
+        } else {
+            report.database.clone()
+        };
+        let t = &db.tables[0];
+        let mut columns: Vec<QueryColumn> = t
+            .data_fields
+            .iter()
+            .map(|f| QueryColumn {
+                alias: t.alias.clone(),
+                field: f.name.clone(),
+                value_type: f.value_type,
+                expr: None,
+            })
+            .collect();
+        if dialect == Dialect::Postgres {
+            for (name, text) in sql_exprs {
+                columns.push(QueryColumn {
+                    alias: String::new(),
+                    field: name.clone(),
+                    value_type: FieldValueType::String,
+                    expr: Some(text.clone()),
+                });
+            }
+        }
+        return Ok(stored_proc::build_stored_proc_query(
+            t,
+            &fallback_sp_params,
+            columns,
+            selection,
+            params,
+            dialect,
+        ));
+    }
+
     let used = used_database_fields(report);
     let pruned = prune_database(&report.database, &used);
     build_query_full(&pruned, sql_exprs, selection, params, dialect)

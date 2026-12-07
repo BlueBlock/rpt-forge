@@ -25,6 +25,9 @@ pub enum SourceError {
     /// The requested table name was not found in a multi-table JSON dataset.
     #[error("table '{0}' not found in JSON dataset")]
     TableNotFound(String),
+    /// The JSON dataset contained no table arrays.
+    #[error("JSON dataset contains no tables")]
+    EmptyDataSet,
     /// The input CSV had no header row or was malformed.
     #[error("CSV parse error: {0}")]
     Csv(String),

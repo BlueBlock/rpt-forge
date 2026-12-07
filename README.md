@@ -31,7 +31,7 @@ Point it at a `.rpt` file and it can:
 | Binary | Crate | Purpose |
 | --- | --- | --- |
 | **`rpt`** | [`apps/rpt-cli`](apps/rpt-cli) | Inspection, SQL extraction, formula validation, JSON/KDL export, verified `.rpt` → `.rpt.kdl` migration (`migrate`), and byte-level write hygiene (`anonymize`, `reencode`, `patch`) |
-| **`rpt-render`** | [`apps/rpt-render-cli`](apps/rpt-render-cli) | Headless CLI renderer (`.rpt` or `.rpt.kdl`) to paginated, archival, and accessible PDF from saved data, live DBs, or XML/XSD datasets, with `--font-dir` for pinned container fonts |
+| **`rpt-render`** | [`apps/rpt-render-cli`](apps/rpt-render-cli) | Headless CLI renderer (`.rpt` or `.rpt.kdl`) to paginated, archival, and accessible PDF from saved data, live DBs, or XML/XSD, JSON, and CSV/TSV datasets, with `--font-dir` for pinned container fonts |
 | **`rpt-viewer`** | [`apps/rpt-viewer`](apps/rpt-viewer/README.md) | Native Windows desktop viewer with Win32 GDI rendering, thumbnails, group-tree outline, object inspector, zoom, live search, print preview, printing, and PDF/SVG/HTML/CSV/JSON/XLSX export |
 | **`rpt-mcp`** | [`apps/rpt-mcp`](apps/rpt-mcp/README.md) | Pure-Rust stdio [Model Context Protocol](https://modelcontextprotocol.io/) server exposing 19 tools for inspecting, migrating, checking, evaluating, exporting, rendering, and anonymizing `.rpt` and `.rpt.kdl` files |
 
@@ -127,6 +127,10 @@ RPT_DB_URL='postgres://user:pass@host:5432/db' rpt-render report.rpt --db -o out
 
 # XML / ADO.NET DataSet with optional XSD schema
 rpt-render report.rpt --xml data.xml --xsd schema.xsd -o out.pdf
+
+# Host-pushed JSON (array or multi-table object, '-' reads stdin) or CSV/TSV rows
+rpt-render report.rpt --json payload.json -o out.pdf
+rpt-render report.rpt --csv rows.tsv --csv-delimiter tab -o out.pdf
 ```
 
 > `rpt-render` targets PDF (including checked PDF/A and PDF/UA-1). For **SVG, HTML, CSV, TSV, JSON rows, or XLSX** output, use the Rust backend crates (`rpt-render-svg`, `rpt-render-csv`, `rpt-render-xlsx`), [`rpt-viewer`](apps/rpt-viewer/README.md), or [`rpt-mcp`](apps/rpt-mcp/README.md)'s `render_report` tool.

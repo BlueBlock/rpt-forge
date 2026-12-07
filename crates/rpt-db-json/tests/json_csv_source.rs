@@ -93,3 +93,122 @@ fn csv_row_source_parses_rfc4180_bom_quotes_nulls_and_types() {
     let dataset = build_dataset(&src, &DataDefinition::default());
     assert_eq!(dataset.iter_detail_rows().len(), 2);
 }
+
+#[test]
+fn json_dataset_joins_tables_and_implements_scope_data() {
+    use rpt_data::ScopeData;
+    use rpt_model::{
+        Database, DbFieldDef, Report, Table, TableJoinKind, TableLink, TableLinkOperator,
+    };
+
+    let payload = r#"{
+        "Orders": [
+            { "id": 1, "cust_id": 10, "amount": 250.0 },
+            { "id": 2, "cust_id": 99, "amount": 100.0 }
+        ],
+        "Customers": [
+            { "id": 10, "name": "Acme" }
+        ]
+    }"#;
+    let ds = JsonDataSet::parse_any("Orders", payload).expect("ok");
+
+    let db = Database {
+        tables: vec![
+            Table {
+                name: "Orders".into(),
+                alias: "o".into(),
+                data_fields: vec![
+                    DbFieldDef {
+                        name: "id".into(),
+                        value_type: FieldValueType::Int32s,
+                        ..Default::default()
+                    },
+                    DbFieldDef {
+                        name: "cust_id".into(),
+                        value_type: FieldValueType::Int32s,
+                        ..Default::default()
+                    },
+                    DbFieldDef {
+                        name: "amount".into(),
+                        value_type: FieldValueType::Currency,
+                        ..Default::default()
+                    },
+                ],
+                ..Default::default()
+            },
+            Table {
+                name: "Customers".into(),
+                alias: "c".into(),
+                data_fields: vec![
+                    DbFieldDef {
+                        name: "id".into(),
+                        value_type: FieldValueType::Int32s,
+                        ..Default::default()
+                    },
+                    DbFieldDef {
+                        name: "name".into(),
+                        value_type: FieldValueType::String,
+                        ..Default::default()
+                    },
+                ],
+                ..Default::default()
+            },
+        ],
+        links: vec![TableLink {
+            join_kind: TableJoinKind::LeftOuter,
+            operator: TableLinkOperator::Equal,
+            source_table_alias: "o".into(),
+            target_table_alias: "c".into(),
+            source_fields: vec!["cust_id".into()],
+            target_fields: vec!["id".into()],
+        }],
+    };
+    let report = Report {
+        database: db,
+        ..Default::default()
+    };
+
+    let joined = ds.source_for_report(&report).expect("join ok");
+    let rows = joined.rows();
+    assert_eq!(rows.len(), 2);
+    assert_eq!(rows[0].get("o.amount"), Some(&Value::Currency(250.0)));
+    assert_eq!(rows[0].get("c.name"), Some(&Value::Str("Acme".into())));
+    assert_eq!(rows[1].get("c.name"), Some(&Value::Null));
+
+    // ScopeData resolves subreports against the same JsonDataSet.
+    let sub_rows = ds.rows_for(&report).expect("scope data");
+    assert_eq!(sub_rows.rows().len(), 2);
+
+    // Top-level array binds directly under the report's single table alias.
+    let arr_ds = JsonDataSet::parse_any("fallback", r#"[{"id": 1, "name": "Solo"}]"#).unwrap();
+    let single_report = Report {
+        database: Database {
+            tables: vec![Table {
+                name: "Command".into(),
+                alias: "Command".into(),
+                data_fields: vec![
+                    DbFieldDef {
+                        name: "id".into(),
+                        value_type: FieldValueType::Int32s,
+                        ..Default::default()
+                    },
+                    DbFieldDef {
+                        name: "name".into(),
+                        value_type: FieldValueType::String,
+                        ..Default::default()
+                    },
+                ],
+                ..Default::default()
+            }],
+            links: vec![],
+        },
+        ..Default::default()
+    };
+    let bound = arr_ds
+        .source_for_report(&single_report)
+        .expect("single-table bind");
+    assert_eq!(
+        bound.rows()[0].get("Command.name"),
+        Some(&Value::Str("Solo".into()))
+    );
+}
