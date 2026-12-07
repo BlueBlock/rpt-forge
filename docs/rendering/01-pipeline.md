@@ -21,7 +21,7 @@ flowchart TD
     IR --> WIN["rpt-render-winprint → Win32 GDI print & viewer"]
 ```
 
-Each stage is a crate with one job (see [the codebase](../project/codebase.md) for the full 32-member table):
+Each stage is a crate with one job (see [the codebase](../project/codebase.md) for the full 33-member table):
 
 | Stage | Crate | Role |
 |---|---|---|
