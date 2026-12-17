@@ -84,6 +84,7 @@ features = [
   "conditional-overdue-font-color",
   "row-and-column-totals",
 ]
+notes = "Native Crystal Designer 0x00a1 Cross-Tab (industry.name x @AgingBucket x Sum(@OpenBalance)) with GridRowColumnValue conditional crimson font on data and column-total cells."
 
 [[reports]]
 id = "R09"
@@ -134,6 +135,7 @@ features = [
   "pct-complete",
   "nullable-actual-end-date",
 ]
+notes = "Native Crystal Designer date-bound per-project Gantt chart in GH0b (For each record: project_task.name across start_date..end_date) with expanded group auto-subtitle."
 
 # ============================================================================
 # PHASE 2 — Full Meridian Parity + 3 Gap-Filler Probes (22 reports)

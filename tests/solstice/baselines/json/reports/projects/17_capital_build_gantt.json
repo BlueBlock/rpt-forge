@@ -425,86 +425,6 @@
           "formula_form": null,
           "heading_text": null,
           "kind": {
-            "Formula": {
-              "null_treatment": "Exception",
-              "number_of_bytes": 8,
-              "options": 0,
-              "syntax": "Crystal",
-              "text": "DateDiff(\"d\", Date(2021, 1, 1), {project_task.start_date})"
-            }
-          },
-          "length": 0,
-          "long_name": null,
-          "name": "StartDayOffset",
-          "short_name": null,
-          "value_type": "Number"
-        },
-        {
-          "description": null,
-          "formula_form": null,
-          "heading_text": null,
-          "kind": {
-            "Formula": {
-              "null_treatment": "Exception",
-              "number_of_bytes": 8,
-              "options": 0,
-              "syntax": "Crystal",
-              "text": "DateDiff(\"d\", Date(2021, 1, 1), {project_task.end_date})"
-            }
-          },
-          "length": 0,
-          "long_name": null,
-          "name": "EndDayOffset",
-          "short_name": null,
-          "value_type": "Number"
-        },
-        {
-          "description": null,
-          "formula_form": null,
-          "heading_text": null,
-          "kind": {
-            "Summary": {
-              "group_index": null,
-              "is_percentage_summary": false,
-              "operation": "Minimum",
-              "operation_parameter": 0,
-              "second_group_for_percentage": null,
-              "secondary_summarized_field": "",
-              "summarized_field": "@StartDayOffset"
-            }
-          },
-          "length": 8,
-          "long_name": null,
-          "name": "",
-          "short_name": null,
-          "value_type": "Number"
-        },
-        {
-          "description": null,
-          "formula_form": null,
-          "heading_text": null,
-          "kind": {
-            "Summary": {
-              "group_index": null,
-              "is_percentage_summary": false,
-              "operation": "Maximum",
-              "operation_parameter": 0,
-              "second_group_for_percentage": null,
-              "secondary_summarized_field": "",
-              "summarized_field": "@EndDayOffset"
-            }
-          },
-          "length": 8,
-          "long_name": null,
-          "name": "",
-          "short_name": null,
-          "value_type": "Number"
-        },
-        {
-          "description": null,
-          "formula_form": null,
-          "heading_text": null,
-          "kind": {
             "Summary": {
               "group_index": null,
               "is_percentage_summary": false,
@@ -566,7 +486,7 @@
       ],
       "field_manager_census": {
         "database_fields": 16,
-        "formula_bodies": 16
+        "formula_bodies": 14
       },
       "formula_variables": [],
       "group_selection": "",
@@ -574,7 +494,7 @@
         {
           "area_format": {
             "keep_group_together": true,
-            "repeat_group_header": true,
+            "repeat_group_header": false,
             "visible_groups_per_page": 0
           },
           "condition_field": "@ProjectSortKey",
@@ -615,8 +535,6 @@
       "running_total_condition_formulas": [],
       "saved_data_filter": "",
       "summary_binding_fields": [
-        "@StartDayOffset",
-        "@EndDayOffset",
         "project_task.pct_complete",
         "project_task.task_id",
         "project_task.task_id"
@@ -1338,7 +1256,7 @@
                 "suppress_if_blank": false,
                 "underlay_section": false
               },
-              "height": 2000,
+              "height": 1980,
               "kind": "ReportHeader",
               "name": "Section1",
               "objects": [
@@ -1362,7 +1280,7 @@
                   "bounds": {
                     "height": 792,
                     "left": 0,
-                    "top": 80,
+                    "top": 60,
                     "width": 792
                   },
                   "format": {
@@ -1418,7 +1336,7 @@
                   "bounds": {
                     "height": 240,
                     "left": 960,
-                    "top": 120,
+                    "top": 100,
                     "width": 13440
                   },
                   "format": {
@@ -1522,7 +1440,7 @@
                   "bounds": {
                     "height": 420,
                     "left": 960,
-                    "top": 380,
+                    "top": 360,
                     "width": 13440
                   },
                   "format": {
@@ -1681,7 +1599,7 @@
                   "bounds": {
                     "height": 0,
                     "left": 0,
-                    "top": 980,
+                    "top": 940,
                     "width": 14400
                   },
                   "format": {
@@ -1703,7 +1621,7 @@
                   "kind": {
                     "Line": {
                       "shape": {
-                        "bottom": 980,
+                        "bottom": 940,
                         "end_section_index": 0,
                         "extend_to_bottom_of_section": false,
                         "line_thickness": 20,
@@ -1712,203 +1630,6 @@
                     }
                   },
                   "name": "HeaderAccentRule",
-                  "origin": {
-                    "index": 0
-                  }
-                }
-              ],
-              "width": 0
-            },
-            {
-              "condition_formulas": [],
-              "format": {
-                "background_color": null,
-                "base": {
-                  "keep_together": true,
-                  "new_page_after": false,
-                  "new_page_before": false,
-                  "print_at_bottom_of_page": false,
-                  "reset_page_number_after": false,
-                  "suppress": false
-                },
-                "css_class": null,
-                "page_orientation": null,
-                "suppress_if_blank": false,
-                "underlay_section": false
-              },
-              "height": 4800,
-              "kind": "ReportHeader",
-              "name": "Area1Section1",
-              "objects": [
-                {
-                  "border": {
-                    "background_color": null,
-                    "border_color": {
-                      "a": 255,
-                      "b": 0,
-                      "g": 0,
-                      "r": 0
-                    },
-                    "bottom": "NoLine",
-                    "condition_formulas": [],
-                    "has_drop_shadow": false,
-                    "left": "NoLine",
-                    "right": "NoLine",
-                    "tight_horizontal": false,
-                    "top": "NoLine"
-                  },
-                  "bounds": {
-                    "height": 4560,
-                    "left": 0,
-                    "top": 80,
-                    "width": 14400
-                  },
-                  "format": {
-                    "can_grow": false,
-                    "close_at_page_break": false,
-                    "condition_formulas": [],
-                    "css_class": null,
-                    "horizontal_alignment": "DefaultAlign",
-                    "hyperlink": null,
-                    "keep_together": true,
-                    "suppress": {
-                      "formula": null,
-                      "value": false
-                    },
-                    "text_rotation": "Rotate0",
-                    "tooltip_text": null,
-                    "vertical_alignment": "Top"
-                  },
-                  "kind": {
-                    "Chart": {
-                      "category_refs": [],
-                      "data_refs": [],
-                      "definition": {
-                        "bar_size": "Large",
-                        "category_period": null,
-                        "category_refs": [
-                          "{@ProjectSortKey}"
-                        ],
-                        "chart_color": "Color",
-                        "data_axis_title": "",
-                        "data_label": "Min of @StartDayOffset",
-                        "data_labels_show_value": false,
-                        "data_point": "None",
-                        "data_refs": [
-                          "Minimum ({@StartDayOffset}, {@ProjectSortKey})",
-                          "Maximum ({@EndDayOffset}, {@ProjectSortKey})",
-                          "Average ({project_task.pct_complete}, {@ProjectSortKey})",
-                          "Count ({project_task.task_id}, {@ProjectSortKey})"
-                        ],
-                        "data_value_number_format": "NoDecimal",
-                        "element_fonts": [
-                          {
-                            "is_default": true,
-                            "italic": false,
-                            "name": "Arial",
-                            "weight": 700
-                          },
-                          {
-                            "is_default": false,
-                            "italic": false,
-                            "name": "Arial",
-                            "weight": 400
-                          },
-                          {
-                            "is_default": false,
-                            "italic": true,
-                            "name": "Arial",
-                            "weight": 700
-                          },
-                          {
-                            "is_default": false,
-                            "italic": true,
-                            "name": "Arial",
-                            "weight": 700
-                          },
-                          {
-                            "is_default": false,
-                            "italic": true,
-                            "name": "Arial",
-                            "weight": 700
-                          },
-                          {
-                            "is_default": false,
-                            "italic": true,
-                            "name": "Arial",
-                            "weight": 700
-                          },
-                          {
-                            "is_default": false,
-                            "italic": true,
-                            "name": "Arial",
-                            "weight": 700
-                          },
-                          {
-                            "is_default": false,
-                            "italic": true,
-                            "name": "Arial",
-                            "weight": 700
-                          },
-                          {
-                            "is_default": false,
-                            "italic": false,
-                            "name": "Arial",
-                            "weight": 0
-                          },
-                          {
-                            "is_default": false,
-                            "italic": true,
-                            "name": "Arial",
-                            "weight": 700
-                          }
-                        ],
-                        "footnote": "",
-                        "graph_subtype": 0,
-                        "graph_type": "Gantt",
-                        "group_axis_gridlines": "None",
-                        "group_axis_title": "",
-                        "is_vertical_bar": true,
-                        "layout_type": "Group",
-                        "legend_layout": "Percentage",
-                        "legend_position": "Right",
-                        "legend_visible": true,
-                        "marker_shape": "Rectangle",
-                        "marker_size": "Small",
-                        "pie_size": "Large",
-                        "series_axis_auto_range": true,
-                        "series_axis_auto_scale": false,
-                        "series_axis_division_method": "Automatic",
-                        "series_axis_divisions": 1,
-                        "series_axis_gridlines": "None",
-                        "series_axis_max": 0.0,
-                        "series_axis_min": 0.0,
-                        "series_axis_number_format": "NoDecimal",
-                        "series_colors": [],
-                        "slice_detachment": "NoDetachment",
-                        "subtitle": "",
-                        "title": "Capital Build-Out Program Timeline (Days Since Jan 1, 2021)",
-                        "value_axis2_auto_range": true,
-                        "value_axis2_auto_scale": false,
-                        "value_axis2_division_method": "Automatic",
-                        "value_axis2_divisions": 1,
-                        "value_axis2_gridlines": "Major",
-                        "value_axis2_max": 0.0,
-                        "value_axis2_min": 0.0,
-                        "value_axis2_number_format": "NoDecimal",
-                        "value_axis_auto_range": true,
-                        "value_axis_auto_scale": false,
-                        "value_axis_division_method": "Automatic",
-                        "value_axis_divisions": 1,
-                        "value_axis_gridlines": "Major",
-                        "value_axis_max": 0.0,
-                        "value_axis_min": 0.0,
-                        "value_axis_number_format": "NoDecimal",
-                        "view_angle": "Standard"
-                      }
-                    }
-                  },
-                  "name": "CapitalBuildGanttChart",
                   "origin": {
                     "index": 0
                   }
@@ -1955,7 +1676,7 @@
                 "suppress_if_blank": false,
                 "underlay_section": false
               },
-              "height": 360,
+              "height": 600,
               "kind": "PageHeader",
               "name": "Section2",
               "objects": [],
@@ -1977,7 +1698,7 @@
             "clamp_page_footer": false,
             "group": {
               "keep_group_together": true,
-              "repeat_group_header": true,
+              "repeat_group_header": false,
               "visible_groups_per_page": 0
             },
             "hide_for_drill_down": false,
@@ -2004,7 +1725,7 @@
                 "suppress_if_blank": false,
                 "underlay_section": false
               },
-              "height": 1100,
+              "height": 780,
               "kind": "GroupHeader",
               "name": "ProjectSortKeyHeaderSection1",
               "objects": [
@@ -2058,7 +1779,7 @@
                       "corner_ellipse_width": 0,
                       "shape": {
                         "bottom": 720,
-                        "end_section_index": 3,
+                        "end_section_index": 2,
                         "extend_to_bottom_of_section": false,
                         "line_thickness": 10,
                         "right": 14400
@@ -2710,7 +2431,231 @@
                   "origin": {
                     "index": 0
                   }
+                }
+              ],
+              "width": 0
+            },
+            {
+              "condition_formulas": [],
+              "format": {
+                "background_color": null,
+                "base": {
+                  "keep_together": true,
+                  "new_page_after": false,
+                  "new_page_before": false,
+                  "print_at_bottom_of_page": false,
+                  "reset_page_number_after": false,
+                  "suppress": false
                 },
+                "css_class": null,
+                "page_orientation": null,
+                "suppress_if_blank": false,
+                "underlay_section": false
+              },
+              "height": 4905,
+              "kind": "GroupHeader",
+              "name": "ProjectSortKeyHeaderSection2",
+              "objects": [
+                {
+                  "border": {
+                    "background_color": null,
+                    "border_color": {
+                      "a": 255,
+                      "b": 0,
+                      "g": 0,
+                      "r": 0
+                    },
+                    "bottom": "NoLine",
+                    "condition_formulas": [],
+                    "has_drop_shadow": false,
+                    "left": "NoLine",
+                    "right": "NoLine",
+                    "tight_horizontal": false,
+                    "top": "NoLine"
+                  },
+                  "bounds": {
+                    "height": 3280,
+                    "left": 0,
+                    "top": 40,
+                    "width": 14400
+                  },
+                  "format": {
+                    "can_grow": false,
+                    "close_at_page_break": false,
+                    "condition_formulas": [],
+                    "css_class": null,
+                    "horizontal_alignment": "DefaultAlign",
+                    "hyperlink": null,
+                    "keep_together": true,
+                    "suppress": {
+                      "formula": null,
+                      "value": false
+                    },
+                    "text_rotation": "Rotate0",
+                    "tooltip_text": null,
+                    "vertical_alignment": "Top"
+                  },
+                  "kind": {
+                    "Chart": {
+                      "category_refs": [
+                        "project_task.name"
+                      ],
+                      "data_refs": [
+                        "project_task.start_date",
+                        "project_task.end_date"
+                      ],
+                      "definition": {
+                        "bar_size": "Large",
+                        "category_period": null,
+                        "category_refs": [
+                          "{project_task.name}"
+                        ],
+                        "chart_color": "Color",
+                        "data_axis_title": "",
+                        "data_label": "",
+                        "data_labels_show_value": false,
+                        "data_point": "None",
+                        "data_refs": [
+                          "Count ({project_task.start_date})",
+                          "Count ({project_task.end_date})"
+                        ],
+                        "data_value_number_format": "NoDecimal",
+                        "element_fonts": [
+                          {
+                            "is_default": true,
+                            "italic": false,
+                            "name": "Arial",
+                            "weight": 700
+                          },
+                          {
+                            "is_default": true,
+                            "italic": false,
+                            "name": "Arial",
+                            "weight": 400
+                          },
+                          {
+                            "is_default": true,
+                            "italic": true,
+                            "name": "Arial",
+                            "weight": 700
+                          },
+                          {
+                            "is_default": true,
+                            "italic": false,
+                            "name": "Arial",
+                            "weight": 700
+                          },
+                          {
+                            "is_default": true,
+                            "italic": false,
+                            "name": "Arial",
+                            "weight": 700
+                          },
+                          {
+                            "is_default": true,
+                            "italic": false,
+                            "name": "Arial",
+                            "weight": 700
+                          },
+                          {
+                            "is_default": true,
+                            "italic": false,
+                            "name": "Arial",
+                            "weight": 400
+                          },
+                          {
+                            "is_default": true,
+                            "italic": false,
+                            "name": "Arial",
+                            "weight": 400
+                          },
+                          {
+                            "is_default": true,
+                            "italic": false,
+                            "name": "Arial",
+                            "weight": 0
+                          },
+                          {
+                            "is_default": true,
+                            "italic": false,
+                            "name": "Arial",
+                            "weight": 400
+                          }
+                        ],
+                        "footnote": "",
+                        "graph_subtype": 130,
+                        "graph_type": "Gantt",
+                        "group_axis_gridlines": "None",
+                        "group_axis_title": "",
+                        "is_vertical_bar": true,
+                        "layout_type": "Detail",
+                        "legend_layout": "Percentage",
+                        "legend_position": "Right",
+                        "legend_visible": true,
+                        "marker_shape": "Rectangle",
+                        "marker_size": "Medium",
+                        "pie_size": "Large",
+                        "series_axis_auto_range": true,
+                        "series_axis_auto_scale": false,
+                        "series_axis_division_method": "Automatic",
+                        "series_axis_divisions": 1,
+                        "series_axis_gridlines": "None",
+                        "series_axis_max": 0.0,
+                        "series_axis_min": 0.0,
+                        "series_axis_number_format": "NoDecimal",
+                        "series_colors": [],
+                        "slice_detachment": "NoDetachment",
+                        "subtitle": "For @@ProjectSortKey",
+                        "title": "Project Milestone Schedule",
+                        "value_axis2_auto_range": true,
+                        "value_axis2_auto_scale": false,
+                        "value_axis2_division_method": "Automatic",
+                        "value_axis2_divisions": 1,
+                        "value_axis2_gridlines": "None",
+                        "value_axis2_max": 0.0,
+                        "value_axis2_min": 0.0,
+                        "value_axis2_number_format": "NoDecimal",
+                        "value_axis_auto_range": true,
+                        "value_axis_auto_scale": false,
+                        "value_axis_division_method": "Automatic",
+                        "value_axis_divisions": 1,
+                        "value_axis_gridlines": "Major",
+                        "value_axis_max": 0.0,
+                        "value_axis_min": 0.0,
+                        "value_axis_number_format": "NoDecimal",
+                        "view_angle": "Standard"
+                      }
+                    }
+                  },
+                  "name": "Graph1",
+                  "origin": {
+                    "index": 0
+                  }
+                }
+              ],
+              "width": 0
+            },
+            {
+              "condition_formulas": [],
+              "format": {
+                "background_color": null,
+                "base": {
+                  "keep_together": true,
+                  "new_page_after": false,
+                  "new_page_before": false,
+                  "print_at_bottom_of_page": false,
+                  "reset_page_number_after": false,
+                  "suppress": false
+                },
+                "css_class": null,
+                "page_orientation": null,
+                "suppress_if_blank": false,
+                "underlay_section": false
+              },
+              "height": 340,
+              "kind": "GroupHeader",
+              "name": "ProjectSortKeyHeaderSection3",
+              "objects": [
                 {
                   "border": {
                     "background_color": {
@@ -2736,7 +2681,7 @@
                   "bounds": {
                     "height": 300,
                     "left": 0,
-                    "top": 780,
+                    "top": 20,
                     "width": 14400
                   },
                   "format": {
@@ -2760,8 +2705,8 @@
                       "corner_ellipse_height": 0,
                       "corner_ellipse_width": 0,
                       "shape": {
-                        "bottom": 1080,
-                        "end_section_index": 3,
+                        "bottom": 320,
+                        "end_section_index": 4,
                         "extend_to_bottom_of_section": false,
                         "line_thickness": 0,
                         "right": 14400
@@ -2793,7 +2738,7 @@
                   "bounds": {
                     "height": 200,
                     "left": 100,
-                    "top": 840,
+                    "top": 80,
                     "width": 2000
                   },
                   "format": {
@@ -2897,7 +2842,7 @@
                   "bounds": {
                     "height": 200,
                     "left": 2160,
-                    "top": 840,
+                    "top": 80,
                     "width": 5400
                   },
                   "format": {
@@ -3001,7 +2946,7 @@
                   "bounds": {
                     "height": 200,
                     "left": 7620,
-                    "top": 840,
+                    "top": 80,
                     "width": 1600
                   },
                   "format": {
@@ -3105,7 +3050,7 @@
                   "bounds": {
                     "height": 200,
                     "left": 9280,
-                    "top": 840,
+                    "top": 80,
                     "width": 1600
                   },
                   "format": {
@@ -3209,7 +3154,7 @@
                   "bounds": {
                     "height": 200,
                     "left": 10940,
-                    "top": 840,
+                    "top": 80,
                     "width": 1400
                   },
                   "format": {
@@ -3313,7 +3258,7 @@
                   "bounds": {
                     "height": 200,
                     "left": 12440,
-                    "top": 840,
+                    "top": 80,
                     "width": 1860
                   },
                   "format": {
@@ -4489,324 +4434,6 @@
                   },
                   "kind": {
                     "Field": {
-                      "data_source": "Minimum ({@StartDayOffset}, {@ProjectSortKey})",
-                      "font_color": {
-                        "color": {
-                          "a": 255,
-                          "b": 0,
-                          "g": 0,
-                          "r": 0
-                        },
-                        "condition_formulas": [],
-                        "font": {
-                          "bold": false,
-                          "charset": 0,
-                          "italic": false,
-                          "name": "Arial",
-                          "size_pt": 10.0,
-                          "strikethrough": false,
-                          "underline": false,
-                          "weight": 400
-                        }
-                      },
-                      "format": {
-                        "boolean": {
-                          "output_type": "TrueOrFalse"
-                        },
-                        "common": {
-                          "suppress_if_duplicated": false,
-                          "use_system_defaults": true
-                        },
-                        "currency_numeric": {
-                          "currency_position": "LeadingCurrencyInsideNegative",
-                          "currency_symbol": "NoSymbol",
-                          "currency_symbol_text": "$",
-                          "decimal_places": 2,
-                          "decimal_symbol": ".",
-                          "display_reverse_sign": false,
-                          "negative": "LeadingMinus",
-                          "one_currency_symbol_per_page": false,
-                          "rounding": "RoundToHundredth",
-                          "suppress_if_zero": false,
-                          "thousand_symbol": ",",
-                          "thousands_separator": true,
-                          "use_lead_zero": true,
-                          "zero_value_string": "<Default Format>"
-                        },
-                        "date": {
-                          "calendar": "GregorianCalendar",
-                          "date_order": "YearMonthDay",
-                          "day": "LeadingZeroNumericDay",
-                          "day_of_week": "NoDayOfWeek",
-                          "day_of_week_enclosure": "NotEnclosed",
-                          "day_of_week_position": "LeadingPosition",
-                          "day_of_week_separator": "",
-                          "era": "NoEra",
-                          "first_separator": "-",
-                          "month": "LeadingZeroNumericMonth",
-                          "prefix_separator": "",
-                          "second_separator": "-",
-                          "suffix_separator": "",
-                          "system_default": "UseWindowsShortDate",
-                          "year": "ShortYear"
-                        },
-                        "date_time": {
-                          "order": "DateThenTime",
-                          "separator": "  "
-                        },
-                        "numeric": {
-                          "currency_position": "LeadingCurrencyInsideNegative",
-                          "currency_symbol": "NoSymbol",
-                          "currency_symbol_text": "",
-                          "decimal_places": 2,
-                          "decimal_symbol": ".",
-                          "display_reverse_sign": false,
-                          "negative": "LeadingMinus",
-                          "one_currency_symbol_per_page": false,
-                          "rounding": "RoundToHundredth",
-                          "suppress_if_zero": false,
-                          "thousand_symbol": ",",
-                          "thousands_separator": true,
-                          "use_lead_zero": true,
-                          "zero_value_string": "<Default Format>"
-                        },
-                        "string": {
-                          "enable_word_wrap": true,
-                          "indent": {
-                            "first_line_indent": 0,
-                            "left_indent": 0,
-                            "line_spacing": {
-                              "raw": 65536,
-                              "spacing_type": "Multiple"
-                            },
-                            "right_indent": 0
-                          },
-                          "max_number_of_lines": 0,
-                          "reading_order": "LeftToRight",
-                          "text_format": "StandardText"
-                        },
-                        "time": {
-                          "am_pm_format": "AMPMAfter",
-                          "am_string": " AM",
-                          "hour": "NumericHour",
-                          "hour_minute_separator": ":",
-                          "minute": "NumericMinute",
-                          "minute_second_separator": ":",
-                          "pm_string": " PM",
-                          "second": "NumericSecond",
-                          "time_base": "TwelveHour"
-                        }
-                      },
-                      "ref_kind": "Summary",
-                      "summary_code": 0,
-                      "value_type": "Number"
-                    }
-                  },
-                  "name": "MinimumStartDayOffsetProjectSortKey1",
-                  "origin": {
-                    "index": 0
-                  }
-                },
-                {
-                  "border": {
-                    "background_color": null,
-                    "border_color": {
-                      "a": 255,
-                      "b": 0,
-                      "g": 0,
-                      "r": 0
-                    },
-                    "bottom": "NoLine",
-                    "condition_formulas": [],
-                    "has_drop_shadow": false,
-                    "left": "NoLine",
-                    "right": "NoLine",
-                    "tight_horizontal": false,
-                    "top": "NoLine"
-                  },
-                  "bounds": {
-                    "height": 10,
-                    "left": 0,
-                    "top": 0,
-                    "width": 10
-                  },
-                  "format": {
-                    "can_grow": false,
-                    "close_at_page_break": false,
-                    "condition_formulas": [],
-                    "css_class": null,
-                    "horizontal_alignment": "DefaultAlign",
-                    "hyperlink": null,
-                    "keep_together": true,
-                    "suppress": {
-                      "formula": null,
-                      "value": true
-                    },
-                    "text_rotation": "Rotate0",
-                    "tooltip_text": null,
-                    "vertical_alignment": "Top"
-                  },
-                  "kind": {
-                    "Field": {
-                      "data_source": "Maximum ({@EndDayOffset}, {@ProjectSortKey})",
-                      "font_color": {
-                        "color": {
-                          "a": 255,
-                          "b": 0,
-                          "g": 0,
-                          "r": 0
-                        },
-                        "condition_formulas": [],
-                        "font": {
-                          "bold": false,
-                          "charset": 0,
-                          "italic": false,
-                          "name": "Arial",
-                          "size_pt": 10.0,
-                          "strikethrough": false,
-                          "underline": false,
-                          "weight": 400
-                        }
-                      },
-                      "format": {
-                        "boolean": {
-                          "output_type": "TrueOrFalse"
-                        },
-                        "common": {
-                          "suppress_if_duplicated": false,
-                          "use_system_defaults": true
-                        },
-                        "currency_numeric": {
-                          "currency_position": "LeadingCurrencyInsideNegative",
-                          "currency_symbol": "NoSymbol",
-                          "currency_symbol_text": "$",
-                          "decimal_places": 2,
-                          "decimal_symbol": ".",
-                          "display_reverse_sign": false,
-                          "negative": "LeadingMinus",
-                          "one_currency_symbol_per_page": false,
-                          "rounding": "RoundToHundredth",
-                          "suppress_if_zero": false,
-                          "thousand_symbol": ",",
-                          "thousands_separator": true,
-                          "use_lead_zero": true,
-                          "zero_value_string": "<Default Format>"
-                        },
-                        "date": {
-                          "calendar": "GregorianCalendar",
-                          "date_order": "YearMonthDay",
-                          "day": "LeadingZeroNumericDay",
-                          "day_of_week": "NoDayOfWeek",
-                          "day_of_week_enclosure": "NotEnclosed",
-                          "day_of_week_position": "LeadingPosition",
-                          "day_of_week_separator": "",
-                          "era": "NoEra",
-                          "first_separator": "-",
-                          "month": "LeadingZeroNumericMonth",
-                          "prefix_separator": "",
-                          "second_separator": "-",
-                          "suffix_separator": "",
-                          "system_default": "UseWindowsShortDate",
-                          "year": "ShortYear"
-                        },
-                        "date_time": {
-                          "order": "DateThenTime",
-                          "separator": "  "
-                        },
-                        "numeric": {
-                          "currency_position": "LeadingCurrencyInsideNegative",
-                          "currency_symbol": "NoSymbol",
-                          "currency_symbol_text": "",
-                          "decimal_places": 2,
-                          "decimal_symbol": ".",
-                          "display_reverse_sign": false,
-                          "negative": "LeadingMinus",
-                          "one_currency_symbol_per_page": false,
-                          "rounding": "RoundToHundredth",
-                          "suppress_if_zero": false,
-                          "thousand_symbol": ",",
-                          "thousands_separator": true,
-                          "use_lead_zero": true,
-                          "zero_value_string": "<Default Format>"
-                        },
-                        "string": {
-                          "enable_word_wrap": true,
-                          "indent": {
-                            "first_line_indent": 0,
-                            "left_indent": 0,
-                            "line_spacing": {
-                              "raw": 65536,
-                              "spacing_type": "Multiple"
-                            },
-                            "right_indent": 0
-                          },
-                          "max_number_of_lines": 0,
-                          "reading_order": "LeftToRight",
-                          "text_format": "StandardText"
-                        },
-                        "time": {
-                          "am_pm_format": "AMPMAfter",
-                          "am_string": " AM",
-                          "hour": "NumericHour",
-                          "hour_minute_separator": ":",
-                          "minute": "NumericMinute",
-                          "minute_second_separator": ":",
-                          "pm_string": " PM",
-                          "second": "NumericSecond",
-                          "time_base": "TwelveHour"
-                        }
-                      },
-                      "ref_kind": "Summary",
-                      "summary_code": 1,
-                      "value_type": "Number"
-                    }
-                  },
-                  "name": "MaximumEndDayOffsetProjectSortKey1",
-                  "origin": {
-                    "index": 0
-                  }
-                },
-                {
-                  "border": {
-                    "background_color": null,
-                    "border_color": {
-                      "a": 255,
-                      "b": 0,
-                      "g": 0,
-                      "r": 0
-                    },
-                    "bottom": "NoLine",
-                    "condition_formulas": [],
-                    "has_drop_shadow": false,
-                    "left": "NoLine",
-                    "right": "NoLine",
-                    "tight_horizontal": false,
-                    "top": "NoLine"
-                  },
-                  "bounds": {
-                    "height": 10,
-                    "left": 0,
-                    "top": 0,
-                    "width": 10
-                  },
-                  "format": {
-                    "can_grow": false,
-                    "close_at_page_break": false,
-                    "condition_formulas": [],
-                    "css_class": null,
-                    "horizontal_alignment": "DefaultAlign",
-                    "hyperlink": null,
-                    "keep_together": true,
-                    "suppress": {
-                      "formula": null,
-                      "value": true
-                    },
-                    "text_rotation": "Rotate0",
-                    "tooltip_text": null,
-                    "vertical_alignment": "Top"
-                  },
-                  "kind": {
-                    "Field": {
                       "data_source": "Average ({project_task.pct_complete}, {@ProjectSortKey})",
                       "font_color": {
                         "color": {
@@ -4916,7 +4543,7 @@
                         }
                       },
                       "ref_kind": "Summary",
-                      "summary_code": 2,
+                      "summary_code": 0,
                       "value_type": "Number"
                     }
                   },
@@ -5075,7 +4702,7 @@
                         }
                       },
                       "ref_kind": "Summary",
-                      "summary_code": 3,
+                      "summary_code": 1,
                       "value_type": "Int32s"
                     }
                   },
@@ -5127,7 +4754,7 @@
                     "Line": {
                       "shape": {
                         "bottom": 20,
-                        "end_section_index": 5,
+                        "end_section_index": 6,
                         "extend_to_bottom_of_section": false,
                         "line_thickness": 15,
                         "right": 14400
@@ -5393,7 +5020,7 @@
                         }
                       },
                       "ref_kind": "Summary",
-                      "summary_code": 3,
+                      "summary_code": 1,
                       "value_type": "Int32s"
                     }
                   },
@@ -5552,7 +5179,7 @@
                         }
                       },
                       "ref_kind": "Summary",
-                      "summary_code": 2,
+                      "summary_code": 0,
                       "value_type": "Number"
                     }
                   },
@@ -5757,7 +5384,7 @@
                         }
                       },
                       "ref_kind": "Summary",
-                      "summary_code": 4,
+                      "summary_code": 2,
                       "value_type": "Int32s"
                     }
                   },
@@ -5809,7 +5436,7 @@
                     "Line": {
                       "shape": {
                         "bottom": 30,
-                        "end_section_index": 6,
+                        "end_section_index": 7,
                         "extend_to_bottom_of_section": false,
                         "line_thickness": 20,
                         "right": 14400
@@ -6075,7 +5702,7 @@
                         }
                       },
                       "ref_kind": "Summary",
-                      "summary_code": 4,
+                      "summary_code": 2,
                       "value_type": "Int32s"
                     }
                   },
@@ -6173,7 +5800,7 @@
                     "Line": {
                       "shape": {
                         "bottom": 20,
-                        "end_section_index": 7,
+                        "end_section_index": 8,
                         "extend_to_bottom_of_section": false,
                         "line_thickness": 10,
                         "right": 14400
@@ -6206,7 +5833,7 @@
                     "height": 220,
                     "left": 0,
                     "top": 80,
-                    "width": 4600
+                    "width": 5600
                   },
                   "format": {
                     "can_grow": false,
@@ -6467,9 +6094,9 @@
                   },
                   "bounds": {
                     "height": 220,
-                    "left": 12200,
+                    "left": 11400,
                     "top": 80,
-                    "width": 2200
+                    "width": 3000
                   },
                   "format": {
                     "can_grow": false,
@@ -6690,7 +6317,7 @@
       },
       {
         "key": "Saved Date",
-        "value": "2026.12.06 13:02:54 -0500"
+        "value": "2026.12.06 22:16:37 -0500"
       },
       {
         "key": "Build Version",
@@ -6707,19 +6334,39 @@
       {
         "key": "Architecture",
         "value": "AMD64"
+      },
+      {
+        "key": "Saved Date",
+        "value": "2026.12.06 22:15:45 -0500"
+      },
+      {
+        "key": "Build Version",
+        "value": "13.0.40.5789"
+      },
+      {
+        "key": "Print Engine",
+        "value": "CRVBD"
+      },
+      {
+        "key": "OS",
+        "value": "Windows NT derivative"
+      },
+      {
+        "key": "Architecture",
+        "value": "AMD64"
       }
     ],
     "saved_data": null,
     "subreports": [],
     "summary_info": {
       "author": "",
-      "comments": "Solstice Phase 1 R17 — Multi-year capital construction timeline with Gantt chart and nullable actual_end_date",
+      "comments": "Solstice Phase 1 R17 — Multi-year capital construction timeline with native date-bound Gantt chart per project and nullable actual_end_date",
       "created": 126569431875510000,
       "keywords": "Solstice,Projects,Gantt,Schedule",
       "last_printed": null,
-      "last_saved": 134410537739310000,
+      "last_saved": 134410869973180000,
       "last_saved_by": "",
-      "revision_number": "12",
+      "revision_number": "13",
       "save_with_preview": false,
       "subject": "Solstice Energy & Grid Systems",
       "title": "Capital Grid Build-Out Schedule"
