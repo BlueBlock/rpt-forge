@@ -19,7 +19,7 @@ Regenerate with `scripts/gen-third-party-notices.sh`.
 
 ## Summary
 
-- [`Apache-2.0`](#apache-2.0) — 177 crates
+- [`Apache-2.0`](#apache-2.0) — 178 crates
 - [`MIT`](#mit) — 38 crates
 - [`MPL-2.0`](#mpl-2.0) — 32 crates
 - [`BSD-3-Clause`](#bsd-3-clause) — 5 crates
@@ -30,13 +30,14 @@ Regenerate with `scripts/gen-third-party-notices.sh`.
 
 ## Apache License 2.0 (`Apache-2.0`)
 
-177 crates are distributed under the terms below:
+178 crates are distributed under the terms below:
 
 - **adler2 2.0.1**
 - **arrayvec 0.7.8**
 - **async-trait 0.1.89**
 - **aws-lc-sys 0.47.0**
 - **base64 0.22.1**
+- **base64 0.23.1**
 - **bitflags 2.13.0**
 - **block-buffer 0.12.1**
 - **bumpalo 3.20.3**
@@ -97,7 +98,7 @@ Regenerate with `scripts/gen-third-party-notices.sh`.
 - **log 0.4.33**
 - **md-5 0.11.0**
 - **memmap2 0.9.11** — Copyright [2015] [Dan Burkert]
-- **metafile 0.5.0** — Copyright 2026 Martin Srsen
+- **metafile 0.6.0** — Copyright 2026 Martin Srsen
 - **miette 7.6.0**
 - **miniz_oxide 0.8.9**
 - **miniz_oxide 0.9.1**
@@ -120,9 +121,9 @@ Regenerate with `scripts/gen-third-party-notices.sh`.
 - **pin-project-lite 0.2.17**
 - **png 0.18.1**
 - **polycool 0.4.0**
-- **postgres 0.19.14**
-- **postgres-protocol 0.6.12**
-- **postgres-types 0.2.14**
+- **postgres 0.19.15**
+- **postgres-protocol 0.6.13**
+- **postgres-types 0.2.15**
 - **ppv-lite86 0.2.21** — Copyright 2019 The CryptoCorrosion Contributors
 - **proc-macro2 1.0.106**
 - **quick-error 2.0.1**
@@ -145,10 +146,10 @@ Regenerate with `scripts/gen-third-party-notices.sh`.
 - **security-framework 3.7.0**
 - **security-framework-sys 2.17.0**
 - **self_cell 1.2.2**
-- **serde 1.0.229**
-- **serde_core 1.0.229**
-- **serde_derive 1.0.229**
-- **serde_json 1.0.154**
+- **serde 1.0.230**
+- **serde_core 1.0.230**
+- **serde_derive 1.0.230**
+- **serde_json 1.0.157**
 - **sha2 0.11.0**
 - **simdutf8 0.1.5**
 - **siphasher 1.0.3**
@@ -171,7 +172,7 @@ Regenerate with `scripts/gen-third-party-notices.sh`.
 - **tiberius-macros 0.1.0**
 - **tinyvec 1.11.0**
 - **tinyvec_macros 0.1.1** — Copyright 2020 Tomasz "Soveu" Marx
-- **tokio-postgres 0.7.18**
+- **tokio-postgres 0.7.19**
 - **tokio-rustls 0.26.6** — Copyright 2017 quininer kel
 - **ttf-parser 0.25.1**
 - **typenum 1.20.1** — Copyright 2014 Paho Lurie-Gregg
@@ -428,7 +429,7 @@ Apache License
 - **byteorder 1.5.0** — Copyright (c) 2015 Andrew Gallant
 - **byteorder-lite 0.1.0** — Copyright (c) 2015 Andrew Gallant
 - **bytes 1.12.0** — Copyright (c) 2018 Carl Lerche
-- **cfb 0.16.0** — Copyright (c) 2017 Matthew D. Steele
+- **cfb 0.17.0** — Copyright (c) 2017 Matthew D. Steele
 - **color_quant 1.1.0** — Copyright (c) 2016 PistonDevelopers
 - **core_maths 0.1.1** — Copyright (c) 2024 Robert Bastian
 - **float-cmp 0.9.0** — Copyright (c) 2014-2020 Optimal Computing (NZ) Ltd
@@ -516,40 +517,40 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 32 crates are distributed under the terms below:
 
-- **meridian-seed 0.5.0**
-- **rpt-cli 0.5.0**
-- **rpt-data 0.5.0**
-- **rpt-db-json 0.5.0**
-- **rpt-db-mssql 0.5.0**
-- **rpt-db-odbc 0.5.0**
-- **rpt-db-postgres 0.5.0**
-- **rpt-db-sqlite 0.5.0**
-- **rpt-db-xml 0.5.0**
-- **rpt-format-value 0.5.0**
-- **rpt-formula 0.5.0**
-- **rpt-json 0.5.0**
-- **rpt-kdl 0.5.0**
-- **rpt-layout 0.5.0**
-- **rpt-mcp 0.5.0**
-- **rpt-model 0.5.0**
-- **rpt-pages 0.5.0**
-- **rpt-query 0.5.0**
-- **rpt-reader 0.5.0**
-- **rpt-render 0.5.0**
-- **rpt-render-cli 0.5.0**
-- **rpt-render-csv 0.5.0**
-- **rpt-render-pdf 0.5.0**
-- **rpt-render-svg 0.5.0**
-- **rpt-render-util 0.5.0**
-- **rpt-render-winprint 0.5.0**
-- **rpt-render-xlsx 0.5.0**
-- **rpt-test-support 0.5.0**
-- **rpt-text 0.5.0**
-- **rpt-text-directwrite 0.5.0**
-- **rpt-viewer 0.5.0**
-- **solstice-seed 0.5.0**
+- **meridian-seed 0.6.0**
+- **rpt-cli 0.6.0**
+- **rpt-data 0.6.0**
+- **rpt-db-json 0.6.0**
+- **rpt-db-mssql 0.6.0**
+- **rpt-db-odbc 0.6.0**
+- **rpt-db-postgres 0.6.0**
+- **rpt-db-sqlite 0.6.0**
+- **rpt-db-xml 0.6.0**
+- **rpt-format-value 0.6.0**
+- **rpt-formula 0.6.0**
+- **rpt-json 0.6.0**
+- **rpt-kdl 0.6.0**
+- **rpt-layout 0.6.0**
+- **rpt-mcp 0.6.0**
+- **rpt-model 0.6.0**
+- **rpt-pages 0.6.0**
+- **rpt-query 0.6.0**
+- **rpt-reader 0.6.0**
+- **rpt-render 0.6.0**
+- **rpt-render-cli 0.6.0**
+- **rpt-render-csv 0.6.0**
+- **rpt-render-pdf 0.6.0**
+- **rpt-render-svg 0.6.0**
+- **rpt-render-util 0.6.0**
+- **rpt-render-winprint 0.6.0**
+- **rpt-render-xlsx 0.6.0**
+- **rpt-test-support 0.6.0**
+- **rpt-text 0.6.0**
+- **rpt-text-directwrite 0.6.0**
+- **rpt-viewer 0.6.0**
+- **solstice-seed 0.6.0**
 
-Terms, reproduced from the copy shipped by `meridian-seed 0.5.0`:
+Terms, reproduced from the copy shipped by `meridian-seed 0.6.0`:
 
 ```
 Mozilla Public License Version 2.0

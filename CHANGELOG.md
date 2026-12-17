@@ -8,35 +8,66 @@ changes).
 
 ## [Unreleased]
 
-### Engine & Layout
-- Fixed Gantt chart grouped numeric series, RTL glyph-range handling, keep-together pagination, and summary SQL field
-  collection.
+## [0.6.0] - 2026-12-16
+
+### Open-Format Migration Bridge (`.rpt.kdl`, CLI & MCP)
+- **Bidirectional `rpt-kdl` (Stages 1 & 1B):** Added full `.rpt.kdl` parsing (`from_kdl_str`, `from_kdl_str_with_assets`)
+  and render-fidelity projection covering `ChartDefinition`, `Paragraph` indent/line-spacing/alignment, embedded field
+  formats, `CrossTabDimension.period` & `CrossTabObject.grid_format`, `FormulaField.null_treatment`,
+  `Group.hierarchical_options`, drawing shapes, mixed-font paragraph inheritance, and `SummaryInfo` timestamps — proven
+  to exact Page-IR equality across 183/183 valid corpus reports (`kdl_corpus_roundtrip`).
+- **Direct `.rpt.kdl` execution & `rpt migrate` (Stage 2):** Added first-class `.rpt.kdl` / `.kdl` loading (with
+  sidecar asset hydration) across `ReportDocument::load`, `rpt-render`, and `rpt-mcp`, plus
+  `rpt migrate <input.rpt> -o <out.rpt.kdl>` with post-write round-trip verification and `--json` CI reporting.
+- **`rpt-mcp` migration & sandboxing:** Added `get_migration_brief` (recursive tables, joins, SQL, Add Command SQL,
+  parameters, validated formulas, summaries, running totals, groups/sorts, layout inventory, charts, cross-tabs, and
+  subreport links) and sandboxed `imageDir` on `render_report`.
+- **Reproducible container fonts:** Added `FontSource::Dir` / `--font-dir <dir>` across `rpt-text`, `rpt-render`,
+  `rpt-render-cli`, and `rpt-mcp`.
+
+### Data Sources & Enterprise SQL Dialects
+- **IBM DB2 & Oracle SQL dialects:** Added `Dialect::Db2` and `Dialect::Oracle` across `rpt-query`, `rpt sql`, `rpt-mcp`,
+  and `rpt-db-odbc::detect_dialect` (including IBM DB2 / IBM i / iSeries and Oracle ODBC driver auto-detection).
+- **Stored-procedure routing:** Routed `QESession` stored-procedure tables through `rpt-query` across PostgreSQL, MSSQL,
+  DB2, Oracle, MySQL, ODBC, and SQLite.
+- **Host-pushed JSON & CSV sources:** Upgraded `rpt-db-json` with `parse_any`, `QESession` schema coercion, multi-table
+  joins, and subreport `ScopeData`, and wired `--json`, `--json-table`, `--csv`, and `--csv-delimiter` (including `-`
+  stdin piping) into `rpt-render`.
+
+### Engine, Layout & PDF Parity
+- **UAX #9 RTL BiDi PDF rendering:** Added `unicode-bidi` visual reordering and explicit `RightToLeft` shaping in
+  `rpt-render-pdf` with a zero-overhead LTR fast path.
+- **Dynamic `PictureObject.location_formula`:** Added WASM-safe opt-in `ImageResolver` in `rpt-layout` / `rpt-render`,
+  wired to sandboxed `--image-dir` in `rpt-render-cli` (canonicalized root confinement + Windows basename fallback) and
+  `imageDir` in `rpt-mcp`.
+- **Multi-level N×M cross-tabs:** Bound all enclosing row/column axis levels for `GridRowColumnValue` and
+  `CurrentFieldValue` across data, subtotal, total, and header conditional formatting formulas.
+- **Charts & pagination:** Fixed scatter/bubble/stock chart `definition` fallbacks, Gantt chart grouped numeric series,
+  RTL glyph-range handling, keep-together pagination, and summary SQL field collection.
 
 ### Testing & Corpus
-- Added the **Solstice Energy & Grid Systems** synthetic reporting corpus scaffold (`tests/solstice/`), deterministic
-  seed generator (`apps/solstice-seed`), PostgreSQL init hooks, and contract specification
-  (`docs/project/solstice-corpus-requirements.md`).
-- Landed and blessed **Solstice Phase 1** (`solstice_template.rpt` plus 6 flagship reports across `hardware/`,
-  `generation/`, `executive/`, and `projects/`) in L1 (`json_baseline`) and L3 (`postgres_fixtures`), and updated
-  `README.md` (`docs/assets/example-render.png`) to showcase `hardware/02_equipment_catalog.rpt`.
+- Completed the **28/28 Solstice Energy & Grid Systems** synthetic reporting corpus (`tests/solstice/`,
+  `apps/solstice-seed`, PostgreSQL init hooks, and `docs/project/solstice-corpus-requirements.md`), blessed across L1
+  (`json_baseline`) and L3 (`postgres_fixtures`), and updated `README.md` (`docs/assets/example-render.png`) to showcase
+  `hardware/02_equipment_catalog.rpt`.
+- Added property-based invariant tests (`proptest`) for `rpt-formula` and `rpt-format-value`.
 
-### Dependencies & CI
-- Migrated `rpt-query` to `sea-query 1.0.2`, added `rust-cache` to non-release CI jobs, pinned Docker's base Rust image
-  by SHA-256 digest, and added Dependabot rules for `kdl` (MSRV 1.92) and `fontdb`.
-- Added `rustdoc` lint gating (`RUSTDOCFLAGS=-D warnings`), `cargo-deny` license allowlist enforcement, workspace SPDX
-  SBOM release uploads + signed SBOM attestations, `zizmor` workflow linting, OpenSSF Scorecard, and `cargo-fuzz`
-  targets (`fuzz_rpt_reader`, `fuzz_formula`, `fuzz_metafile`).
+### Dependencies, Security & CI
+- Upgraded `serde_json` to `1.0.157` (resolving `RUSTSEC-2026-0649`, `RUSTSEC-2026-0650`, and `RUSTSEC-2026-0659`),
+  `serde` to `1.0.230`, `cfb` to `0.17.0`, `postgres` to `0.19.15`, `sea-query` to `1.0.2`, `windows` to `0.101.0`, `rustls` to `0.23.47`, `tokio-util` to `0.7.20`, and `similar` to `3.2.1`.
+- Added `rustdoc` lint gating (`RUSTDOCFLAGS=-D warnings`), `cargo-deny` license/advisory enforcement, workspace SPDX
+  SBOM release uploads + signed SBOM attestations, `zizmor` workflow linting, OpenSSF Scorecard, weekly `cargo-llvm-cov`
+  coverage, `Swatinem/rust-cache`, Dependabot grouping/cooldown, and `cargo-fuzz` targets (`fuzz_rpt_reader`,
+  `fuzz_formula`, `fuzz_metafile`), plus Docker `rust:1.92-slim-bookworm` SHA-256 pinning.
 - Hardened OOM allocation paths in `metafile` and `rpt-reader` field-table decoding uncovered by fuzzing.
 
 ### Documentation & Repository Hygiene
+- Locked in the focused `.rpt` runtime & migration-bridge mission in `docs/project/roadmap.md`.
 - Synced workspace architecture, build, pipeline, CLI, saved-data, Page IR, Solstice requirements, testing-parity, and
-  formula-engine documentation across `docs/` and `CONTRIBUTING.md` with the 33-member `rpt-forge` workspace and new
-  security/corpus workflows.
+  formula-engine documentation across `docs/` and `CONTRIBUTING.md` (including clean-room policy and PR attestation).
 - Added [`apps/rpt-viewer/README.md`](apps/rpt-viewer/README.md), [`apps/rpt-cli/README.md`](apps/rpt-cli/README.md),
-  [`apps/rpt-render-cli/README.md`](apps/rpt-render-cli/README.md), [`fuzz/README.md`](fuzz/README.md), `CHANGELOG.md`,
-  and GitHub issue/PR templates.
-- Audited `README.md` and crate descriptions, replaced unpublished `docs.rs` links with local rustdoc references,
-  removed leftover machine-specific path comments, and refreshed `THIRD-PARTY-NOTICES.md`.
+  [`apps/rpt-render-cli/README.md`](apps/rpt-render-cli/README.md), [`fuzz/README.md`](fuzz/README.md), `SECURITY.md`,
+  `CHANGELOG.md`, and GitHub issue/PR templates, and refreshed `THIRD-PARTY-NOTICES.md`.
 
 ## [0.5.0] - 2026-12-06
 
