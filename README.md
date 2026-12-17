@@ -191,6 +191,7 @@ See the [support matrix](docs/reader/02-support-matrix.md) for the feature-by-fe
 
 Full documentation lives under [`docs/`](docs/) — start at the [documentation index](docs/README.md):
 
+- **[Workflow guides](docs/guides/README.md)** — practical playbooks for [running `.rpt` headless in Linux/Docker CI](docs/guides/headless-runtime.md) and [migrating `.rpt` estates off Crystal with verified parity](docs/guides/migrating-off-rpt.md).
 - **[Binary format](docs/format/README.md)** — OLE2 container, cipher, record tree, saved data, and block catalog (language-agnostic).
 - **[Inspecting & exporting](docs/reader/README.md)** — typed semantic model, decoder coverage, `rpt` CLI, and library API.
 - **[Rendering](docs/rendering/README.md)** — data pipeline → Page IR → output backends, pagination, typography, `rpt-render` CLI, and verification harnesses.

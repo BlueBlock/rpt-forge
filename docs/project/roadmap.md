@@ -60,10 +60,11 @@ oracle when verifying migrated reports:
   XML/JSON/CSV adapters *(shipped: `QESession` stored-procedure call routing, IBM DB2 & Oracle SQL dialects across
   `rpt-query`/`rpt sql`/`rpt-mcp`/`rpt-db-odbc`, and host-pushed `--json`/`--csv` with stdin, joins, and subreport
   `ScopeData` in `rpt-render`; pure-Rust MySQL/MariaDB deferred unless demanded)*.
-- **Visual, layout & formula parity:** Close remaining chart/axis edge cases (scatter/gantt/weekly axis labels),
-  geographic `MapObject` rendering, and rare record families (OLAP grids, Alerts, Flash/Xcelsius, XML/XSLT export
-  definitions) as clean-room probe fixtures arrive *(shipped: multi-level N×M cross-tabs with full-axis
-  `GridRowColumnValue` & `CurrentFieldValue` conditional cell/header formatting, UAX #9 RTL BiDi visual reordering in
+- **Visual, layout & formula parity:** Close remaining rare record families (OLAP grids, Alerts, Flash/Xcelsius,
+  XML/XSLT export definitions) as clean-room probe fixtures arrive *(shipped: multi-level N×M cross-tabs with full-axis
+  `GridRowColumnValue` & `CurrentFieldValue` conditional cell/header/column-total formatting, `0x0126 ChartDataLayout`
+  detail-label decoding, group-scoped Gantt charts with expanded `"For @<group>"` auto-subtitles, scatter negative-X &
+  manual axis ranges, geographic `MapObject` choropleth tile-map rendering, UAX #9 RTL BiDi visual reordering in
   `rpt-render-pdf`, and opt-in dynamic `PictureObject.location_formula` via `ImageResolver`)*.
 - **Corpus consolidation *(Shipped)*:** All 28/28 [Solstice corpus](solstice-corpus-requirements.md) reports + base
   template are committed and passing L1/L3 baselines; legacy `tests/meridian/` and `apps/meridian-seed/` have been
@@ -114,8 +115,9 @@ stop expanding the format:
   existing CI and container pipelines.
 - Stabilize public Rust crate APIs (`rpt-reader`, `rpt-model`, `rpt-kdl`, `rpt-formula`, `rpt-render`) for `1.0` and
   publish cleanly once Priority 1 & Priority 2 milestones are met.
-- Maintain clear, practical guides for the two primary workflows: **running legacy `.rpt` portfolios headless** and
-  **migrating `.rpt` estates off Crystal with verified parity**.
+- Maintain clear, practical guides for the two primary workflows:
+  [running legacy `.rpt` portfolios headless](../guides/headless-runtime.md) and
+  [migrating `.rpt` estates off Crystal with verified parity](../guides/migrating-off-rpt.md) *(shipped)*.
 
 ---
 

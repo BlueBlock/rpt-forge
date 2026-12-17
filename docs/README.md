@@ -10,7 +10,8 @@ below, the five domains cover the full architecture front to back.
 | [**reader/**](reader/README.md)                 | The `rpt-reader` crate and the `rpt` binary: the typed report model, what the decoder supports, the CLI, and the library API.                       | You are inspecting or exporting reports with rpt-forge.                    |
 | [**rendering/**](rendering/README.md)           | The render pipeline: data → layout → Page IR → output backends (PDF, SVG/HTML, XLSX, CSV/TSV/JSON, Win32 print), API, `rpt-render` CLI, and tests. | You are rendering reports or working on the pipeline.                      |
 | [**formula-engine/**](formula-engine/README.md) | The `rpt-formula` crate: the Crystal/Basic formula language, its VM, its builtins, UFL/host functions, and its validator.                           | You are evaluating, validating, or extending formulas.                     |
-| [**project/**](project/README.md)               | rpt-forge itself: the 33-member workspace map, boundaries, building, testing, releasing, and the mission & roadmap.                                  | You are working on rpt-forge rather than with it.                          |
+| [**guides/**](guides/README.md)                 | Practical end-to-end playbooks: running `.rpt` headless in Linux/Docker CI and migrating `.rpt` estates off Crystal with verified parity.            | You want step-by-step operational or migration workflows.                  |
+| [**project/**](project/README.md)               | rpt-forge itself: the 32-member workspace map, boundaries, building, testing, releasing, and the mission & roadmap.                                  | You are working on rpt-forge rather than with it.                          |
 
 ## Applications
 
