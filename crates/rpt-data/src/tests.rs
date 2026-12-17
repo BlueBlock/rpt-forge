@@ -674,6 +674,88 @@ fn running_total_reset_on_group_is_per_group_aggregate() {
     assert_eq!(rt(&ds.groups[1]), 30.0); // 10 + 20
 }
 
+/// Conditional running totals (`EvaluationConditionType::OnFormula`) filter group and grand-total
+/// `#name` summaries via `DataDefinition::running_total_condition_formulas`, and a no-reset
+/// cumulative running total preserves its prior sum across a group with no matching rows.
+#[test]
+fn running_total_evaluate_on_formula_filters_group_and_grand_summaries() {
+    let sd = saved(
+        &[
+            ("p.cat", FieldValueType::String),
+            ("p.price", FieldValueType::Number),
+            ("p.active", FieldValueType::Boolean),
+        ],
+        &[
+            &["A", "10", "true"],
+            &["A", "99", "false"],
+            &["B", "50", "false"],
+            &["C", "20", "true"],
+        ],
+    );
+    let src = SavedDataSource::new(&sd);
+    let dd = DataDefinition {
+        groups: vec![group("p.cat", SortDirection::AscendingOrder)],
+        field_definitions: vec![
+            FieldDef {
+                name: "GrpActive".into(),
+                kind: FieldKindData::RunningTotal(RunningTotalField {
+                    operation: SummaryOperation::Sum,
+                    summarized_field: "p.price".into(),
+                    evaluation: rpt_model::EvaluationConditionType::OnFormula,
+                    reset: ResetConditionType::OnChangeOfGroup,
+                    ..Default::default()
+                }),
+                ..Default::default()
+            },
+            FieldDef {
+                name: "CumActive".into(),
+                kind: FieldKindData::RunningTotal(RunningTotalField {
+                    operation: SummaryOperation::Sum,
+                    summarized_field: "p.price".into(),
+                    evaluation: rpt_model::EvaluationConditionType::OnFormula,
+                    reset: ResetConditionType::NoCondition,
+                    ..Default::default()
+                }),
+                ..Default::default()
+            },
+        ],
+        running_total_condition_formulas: vec![
+            "{p.active} = true".into(),
+            "{p.active} = true".into(),
+        ],
+        ..Default::default()
+    };
+
+    let ds = build_dataset(&src, &dd);
+    let get = |sums: &[crate::Summary], key: &str| {
+        sums.iter().find(|s| s.field == key).unwrap().value.clone()
+    };
+    assert_eq!(
+        get(&ds.groups[0].summaries, "#GrpActive"),
+        Value::Number(10.0)
+    );
+    assert_eq!(get(&ds.groups[1].summaries, "#GrpActive"), Value::Null);
+    assert_eq!(
+        get(&ds.groups[2].summaries, "#GrpActive"),
+        Value::Number(20.0)
+    );
+
+    // Cumulative sum stays 10.0 across group B (which has zero active rows), then becomes 30.0.
+    assert_eq!(
+        get(&ds.groups[0].summaries, "#CumActive"),
+        Value::Number(10.0)
+    );
+    assert_eq!(
+        get(&ds.groups[1].summaries, "#CumActive"),
+        Value::Number(10.0)
+    );
+    assert_eq!(
+        get(&ds.groups[2].summaries, "#CumActive"),
+        Value::Number(30.0)
+    );
+    assert_eq!(get(&ds.grand_total, "#CumActive"), Value::Number(30.0));
+}
+
 /// Group selection drops the groups its formula rejects, keeping the group tree HAVING-like.
 /// Here the running total `#RT` is each region's `Sum(amt)`; the selection keeps
 /// only regions whose total exceeds 25.

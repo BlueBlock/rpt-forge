@@ -2,11 +2,15 @@
 //! reducers, cumulative running totals, and the batch statistical operations.
 
 use crate::context::{DataContext, FormulaRegistry, Parameters};
+use crate::diagnostics::DiagnosticSink;
+use crate::running_total::compile_condition_formula;
 use crate::source::Row;
 use crate::value_order::{compare_values, value_key};
 use crate::{GroupInstance, Summary, SummaryAccumulator};
-use rpt_formula::eval::Value;
-use rpt_model::{DataDefinition, FieldKindData, ResetConditionType, SummaryOperation};
+use rpt_formula::eval::{vm, Value};
+use rpt_model::{
+    DataDefinition, EvaluationConditionType, FieldKindData, ResetConditionType, SummaryOperation,
+};
 use std::cmp::Ordering;
 
 use super::group::ctx_formula;
@@ -16,8 +20,12 @@ use super::group::ctx_formula;
 /// it) and aggregated over each group's rows — correct for a running total that resets on group
 /// change (the common case, and what group charts plot). A running total with no reset condition
 /// (`NoCondition`) accumulates across the top-level groups instead (see [`apply_cumulative`]).
-pub(super) fn collect_summaries(data_def: &DataDefinition) -> Vec<SummaryDef> {
+pub(super) fn collect_summaries(
+    data_def: &DataDefinition,
+    sink: Option<&dyn DiagnosticSink>,
+) -> Vec<SummaryDef> {
     let mut defs = Vec::new();
+    let mut cond_iter = data_def.running_total_condition_formulas.iter();
     for f in &data_def.field_definitions {
         match &f.kind {
             // A summary definition is stored once per placement (group/report footer), so the same
@@ -35,17 +43,37 @@ pub(super) fn collect_summaries(data_def: &DataDefinition) -> Vec<SummaryDef> {
                     key: s.summarized_field.clone(),
                     cumulative: false,
                     param: s.operation_parameter,
+                    eval_formula: None,
                 })
             }
             FieldKindData::Summary(_) => {}
-            FieldKindData::RunningTotal(rt) => defs.push(SummaryDef {
-                operation: rt.operation,
-                field: rt.summarized_field.clone(),
-                secondary: non_empty(&rt.secondary_summarized_field),
-                key: format!("#{}", f.name),
-                cumulative: rt.reset == ResetConditionType::NoCondition,
-                param: rt.operation_parameter,
-            }),
+            FieldKindData::RunningTotal(rt) => {
+                let eval_formula = if rt.evaluation == EvaluationConditionType::OnFormula {
+                    cond_iter.next().and_then(|body| {
+                        compile_condition_formula(
+                            body,
+                            &format!("running total \"#{}\" evaluate condition", f.name),
+                            sink,
+                        )
+                    })
+                } else {
+                    None
+                };
+                if rt.reset == ResetConditionType::OnFormula {
+                    // Advance past a reset-condition slot so subsequent running totals stay aligned
+                    // with `running_total_condition_formulas`.
+                    let _ = cond_iter.next();
+                }
+                defs.push(SummaryDef {
+                    operation: rt.operation,
+                    field: rt.summarized_field.clone(),
+                    secondary: non_empty(&rt.secondary_summarized_field),
+                    key: format!("#{}", f.name),
+                    cumulative: rt.reset == ResetConditionType::NoCondition,
+                    param: rt.operation_parameter,
+                    eval_formula,
+                })
+            }
             _ => {}
         }
     }
@@ -76,6 +104,9 @@ pub(super) struct SummaryDef {
     /// the percentile (`Percentile`), the rank N (`NthLargest`/`NthSmallest`/`NthMostFrequent`).
     /// Zero for the ops that take no parameter.
     param: i32,
+    /// Optional compiled evaluate-condition formula for `EvaluationConditionType::OnFormula`
+    /// running totals: only rows for which this evaluates to `true` (or fail-open) are folded.
+    eval_formula: Option<vm::Chunk>,
 }
 
 /// Compute the declared summaries + running totals over a set of rows. `formulas`/`params` let a
@@ -96,6 +127,7 @@ pub(super) fn summarize(
                 &d.field,
                 d.param,
                 d.secondary.as_deref(),
+                d.eval_formula.as_ref(),
                 formulas,
                 params,
             ),
@@ -144,6 +176,12 @@ fn accumulate(acc: Option<&Value>, next: &Value, op: SummaryOperation) -> Value 
     let Some(acc) = acc else {
         return next.clone();
     };
+    if next.is_null() {
+        return acc.clone();
+    }
+    if acc.is_null() {
+        return next.clone();
+    }
     match op {
         SummaryOperation::Sum
         | SummaryOperation::Count
@@ -177,9 +215,27 @@ fn accumulate(acc: Option<&Value>, next: &Value, op: SummaryOperation) -> Value 
     }
 }
 
+/// Whether `row` passes an optional `EvaluationConditionType::OnFormula` filter (fail-open).
+fn row_passes_eval(
+    row: &Row,
+    eval_formula: Option<&vm::Chunk>,
+    formulas: &FormulaRegistry,
+    params: &Parameters,
+) -> bool {
+    let Some(chunk) = eval_formula else {
+        return true;
+    };
+    let ctx = DataContext::new(row, formulas).with_params(params);
+    match vm::run(chunk, &ctx) {
+        Ok(Value::Bool(b)) => b,
+        _ => true,
+    }
+}
+
 /// Apply one summary operation over a field across rows. `secondary` is the second-operand field for
 /// the two-field operations (`WeightedAvg`/`Correlation`/`Covariance`); it is `None` for every
-/// single-field operation. `formulas`/`params` evaluate a `{@formula}` summarized field per row.
+/// single-field operation. `eval_formula` filters rows for an `OnFormula` running total.
+/// `formulas`/`params` evaluate a `{@formula}` summarized field or condition formula per row.
 #[allow(clippy::too_many_arguments)]
 pub(super) fn aggregate(
     rows: &[Row],
@@ -187,6 +243,7 @@ pub(super) fn aggregate(
     field: &str,
     param: i32,
     secondary: Option<&str>,
+    eval_formula: Option<&vm::Chunk>,
     formulas: &FormulaRegistry,
     params: &Parameters,
 ) -> Value {
@@ -200,14 +257,15 @@ pub(super) fn aggregate(
             | SummaryOperation::Covariance
     ) {
         return match secondary {
-            Some(sec) => two_field_aggregate(rows, op, field, sec, formulas, params),
+            Some(sec) => two_field_aggregate(rows, op, field, sec, eval_formula, formulas, params),
             None => Value::Null,
         };
     }
     // Resolve each row's summarized value (a database column, or an evaluated `{@formula}`), keeping
-    // only the non-null ones.
+    // only rows that pass the evaluate condition and yield a non-null value.
     let values: Vec<Value> = rows
         .iter()
+        .filter(|r| row_passes_eval(r, eval_formula, formulas, params))
         .map(|r| summarized_value(r, field, formulas, params))
         .filter(|v| !v.is_null())
         .collect();
@@ -292,16 +350,19 @@ pub(super) fn aggregate(
 /// `SampleVariance`/`SampleStandardDeviation` — `SummaryOperation` has no Pop/Sample split for
 /// covariance to pin it exactly. `Correlation` is invariant to the choice (the divisor cancels), so
 /// only a standalone `Covariance` magnitude depends on it.
+#[allow(clippy::too_many_arguments)]
 fn two_field_aggregate(
     rows: &[Row],
     op: SummaryOperation,
     x_field: &str,
     y_field: &str,
+    eval_formula: Option<&vm::Chunk>,
     formulas: &FormulaRegistry,
     params: &Parameters,
 ) -> Value {
     let pairs: Vec<(f64, f64)> = rows
         .iter()
+        .filter(|r| row_passes_eval(r, eval_formula, formulas, params))
         .filter_map(|r| {
             Some((
                 summarized_value(r, x_field, formulas, params).as_number()?,

@@ -173,3 +173,66 @@ fn a_parent_cycle_lays_out_without_recursing_forever() {
     ids.sort_unstable();
     assert_eq!(ids, vec!["1", "2", "3"]);
 }
+
+/// `keep_group_together` on a hierarchical group keeps each node's own bands together rather than
+/// treating its entire descendant subtree as one indivisible block. Otherwise a root node with many
+/// descendants breaks to a new page after only a handful of rows.
+#[test]
+fn keep_group_together_does_not_push_entire_hierarchical_subtree_to_next_page() {
+    let mut report = hierarchical_report(200);
+    // Mimic a directory-style hierarchical report: header-only nodes with KeepGroupTogether on.
+    report.report_definition.areas[0].format.group = Some(rpt_model::GroupAreaFormat {
+        keep_group_together: true,
+        ..Default::default()
+    });
+    report.report_definition.areas[1].sections[0]
+        .format
+        .base
+        .suppress = true;
+    report.report_definition.areas[2].sections[0]
+        .format
+        .base
+        .suppress = true;
+    // Page body = 2000 twips, header height = 400 twips ⇒ 5 rows fit per page.
+    // Root 1 has 1 child (2 rows total); Root 2 has 4 children (5 rows total, fits on 1 full page
+    // but NOT in the 3 remaining slots on page 1). Crystal prints Root 2 + its first 2 children on
+    // page 1 rather than leaving 3 empty slots and pushing the entire Root 2 subtree to page 2.
+    report.print_options.content_width = Twips(5000);
+    report.print_options.content_height = Twips(2000);
+    report.report_definition.areas[0].sections[0].height = Twips(400);
+
+    let sd = saved_data(
+        &[
+            ("t.id", FieldValueType::String),
+            ("t.parent", FieldValueType::String),
+            ("t.name", FieldValueType::String),
+        ],
+        &[
+            &["1", "", "r1"],
+            &["2", "1", "c1"],
+            &["3", "", "r2"],
+            &["4", "3", "c2a"],
+            &["5", "3", "c2b"],
+            &["6", "3", "c2c"],
+            &["7", "3", "c2d"],
+        ],
+    );
+    let src = SavedDataSource::new(&sd);
+    let ds = build_dataset(&src, &report.data_definition);
+    let formulas = rpt_data::compile_formulas(&report.data_definition);
+    let out = layout(&report, &ds, &formulas);
+    assert_eq!(
+        out.pages.len(),
+        2,
+        "7 rows at 5 rows/page should take 2 pages, not 3"
+    );
+    let page1_count = out.pages[0]
+        .ops
+        .iter()
+        .filter(|op| matches!(op, DrawOp::Text(_)))
+        .count();
+    assert_eq!(
+        page1_count, 5,
+        "page 1 should fill all 5 slots instead of breaking early before Root 2's subtree"
+    );
+}

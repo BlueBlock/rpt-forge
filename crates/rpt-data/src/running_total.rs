@@ -18,11 +18,12 @@
 //! and always folds, so a running total can only ever *over*-accumulate, never drop data. Evaluation
 //! is per record in print order (the common case, matching what the group-level aggregate plots).
 
+use crate::diagnostics::DiagnosticSink;
 use crate::value_order::value_key;
 use crate::SummaryAccumulator;
-use rpt_formula::eval::{EvalContext, Value};
+use rpt_formula::eval::{vm, EvalContext, Value};
 use rpt_formula::token::{split_reference, strip_braces};
-use rpt_formula::RefKind;
+use rpt_formula::{parse, RefKind, Syntax};
 use rpt_model::{
     DataDefinition, EvaluationConditionType, FieldKindData, ResetConditionType, RunningTotalField,
     SummaryOperation,
@@ -47,9 +48,15 @@ struct RtEntry {
     field: String,
     reset: ResetConditionType,
     evaluation: EvaluationConditionType,
-    /// The driver of an `OnChangeOfField` / `OnFormula` evaluate-or-reset condition (`table.field`
-    /// or `@formula`); empty otherwise.
+    /// The driver of an `OnChangeOfField` evaluate-or-reset condition (`table.field` or
+    /// `@formula`), or a synthetic fallback driver for `OnFormula`; empty otherwise.
     on_change_field: String,
+    /// Compiled `EvaluationConditionType::OnFormula` condition from
+    /// [`DataDefinition::running_total_condition_formulas`], when present and syntactically valid.
+    eval_formula: Option<vm::Chunk>,
+    /// Compiled `ResetConditionType::OnFormula` condition from
+    /// [`DataDefinition::running_total_condition_formulas`], when present and syntactically valid.
+    reset_formula: Option<vm::Chunk>,
     acc: SummaryAccumulator,
     /// Whether any record has been folded yet (so the first record never triggers a reset).
     started: bool,
@@ -59,13 +66,64 @@ struct RtEntry {
     last_eval_key: Option<String>,
 }
 
+/// Compile one running-total eval/reset condition formula body (Crystal syntax), reporting any
+/// parse diagnostics to `sink`. Returns `None` for blank bodies or bodies with parse errors so the
+/// caller falls back fail-open.
+pub(crate) fn compile_condition_formula(
+    body: &str,
+    label: &str,
+    sink: Option<&dyn DiagnosticSink>,
+) -> Option<vm::Chunk> {
+    if body.trim().is_empty() {
+        return None;
+    }
+    let (ast, diagnostics) = parse(body, Syntax::Crystal);
+    crate::diagnostics::report_parse_diagnostics(sink, label, body, &diagnostics);
+    if !diagnostics.is_empty() {
+        return None;
+    }
+    Some(vm::compile(&ast))
+}
+
 impl RunningTotals {
     /// Build the accumulators for a report's declared running-total fields (`#name`).
     pub fn from_data_def(dd: &DataDefinition) -> RunningTotals {
+        Self::from_data_def_reporting(dd, None)
+    }
+
+    /// Like [`RunningTotals::from_data_def`], but reports any parse diagnostics from running-total
+    /// condition formulas to `sink`.
+    pub fn from_data_def_reporting(
+        dd: &DataDefinition,
+        sink: Option<&dyn DiagnosticSink>,
+    ) -> RunningTotals {
         let mut entries = Vec::new();
+        let mut cond_iter = dd.running_total_condition_formulas.iter();
         for f in &dd.field_definitions {
             if let FieldKindData::RunningTotal(rt) = &f.kind {
-                entries.push(RtEntry::new(&f.name, rt));
+                let eval_formula = if rt.evaluation == EvaluationConditionType::OnFormula {
+                    cond_iter.next().and_then(|body| {
+                        compile_condition_formula(
+                            body,
+                            &format!("running total \"#{}\" evaluate condition", f.name),
+                            sink,
+                        )
+                    })
+                } else {
+                    None
+                };
+                let reset_formula = if rt.reset == ResetConditionType::OnFormula {
+                    cond_iter.next().and_then(|body| {
+                        compile_condition_formula(
+                            body,
+                            &format!("running total \"#{}\" reset condition", f.name),
+                            sink,
+                        )
+                    })
+                } else {
+                    None
+                };
+                entries.push(RtEntry::new(&f.name, rt, eval_formula, reset_formula));
             }
         }
         RunningTotals {
@@ -104,7 +162,12 @@ impl RunningTotals {
 }
 
 impl RtEntry {
-    fn new(name: &str, rt: &RunningTotalField) -> RtEntry {
+    fn new(
+        name: &str,
+        rt: &RunningTotalField,
+        eval_formula: Option<vm::Chunk>,
+        reset_formula: Option<vm::Chunk>,
+    ) -> RtEntry {
         RtEntry {
             key: format!("#{name}"),
             operation: rt.operation,
@@ -112,6 +175,8 @@ impl RtEntry {
             reset: rt.reset,
             evaluation: rt.evaluation,
             on_change_field: rt.on_change_field.clone(),
+            eval_formula,
+            reset_formula,
             acc: SummaryAccumulator::new(),
             started: false,
             last_reset_key: None,
@@ -120,17 +185,34 @@ impl RtEntry {
     }
 
     fn advance(&mut self, ctx: &dyn EvalContext, group_signature: Option<&str>) {
-        // Reset first: a change in the reset key clears the accumulator *before* the current record
-        // is folded (so the record starts the new run). The first record never resets.
-        let reset_key = self.reset_key(ctx, group_signature);
-        if self.started && reset_key != self.last_reset_key {
+        // Reset first: a reset trigger clears the accumulator *before* the current record is
+        // folded (so the record starts the new run). The first record never resets.
+        let should_reset = match self.reset {
+            ResetConditionType::OnFormula => {
+                if let Some(chunk) = &self.reset_formula {
+                    // Reset when the condition formula evaluates to `true` (fail-open: error ⇒ no reset).
+                    matches!(vm::run(chunk, ctx), Ok(Value::Bool(true)))
+                } else {
+                    let key = Some(driver_key(ctx, &self.on_change_field));
+                    let changed = self.started && key != self.last_reset_key;
+                    self.last_reset_key = key;
+                    changed
+                }
+            }
+            _ => {
+                let reset_key = self.reset_key(ctx, group_signature);
+                let changed = self.started && reset_key != self.last_reset_key;
+                self.last_reset_key = reset_key;
+                changed
+            }
+        };
+        if self.started && should_reset {
             self.acc = SummaryAccumulator::new();
         }
-        self.last_reset_key = reset_key;
 
         // Evaluate condition: whether to fold this record. Default (`NoCondition`) folds every
-        // record; a driver-based condition folds only when its trigger fires (fail-open: an
-        // unresolvable driver folds).
+        // record; a formula/driver-based condition folds only when its trigger fires (fail-open: an
+        // unresolvable driver or formula error folds).
         if self.should_evaluate(ctx) {
             let value = self.resolve_field(ctx);
             self.acc.fold(&value);
@@ -145,9 +227,7 @@ impl RtEntry {
             ResetConditionType::OnChangeOfGroup => {
                 Some(group_signature.unwrap_or_default().to_string())
             }
-            ResetConditionType::OnChangeOfField | ResetConditionType::OnFormula => {
-                Some(driver_key(ctx, &self.on_change_field))
-            }
+            ResetConditionType::OnChangeOfField => Some(driver_key(ctx, &self.on_change_field)),
             _ => None,
         }
     }
@@ -156,7 +236,14 @@ impl RtEntry {
     fn should_evaluate(&mut self, ctx: &dyn EvalContext) -> bool {
         match self.evaluation {
             EvaluationConditionType::OnFormula => {
-                // Fold when the condition formula is true; fail-open (unresolvable ⇒ fold).
+                // Fold when the compiled condition formula is true; fail-open (error/non-bool ⇒ fold).
+                if let Some(chunk) = &self.eval_formula {
+                    return match vm::run(chunk, ctx) {
+                        Ok(Value::Bool(b)) => b,
+                        _ => true,
+                    };
+                }
+                // Fallback when a synthetic definition uses `on_change_field` directly.
                 match driver_value(ctx, &self.on_change_field) {
                     Some(Value::Bool(b)) => b,
                     _ => true,
@@ -225,7 +312,7 @@ mod tests {
             reset,
             ..Default::default()
         };
-        RtEntry::new(name, &rt)
+        RtEntry::new(name, &rt, None, None)
     }
 
     #[test]
@@ -306,5 +393,105 @@ mod tests {
             seen.push(rts.get("T").unwrap().as_number().unwrap());
         }
         assert_eq!(seen, vec![10.0, 30.0, 3.0, 7.0]);
+    }
+
+    #[test]
+    fn evaluate_on_formula_filters_folded_records() {
+        let formulas = FormulaRegistry::new();
+        let dd = DataDefinition {
+            field_definitions: vec![
+                rpt_model::FieldDef {
+                    name: "ActiveSum".into(),
+                    kind: FieldKindData::RunningTotal(RunningTotalField {
+                        operation: SummaryOperation::Sum,
+                        summarized_field: "p.price".into(),
+                        evaluation: EvaluationConditionType::OnFormula,
+                        reset: ResetConditionType::OnChangeOfGroup,
+                        ..Default::default()
+                    }),
+                    ..Default::default()
+                },
+                rpt_model::FieldDef {
+                    name: "ActiveCount".into(),
+                    kind: FieldKindData::RunningTotal(RunningTotalField {
+                        operation: SummaryOperation::Count,
+                        summarized_field: "p.id".into(),
+                        evaluation: EvaluationConditionType::OnFormula,
+                        reset: ResetConditionType::NoCondition,
+                        ..Default::default()
+                    }),
+                    ..Default::default()
+                },
+            ],
+            running_total_condition_formulas: vec![
+                "{p.active} = true".into(),
+                "{p.active} = true".into(),
+            ],
+            ..Default::default()
+        };
+
+        let rts = RunningTotals::from_data_def(&dd);
+        let rows = [
+            ("G1", 1.0, 10.0, true),
+            ("G1", 2.0, 99.0, false),
+            ("G1", 3.0, 20.0, true),
+            ("G2", 4.0, 50.0, false),
+            ("G2", 5.0, 7.0, true),
+        ];
+        let mut sums = Vec::new();
+        let mut counts = Vec::new();
+        for (g, id, price, active) in rows {
+            let mut r = Row::default();
+            r.insert("p.id", Value::Number(id));
+            r.insert("p.price", Value::Number(price));
+            r.insert("p.active", Value::Bool(active));
+            let ctx = DataContext::new(&r, &formulas);
+            rts.advance(&ctx, Some(g));
+            sums.push(rts.get("ActiveSum").unwrap());
+            counts.push(rts.get("ActiveCount").unwrap().as_number().unwrap());
+        }
+        assert_eq!(
+            sums,
+            vec![
+                Value::Number(10.0),
+                Value::Number(10.0),
+                Value::Number(30.0),
+                Value::Null, // G2 started with an inactive row after group reset
+                Value::Number(7.0),
+            ]
+        );
+        assert_eq!(counts, vec![1.0, 1.0, 2.0, 2.0, 3.0]);
+    }
+
+    #[test]
+    fn reset_on_formula_clears_before_folding() {
+        let formulas = FormulaRegistry::new();
+        let dd = DataDefinition {
+            field_definitions: vec![rpt_model::FieldDef {
+                name: "BatchSum".into(),
+                kind: FieldKindData::RunningTotal(RunningTotalField {
+                    operation: SummaryOperation::Sum,
+                    summarized_field: "t.amt".into(),
+                    evaluation: EvaluationConditionType::NoCondition,
+                    reset: ResetConditionType::OnFormula,
+                    ..Default::default()
+                }),
+                ..Default::default()
+            }],
+            running_total_condition_formulas: vec!["{t.new_batch} = true".into()],
+            ..Default::default()
+        };
+
+        let rts = RunningTotals::from_data_def(&dd);
+        let mut seen = Vec::new();
+        for (amt, new_batch) in [(10.0, true), (5.0, false), (20.0, true), (3.0, false)] {
+            let mut r = Row::default();
+            r.insert("t.amt", Value::Number(amt));
+            r.insert("t.new_batch", Value::Bool(new_batch));
+            let ctx = DataContext::new(&r, &formulas);
+            rts.advance(&ctx, None);
+            seen.push(rts.get("BatchSum").unwrap().as_number().unwrap());
+        }
+        assert_eq!(seen, vec![10.0, 15.0, 20.0, 23.0]);
     }
 }

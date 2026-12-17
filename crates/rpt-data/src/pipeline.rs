@@ -303,7 +303,7 @@ fn build_dataset_inner(
     }
 
     // 3. Summaries to compute at each level (declared summary fields).
-    let summary_defs = collect_summaries(data_def);
+    let summary_defs = collect_summaries(data_def, sink);
 
     // 4. Grouping — nest by each Group in definition order; deepest level holds the detail rows.
     let groups = &data_def.groups;
@@ -469,6 +469,7 @@ mod agg_tests {
             field,
             param,
             secondary,
+            None,
             &FormulaRegistry::new(),
             &Parameters::new(),
         )

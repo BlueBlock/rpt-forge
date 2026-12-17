@@ -56,6 +56,174 @@ fn add_body_fields(used: &mut HashSet<String>, body: &str) {
     }
 }
 
+#[derive(Debug, PartialEq, Eq)]
+enum SqlToken {
+    Ident(String),
+    Dot,
+    Star,
+    Other,
+}
+
+/// Tokenize a SQL expression body into identifier, `.`, and `*` tokens while skipping single-quoted
+/// string literals, `--` line comments, and `/* ... */` block comments. Supports double-quoted
+/// (`"ident"`), bracket-quoted (`[ident]`), backtick-quoted (`` `ident` ``), and bare SQL
+/// identifiers across Postgres, SQLite, MySQL, SQL Server, Oracle, and DB2 dialects.
+fn tokenize_sql_idents(sql: &str) -> Vec<SqlToken> {
+    let bytes = sql.as_bytes();
+    let len = bytes.len();
+    let mut i = 0;
+    let mut out = Vec::new();
+    while i < len {
+        let b = bytes[i];
+        if b.is_ascii_whitespace() {
+            i += 1;
+            continue;
+        }
+        // Line comment: `-- ... \n`
+        if b == b'-' && i + 1 < len && bytes[i + 1] == b'-' {
+            i += 2;
+            while i < len && bytes[i] != b'\n' {
+                i += 1;
+            }
+            out.push(SqlToken::Other);
+            continue;
+        }
+        // Block comment: `/* ... */`
+        if b == b'/' && i + 1 < len && bytes[i + 1] == b'*' {
+            i += 2;
+            while i + 1 < len && !(bytes[i] == b'*' && bytes[i + 1] == b'/') {
+                i += 1;
+            }
+            i = (i + 2).min(len);
+            out.push(SqlToken::Other);
+            continue;
+        }
+        // Single-quoted string literal: `'...'` (with `''` escape)
+        if b == b'\'' {
+            i += 1;
+            while i < len {
+                if bytes[i] == b'\'' {
+                    if i + 1 < len && bytes[i + 1] == b'\'' {
+                        i += 2;
+                    } else {
+                        i += 1;
+                        break;
+                    }
+                } else {
+                    i += 1;
+                }
+            }
+            out.push(SqlToken::Other);
+            continue;
+        }
+        // Quoted identifier: `"..."`, `` `...` ``, or `[...]`
+        if matches!(b, b'"' | b'`' | b'[') {
+            let close = if b == b'[' { b']' } else { b };
+            i += 1;
+            let mut buf = String::new();
+            while i < len {
+                if bytes[i] == close {
+                    if i + 1 < len && bytes[i + 1] == close {
+                        buf.push(close as char);
+                        i += 2;
+                    } else {
+                        i += 1;
+                        break;
+                    }
+                } else {
+                    // Advance by full UTF-8 char to preserve any non-ASCII identifier characters.
+                    let ch = sql[i..].chars().next().unwrap_or('\0');
+                    buf.push(ch);
+                    i += ch.len_utf8();
+                }
+            }
+            if !buf.is_empty() {
+                out.push(SqlToken::Ident(buf));
+            } else {
+                out.push(SqlToken::Other);
+            }
+            continue;
+        }
+        if b == b'.' {
+            out.push(SqlToken::Dot);
+            i += 1;
+            continue;
+        }
+        if b == b'*' {
+            out.push(SqlToken::Star);
+            i += 1;
+            continue;
+        }
+        if b.is_ascii_alphabetic() || b == b'_' {
+            let start = i;
+            i += 1;
+            while i < len
+                && (bytes[i].is_ascii_alphanumeric() || bytes[i] == b'_' || bytes[i] == b'$')
+            {
+                i += 1;
+            }
+            out.push(SqlToken::Ident(sql[start..i].to_string()));
+            continue;
+        }
+        let ch = sql[i..].chars().next().unwrap_or('\0');
+        i += ch.len_utf8();
+        out.push(SqlToken::Other);
+    }
+    out
+}
+
+/// Add every `table.column` (or `table.*`) reference a SQL Expression body names against `tables`,
+/// so tables/views referenced solely inside `{%...}` SQL Expressions are never pruned from
+/// `FROM`/`JOIN`.
+fn add_sql_expr_fields(used: &mut HashSet<String>, tables: &[Table], sql: &str) {
+    if sql.trim().is_empty() || tables.is_empty() {
+        return;
+    }
+    let tokens = tokenize_sql_idents(sql);
+    let matching_tables = |ident: &str| -> Vec<&Table> {
+        let by_alias: Vec<&Table> = tables
+            .iter()
+            .filter(|t| t.alias.eq_ignore_ascii_case(ident))
+            .collect();
+        if !by_alias.is_empty() {
+            return by_alias;
+        }
+        tables
+            .iter()
+            .filter(|t| t.name.eq_ignore_ascii_case(ident))
+            .collect()
+    };
+    for win in tokens.windows(3) {
+        match win {
+            [SqlToken::Ident(tbl), SqlToken::Dot, SqlToken::Ident(col)] => {
+                for t in matching_tables(tbl) {
+                    used.insert(format!("{}.{}", t.alias, col).to_ascii_lowercase());
+                    // If `col` isn't listed in `t.data_fields` (e.g. a virtual/view column not
+                    // mirrored into the RPT table metadata), still seed one column so
+                    // `prune_database` retains `t` in the `FROM`/`JOIN` graph.
+                    let known = t
+                        .data_fields
+                        .iter()
+                        .any(|f| f.name.eq_ignore_ascii_case(col));
+                    if !known {
+                        if let Some(first) = t.data_fields.first() {
+                            used.insert(format!("{}.{}", t.alias, first.name).to_ascii_lowercase());
+                        }
+                    }
+                }
+            }
+            [SqlToken::Ident(tbl), SqlToken::Dot, SqlToken::Star] => {
+                for t in matching_tables(tbl) {
+                    if let Some(first) = t.data_fields.first() {
+                        used.insert(format!("{}.{}", t.alias, first.name).to_ascii_lowercase());
+                    }
+                }
+            }
+            _ => {}
+        }
+    }
+}
+
 /// Walk one report scope, collecting the database fields it references.
 fn collect(r: &Report, live: &HashSet<String>, used: &mut HashSet<String>) {
     let dd = &r.data_definition;
@@ -76,6 +244,9 @@ fn collect(r: &Report, live: &HashSet<String>, used: &mut HashSet<String>) {
                 add_body_fields(used, &sf.summarized_field);
                 add_field_ref(used, &sf.secondary_summarized_field);
                 add_body_fields(used, &sf.secondary_summarized_field);
+            }
+            FieldKindData::SqlExpression(se) => {
+                add_sql_expr_fields(used, &r.database.tables, &se.text);
             }
             _ => {}
         }
@@ -878,5 +1049,75 @@ mod tests {
             used.contains("exchange_rate_latest.rate_to_usd"),
             "summarized formula joined db field not collected: {used:?}"
         );
+    }
+
+    #[test]
+    fn sql_expression_only_table_is_not_pruned() {
+        // `invoice_payment_totals` and `exchange_rate_latest` are referenced ONLY inside SQL
+        // Expression definitions (`{%PaidCoalesced}`, `{%OpenBalanceUsd}`), never as placed
+        // database fields. Both views must survive `prune_database` and be joined in the SQL.
+        let db = Database {
+            tables: vec![
+                tbl("invoice", &["id", "amount_gross"]),
+                tbl("invoice_payment_totals", &["id", "paid_total"]),
+                tbl("exchange_rate_latest", &["id", "rate_to_usd"]),
+                tbl("unused_table", &["id", "note"]),
+            ],
+            links: vec![
+                link("invoice", "invoice_payment_totals"),
+                link("invoice", "exchange_rate_latest"),
+                link("invoice", "unused_table"),
+            ],
+        };
+        let mut r = report(
+            db,
+            vec![
+                field_obj("{invoice.amount_gross}"),
+                field_obj("{%PaidCoalesced}"),
+                field_obj("{%OpenBalanceUsd}"),
+            ],
+            &[],
+        );
+        r.data_definition.field_definitions.push(FieldDef {
+            name: "PaidCoalesced".into(),
+            kind: FieldKindData::SqlExpression(rpt_model::SqlExpressionField {
+                text:
+                    "COALESCE(\"invoice_payment_totals\".\"paid_total\", 0) -- 'unused_table.note'"
+                        .into(),
+            }),
+            ..Default::default()
+        });
+        r.data_definition.field_definitions.push(FieldDef {
+            name: "OpenBalanceUsd".into(),
+            kind: FieldKindData::SqlExpression(rpt_model::SqlExpressionField {
+                text:
+                    "([invoice].[amount_gross] - COALESCE(`invoice_payment_totals`.`paid_total`, 0)) * exchange_rate_latest.rate_to_usd"
+                        .into(),
+            }),
+            ..Default::default()
+        });
+
+        let used = used_database_fields(&r);
+        assert!(used.contains("invoice_payment_totals.paid_total"));
+        assert!(used.contains("exchange_rate_latest.rate_to_usd"));
+        assert!(!used.contains("unused_table.note"));
+
+        let pruned = prune_database(&r.database, &used);
+        let mut kept: Vec<&str> = pruned.tables.iter().map(|t| t.alias.as_str()).collect();
+        kept.sort_unstable();
+        assert_eq!(
+            kept,
+            vec!["exchange_rate_latest", "invoice", "invoice_payment_totals"]
+        );
+
+        let sql_exprs: Vec<(String, String)> = r
+            .data_definition
+            .sql_expression_fields()
+            .map(|(fd, se)| (fd.name.clone(), se.text.clone()))
+            .collect();
+        let q = build_query_for_report(&r, &sql_exprs, None, &[], Dialect::Postgres).unwrap();
+        assert!(q.sql.contains("\"invoice_payment_totals\""));
+        assert!(q.sql.contains("\"exchange_rate_latest\""));
+        assert!(!q.sql.contains("\"unused_table\""));
     }
 }

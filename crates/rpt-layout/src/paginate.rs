@@ -1102,11 +1102,10 @@ impl<'a> Formatter<'a> {
                 height += self.measure_group_height(sub);
             }
         }
-        // A hierarchical subtree prints inside this instance's header/footer bracket, so it is part of
-        // the group's height for Keep Group Together.
-        for child in &g.hierarchy_children {
-            height += self.measure_group_height(child);
-        }
+        // Do NOT sum `g.hierarchy_children` here: in Crystal Reports, Keep Group Together on a
+        // hierarchical group keeps each node's own header/details/footer together rather than
+        // treating an entire recursive subtree as one indivisible block (which would prematurely
+        // break pages before large manager subtrees).
         if let Some(ftr) = self.bands.group_footers.get(g.level) {
             height += band_height(ftr);
         }
