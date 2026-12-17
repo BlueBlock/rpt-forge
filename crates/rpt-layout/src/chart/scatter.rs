@@ -53,20 +53,47 @@ pub(crate) fn scatter_chart(
     let f = compute_frame(style, rect, title, axis_titles, &y_series);
     emit_value_axis(style, &mut ops, &f, rect, title, axis_titles, &src);
 
-    // X numeric scale: 0..nice_max over the x values, mapped across the plot rectangle.
-    let x_data_max = points.iter().map(|(x, _)| *x).fold(0.0_f64, f64::max);
-    let (x_max, x_step) = nice_scale(x_data_max);
+    // X numeric scale: honor explicit manual X range when authored, support negative X values
+    // symmetrically/nicely, and keep the exact 0..nice_max scale when all X >= 0 (auto-range).
+    let x_data_min = points.iter().map(|(x, _)| *x).fold(f64::INFINITY, f64::min);
+    let x_data_max = points
+        .iter()
+        .map(|(x, _)| *x)
+        .fold(f64::NEG_INFINITY, f64::max);
+    let (x_min, x_max, x_step) = if !style.def.series_axis_auto_range
+        && style.def.series_axis_max > style.def.series_axis_min
+    {
+        let span = style.def.series_axis_max - style.def.series_axis_min;
+        let (_, step) = nice_scale(span);
+        (style.def.series_axis_min, style.def.series_axis_max, step)
+    } else if x_data_min < 0.0 {
+        let abs_max = x_data_min.abs().max(x_data_max.abs());
+        let (_, step) = nice_scale(abs_max);
+        let lo = (x_data_min / step).floor() * step;
+        let hi = if x_data_max <= 0.0 {
+            0.0
+        } else {
+            (x_data_max / step).ceil() * step
+        };
+        let hi = if hi <= lo { lo + hi.max(step) } else { hi };
+        (lo, hi, step)
+    } else {
+        let (hi, step) = nice_scale(x_data_max.max(0.0));
+        (0.0, hi, step)
+    };
+    let x_span = (x_max - x_min).max(1e-9);
     let plot_w = (f.plot_right - f.plot_left).max(1) as f64;
-    let x_at = |x: f64| f.plot_left + ((x.max(0.0) / x_max) * plot_w) as i32;
+    let x_at = |x: f64| f.plot_left + (((x.clamp(x_min, x_max) - x_min) / x_span) * plot_w) as i32;
     let y_at = |y: f64| f.plot_bottom - (value_frac(y, f.max_val) * f.plot_h as f64) as i32;
 
-    // Vertical gridlines + X tick labels at each division (behind the markers). The 0-line is the
-    // Y axis itself, so skip its gridline.
-    let x_ticks = (x_max / x_step).round() as i32;
+    // Vertical gridlines + X tick labels at each division (behind the markers). The left edge is
+    // the Y axis itself, so skip its gridline.
+    let x_ticks = ((x_max - x_min) / x_step).round().max(1.0) as i32;
     for t in 0..=x_ticks {
-        let xv = t as f64 * x_step;
+        let xv = x_min + t as f64 * x_step;
         let x = x_at(xv);
         if t > 0 {
+            let is_zero = x_min < 0.0 && xv.abs() < x_step * 1e-4;
             ops.push(DrawOp::Line(LineOp {
                 from: Point {
                     x: Twips(x),
@@ -77,8 +104,8 @@ pub(crate) fn scatter_chart(
                     y: Twips(f.plot_bottom),
                 },
                 stroke: Stroke {
-                    color: GRID,
-                    width: Twips(10),
+                    color: if is_zero { super::common::AXIS } else { GRID },
+                    width: Twips(if is_zero { 15 } else { 10 }),
                     style: rpt_pages::LineStyle::Single,
                 },
                 source: src(),

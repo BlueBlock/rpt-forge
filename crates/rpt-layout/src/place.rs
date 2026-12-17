@@ -83,7 +83,6 @@ fn unsupported_kind_name(kind: &ReportObjectKind) -> Option<&'static str> {
     match kind {
         K::FieldHeading(_) => Some("FieldHeading"),
         K::OlapGrid => Some("OlapGrid"),
-        K::Map(_) => Some("Map"),
         K::Flash => Some("Flash"),
         K::Deferred(_) => Some("Deferred"),
         K::Unknown => Some("Unknown"),
@@ -295,6 +294,13 @@ impl Formatter<'_> {
                 let rect = self.page_rect(&obj.bounds, origin_y);
                 self.push_object_fill(obj, rect, section_name, instance);
                 self.emit_chart(c, rect, section_name, obj);
+                self.push_border(obj, rect, section_name, instance);
+                self.push_object_link(obj, rect, None, &at, ObjectKind::Chart);
+            }
+            ReportObjectKind::Map(m) => {
+                let rect = self.page_rect(&obj.bounds, origin_y);
+                self.push_object_fill(obj, rect, section_name, instance);
+                self.emit_map(m, rect, section_name, obj);
                 self.push_border(obj, rect, section_name, instance);
                 self.push_object_link(obj, rect, None, &at, ObjectKind::Chart);
             }

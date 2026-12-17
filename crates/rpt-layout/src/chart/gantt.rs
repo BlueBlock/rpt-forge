@@ -82,18 +82,24 @@ pub(crate) fn gantt_chart_with_axis(
     let plot_w = (plot_right - plot_left).max(1);
     let plot_h = (plot_bottom - plot_top).max(1);
 
-    // Date X scale: min start .. max end, with a 2% margin each side so edge bars don't sit flush to
-    // the frame. Guards a zero-width span (all records on one instant) to a single day.
-    let mut lo = bars.iter().map(|b| b.start).fold(f64::INFINITY, f64::min);
-    let mut hi = bars.iter().map(|b| b.end).fold(f64::NEG_INFINITY, f64::max);
-    if hi <= lo {
-        hi = lo + 1.0;
-    }
-    let margin = (hi - lo) * 0.02;
-    lo -= margin;
-    hi += margin;
-    let span = hi - lo;
-    let x_at = |day: f64| plot_left + (((day - lo) / span) * plot_w as f64) as i32;
+    // Date/numeric X scale: honor manual value-axis min/max when authored; otherwise span min
+    // start .. max end with a 2% margin each side so edge bars don't sit flush to the frame.
+    // Guards a zero-width span (all records on one instant) to a single unit.
+    let (lo, hi) = if !style.def.value_axis_auto_range
+        && style.def.value_axis_max > style.def.value_axis_min
+    {
+        (style.def.value_axis_min, style.def.value_axis_max)
+    } else {
+        let lo = bars.iter().map(|b| b.start).fold(f64::INFINITY, f64::min);
+        let mut hi = bars.iter().map(|b| b.end).fold(f64::NEG_INFINITY, f64::max);
+        if hi <= lo {
+            hi = lo + 1.0;
+        }
+        let margin = (hi - lo) * 0.02;
+        (lo - margin, hi + margin)
+    };
+    let span = (hi - lo).max(1e-9);
+    let x_at = |day: f64| plot_left + (((day.clamp(lo, hi) - lo) / span) * plot_w as f64) as i32;
 
     // Title, centered on top.
     if !title.is_empty() {

@@ -1871,3 +1871,229 @@ fn group_header_gantt_scopes_to_group_rows_and_expands_auto_subtitle() {
     assert_eq!(texts.iter().filter(|t| *t == "Foundation").count(), 1);
     assert_eq!(texts.iter().filter(|t| *t == "Substation").count(), 1);
 }
+
+/// Geographic `MapObject` renders US states as a 50-state+DC choropleth tile map, Canadian
+/// provinces as a 13-region tile map, and arbitrary regions as a ranked choropleth grid — with
+/// zero `UnsupportedObject` diagnostics.
+#[test]
+fn map_object_renders_us_choropleth_and_generic_regions() {
+    use rpt_model::{MapObject, ReportObjectKind};
+
+    let mut map_obj = ReportObject::default();
+    map_obj.name = "Map1".into();
+    map_obj.bounds = Rect {
+        left: Twips(0),
+        top: Twips(0),
+        width: Twips(8640),
+        height: Twips(4320),
+    };
+    map_obj.kind = ReportObjectKind::Map(MapObject {
+        geographic_field: "t.state".into(),
+        data_refs: vec!["t.amount".into()],
+        category_refs: vec!["t.state".into()],
+        title: "Order Distribution for USA".into(),
+        ..Default::default()
+    });
+
+    let mut report = Report::default();
+    report.print_options.content_width = Twips(12240);
+    report.print_options.content_height = Twips(15840);
+    report.report_definition.areas = vec![
+        area(
+            AreaSectionKind::ReportFooter,
+            vec![section(
+                AreaSectionKind::ReportFooter,
+                "RF",
+                4500,
+                vec![map_obj.clone()],
+            )],
+        ),
+        area(
+            AreaSectionKind::Detail,
+            vec![section(AreaSectionKind::Detail, "D", 0, vec![])],
+        ),
+    ];
+
+    let us_saved = saved_data(
+        &[
+            ("t.state", FieldValueType::String),
+            ("t.amount", FieldValueType::Number),
+        ],
+        &[
+            &["CA", "5000"],
+            &["California", "2000"],
+            &["TX", "3500"],
+            &["NY", "1200"],
+        ],
+    );
+    let doc = rendered(&report, &us_saved);
+    assert!(
+        !doc.diagnostics
+            .iter()
+            .any(|d| d.kind == rpt_pages::DiagnosticKind::UnsupportedObject),
+        "expected no UnsupportedObject diagnostics for MapObject, got {:?}",
+        doc.diagnostics
+    );
+    let texts: Vec<String> = doc.pages[0]
+        .ops
+        .iter()
+        .filter_map(|op| match op {
+            DrawOp::Text(t) => Some(t.text.clone()),
+            _ => None,
+        })
+        .collect();
+    assert!(texts.iter().any(|t| t == "Order Distribution for USA"));
+    for code in ["CA", "TX", "NY", "AK", "FL"] {
+        assert!(
+            texts.iter().any(|t| t == code),
+            "expected US state tile {code} in {texts:?}"
+        );
+    }
+    assert!(texts.iter().any(|t| t == "No data"));
+
+    // Generic international regions use the ranked choropleth fallback.
+    let intl_saved = saved_data(
+        &[
+            ("t.state", FieldValueType::String),
+            ("t.amount", FieldValueType::Number),
+        ],
+        &[&["EMEA", "900"], &["APAC", "450"], &["LATAM", "200"]],
+    );
+    let intl_doc = rendered(&report, &intl_saved);
+    assert!(
+        !intl_doc
+            .diagnostics
+            .iter()
+            .any(|d| d.kind == rpt_pages::DiagnosticKind::UnsupportedObject),
+        "expected no UnsupportedObject diagnostics for generic MapObject, got {:?}",
+        intl_doc.diagnostics
+    );
+    let intl_texts: Vec<String> = intl_doc.pages[0]
+        .ops
+        .iter()
+        .filter_map(|op| match op {
+            DrawOp::Text(t) => Some(t.text.clone()),
+            _ => None,
+        })
+        .collect();
+    for region in ["EMEA", "APAC", "LATAM"] {
+        assert!(
+            intl_texts.iter().any(|t| t == region),
+            "expected generic map region {region} in {intl_texts:?}"
+        );
+    }
+}
+
+/// Scatter charts handle negative X values (with a zero reference line) and explicit manual X-axis
+/// ranges (`series_axis_auto_range = false`), while Gantt charts honor manual X-axis ranges
+/// (`value_axis_auto_range = false`).
+#[test]
+fn scatter_negative_x_and_manual_axis_ranges() {
+    use rpt_model::{ChartGraphType as Gt, ChartObject, ReportObjectKind};
+
+    let mut sdef = ChartObject::default();
+    sdef.data_refs = vec!["t.x".into(), "t.y".into()];
+    sdef.definition.graph_type = Gt::Scatter;
+    sdef.definition.legend_visible = false;
+    let mut schart = ReportObject::default();
+    schart.name = "ScatterNeg".into();
+    schart.bounds = Rect {
+        left: Twips(0),
+        top: Twips(0),
+        width: Twips(7200),
+        height: Twips(4000),
+    };
+    schart.kind = ReportObjectKind::Chart(Box::new(sdef));
+
+    let mut report = Report::default();
+    report.print_options.content_width = Twips(12240);
+    report.print_options.content_height = Twips(15840);
+    report.report_definition.areas = vec![
+        area(
+            AreaSectionKind::ReportHeader,
+            vec![section(
+                AreaSectionKind::ReportHeader,
+                "RH",
+                4200,
+                vec![schart],
+            )],
+        ),
+        area(
+            AreaSectionKind::Detail,
+            vec![section(AreaSectionKind::Detail, "D", 0, vec![])],
+        ),
+    ];
+    let saved = saved_data(
+        &[
+            ("t.x", FieldValueType::Number),
+            ("t.y", FieldValueType::Number),
+        ],
+        &[&["-50", "10"], &["0", "25"], &["50", "40"]],
+    );
+    let doc = rendered(&report, &saved);
+    let texts: Vec<String> = doc.pages[0]
+        .ops
+        .iter()
+        .filter_map(|op| match op {
+            DrawOp::Text(t) => Some(t.text.clone()),
+            _ => None,
+        })
+        .collect();
+    assert!(
+        texts.iter().any(|t| t.starts_with('-')),
+        "expected negative X tick labels in {texts:?}"
+    );
+    // Markers must sit at distinct horizontal positions (not clamped at 0).
+    let marker_xs: std::collections::BTreeSet<i32> = doc.pages[0]
+        .ops
+        .iter()
+        .filter_map(|op| match op {
+            DrawOp::Polygon(p) => p.points.first().map(|pt| pt.x.0),
+            _ => None,
+        })
+        .collect();
+    assert_eq!(
+        marker_xs.len(),
+        3,
+        "expected 3 distinct X coordinates for -50, 0, +50; got {marker_xs:?}"
+    );
+
+    // Manual X range on Gantt chart (`value_axis_auto_range = false`).
+    let mut gdef = ChartObject::default();
+    gdef.data_refs = vec!["t.start".into(), "t.end".into()];
+    gdef.definition.graph_type = Gt::Gantt;
+    gdef.definition.legend_visible = false;
+    gdef.definition.value_axis_auto_range = false;
+    gdef.definition.value_axis_min = 0.0;
+    gdef.definition.value_axis_max = 100.0;
+    let mut gchart = ReportObject::default();
+    gchart.name = "GanttManual".into();
+    gchart.bounds = Rect {
+        left: Twips(0),
+        top: Twips(0),
+        width: Twips(7200),
+        height: Twips(3000),
+    };
+    gchart.kind = ReportObjectKind::Chart(Box::new(gdef));
+    report.report_definition.areas[0].sections[0].objects = vec![gchart];
+    let gsaved = saved_data(
+        &[
+            ("t.start", FieldValueType::Number),
+            ("t.end", FieldValueType::Number),
+        ],
+        &[&["20", "60"]],
+    );
+    let gdoc = rendered(&report, &gsaved);
+    let gtexts: Vec<String> = gdoc.pages[0]
+        .ops
+        .iter()
+        .filter_map(|op| match op {
+            DrawOp::Text(t) => Some(t.text.clone()),
+            _ => None,
+        })
+        .collect();
+    assert!(
+        gtexts.iter().any(|t| t == "0") && gtexts.iter().any(|t| t == "100"),
+        "expected manual Gantt X ticks spanning 0..100, got {gtexts:?}"
+    );
+}

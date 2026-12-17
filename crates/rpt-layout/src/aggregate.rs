@@ -1122,6 +1122,50 @@ pub(crate) fn chart_gantt_series_rows(
     (bars, axis)
 }
 
+/// Aggregate `(region_label, value)` pairs for a geographic [`m::MapObject`] over `rows` (the
+/// active enclosing group's rows when placed in a group band, or all detail rows at report scope).
+/// Uses `map.geographic_field` (falling back to `map.category_refs[0]`) as the region key, and
+/// sums `map.data_refs[0]` per region (or counts rows when `data_refs` is empty).
+pub(crate) fn map_series_rows(
+    rows: &[&Row],
+    params: &rpt_data::Parameters,
+    formulas: &FormulaRegistry,
+    locale: &Locale,
+    map: &m::MapObject,
+) -> Vec<(String, f64)> {
+    let geo_ref = if !map.geographic_field.is_empty() {
+        Some(inner_field(&map.geographic_field))
+    } else {
+        map.category_refs.first().map(|r| inner_field(r))
+    };
+    let Some(geo_field) = geo_ref else {
+        return Vec::new();
+    };
+    let val_field = map.data_refs.first().map(|r| inner_field(r));
+    let mut totals: std::collections::BTreeMap<String, f64> = std::collections::BTreeMap::new();
+    for r in rows {
+        let ctx = rpt_data::DataContext::new(r, formulas).with_params(params);
+        let gv = eval_field_ref(&geo_field, &ctx);
+        if matches!(gv, Value::Null) {
+            continue;
+        }
+        let key = crate::format::render_value_default(&gv, locale);
+        let key = key.trim().to_string();
+        if key.is_empty() {
+            continue;
+        }
+        let add = match &val_field {
+            Some(vf) => eval_field_ref(vf, &ctx)
+                .as_number()
+                .filter(|n| n.is_finite())
+                .unwrap_or(0.0),
+            None => 1.0,
+        };
+        *totals.entry(key).or_insert(0.0) += add;
+    }
+    totals.into_iter().collect()
+}
+
 /// Extract the bare field reference from a chart data binding: `"Sum of {Table.field}"` /
 /// `"Sum ({Table.field}, {Group.field})"` / `"{Table.field}"` / `"Table.field"` → `"Table.field"`.
 pub(crate) fn inner_field(data_ref: &str) -> String {

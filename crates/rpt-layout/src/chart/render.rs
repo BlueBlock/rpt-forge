@@ -1131,6 +1131,39 @@ impl Formatter<'_> {
         self.cur.extend(ops);
     }
 
+    /// Render a geographic [`rpt_model::MapObject`] as a choropleth tile map (US/Canada) or ranked
+    /// regional choropleth grid, scoped to the enclosing group's rows when placed in a group band.
+    pub(crate) fn emit_map(
+        &mut self,
+        map: &rpt_model::MapObject,
+        rect: Rect,
+        section_name: &str,
+        obj: &ReportObject,
+    ) {
+        let rows = match self.group_stack.last() {
+            Some(scope) => aggregate::group_rows(scope.instance),
+            None => self.dataset.iter_detail_rows(),
+        };
+        let series = aggregate::map_series_rows(
+            &rows,
+            &self.dataset.params,
+            self.formulas,
+            &self.locale,
+            map,
+        );
+        if series.is_empty() {
+            self.chart_empty(
+                rect,
+                section_name,
+                obj,
+                "map object has no geographic rows to plot",
+            );
+            return;
+        }
+        let ops = chart::map_chart(rect, &map.title, &series, section_name, &obj.name);
+        self.cur.extend(ops);
+    }
+
     /// Expand Crystal's auto-generated group-chart subtitle (`"For @<field>"`, `"For @@<formula>"`,
     /// or `"For {<field>}"`) to `"For <formatted group key>"` when rendering inside an active group
     /// whose condition field matches. Returns `raw` unchanged outside a group or when no placeholder
