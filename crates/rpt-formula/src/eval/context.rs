@@ -18,6 +18,7 @@ use crate::token::{RefKind, Span};
 /// [`SpannedEvalError`] — the plain [`eval`](crate::eval::eval)/[`vm::run`](crate::eval::vm::run)
 /// path is unchanged.
 #[derive(Debug, Clone, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum EvalError {
     /// A recognised builtin/construct the evaluator does not implement yet.
     Unsupported(String),

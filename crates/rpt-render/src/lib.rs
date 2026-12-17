@@ -44,6 +44,7 @@ pub use rpt_text::{CosmicLayout, FontProvider};
 
 /// An error raised while loading a report from disk (`.rpt` or `.rpt.kdl`).
 #[derive(Debug, thiserror::Error)]
+#[non_exhaustive]
 pub enum LoadError {
     /// Opening or decoding a binary `.rpt` file failed.
     #[error(transparent)]
