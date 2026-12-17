@@ -163,6 +163,37 @@ pub(crate) const CHART_ANALYTIC: Table = Table {
 /// form, then the pool and index that resolve it.
 const CHART_DATA_VALUE_ENTRY: &[Field] = &[Field::new("summary", Kind::FieldRef)];
 
+/// One 4-byte series slot inside `0x0126 ChartDataLayout`.
+const CHART_DATA_LAYOUT_SERIES_SLOT: &[Field] = &[Field::new("_slot", Kind::U32Be)];
+
+/// `0x0126 ChartDataLayout` — the chart's data/group layout counts and optional detail label field.
+///
+/// Carries the data-series count, grid-group count, detail-label flag, one 4-byte slot per data
+/// series, and a trailing `FieldRef` naming the per-record label field for `"For each record"`
+/// (`ChartLayoutType::Detail`) charts (e.g. a Gantt chart's task-name Y-axis field). Grouped charts
+/// write an empty `FieldRef` sentinel (`""`, index `0xFFFF`).
+pub(crate) const CHART_DATA_LAYOUT: Table = Table {
+    dialect: Dialect::Contents,
+    rtype: 0x0126,
+    name: "ChartDataLayout",
+    fields: &[
+        Field::new("data_count", Kind::U32Be),
+        Field::new("group_count", Kind::U32Be),
+        Field::new("has_detail_label", Kind::U16Be),
+        Field::new("_u0", Kind::U16Be),
+        Field::new("series_count", Kind::U16Be),
+        Field::new(
+            "series_slots",
+            Kind::Repeat {
+                count: Count::FromField("series_count"),
+                body: CHART_DATA_LAYOUT_SERIES_SLOT,
+            },
+        ),
+        Field::new("_u1", Kind::U16Be),
+        Field::new("detail_label", Kind::FieldRef),
+    ],
+};
+
 /// `0x011f ChartDataValue` — the chart's labeled data values, one per riser.
 ///
 /// A count then that many summary references: a chart with two value fields stores both, and the

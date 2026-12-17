@@ -92,23 +92,37 @@ impl<'a> ChartAttach<'a> {
         // in its `0xb4` block (data `0x7f`/`0x7e`, category grid `0xe5`). A *report-group* ("Top-N")
         // chart has an empty `0xb4` block and instead charts the report's own group(s) over the
         // report's summary field(s). A missing or empty grid binding is the report-group case.
-        let grid = bindings.filter(|r| !r.data.is_empty() || !r.category.is_empty());
+        let grid = bindings
+            .filter(|r| !r.data.is_empty() || !r.category.is_empty() || r.detail_label.is_some());
         if let Some(refs) = grid {
             chart.data_refs = refs.data.clone();
-            chart.category_refs = refs.category.clone();
+            chart.category_refs = if !refs.category.is_empty() {
+                refs.category.clone()
+            } else if let Some(label) = &refs.detail_label {
+                vec![label.clone()]
+            } else {
+                Vec::new()
+            };
             // Set the category period after the definition is assigned (which replaces it), so the
             // grid-group-decoded period survives.
             chart.definition.category_period = refs.category_period;
             // Compose the RAS `DataFields` / `ConditionFields` summary-form strings. The scoping
             // (innermost) category is the last one; its explicit period (if any) becomes the
-            // summary's third operand.
+            // summary's third operand. Detail ("For each record") charts carry a row-label field in
+            // `0x0126` rather than a grouping `0xe5`, so their `data_refs` summaries remain
+            // ungrouped while `category_refs` records the label field.
             let data: Vec<_> = refs
                 .data_ops
                 .iter()
                 .copied()
                 .zip(refs.data.iter().cloned())
                 .collect();
-            let (data_forms, cond_forms) = self.compose(&data, &refs.category);
+            let (data_forms, mut cond_forms) = self.compose(&data, &refs.category);
+            if cond_forms.is_empty() {
+                if let Some(label) = &refs.detail_label {
+                    cond_forms.push(format!("{{{label}}}"));
+                }
+            }
             chart.definition.data_refs = data_forms;
             chart.definition.category_refs = cond_forms;
         } else if !self.groups.is_empty() && !self.report_summaries.is_empty() {

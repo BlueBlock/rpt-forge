@@ -107,6 +107,8 @@ numbers! {
     CHART_OBJECT,
     /// Chart analytic header; byte 2 = ChartLayoutType (0 Detail/1 Group/2 CrossTab).
     CHART_ANALYTIC,
+    /// Chart data/group layout counts and optional per-record ("For each record") label `FieldRef`.
+    CHART_DATA_LAYOUT,
     /// Labeled-value analytic record ("Count of Command.some_field").
     CHART_DATA_VALUE,
     /// v2 chart-definition/styling record (type + titles).

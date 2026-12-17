@@ -48,6 +48,7 @@ pub(crate) const ALL: &[&Table] = &[
     &GROUP_AREA_FORMAT,
     &OBJECT_NAME,
     &CHART_ANALYTIC,
+    &CHART_DATA_LAYOUT,
     &CHART_DATA_VALUE,
     &CHART_DEFINITION2,
     &CHART_OBJECT,

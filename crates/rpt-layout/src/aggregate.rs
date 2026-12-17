@@ -982,12 +982,15 @@ pub(crate) fn chart_stock_series(
         .collect()
 }
 
-/// Build [`crate::chart::GanttBar`]s from `start_ref`/`end_ref` bindings, normalizing each span so
-/// `start <= end`. Supports both date-typed (`Date`/`DateTime`) and numeric-offset endpoints, and
-/// both per-record Gantt charts (raw fields) and grouped-summary Gantt charts (e.g.
-/// `Minimum ({@StartDayOffset}, {@Project})`, `Maximum ({@EndDayOffset}, {@Project})`).
-pub(crate) fn chart_gantt_series(
-    dataset: &Dataset,
+/// Build [`crate::chart::GanttBar`]s from `start_ref`/`end_ref` bindings over `rows` (the active
+/// enclosing group's rows when placed in a group header/footer, or all dataset detail rows at
+/// report scope), normalizing each span so `start <= end`. Supports both date-typed
+/// (`Date`/`DateTime`) and numeric-offset endpoints, and both per-record Gantt charts (raw fields)
+/// and grouped-summary Gantt charts (e.g. `Minimum ({@StartDayOffset}, {@Project})`,
+/// `Maximum ({@EndDayOffset}, {@Project})`).
+pub(crate) fn chart_gantt_series_rows(
+    rows: &[&Row],
+    params: &rpt_data::Parameters,
     formulas: &FormulaRegistry,
     locale: &Locale,
     chart: &m::ChartObject,
@@ -1021,7 +1024,7 @@ pub(crate) fn chart_gantt_series(
         v.as_number().filter(|n| n.is_finite())
     };
     let resolve = |r: &Row, field: &str| -> Value {
-        let ctx = rpt_data::DataContext::new(r, formulas).with_params(&dataset.params);
+        let ctx = rpt_data::DataContext::new(r, formulas).with_params(params);
         eval_field_ref(field, &ctx)
     };
 
@@ -1030,7 +1033,7 @@ pub(crate) fn chart_gantt_series(
         let mut order: Vec<String> = Vec::new();
         let mut spans: std::collections::HashMap<String, (f64, f64)> =
             std::collections::HashMap::new();
-        for (i, r) in dataset.iter_detail_rows().iter().enumerate() {
+        for (i, r) in rows.iter().enumerate() {
             let sv = resolve(r, &start);
             let ev = resolve(r, &end);
             let s = endpoint(&sv, &mut saw_date);
@@ -1077,8 +1080,7 @@ pub(crate) fn chart_gantt_series(
         return (bars, axis);
     }
 
-    let bars = dataset
-        .iter_detail_rows()
+    let bars = rows
         .iter()
         .enumerate()
         .filter_map(|(i, r)| {

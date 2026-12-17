@@ -1163,7 +1163,9 @@
                   },
                   "kind": {
                     "Chart": {
-                      "category_refs": [],
+                      "category_refs": [
+                        "orders.id"
+                      ],
                       "data_refs": [
                         "orders.arrival_date",
                         "orders.departure_date"
@@ -1171,7 +1173,9 @@
                       "definition": {
                         "bar_size": "Large",
                         "category_period": null,
-                        "category_refs": [],
+                        "category_refs": [
+                          "{orders.id}"
+                        ],
                         "chart_color": "Color",
                         "data_axis_title": "",
                         "data_label": "",

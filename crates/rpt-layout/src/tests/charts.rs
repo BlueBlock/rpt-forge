@@ -1765,3 +1765,109 @@ fn scatter_bubble_and_gantt_render_category_legends_when_visible() {
         "Gantt with legend_visible=true expected 2 legend swatches"
     );
 }
+
+/// A `Detail` ("For each record") Gantt chart placed inside a `GroupHeader` plots only the active
+/// group's detail rows, labels each bar from `category_refs`, and expands Crystal's `"For @<field>"`
+/// / `"For @@<formula>"` auto-subtitle to the current group key.
+#[test]
+fn group_header_gantt_scopes_to_group_rows_and_expands_auto_subtitle() {
+    use rpt_model::{
+        ChartGraphType as Gt, ChartLayoutType, ChartObject, FieldDef, FieldKindData, Formula,
+        FormulaField, Group, ReportObjectKind,
+    };
+
+    let mut gdef = ChartObject::default();
+    gdef.data_refs = vec!["t.start".into(), "t.finish".into()];
+    gdef.category_refs = vec!["t.task".into()];
+    gdef.definition.graph_type = Gt::Gantt;
+    gdef.definition.layout_type = ChartLayoutType::Detail;
+    gdef.definition.title = "Project Milestone Schedule".into();
+    gdef.definition.subtitle = "For @@ProjectKey".into();
+    gdef.definition.legend_visible = false;
+
+    let mut gchart = ReportObject::default();
+    gchart.name = "Graph1".into();
+    gchart.bounds = Rect {
+        left: Twips(0),
+        top: Twips(0),
+        width: Twips(12000),
+        height: Twips(3200),
+    };
+    gchart.kind = ReportObjectKind::Chart(Box::new(gdef));
+
+    let mut report = Report::default();
+    report.print_options.content_width = Twips(14400);
+    report.print_options.content_height = Twips(10800);
+    report.data_definition.field_definitions.push(FieldDef {
+        name: "ProjectKey".into(),
+        long_name: Some("@ProjectKey".into()),
+        kind: FieldKindData::Formula(FormulaField {
+            text: Formula("{t.project}".into()),
+            ..FormulaField::default()
+        }),
+        ..FieldDef::default()
+    });
+    let mut grp = Group::default();
+    grp.condition_field = "@ProjectKey".into();
+    report.data_definition.groups.push(grp);
+    report.report_definition.areas = vec![
+        area(
+            AreaSectionKind::GroupHeader,
+            vec![section(
+                AreaSectionKind::GroupHeader,
+                "GH0",
+                3400,
+                vec![gchart],
+            )],
+        ),
+        area(
+            AreaSectionKind::Detail,
+            vec![section(AreaSectionKind::Detail, "D", 0, vec![])],
+        ),
+    ];
+
+    let saved = saved_data(
+        &[
+            ("t.project", FieldValueType::String),
+            ("t.task", FieldValueType::String),
+            ("t.start", FieldValueType::Date),
+            ("t.finish", FieldValueType::Date),
+        ],
+        &[
+            &["Alpha", "Permitting", "2024-01-01", "2024-02-01"],
+            &["Alpha", "Foundation", "2024-02-02", "2024-03-01"],
+            &["Beta", "Substation", "2024-04-01", "2024-05-01"],
+        ],
+    );
+    let ds = build_dataset(&SavedDataSource::new(&saved), &report.data_definition);
+    let formulas = rpt_data::compile_formulas(&report.data_definition);
+    let doc = layout(&report, &ds, &formulas);
+
+    let texts: Vec<String> = doc
+        .pages
+        .iter()
+        .flat_map(|p| &p.ops)
+        .filter_map(|op| match op {
+            DrawOp::Text(t) => Some(t.text.clone()),
+            _ => None,
+        })
+        .collect();
+
+    assert!(
+        !texts.iter().any(|t| t == "For @@ProjectKey"),
+        "raw group subtitle placeholder should be expanded: {texts:?}"
+    );
+    assert!(
+        texts.iter().any(|t| t == "For Alpha"),
+        "missing expanded subtitle for Alpha: {texts:?}"
+    );
+    assert!(
+        texts.iter().any(|t| t == "For Beta"),
+        "missing expanded subtitle for Beta: {texts:?}"
+    );
+    // Each task label appears exactly once (only inside its own group's Gantt chart, never leaked
+    // into the other group's chart).
+    assert_eq!(texts.iter().filter(|t| *t == "Permitting").count(), 1);
+    assert_eq!(texts.iter().filter(|t| *t == "Foundation").count(), 1);
+    assert_eq!(texts.iter().filter(|t| *t == "Substation").count(), 1);
+}

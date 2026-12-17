@@ -998,3 +998,201 @@ fn group_band_crosstab_scopes_to_enclosing_group_rows() {
         "ON row should appear once: {gh_texts:?}"
     );
 }
+
+/// When a cross-tab template carries distinct summary objects for the corner grand total, row
+/// grand total, and column grand total (with corner grand total appearing first in section order),
+/// each position evaluates its own conditional formula — so a column-total `GridRowColumnValue`
+/// formula is not masked by the corner grand total's formula.
+#[test]
+fn crosstab_col_total_template_uses_own_conditional_formula() {
+    use rpt_model::{
+        Color, CrossTabDimension, CrossTabObject, FieldObject, FieldRefKind, Font, FontColor,
+        TextObject,
+    };
+    use rpt_pages::DrawOp;
+
+    let make_field = |l, t, w, h, ref_kind, cond: Option<&str>| {
+        let mut o = ReportObject::default();
+        o.bounds = Rect {
+            left: Twips(l),
+            top: Twips(t),
+            width: Twips(w),
+            height: Twips(h),
+        };
+        let mut fc = FontColor {
+            font: Font {
+                name: "Arial".into(),
+                size_pt: 9.0,
+                ..Default::default()
+            },
+            ..Default::default()
+        };
+        if let Some(expr) = cond {
+            fc.condition_formulas
+                .push(("Font_Color".into(), expr.into()));
+        }
+        o.kind = ReportObjectKind::Field(Box::new(FieldObject {
+            ref_kind,
+            value_type: FieldValueType::Number,
+            font_color: fc,
+            ..Default::default()
+        }));
+        o
+    };
+    let make_text = |l, t, w, h| {
+        let mut o = ReportObject::default();
+        o.bounds = Rect {
+            left: Twips(l),
+            top: Twips(t),
+            width: Twips(w),
+            height: Twips(h),
+        };
+        o.kind = ReportObjectKind::Text(TextObject::default());
+        o
+    };
+
+    let mut ct = CrossTabObject::default();
+    ct.options.show_grid = true;
+    ct.options.show_cell_margins = true;
+    ct.rows = vec![
+        CrossTabDimension::default(),
+        CrossTabDimension {
+            field_ref: "t.industry".into(),
+            ..Default::default()
+        },
+    ];
+    ct.columns = vec![
+        CrossTabDimension::default(),
+        CrossTabDimension {
+            field_ref: "t.bucket".into(),
+            ..Default::default()
+        },
+    ];
+    let mut ct_obj = ReportObject::default();
+    ct_obj.name = "CrossTab1".into();
+    ct_obj.bounds = Rect {
+        left: Twips(0),
+        top: Twips(0),
+        width: Twips(7600),
+        height: Twips(1320),
+    };
+    ct_obj.kind = ReportObjectKind::CrossTab(ct);
+
+    let gt_col_hdr = make_text(5700, 100, 1800, 240);
+    let col_hdr = make_field(3700, 100, 1800, 240, FieldRefKind::GroupName, None);
+    let gt_row_hdr = make_text(100, 980, 3400, 240);
+    let row_hdr = make_field(100, 540, 3400, 240, FieldRefKind::GroupName, None);
+    // Deliberately list corner Grand Total and Row Total BEFORE Column Total, mirroring Crystal's
+    // saved object order in R05.
+    let grand_total_cell = make_field(
+        5700,
+        980,
+        1800,
+        240,
+        FieldRefKind::Summary,
+        Some("if CurrentFieldValue < 0 then Color(185, 28, 28) else Color(27, 42, 56)"),
+    );
+    let row_total_cell = make_field(
+        5700,
+        540,
+        1800,
+        240,
+        FieldRefKind::Summary,
+        Some("if CurrentFieldValue < 0 then Color(185, 28, 28) else Color(27, 42, 56)"),
+    );
+    let col_total_cell = make_field(
+        3700,
+        980,
+        1800,
+        240,
+        FieldRefKind::Summary,
+        Some("if GridRowColumnValue(\"t.bucket\") = \"90+ Days\" then Color(185, 28, 28) else Color(27, 42, 56)"),
+    );
+    let data_cell = make_field(
+        3700,
+        540,
+        1800,
+        240,
+        FieldRefKind::Summary,
+        Some("if GridRowColumnValue(\"t.bucket\") = \"90+ Days\" then Color(185, 28, 28) else Color(34, 34, 34)"),
+    );
+
+    let mut report = Report::default();
+    report.data_definition.field_definitions = vec![crosstab_measure_def()];
+    report.print_options.content_width = Twips(14400);
+    report.print_options.content_height = Twips(10800);
+    report.report_definition.areas = vec![area(
+        AreaSectionKind::ReportFooter,
+        vec![section(
+            AreaSectionKind::ReportFooter,
+            "RF",
+            1500,
+            vec![
+                ct_obj,
+                gt_col_hdr,
+                col_hdr,
+                gt_row_hdr,
+                row_hdr,
+                grand_total_cell,
+                row_total_cell,
+                col_total_cell,
+                data_cell,
+            ],
+        )],
+    )];
+
+    let saved = saved_data(
+        &[
+            ("t.industry", FieldValueType::String),
+            ("t.bucket", FieldValueType::String),
+            ("t.amt", FieldValueType::Number),
+        ],
+        &[
+            &["Solar", "Current", "10"],
+            &["Solar", "90+ Days", "75"],
+            &["Wind", "90+ Days", "25"],
+        ],
+    );
+    let ds = build_dataset(&SavedDataSource::new(&saved), &report.data_definition);
+    let formulas = rpt_data::compile_formulas(&report.data_definition);
+    let doc = layout(&report, &ds, &formulas);
+
+    let crimson = Color {
+        a: 255,
+        r: 185,
+        g: 28,
+        b: 28,
+    };
+    let slate = Color {
+        a: 255,
+        r: 27,
+        g: 42,
+        b: 56,
+    };
+    let runs: Vec<&rpt_pages::TextRun> = doc.pages[0]
+        .ops
+        .iter()
+        .filter_map(|op| match op {
+            DrawOp::Text(t) => Some(t),
+            _ => None,
+        })
+        .collect();
+
+    // Column total under "90+ Days" is 100.00 and must evaluate col_total_cell_conds -> crimson.
+    let overdue_col_total = runs
+        .iter()
+        .find(|r| r.text == "100.00" && r.color == crimson);
+    assert!(
+        overdue_col_total.is_some(),
+        "expected '90+ Days' column total (100.00) in crimson; runs={:?}",
+        runs.iter()
+            .map(|r| (&r.text, (r.color.r, r.color.g, r.color.b)))
+            .collect::<Vec<_>>()
+    );
+    // Corner grand total (110.00) evaluates grand_total_cell_conds -> slate.
+    let grand_total = runs
+        .iter()
+        .find(|r| r.text == "110.00")
+        .expect("grand total");
+    assert_eq!(grand_total.color, slate);
+}

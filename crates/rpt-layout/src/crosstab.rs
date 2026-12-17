@@ -133,8 +133,12 @@ pub(crate) struct CrossTabTemplate {
     pub row_header_conds: CellConds,
     /// Conditional formatting formulas on the primary data-cell summary template field.
     pub data_cell_conds: CellConds,
-    /// Conditional formatting formulas on the grand-total summary template field.
-    pub total_cell_conds: CellConds,
+    /// Conditional formatting formulas on the column-grand-total summary template field.
+    pub col_total_cell_conds: CellConds,
+    /// Conditional formatting formulas on the row-grand-total summary template field.
+    pub row_total_cell_conds: CellConds,
+    /// Conditional formatting formulas on the corner grand-total summary template field.
+    pub grand_total_cell_conds: CellConds,
     /// Per-level widths for nested row-header columns (`len == N`, outer-to-inner), in twips.
     pub row_label_widths: Vec<i32>,
     /// Per-level heights for nested column-header rows (`len == M`, outer-to-inner), in twips.
@@ -345,23 +349,57 @@ impl CrossTabTemplate {
             })
             .collect();
 
-        let total_summary_obj = children.iter().copied().find(|o| {
+        let is_summary = |o: &&ReportObject| {
             matches!(
                 &o.kind,
-                ReportObjectKind::Field(f)
-                    if f.ref_kind == FieldRefKind::Summary
-                        && (gt_col_left.is_some_and(|l| (o.bounds.left.0 - l).abs() <= tol)
-                            || gt_row_top.is_some_and(|t| (o.bounds.top.0 - t).abs() <= tol))
+                ReportObjectKind::Field(f) if f.ref_kind == FieldRefKind::Summary
             )
-        });
+        };
+        let in_gt_col =
+            |o: &ReportObject| gt_col_left.is_some_and(|l| (o.bounds.left.0 - l).abs() <= tol);
+        let in_gt_row =
+            |o: &ReportObject| gt_row_top.is_some_and(|t| (o.bounds.top.0 - t).abs() <= tol);
+        let in_data_col = |o: &ReportObject| (o.bounds.left.0 - data_col_left).abs() <= tol;
+        let in_data_row = |o: &ReportObject| {
+            o.bounds.top.0 >= data_row_top - tol
+                && o.bounds.top.0 < data_row_top + row_hdr.bounds.height.0 + tol
+        };
         let data_cell_conds = data_summaries
             .first()
             .map(|(o, _)| CellConds::from_object(o))
             .unwrap_or_default();
-        let total_cell_conds = total_summary_obj
+        let fallback_total_conds = children
+            .iter()
+            .copied()
+            .find(|o| is_summary(o) && (in_gt_col(o) || in_gt_row(o)))
             .map(CellConds::from_object)
             .filter(|c| !c.is_empty())
             .unwrap_or_else(|| data_cell_conds.clone());
+        // Crystal stores distinct summary template objects for Column Totals (under data columns
+        // in the grand-total row), Row Totals (in the grand-total column on data rows), and the
+        // corner Grand Total (intersection of both). Match each by its grid position so a column-
+        // total formula using `GridRowColumnValue` is not masked by the corner grand-total template.
+        let col_total_cell_conds = children
+            .iter()
+            .copied()
+            .find(|o| is_summary(o) && in_gt_row(o) && in_data_col(o))
+            .map(CellConds::from_object)
+            .filter(|c| !c.is_empty())
+            .unwrap_or_else(|| fallback_total_conds.clone());
+        let row_total_cell_conds = children
+            .iter()
+            .copied()
+            .find(|o| is_summary(o) && in_gt_col(o) && in_data_row(o))
+            .map(CellConds::from_object)
+            .filter(|c| !c.is_empty())
+            .unwrap_or_else(|| fallback_total_conds.clone());
+        let grand_total_cell_conds = children
+            .iter()
+            .copied()
+            .find(|o| is_summary(o) && in_gt_col(o) && in_gt_row(o))
+            .map(CellConds::from_object)
+            .filter(|c| !c.is_empty())
+            .unwrap_or(fallback_total_conds);
 
         let n_row_levels = ct
             .rows
@@ -446,7 +484,9 @@ impl CrossTabTemplate {
             col_header_conds: CellConds::from_object(col_hdr),
             row_header_conds: CellConds::from_object(row_hdr),
             data_cell_conds,
-            total_cell_conds,
+            col_total_cell_conds,
+            row_total_cell_conds,
+            grand_total_cell_conds,
             row_label_widths,
             col_header_heights,
         })
@@ -789,7 +829,7 @@ impl CrossTabPlan {
                 let tv = grid.col_total_values.get(c).cloned().unwrap_or(Value::Null);
                 apply_cell_conds(
                     &mut m[gt_row][data_c0 + c],
-                    &tpl.total_cell_conds,
+                    &tpl.col_total_cell_conds,
                     tv,
                     &col_bindings,
                     formulas,
@@ -800,7 +840,7 @@ impl CrossTabPlan {
         if has_gt_row && has_gt_col {
             apply_cell_conds(
                 &mut m[gt_row][gt_col],
-                &tpl.total_cell_conds,
+                &tpl.grand_total_cell_conds,
                 grid.grand_total_value.clone(),
                 &[],
                 formulas,
@@ -833,7 +873,7 @@ impl CrossTabPlan {
                 let tv = grid.row_total_values.get(r).cloned().unwrap_or(Value::Null);
                 apply_cell_conds(
                     &mut m[rr][gt_col],
-                    &tpl.total_cell_conds,
+                    &tpl.row_total_cell_conds,
                     tv,
                     &row_bindings,
                     formulas,

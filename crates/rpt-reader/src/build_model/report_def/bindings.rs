@@ -86,6 +86,15 @@ pub(super) fn collect_grid_bindings(
                 has_data_role = false;
                 is_chart = false;
             }
+            // A chart's `0x0126 ChartDataLayout` carries the per-record label field (e.g. a
+            // "For each record" Gantt chart's task-name axis) when no grid `0xe5` group exists.
+            CHART_DATA_LAYOUT if is_chart && current.is_some() => {
+                let layout = row_of(node, logical, &ft::CHART_DATA_LAYOUT);
+                let label = layout.text("detail_label");
+                if let (Some(name), true) = (&current, is_field_ref(label)) {
+                    out.entry(name.clone()).or_default().detail_label = Some(label.to_owned());
+                }
+            }
             // A chart's or map's data field: the summary the `0x7f` wrapper contains names it.
             SUMMARY_FIELD_WRAPPER if has_data_role && current.is_some() => {
                 let summary = node
@@ -162,6 +171,9 @@ pub(super) fn collect_grid_bindings(
 pub(super) struct GridBindings {
     pub(super) data: Vec<String>,
     pub(super) category: Vec<String>,
+    /// The per-record label field decoded from `0x0126 ChartDataLayout` for `"For each record"`
+    /// (`Detail`) charts that have no grid `0xe5` group (e.g. a Gantt chart's task-name axis).
+    pub(super) detail_label: Option<String>,
     /// The chart's "on change of `<date>`" category period, decoded from the first date-periodic
     /// category grid group (see [`grid_group_period`]). `None` for a discrete category or a
     /// cross-tab.

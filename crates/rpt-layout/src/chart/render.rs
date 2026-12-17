@@ -186,6 +186,7 @@ impl Formatter<'_> {
         } else {
             title.as_str()
         };
+        let resolved_subtitle = self.resolve_chart_subtitle(&chart.definition.subtitle);
         let (caption_ops, chart_area, render_title, render_axis_top): (
             Vec<DrawOp>,
             Rect,
@@ -195,7 +196,7 @@ impl Formatter<'_> {
             style,
             rect,
             top_title,
-            &chart.definition.subtitle,
+            &resolved_subtitle,
             &chart.definition.footnote,
             &src,
         ) {
@@ -299,7 +300,7 @@ impl Formatter<'_> {
             chart.definition.group_axis_title.clone()
         };
         let src = || Some(ObjectRef::new(section_name, ObjectKind::Chart).named(&obj.name));
-        let (caption_ops, rect, title) = reserve_captions(style, rect, &title, &src);
+        let (caption_ops, rect, title) = self.reserve_chart_captions(style, rect, &title, &src);
         // A 3-D family draws no legend and gives the freed width to the room, whatever the report's
         // legend flag says: its series are the depth axis, already labelled on the floor beside the
         // series-axis title, so there is nothing left for a legend to name. The rule is the engine's
@@ -389,7 +390,7 @@ impl Formatter<'_> {
         // plot.
         let src = || Some(ObjectRef::new(section_name, ObjectKind::Chart).named(&obj.name));
         let (caption_ops, rect, title) =
-            reserve_captions(style, rect, &chart.definition.title, &src);
+            self.reserve_chart_captions(style, rect, &chart.definition.title, &src);
         let legend_series = multi_legend_series(&categories, &series);
         // The cast area is still the area family: a single series takes the engine's one-entry
         // series legend, and only a genuinely multi-series chart lists its series.
@@ -460,7 +461,7 @@ impl Formatter<'_> {
         };
         let title = chart.definition.title.clone();
         let src = || Some(ObjectRef::new(section_name, ObjectKind::Chart).named(&obj.name));
-        let (caption_ops, rect, title) = reserve_captions(style, rect, &title, &src);
+        let (caption_ops, rect, title) = self.reserve_chart_captions(style, rect, &title, &src);
         let series_names: Vec<String> = series.iter().map(|(n, _)| n.clone()).collect();
         // The legend entries are the series names (each a distinct palette color), so compose it from
         // a synthetic series list carrying those labels.
@@ -536,7 +537,7 @@ impl Formatter<'_> {
         };
         let title = chart.definition.title.clone();
         let src = || Some(ObjectRef::new(section_name, ObjectKind::Chart).named(&obj.name));
-        let (caption_ops, rect, title) = reserve_captions(style, rect, &title, &src);
+        let (caption_ops, rect, title) = self.reserve_chart_captions(style, rect, &title, &src);
         let series_names: Vec<String> = series.iter().map(|(n, _)| n.clone()).collect();
         // The legend entries are the series names (each a distinct palette color), so compose it from
         // a synthetic series list carrying those labels.
@@ -602,7 +603,7 @@ impl Formatter<'_> {
         }
         let title = chart.definition.title.clone();
         let src = || Some(ObjectRef::new(section_name, ObjectKind::Chart).named(&obj.name));
-        let (caption_ops, rect, title) = reserve_captions(style, rect, &title, &src);
+        let (caption_ops, rect, title) = self.reserve_chart_captions(style, rect, &title, &src);
         let legend_series: Vec<(String, f64)> =
             series.iter().map(|(n, _)| (n.clone(), 0.0)).collect();
         let (legend_ops, body) = resolve_legend(
@@ -656,7 +657,7 @@ impl Formatter<'_> {
         }
         let title = chart.definition.title.clone();
         let src = || Some(ObjectRef::new(section_name, ObjectKind::Chart).named(&obj.name));
-        let (caption_ops, rect, title) = reserve_captions(style, rect, &title, &src);
+        let (caption_ops, rect, title) = self.reserve_chart_captions(style, rect, &title, &src);
         let legend_series: Vec<(String, f64)> = series
             .iter()
             .enumerate()
@@ -746,7 +747,7 @@ impl Formatter<'_> {
         };
         let src = || Some(ObjectRef::new(section_name, ObjectKind::Chart).named(&obj.name));
         let (caption_ops, rect, title) =
-            reserve_captions(style, rect, &chart.definition.title, &src);
+            self.reserve_chart_captions(style, rect, &chart.definition.title, &src);
         let legend_series: Vec<(String, f64)> = cats.iter().map(|c| (c.clone(), 0.0)).collect();
         let (legend_ops, body) = resolve_legend(
             style,
@@ -821,7 +822,7 @@ impl Formatter<'_> {
         };
         let src = || Some(ObjectRef::new(section_name, ObjectKind::Chart).named(&obj.name));
         let (caption_ops, rect, title) =
-            reserve_captions(style, rect, &chart.definition.title, &src);
+            self.reserve_chart_captions(style, rect, &chart.definition.title, &src);
         let legend_series: Vec<(String, f64)> = cats.iter().map(|c| (c.clone(), 0.0)).collect();
         let (legend_ops, body) = resolve_legend(
             style,
@@ -933,7 +934,7 @@ impl Formatter<'_> {
         };
         let src = || Some(ObjectRef::new(section_name, ObjectKind::Chart).named(&obj.name));
         let (caption_ops, rect, title) =
-            reserve_captions(style, rect, &chart.definition.title, &src);
+            self.reserve_chart_captions(style, rect, &chart.definition.title, &src);
         // A stock chart draws its hi-lo bars in one color, so it takes the single-entry series
         // legend rather than a category list.
         let (legend_ops, body) = resolve_legend(
@@ -1012,7 +1013,7 @@ impl Formatter<'_> {
         };
         let src = || Some(ObjectRef::new(section_name, ObjectKind::Chart).named(&obj.name));
         let (caption_ops, rect, title) =
-            reserve_captions(style, rect, &chart.definition.title, &src);
+            self.reserve_chart_captions(style, rect, &chart.definition.title, &src);
         let cx = chart::ChartCtx {
             style,
             rect,
@@ -1058,8 +1059,13 @@ impl Formatter<'_> {
             );
             return;
         };
-        let (mut bars, axis_kind) = aggregate::chart_gantt_series(
-            self.dataset,
+        let rows = match self.group_stack.last() {
+            Some(scope) => aggregate::group_rows(scope.instance),
+            None => self.dataset.iter_detail_rows(),
+        };
+        let (mut bars, axis_kind) = aggregate::chart_gantt_series_rows(
+            &rows,
+            &self.dataset.params,
             self.formulas,
             &self.locale,
             chart,
@@ -1098,7 +1104,7 @@ impl Formatter<'_> {
         };
         let src = || Some(ObjectRef::new(section_name, ObjectKind::Chart).named(&obj.name));
         let (caption_ops, rect, title) =
-            reserve_captions(style, rect, &chart.definition.title, &src);
+            self.reserve_chart_captions(style, rect, &chart.definition.title, &src);
         let legend_series: Vec<(String, f64)> =
             bars.iter().map(|b| (b.label.clone(), 0.0)).collect();
         let (legend_ops, body) = resolve_legend(
@@ -1123,6 +1129,53 @@ impl Formatter<'_> {
         self.cur.extend(caption_ops);
         self.cur.extend(legend_ops);
         self.cur.extend(ops);
+    }
+
+    /// Expand Crystal's auto-generated group-chart subtitle (`"For @<field>"`, `"For @@<formula>"`,
+    /// or `"For {<field>}"`) to `"For <formatted group key>"` when rendering inside an active group
+    /// whose condition field matches. Returns `raw` unchanged outside a group or when no placeholder
+    /// matches.
+    fn resolve_chart_subtitle<'s>(&self, raw: &'s str) -> std::borrow::Cow<'s, str> {
+        let Some(scope) = self.group_stack.last() else {
+            return std::borrow::Cow::Borrowed(raw);
+        };
+        let Some(rest) = raw.strip_prefix("For ") else {
+            return std::borrow::Cow::Borrowed(raw);
+        };
+        let cond = scope.condition_field.trim();
+        if cond.is_empty() {
+            return std::borrow::Cow::Borrowed(raw);
+        }
+        let target = rest.trim();
+        let target_unbraced = strip_braces(target);
+        // Crystal prepends `@` to the group condition field in auto-subtitles: a database field
+        // `table.col` becomes `@table.col` and a formula `@ProjectSortKey` becomes `@@ProjectSortKey`.
+        let matches_group = target_unbraced.eq_ignore_ascii_case(cond)
+            || target_unbraced
+                .strip_prefix('@')
+                .is_some_and(|stripped| stripped.eq_ignore_ascii_case(cond));
+        if matches_group {
+            let formatted = crate::format::render_value_default(&scope.key, &self.locale);
+            std::borrow::Cow::Owned(format!("For {formatted}"))
+        } else {
+            std::borrow::Cow::Borrowed(raw)
+        }
+    }
+
+    /// Reserve the caption bands around `rect` for a per-type chart renderer, expanding any
+    /// enclosing-group auto-subtitle before laying out captions.
+    fn reserve_chart_captions<'a>(
+        &self,
+        style: chart::ChartStyle,
+        rect: Rect,
+        title: &'a str,
+        src: &dyn Fn() -> Option<ObjectRef>,
+    ) -> (Vec<DrawOp>, Rect, &'a str) {
+        let subtitle = self.resolve_chart_subtitle(&style.def.subtitle);
+        match chart_captions(style, rect, title, &subtitle, &style.def.footnote, src) {
+            Some((ops, body)) => (ops, body, ""),
+            None => (Vec::new(), rect, title),
+        }
     }
 
     /// Emit the placeholder box plus an `UnsupportedObject` diagnostic carrying `msg` — the shared
@@ -1362,6 +1415,7 @@ fn chart_captions(
 /// the title the per-type renderer must still draw itself — empty once [`chart_captions`] has drawn
 /// it above the subtitle. With neither caption set (the common case) this reserves nothing and the
 /// renderer's own output is unchanged.
+#[cfg(test)]
 fn reserve_captions<'a>(
     style: chart::ChartStyle,
     rect: Rect,
