@@ -21,7 +21,7 @@ Regenerate with `scripts/gen-third-party-notices.sh`.
 
 - [`Apache-2.0`](#apache-2.0) — 178 crates
 - [`MIT`](#mit) — 38 crates
-- [`MPL-2.0`](#mpl-2.0) — 32 crates
+- [`MPL-2.0`](#mpl-2.0) — 31 crates
 - [`BSD-3-Clause`](#bsd-3-clause) — 5 crates
 - [`Unicode-3.0`](#unicode-3.0) — 5 crates
 - [`ISC`](#isc) — 4 crates
@@ -515,9 +515,8 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ## Mozilla Public License 2.0 (`MPL-2.0`)
 
-32 crates are distributed under the terms below:
+31 crates are distributed under the terms below:
 
-- **meridian-seed 0.6.0**
 - **rpt-cli 0.6.0**
 - **rpt-data 0.6.0**
 - **rpt-db-json 0.6.0**
@@ -550,7 +549,7 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 - **rpt-viewer 0.6.0**
 - **solstice-seed 0.6.0**
 
-Terms, reproduced from the copy shipped by `meridian-seed 0.6.0`:
+Terms, reproduced from the copy shipped by `rpt-cli 0.6.0`:
 
 ```
 Mozilla Public License Version 2.0

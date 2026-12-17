@@ -2298,7 +2298,7 @@ fn repeat_group_header_nested_groups_repeat_outermost_to_innermost() {
 fn report_header_only_page_suppresses_page_header_and_footer() {
     use rpt_model::{FieldObject, FieldRefKind, FieldValueType};
 
-    // Mirrors `meridian/25_reset_page_number`: an empty non-suppressed ReportHeader (h=600) plus a
+    // Mirrors `solstice/probes/25_reset_page_number`: an empty non-suppressed ReportHeader (h=600) plus a
     // GroupHeader with `NewPageBefore=true` and `ResetPageNumberAfter=true`. Page 1 carries no body
     // content before the page break, so Crystal omits both PageHeader and PageFooter on Page 1;
     // Group 1 starts at top of Page 2 (page counter = 2) and Group 2 resets to 1 on Page 3.

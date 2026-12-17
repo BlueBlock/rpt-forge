@@ -117,10 +117,10 @@ See the [block catalog](../format/06-block-catalog.md) for each one's meaning an
 
 Practically every record type that occurs in the corpus is **identified and named** in the record registry
 (`RecordTag::name(dialect)`, which takes the stream's record vocabulary because a type number means different records in
-`Contents`, `QESession`, the saved-data catalog and the saved parameter values). Across the committed corpus — 161
-reports: the 128 decode fixtures under `tests/fixtures/reports/`, 26 under `tests/meridian/`, and 7 under
-`tests/solstice/` — the `Contents` and `QESession` streams of every report, main and subreport alike, are fully named,
-and **no record type anywhere in the streams walked as records is still `Unknown`**. The last one, `0x32` in the
+`Contents`, `QESession`, the saved-data catalog and the saved parameter values). Across the committed corpus — 157
+reports: 128 decode fixtures under `tests/fixtures/reports/` and 29 under `tests/solstice/` — the `Contents` and
+`QESession` streams of every report, main and subreport alike, are fully named, and **no record type anywhere in the
+streams walked as records is still `Unknown`**. The last one, `0x32` in the
 `ReportParametersStream` (2 records in 2 reports), is named `GroupValueRecord` — see the
 [block catalog](../format/06-block-catalog.md#0x0032--groupvaluerecord-in-reportparametersstream). (The
 `DataSourceManager` catalog is read by another route and is not measured here — see
@@ -134,10 +134,8 @@ model yet, so a baseline cannot see them.
 
 Which walk a count came from decides what it can claim, and the two here differ. The `rpt-reader` sweep re-decodes each
 subreport's own streams, which is what lets the paragraph above say "main and subreport alike". `rpt streams` does not:
-only a top-level `Contents` is tiled, so a `Subdocument N/Contents` reports zero records. Measured over the 154 legacy +
-Meridian reports, it sees **55,829 outermost records, 106,950 in the trees, 0 unrecognized, 0 bytes covered by no
-record** — a floor on the sweep's reach, not the whole of it (and the Solstice reports likewise pass with 0
-unrecognized).
+only a top-level `Contents` is tiled, so a `Subdocument N/Contents` reports zero records. Every report across the
+committed corpus passes with **0 unrecognized records and 0 bytes covered by no record**.
 
 Coverage comes in two grades:
 

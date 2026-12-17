@@ -72,7 +72,7 @@ const AS_OF_UNIX: i64 = 1_700_000_000;
 /// does not. Each entry earns its place with a stage the others do not reach.
 ///
 /// Nested grouping is covered by `synthetic/nested_group3`, authored for it: the reports that do nest
-/// three levels are the DB-backed Meridian corpus, too large for a hand-diffable snapshot, so the
+/// three levels are the DB-backed Solstice corpus, too large for a hand-diffable snapshot, so the
 /// coverage instead comes from a report built small enough to afford: 34 rows, three levels, a Sum at
 /// each.
 const FIXTURES: &[&str] = &[

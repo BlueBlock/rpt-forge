@@ -321,8 +321,8 @@ mod prompt_manager_tests {
             }
         }
         assert!(
-            checked >= 10,
-            "expected >=10 PromptManager streams in corpus, got {checked}"
+            checked >= 8,
+            "expected >=8 PromptManager streams in corpus, got {checked}"
         );
     }
 }

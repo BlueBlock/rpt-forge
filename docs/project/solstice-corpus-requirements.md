@@ -23,9 +23,9 @@ the `rpt-forge` repository (which owns the seed generator, schema, test harnesse
 3. **Clean-room artifact handoff:** Only finished, sanitized `.rpt` files, portable SQL, deterministic Rust seed code,
    vector/raster brand assets, and baselines are committed to `rpt-forge`. External authoring scripts, local ODBC
    configuration, staging dumps, and Crystal Designer scratch exports stay outside this repository.
-4. **Phased replacement of Meridian:** The Solstice corpus runs **side-by-side** with `tests/meridian/` during
-   authoring. Once all Phase 1 and Phase 2 reports pass L1–L4b verification, the public `README.md` showcase switches
-   to Solstice and `tests/meridian/` + `apps/meridian-seed/` can be retired.
+4. **Replacement of legacy Meridian corpus *(Complete)*:** The Solstice corpus ran side-by-side during authoring and has
+   now fully replaced `tests/meridian/` + `apps/meridian-seed/`, with all 28 reports + base template blessed across L1,
+   `rpt-kdl` round-trip, and L3 PostgreSQL Page IR, and the public `README.md` showcase switched to Solstice.
 
 ---
 
@@ -166,4 +166,4 @@ All 28 reports are tracked in [`tests/solstice/MANIFEST.toml`](../../tests/solst
 2. **Seeder & Harness Wiring (done):** `apps/solstice-seed/`, `tests/solstice/sql/solstice.sql` + `pg-init/`, and `solstice` registration in `apps/rpt-cli/tests/json_baseline.rs`, `crates/rpt-render/tests/postgres_fixtures.rs`, and `docker-compose.yml` are committed.
 3. **Phase 1 Landing (done):** `solstice_template.rpt` + all 6 Phase 1 flagship reports are blessed across L1 and L3, and `README.md` + `docs/assets/example-render.png` showcase `hardware/02_equipment_catalog.rpt`.
 4. **Phase 2 Completion (done):** All 28 Solstice reports + base template are anonymized and blessed across L1 (JSON decode), `rpt-kdl` round-trip, and L3 (PostgreSQL Page IR).
-5. **Meridian Retirement (next):** Retire `tests/meridian/` and `apps/meridian-seed/` once confirmed.
+5. **Meridian Retirement (done):** `tests/meridian/` and `apps/meridian-seed/` have been retired and removed from the workspace.

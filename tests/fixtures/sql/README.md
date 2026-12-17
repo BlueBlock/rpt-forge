@@ -1,9 +1,8 @@
 # SQL render fixtures — data-driven render testing
 
-> **DEPRECATED.** This is the legacy render-fixture corpus and harness. New synthetic-corpus work lives
-> in the self-contained [`tests/meridian/`](../../meridian/) corpus (one seed at
-> `tests/meridian/sql/meridian.sql`, recursive report discovery). This directory is slated for removal
-> once the corpus migration completes; do not add new fixtures here.
+> **LEGACY CORPUS.** New synthetic-corpus work lives in the self-contained
+> [`tests/solstice/`](../../solstice/) corpus (one seed at `tests/solstice/sql/solstice.sql`,
+> recursive report discovery). Do not add new fixtures here.
 
 Each fixture seeds a database with **synthetic** rows so a report can be rendered *with data* and
 checked against a committed baseline. **PostgreSQL is the single DB technology** for render testing,

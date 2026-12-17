@@ -37,7 +37,7 @@ The workspace has **33 members** (27 library crates under `crates/`, 6 binaries 
 | **Data & Query** | `rpt-data`, `rpt-query`, `rpt-db-postgres`, `rpt-db-sqlite`, `rpt-db-mssql`, `rpt-db-odbc`, `rpt-db-xml`, `rpt-db-json` | Record selection, sorting, grouping, summaries, SQL generation, and pluggable `RowSource` adapters (saved data, live DBs, XML/XSD, JSON/CSV). |
 | **Layout & Text** | `rpt-layout`, `rpt-pages`, `rpt-text`, `rpt-text-directwrite`, `metafile`, `rpt-render` | Banded paginator, charts, cross-tabs, vector metafile playback (EMF/WMF/EMF+), text shaping, backend-agnostic Page IR, and the `ReportDocument` orchestrator. |
 | **Output Backends** | `rpt-render-pdf`, `rpt-render-svg`, `rpt-render-csv`, `rpt-render-xlsx`, `rpt-render-winprint`, `rpt-render-util` | `PageBackend` targets: PDF (with PDF/A & PDF/UA-1), SVG/HTML, CSV/TSV/JSON, XLSX, and native Windows GDI printing. |
-| **Applications** | `rpt-cli` (`rpt`), `rpt-render-cli` (`rpt-render`), `rpt-viewer`, `rpt-mcp`, `meridian-seed`, `solstice-seed` | Inspection/hygiene CLI, headless PDF renderer CLI, native Windows desktop viewer, stdio MCP server, and deterministic fixture seed generators. |
+| **Applications** | `rpt-cli` (`rpt`), `rpt-render-cli` (`rpt-render`), `rpt-viewer`, `rpt-mcp`, `solstice-seed` | Inspection/hygiene CLI, headless PDF renderer CLI, native Windows desktop viewer, stdio MCP server, and deterministic Solstice fixture seed generator. |
 
 **The boundaries are load-bearing:**
 
@@ -67,14 +67,14 @@ The workspace has **33 members** (27 library crates under `crates/`, 6 binaries 
 Run the full workspace suite with `cargo test --all-features`. Key regression harnesses:
 
 - **L1 Decode baselines (`apps/rpt-cli/tests/json_baseline.rs`):** Runs `rpt json-dump` over every committed sample
-  report under `tests/fixtures/reports/`, `tests/meridian/`, and `tests/solstice/` and diffs against committed
+  report under `tests/fixtures/reports/` and `tests/solstice/` and diffs against committed
   baselines. Output is deterministic and platform-independent.
   ```sh
   cargo test -p rpt-cli --test json_baseline
   RPT_BLESS=1 cargo test -p rpt-cli --test json_baseline   # when a decode change is intentional
   ```
 - **L2–L4 Render baselines (`crates/rpt-render/tests/`):** Dataset, typography Page IR, PDF content-stream, and PDF
-  artifact checks (all hermetic), plus the PostgreSQL-backed Meridian & Solstice Page IR suite (`postgres_fixtures`, run
+  artifact checks (all hermetic), plus the PostgreSQL-backed Solstice & legacy Page IR suite (`postgres_fixtures`, run
   via `docker compose up -d --wait` and `RPT_DB_URL=postgres://rpt:rpt@localhost:55432/rptfixtures`). See
   [`docs/project/building.md`](docs/project/building.md#tests-and-the-four-layers).
 - **Backends, MCP & Viewer:** `cargo test -p rpt-mcp`, `cargo test -p rpt-render-svg -p rpt-render-xlsx -p rpt-render-csv`,

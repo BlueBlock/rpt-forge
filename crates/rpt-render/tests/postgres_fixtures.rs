@@ -39,15 +39,14 @@
 //!
 //! Two corpora feed this harness:
 //!
-//! - **Meridian** (`tests/meridian/`) — the self-contained synthetic universe and the corpus going
-//!   forward. The one seed `tests/meridian/sql/meridian.sql` feeds *every* `.rpt` found **recursively**
-//!   under `tests/meridian/reports/**` (organized by division: `sales/`, `freight/`, …); each report's
-//!   baseline is `tests/meridian/baselines/page-ir/<relpath>.json`, where `<relpath>` is the report's
-//!   path relative to `reports/`. The reports dirs may be empty while authoring is in progress; an
-//!   empty Meridian corpus contributes no fixtures and never panics.
-//! - **Legacy** (`tests/fixtures/`) — the older group-shared corpus (parking/worrall), deprecated in
-//!   favor of `tests/meridian/`. Its discovery (below) is kept working for as long as this corpus
-//!   exists alongside Meridian.
+//! - **Solstice** (`tests/solstice/`) — the self-contained synthetic universe (Solstice Energy &
+//!   Grid Systems) and the primary corpus going forward. The one seed `tests/solstice/sql/solstice.sql`
+//!   feeds *every* `.rpt` found **recursively** under `tests/solstice/reports/**` (organized by
+//!   division: `hardware/`, `grid/`, `projects/`, `executive/`, `probes/`); each report's baseline
+//!   is `tests/solstice/baselines/page-ir/<relpath>.json`, where `<relpath>` is the report's path
+//!   relative to `reports/`.
+//! - **Legacy** (`tests/fixtures/`) — the older group-shared corpus (parking/worrall), kept for
+//!   additional decode/render edge-case coverage alongside Solstice.
 //!
 //! Legacy structure — fixtures are grouped one directory deep by report set (no filename prefix), and
 //! each baseline mirrors that `<group>/<name>` path (like the model baseline harness):
@@ -79,10 +78,7 @@ const AS_OF_UNIX: i64 = 1_700_000_000;
 /// The fixtures [`fixture_params`] supplies parameter values for. Asserted to be present in the
 /// collected corpus, so renaming a report out from under its values fails by name rather than by
 /// quietly rendering it down to its static headers again.
-const PARAMETERIZED: &[&str] = &[
-    "meridian/sales/01_customer_statement",
-    "solstice/hardware/01_customer_statement",
-];
+const PARAMETERIZED: &[&str] = &["solstice/hardware/01_customer_statement"];
 
 /// The report parameter values a fixture renders with — the harness's stand-in for what an operator
 /// would be prompted for. A fixture not listed here renders with none, which is correct for a report
@@ -92,28 +88,6 @@ const PARAMETERIZED: &[&str] = &[
 /// better test, it is a multi-megabyte baseline nobody reads.
 fn fixture_params(stem: &str) -> Parameters {
     let pairs: Vec<(&str, Value)> = match stem {
-        // A per-customer statement, one group (and one subreport instance) per customer. The three
-        // customers give the subreport 3, 0 and 10 linked invoices, so its per-instance link filter
-        // is shown selecting a different set each time — and correctly selecting nothing for the
-        // customer whose invoices are all paid. Statement date and minimum balance are the report's
-        // aging pivot and selection floor: the statement date is the render's own frozen instant, so
-        // the invoices fall across every aging bucket, and a floor of 0 keeps every invoice the
-        // chosen customers have.
-        "meridian/sales/01_customer_statement" => vec![
-            (
-                "StatementDate",
-                Value::DateTime(Date::new(2023, 11, 14), Time::new(0, 0, 0)),
-            ),
-            ("ReportingCurrency", Value::Currency(0.0)),
-            (
-                "Customer",
-                Value::Array(vec![
-                    Value::Number(15.0),
-                    Value::Number(370.0),
-                    Value::Number(393.0),
-                ]),
-            ),
-        ],
         // Solstice per-customer statement: 156 (Canyon Grid Partners, 0 open invoices),
         // 385 (Prairie Electric Co-op, 3 open invoices), 195 (Mesa Power Co., 7 open invoices, CAD).
         "solstice/hardware/01_customer_statement" => vec![
@@ -684,7 +658,7 @@ fn walk_rpt(base: &Path, dir: &Path, out: &mut Vec<(String, PathBuf)>) {
     }
 }
 
-/// Collect a self-contained synthetic corpus (Meridian or Solstice): its single seed SQL plus
+/// Collect a self-contained synthetic corpus (Solstice): its single seed SQL plus
 /// helper views fan out to every `.rpt` found recursively under `tests/<name>/reports/`, each
 /// mapped to `tests/<name>/baselines/page-ir/<relpath>.json`.
 fn collect_corpus_fixtures(
@@ -740,13 +714,6 @@ fn postgres_fixtures_match_baselines() {
     let bless = std::env::var_os("RPT_BLESS").is_some();
     let mut skipped = 0usize;
     let mut fixtures = collect_fixtures(&mut skipped);
-    fixtures.extend(collect_corpus_fixtures(
-        "meridian",
-        "sql/meridian.sql",
-        "sql/pg-init/25-meridian-views.sql",
-        bless,
-        &mut skipped,
-    ));
     fixtures.extend(collect_corpus_fixtures(
         "solstice",
         "sql/solstice.sql",
@@ -827,7 +794,7 @@ mod tests {
         for stem in PARAMETERIZED {
             assert!(!fixture_params(stem).is_empty(), "{stem}");
         }
-        assert!(fixture_params("meridian/sales/02_product_catalog").is_empty());
+        assert!(fixture_params("solstice/hardware/02_product_catalog").is_empty());
     }
 
     #[test]

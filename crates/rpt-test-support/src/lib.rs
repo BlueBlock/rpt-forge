@@ -40,7 +40,7 @@ pub fn fixture(rel: impl AsRef<Path>) -> PathBuf {
 /// A sweep that walks *some* of the report trees can only support a claim scoped to those trees, and
 /// a claim of the form "no record in the corpus does X" is exactly the kind that decides whether a
 /// field gets decoded at all. So the corpus is discovered rather than named: every `.rpt` under
-/// `tests/` (the committed fixtures, the Meridian corpus, and any newly added tree), plus any
+/// `tests/` (the committed fixtures, the Solstice corpus, and any newly added tree), plus any
 /// directory listed in `RPT_EXTRA_CORPUS`. Callers that genuinely want a subset
 /// should walk that subset explicitly and say so where the conclusion is recorded.
 ///

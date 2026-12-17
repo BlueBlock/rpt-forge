@@ -65,8 +65,9 @@ oracle when verifying migrated reports:
   definitions) as clean-room probe fixtures arrive *(shipped: multi-level N×M cross-tabs with full-axis
   `GridRowColumnValue` & `CurrentFieldValue` conditional cell/header formatting, UAX #9 RTL BiDi visual reordering in
   `rpt-render-pdf`, and opt-in dynamic `PictureObject.location_formula` via `ImageResolver`)*.
-- **Corpus consolidation:** With all 28/28 [Solstice corpus](solstice-corpus-requirements.md) reports committed and
-  passing L1/L3 baselines, close remaining L4b visual parity checks and retire legacy `tests/meridian/` fixtures.
+- **Corpus consolidation *(Shipped)*:** All 28/28 [Solstice corpus](solstice-corpus-requirements.md) reports + base
+  template are committed and passing L1/L3 baselines; legacy `tests/meridian/` and `apps/meridian-seed/` have been
+  retired.
 
 ---
 
@@ -79,7 +80,7 @@ stop expanding the format:
 
 - Shipped `from_kdl_str`, `from_document`, `from_kdl_str_with_assets`, and `from_document_with_assets` in
   [`crates/rpt-kdl`](../../crates/rpt-kdl) (pure data, zero I/O, `unsafe_code = "forbid"`, WASM-safe).
-- Verified across the entire committed `.rpt` corpus (`tests/fixtures/`, `tests/meridian/`, `tests/solstice/`): 100%
+- Verified across the entire committed `.rpt` corpus (`tests/fixtures/`, `tests/solstice/`): 100%
   parse cleanly, re-export to byte-identical KDL, preserve byte-identical extracted assets, and render identically on
   sampled offline reports.
 
@@ -91,7 +92,7 @@ stop expanding the format:
   `CrossTabObject.grid_format`, `FormulaField.null_treatment`, `Group.hierarchical_options`, drawing-shape `w`/`h`,
   mixed-font paragraph inheritance, and `SummaryInfo` `created`/`last-saved` timestamps.
 - Verified exact Page-IR equality (`orig_pages.pages == parsed_pages.pages`) across every valid `.rpt` file in the
-  committed corpus (183/183 reports) in `kdl_corpus_roundtrip`.
+  committed corpus in `kdl_corpus_roundtrip`.
 
 ### Stage 2 — Direct `.rpt.kdl` Loading & Closed-Loop AI Migration Workflows *(Shipped — Bridge Complete)*
 

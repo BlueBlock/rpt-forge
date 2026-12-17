@@ -868,14 +868,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "meridian-seed"
-version = "0.6.0"
-dependencies = [
- "rand_chacha",
- "rand_core",
-]
-
-[[package]]
 name = "metafile"
 version = "0.6.0"
 

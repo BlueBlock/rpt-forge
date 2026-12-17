@@ -160,7 +160,7 @@ change was broader than you thought.
 Only `postgres_fixtures` needs a database. Every other harness — including the L3 typography one, whose fixtures bind no
 datasource — is hermetic and runs in the plain `cargo test` job.
 
-This table is the layer map; what each corpus *contains* — the Meridian universe, the deprecated legacy fixtures, and
+This table is the layer map; what each corpus *contains* — the Solstice universe, the legacy fixtures, and
 what every fixture at each layer buys — is [Testing the renderer](../rendering/09-testing-parity.md).
 
 ## The database-backed corpus

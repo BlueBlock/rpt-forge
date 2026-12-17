@@ -78,13 +78,13 @@ fn coverage_is_specific_not_noisy_across_the_corpus() {
 fn a_report_whose_saved_batch_will_not_decrypt_says_so() {
     use std::io::{Cursor, Read as _, Seek as _, SeekFrom, Write as _};
 
-    // First verify unmodified `02_product_catalog.rpt` decodes all 800 rows cleanly, then flip the
+    // First verify unmodified `AlphaISOsByCountry.rpt` decodes all 249 rows cleanly, then flip the
     // first ciphertext byte of its `SavedRecordsStream` in memory to exercise the `NotDecrypted`
-    // failure path (where `saved_data()` is `None` while the directory still claims 800 rows).
+    // failure path (where `saved_data()` is `None` while the directory still claims 249 rows).
     let f = corpus()
         .into_iter()
-        .find(|f| f.file_name().is_some_and(|n| n == "02_product_catalog.rpt"))
-        .expect("the committed product-catalog fixture is in the corpus");
+        .find(|f| f.file_name().is_some_and(|n| n == "AlphaISOsByCountry.rpt"))
+        .expect("the committed AlphaISOsByCountry fixture is in the corpus");
     let clean = Rpt::open(&f).expect("open");
     assert!(clean.report().has_saved_data);
     assert!(clean.saved_data_status().is_complete());
@@ -215,7 +215,7 @@ fn corpus_prompt_groups_join_parameter_prompt_group_refs() {
         check_report(&label, report);
     }
     assert!(
-        checked_params >= 10,
-        "expected >=10 parameterized reports, got {checked_params}"
+        checked_params >= 7,
+        "expected >=7 parameterized reports, got {checked_params}"
     );
 }

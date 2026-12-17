@@ -1,8 +1,8 @@
 //! Full-corpus lossless `.rpt` → `rpt-kdl` → `Report` round-trip and exact Page-IR proof
 //! (Stage 1 / 1B gate).
 //!
-//! Walks every committed `.rpt` fixture across `tests/fixtures/reports/`, `tests/meridian/`, and
-//! `tests/solstice/` and verifies:
+//! Walks every committed `.rpt` fixture across `tests/fixtures/reports/` and `tests/solstice/`
+//! and verifies:
 //! 1. `rpt_kdl::to_kdl_string` → `rpt_kdl::from_kdl_str_with_assets` succeeds on 100% of reports.
 //! 2. Re-exporting the parsed `Report` produces byte-identical KDL (`kdl1 == kdl2`) and identical
 //!    extracted assets (`assets1 == assets2`).
@@ -37,7 +37,7 @@ fn collect_rpt_files(dir: &Path, out: &mut Vec<PathBuf>) {
 fn corpus_kdl_roundtrip_is_lossless_and_idempotent() {
     let root = rpt_test_support::workspace_root();
     let mut files = Vec::new();
-    for rel in ["tests/fixtures/reports", "tests/meridian", "tests/solstice"] {
+    for rel in ["tests/fixtures/reports", "tests/solstice"] {
         collect_rpt_files(&root.join(rel), &mut files);
     }
     assert!(
@@ -136,7 +136,7 @@ fn attach_saved_data(dst: &mut rpt_reader::model::Report, src: &rpt_reader::mode
 fn offline_reports_render_equivalently_after_kdl_roundtrip() {
     let root = rpt_test_support::workspace_root();
     let mut files = Vec::new();
-    for rel in ["tests/fixtures/reports", "tests/meridian", "tests/solstice"] {
+    for rel in ["tests/fixtures/reports", "tests/solstice"] {
         collect_rpt_files(&root.join(rel), &mut files);
     }
 

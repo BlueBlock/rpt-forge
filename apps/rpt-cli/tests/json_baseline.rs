@@ -5,8 +5,8 @@
 //! decoded value shows up here — including fields no curated export projects.
 //!
 //! The reports live in two trees, and both are in the net (see [`CORPORA`]): the general fixture
-//! corpus under `tests/fixtures/reports/`, and the synthetic Meridian corpus under
-//! `tests/meridian/`. A report outside the net is a decode change nobody can see at L1, so the net
+//! corpus under `tests/fixtures/reports/`, and the synthetic Solstice corpus under
+//! `tests/solstice/`. A report outside the net is a decode change nobody can see at L1, so the net
 //! is defined by *walking* each tree rather than by a list — every `.rpt` found must have a
 //! baseline, and every baseline must have a report ([`every_baseline_has_a_report`]).
 //!
@@ -102,7 +102,7 @@ struct Corpus {
     min_reports: usize,
 }
 
-/// Every report tree in the decode net. The Meridian root is walked whole rather than at
+/// Every report tree in the decode net. The Solstice root is walked whole rather than at
 /// `reports/`, so the template — and anything else authored beside it — is covered too.
 const CORPORA: &[Corpus] = &[
     Corpus {
@@ -110,12 +110,6 @@ const CORPORA: &[Corpus] = &[
         reports: "tests/fixtures/reports",
         baselines: "tests/fixtures/baselines/json",
         min_reports: 100,
-    },
-    Corpus {
-        name: "meridian",
-        reports: "tests/meridian",
-        baselines: "tests/meridian/baselines/json",
-        min_reports: 20,
     },
     Corpus {
         name: "solstice",
