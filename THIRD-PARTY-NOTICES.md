@@ -98,7 +98,7 @@ Regenerate with `scripts/gen-third-party-notices.sh`.
 - **log 0.4.33**
 - **md-5 0.11.0**
 - **memmap2 0.9.11** — Copyright [2015] [Dan Burkert]
-- **metafile 0.6.0** — Copyright 2026 Martin Srsen
+- **metafile 1.0.0-rc.1** — Copyright 2026 Martin Srsen
 - **miette 7.6.0**
 - **miniz_oxide 0.8.9**
 - **miniz_oxide 0.9.1**
@@ -136,7 +136,7 @@ Regenerate with `scripts/gen-third-party-notices.sh`.
 - **read-fonts 0.39.2** — Copyright 2019 Colin Rothfels
 - **roxmltree 0.20.0**
 - **rustc-hash 2.1.3**
-- **rustls 0.23.48**
+- **rustls 0.23.49**
 - **rustls-native-certs 0.8.5**
 - **rustls-pki-types 1.15.1** — Copyright 2023 Dirkjan Ochtman
 - **ryu 1.0.23**
@@ -438,19 +438,19 @@ Apache License
 - **harfrust 0.5.2**
 - **imagesize 0.14.0** — Copyright (c) 2017 Maiddog
 - **libm 0.2.16**
-- **libsqlite3-sys 0.40.0** — Copyright (c) 2014 The rusqlite developers
+- **libsqlite3-sys 0.41.0** — Copyright (c) 2014 The rusqlite developers
 - **memchr 2.8.2** — Copyright (c) 2015 Andrew Gallant
 - **mio 1.2.1** — Copyright (c) 2014 Carl Lerche and other MIO contributors
 - **odbc-api 30.1.0**
 - **odbc-sys 0.31.3** — Copyright (c) 2017
 - **pretty-hex 0.4.2** — Copyright (c) 2018 Andrei Volnin
-- **rusqlite 0.43.0** — Copyright (c) 2014 The rusqlite developers
+- **rusqlite 0.44.0** — Copyright (c) 2014 The rusqlite developers
 - **schannel 0.1.30** — Copyright (c) 2015 steffengy
 - **simd-adler32 0.3.9** — Copyright (c) [2021] [Marvin Countryman]
 - **slab 0.4.12** — Copyright (c) 2019 Carl Lerche
 - **strict-num 0.1.1** — Copyright (c) 2022 Yevhenii Reizner
 - **synstructure 0.13.2** — Copyright 2016 Nika Layzell
-- **tokio 1.54.1** — Copyright (c) Tokio Contributors
+- **tokio 1.54.2** — Copyright (c) Tokio Contributors
 - **tokio-postgres-rustls 0.14.0** — Copyright (c) 2019 Jasper Hugo
 - **tokio-util 0.7.20** — Copyright (c) Tokio Contributors
 - **tracing 0.1.44** — Copyright (c) 2019 Tokio Contributors
@@ -517,39 +517,39 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 31 crates are distributed under the terms below:
 
-- **rpt-cli 0.6.0**
-- **rpt-data 0.6.0**
-- **rpt-db-json 0.6.0**
-- **rpt-db-mssql 0.6.0**
-- **rpt-db-odbc 0.6.0**
-- **rpt-db-postgres 0.6.0**
-- **rpt-db-sqlite 0.6.0**
-- **rpt-db-xml 0.6.0**
-- **rpt-format-value 0.6.0**
-- **rpt-formula 0.6.0**
-- **rpt-json 0.6.0**
-- **rpt-kdl 0.6.0**
-- **rpt-layout 0.6.0**
-- **rpt-mcp 0.6.0**
-- **rpt-model 0.6.0**
-- **rpt-pages 0.6.0**
-- **rpt-query 0.6.0**
-- **rpt-reader 0.6.0**
-- **rpt-render 0.6.0**
-- **rpt-render-cli 0.6.0**
-- **rpt-render-csv 0.6.0**
-- **rpt-render-pdf 0.6.0**
-- **rpt-render-svg 0.6.0**
-- **rpt-render-util 0.6.0**
-- **rpt-render-winprint 0.6.0**
-- **rpt-render-xlsx 0.6.0**
-- **rpt-test-support 0.6.0**
-- **rpt-text 0.6.0**
-- **rpt-text-directwrite 0.6.0**
-- **rpt-viewer 0.6.0**
-- **solstice-seed 0.6.0**
+- **rpt-cli 1.0.0-rc.1**
+- **rpt-data 1.0.0-rc.1**
+- **rpt-db-json 1.0.0-rc.1**
+- **rpt-db-mssql 1.0.0-rc.1**
+- **rpt-db-odbc 1.0.0-rc.1**
+- **rpt-db-postgres 1.0.0-rc.1**
+- **rpt-db-sqlite 1.0.0-rc.1**
+- **rpt-db-xml 1.0.0-rc.1**
+- **rpt-format-value 1.0.0-rc.1**
+- **rpt-formula 1.0.0-rc.1**
+- **rpt-json 1.0.0-rc.1**
+- **rpt-kdl 1.0.0-rc.1**
+- **rpt-layout 1.0.0-rc.1**
+- **rpt-mcp 1.0.0-rc.1**
+- **rpt-model 1.0.0-rc.1**
+- **rpt-pages 1.0.0-rc.1**
+- **rpt-query 1.0.0-rc.1**
+- **rpt-reader 1.0.0-rc.1**
+- **rpt-render 1.0.0-rc.1**
+- **rpt-render-cli 1.0.0-rc.1**
+- **rpt-render-csv 1.0.0-rc.1**
+- **rpt-render-pdf 1.0.0-rc.1**
+- **rpt-render-svg 1.0.0-rc.1**
+- **rpt-render-util 1.0.0-rc.1**
+- **rpt-render-winprint 1.0.0-rc.1**
+- **rpt-render-xlsx 1.0.0-rc.1**
+- **rpt-test-support 1.0.0-rc.1**
+- **rpt-text 1.0.0-rc.1**
+- **rpt-text-directwrite 1.0.0-rc.1**
+- **rpt-viewer 1.0.0-rc.1**
+- **solstice-seed 1.0.0-rc.1**
 
-Terms, reproduced from the copy shipped by `rpt-cli 0.6.0`:
+Terms, reproduced from the copy shipped by `rpt-cli 1.0.0-rc.1`:
 
 ```
 Mozilla Public License Version 2.0

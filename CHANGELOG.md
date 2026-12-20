@@ -8,6 +8,51 @@ changes).
 
 ## [Unreleased]
 
+## [1.0.0-rc.1] - 2026-12-20
+
+First **v1.0 release candidate**, closing the remaining Priority 1 runtime parity items, consolidating the regression
+corpus onto the 28/28 Solstice suite, hardening `1.0` public error APIs, and shipping end-to-end operational and
+migration playbooks.
+
+### Engine, Layout & Chart Parity
+- **Geographic `MapObject` choropleth rendering:** Added pure-Rust, WASM-safe choropleth tile-map rendering in
+  `rpt-layout` (50 US states + DC 11×8 tile grid, 13 Canadian provinces/territories 7×4 tile grid, and a ranked
+  regional choropleth fallback with 5-tier color scale and legend), removing `Map` from unsupported-object diagnostics.
+- **`0x0126 ChartDataLayout` detail-label decoding & group-scoped Gantt charts:** Added full field-table coverage for
+  `0x0126` in `rpt-reader` (extracting `"For each record"` label fields such as `project_task.name` / `orders.id`),
+  scoped group-band Gantt charts to the enclosing group's rows, and expanded Crystal's `"For @<field>"` /
+  `"For @@<formula>"` group chart auto-subtitles across all chart families.
+- **Cross-tab per-position total conditional formatting:** Split `CrossTabTemplate` total formulas into distinct
+  `col_total_cell_conds`, `row_total_cell_conds`, and `grand_total_cell_conds` matched by grid position so column-total
+  `GridRowColumnValue` formulas are never masked by corner grand-total templates.
+- **Scatter & Gantt axis range parity:** Added negative-X scatter support (with a zero reference line) and manual axis
+  min/max range overrides for scatter (`series_axis_auto_range = false`) and Gantt (`value_axis_auto_range = false`).
+- **Running totals, hierarchy & SQL pruning:** Added conditional `OnFormula` running-total evaluation/reset support,
+  hierarchical `KeepGroupTogether` pagination fixes, and SQL expression table pruning in `rpt-query`.
+
+### Corpus Consolidation & Testing
+- Ingested Solstice delivery `002b` (native Crystal Designer `0x00a1` Cross-Tab R05 and date-bound per-project Gantt
+  R17), anonymized both fixtures, and blessed L1/L3 baselines.
+- Retired legacy `tests/meridian/` and `apps/meridian-seed/` in favor of the complete 28/28 Solstice corpus, trimming
+  the workspace to 32 crates.
+
+### Public API & Documentation
+- Marked the remaining two core public error enums `#[non_exhaustive]` (`rpt_render::LoadError` and
+  `rpt_formula::EvalError`) for `1.0` semver stability, verified with zero `rustdoc` warnings across all 29 library
+  crates.
+- Added practical end-to-end workflow playbooks:
+  - [`docs/guides/headless-runtime.md`](docs/guides/headless-runtime.md) — running `.rpt` portfolios headless in
+    Linux/Docker CI (`--db`, `--json`/`--csv`, `--xml`/`--xsd`, `--font-dir`, `--image-dir`, PDF/A & PDF/UA).
+  - [`docs/guides/migrating-off-rpt.md`](docs/guides/migrating-off-rpt.md) — migrating `.rpt` estates off Crystal using
+    `rpt migrate`, `.rpt.kdl`, `rpt sql`, `rpt-mcp`, and closed-loop oracle parity verification.
+
+### Dependencies & CI
+- Upgraded `rusqlite` to `0.44.0`, `rustls` to `0.23.49` (migrating `rpt-db-postgres` to
+  `ClientConfig::builder_with_provider()`), `tokio` to `1.54.2`, `similar` to `3.3.0`, and refreshed pinned GitHub
+  Actions.
+- Updated `.github/workflows/ci.yml` to automatically mark `-rc.` / prerelease version tags with `--prerelease` on
+  GitHub Releases, and refreshed `THIRD-PARTY-NOTICES.md`.
+
 ## [0.6.0] - 2026-12-16
 
 ### Open-Format Migration Bridge (`.rpt.kdl`, CLI & MCP)
