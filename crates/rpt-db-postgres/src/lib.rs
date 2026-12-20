@@ -55,9 +55,13 @@ fn tls_connector() -> MakeRustlsConnect {
                 .map(|(connector, _partial_errors)| connector)
                 .unwrap_or_else(|_| {
                     MakeRustlsConnect::new(
-                        rustls::ClientConfig::builder()
-                            .with_root_certificates(rustls::RootCertStore::empty())
-                            .with_no_client_auth(),
+                        rustls::ClientConfig::builder_with_provider(
+                            rustls::crypto::aws_lc_rs::default_provider().into(),
+                        )
+                        .with_safe_default_protocol_versions()
+                        .expect("rustls safe default protocol versions are valid")
+                        .with_root_certificates(rustls::RootCertStore::empty())
+                        .with_no_client_auth(),
                     )
                 })
         })
