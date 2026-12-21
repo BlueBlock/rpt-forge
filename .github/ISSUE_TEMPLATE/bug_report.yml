@@ -35,7 +35,7 @@ body:
     id: os
     attributes:
       label: Operating system & Rust toolchain
-      placeholder: e.g. Windows 11 x86_64, Rust 1.92.0 / Linux musl / macOS arm64
+      placeholder: e.g. Windows 11 x86_64, Rust 1.95.0 / Linux musl / macOS arm64
     validations:
       required: true
   - type: textarea
