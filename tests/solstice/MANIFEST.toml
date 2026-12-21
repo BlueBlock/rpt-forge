@@ -1,6 +1,6 @@
 # Solstice Energy & Grid Systems — Corpus Manifest
 #
-# Authoritative tracking registry for the 28-report Solstice corpus and its base template.
+# Authoritative tracking registry for the 33-report Solstice corpus and its base template.
 # Table names match `apps/solstice-seed/schema.sql` and `tests/solstice/SCHEMA.md`.
 #
 # Status lifecycle: "planned" -> "authored" -> "sanitized" -> "blessed"
@@ -355,7 +355,7 @@ features = [
   "per-row-blob-portrait",
 ]
 
-# --- Feature Isolation Probes (9 total: 6 parity + 3 new) ---
+# --- Feature Isolation Probes (14 total: 6 parity + 8 new) ---
 
 [[reports]]
 id = "P20"
@@ -467,5 +467,97 @@ features = [
   "rtf-html-text-interpretation",
   "running-total-eval-formula",
   "running-total-reset-on-group",
+  "running-total-placed-fields",
+  "suppress-blank-section-bordered-field",
 ]
-notes = "New gap-filler probe beyond Meridian parity."
+notes = "New gap-filler probe beyond Meridian parity. Delivery 004 placed all 6 native #RT FieldObjects (#RTActiveCount, #RTHighVoltageSum, #RTGroupRunningTotal) in Details a, Group Footer #1, and Report Footer."
+
+[[reports]]
+id = "P29"
+phase = 2
+division = "probes"
+path = "reports/probes/29_charts_3d_and_numeric_axis.rpt"
+title = "Probe: 3-D Charts, Depth-Effect Area & Numeric Axis"
+orientation = "portrait"
+status = "blessed"
+tables = ["work_order", "energy_source", "sla_tier"]
+features = [
+  "chart:riser-3d-standard",
+  "chart:riser-3d-birds-eye",
+  "chart:surface-3d-with-sides",
+  "chart:area-depth-effect-monthly",
+  "chart:numeric-axis",
+  "subreport-shared-table-column-pruning",
+]
+notes = "Delivery 005 probe covering 3-D Riser/Surface presets, depth-effect Area, and Numeric-Axis subreport charts."
+
+[[reports]]
+id = "P30"
+phase = 2
+division = "probes"
+path = "reports/probes/30_chart_edge_cases.rpt"
+title = "Probe: Chart Edge Cases & Date-Period Axes"
+orientation = "portrait"
+status = "blessed"
+tables = ["work_order", "energy_source", "sla_tier", "invoice", "payment_status"]
+features = [
+  "chart:percent-stacked-bar",
+  "chart:negative-zero-crossing-bar",
+  "chart:null-bucket-pie",
+  "chart:date-period-semimonthly",
+  "chart:date-period-quarterly",
+  "chart:date-period-semiannually",
+  "chart:date-period-annually",
+  "subreport-shared-table-column-pruning",
+]
+notes = "Delivery 005 probe covering 100% stacked bars, negative-crossing bars, null-bucket pie, and four calendar date-period chart subreports."
+
+[[reports]]
+id = "P31"
+phase = 2
+division = "probes"
+path = "reports/probes/31_report_alerts.rpt"
+title = "Probe: Report Alerts Base Report"
+orientation = "portrait"
+status = "blessed"
+tables = ["invoice", "customer", "payment_status"]
+features = ["alert-probe-base-report", "signed-invoice-amounts"]
+notes = "Delivery 005 clean base report (CR for VS SP40 cannot author native 0x0150 Alert records)."
+
+[[reports]]
+id = "P32"
+phase = 2
+division = "probes"
+path = "reports/probes/32_layout_stress.rpt"
+title = "Probe: Layout Stress & Edge Strings"
+orientation = "portrait"
+status = "blessed"
+tables = ["customer", "sales_order", "city", "state_province", "country", "region"]
+features = [
+  "keep-together",
+  "can-grow",
+  "underlay-following",
+  "new-page-after-group",
+  "linked-subreport:0,1,58-rows",
+  "unicode-rtl-edge-strings",
+]
+notes = "Delivery 005 layout stress probe exercising KeepTogether, CanGrow, UnderlayFollowing, NewPageAfter, 0/1/58-row linked subreports, and edge strings."
+
+[[reports]]
+id = "P34"
+phase = 2
+division = "probes"
+path = "reports/probes/34_music_sheet_and_typefaces.rpt"
+title = "Probe: Corporate Anthem Music Sheet & Typeface Matrix"
+orientation = "portrait"
+status = "blessed"
+tables = ["product"]
+features = [
+  "report-header-new-page-after",
+  "line-object-staves",
+  "symbol-charset-fonts",
+  "barcode-font-reference",
+  "unicode-cjk-indic-arabic-hebrew-cyrillic-greek",
+  "font-fallback-matrix",
+]
+notes = "Delivery 006 probe exercising multi-section ReportHeader new_page_after pagination, dense LineObject musical staves, and typeface/charset fallback coverage."
