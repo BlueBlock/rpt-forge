@@ -231,9 +231,9 @@ Every consumer that needs the formula engine (`rpt-data`, `rpt-layout`, `rpt-que
 ## Conventions
 
 - The whole workspace forbids `unsafe` code.
-- The minimum supported Rust version is 1.92. The floor moves when a dependency we want requires it, and for no other
-  reason — 1.92 is what `krilla` 0.8.2 needs. State the reason whenever it changes, so the number stays justified rather
-  than merely inherited.
+- The minimum supported Rust version is 1.95. The floor moves when a dependency we want requires it, and for no other
+  reason — 1.95 is what `kdl` 6.6+ needs (superseding 1.92 for `krilla` 0.8.2). State the reason whenever it changes,
+  so the number stays justified rather than merely inherited.
 - Dependencies are deliberately minimal: the CFB container, a zlib inflater, an error derive, and serde for the JSON
   export and the CLI's `--json` output. The cipher is implemented in-crate with no cryptography dependency.
 - Every shared dependency is declared once in the root `[workspace.dependencies]` and inherited by members with

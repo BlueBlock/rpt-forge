@@ -4,17 +4,13 @@ How to build, test and gate this workspace — and, where a choice looks arbitra
 
 ## Toolchain
 
-You need Rust **1.92** or newer. The floor is checked in CI by a job that builds on exactly that version, so it cannot
+You need Rust **1.95** or newer. The floor is checked in CI by a job that builds on exactly that version, so it cannot
 drift by accident.
 
 The rule for moving it: **the MSRV rises when a dependency we want requires it, and for no other reason.**
-1.92 is what `krilla` 0.8.2 needs. State the reason whenever it changes — a bare number with no rationale is how the
-previous floor (1.89) outlived the thing that set it, holding back a PDF library nobody could name a reason to hold
-back.
-
-One consequence worth knowing before you widen a version requirement: `kdl` is pinned below 6.6 because 6.6+ needs 1.95.
-That cap is a live question rather than a fixed constraint — if something wants newer
-`kdl`, raising the floor is an argued decision, not a blocker.
+1.95 is what `kdl` 6.6+ needs (and clears the previous floor of 1.92 required by `krilla` 0.8.2). State the reason
+whenever it changes — a bare number with no rationale is how the previous floor (1.89) outlived the thing that set it,
+holding back a PDF library nobody could name a reason to hold back.
 
 ## The basics
 

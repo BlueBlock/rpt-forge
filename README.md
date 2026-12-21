@@ -3,7 +3,7 @@
   <p>
     <a href="https://github.com/BlueBlock/rpt-forge/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/BlueBlock/rpt-forge/actions/workflows/ci.yml/badge.svg"></a>
     <a href="LICENSE"><img alt="License: MPL-2.0" src="https://img.shields.io/badge/license-MPL--2.0-blue.svg"></a>
-    <img alt="Rust 1.92+" src="https://img.shields.io/badge/rust-1.92%2B-orange.svg">
+    <img alt="Rust 1.95+" src="https://img.shields.io/badge/rust-1.95%2B-orange.svg">
     <a href="https://github.com/BlueBlock/rpt-forge/releases/tag/v1.0.0"><img alt="Version 1.0.0" src="https://img.shields.io/badge/version-1.0.0-informational.svg"></a>
   </p>
   <p><strong>An independent, pure-Rust Crystal Reports (<code>.rpt</code>) runtime, high-fidelity renderer, and open-format migration bridge.</strong></p>
@@ -82,7 +82,7 @@ gh attestation verify rpt-forge-v1.0.0-<target>.tar.gz --repo BlueBlock/rpt-forg
 
 ### Build from source
 
-The crates are not published to crates.io yet — build from source with Rust **1.92+**:
+The crates are not published to crates.io yet — build from source with Rust **1.95+**:
 
 ```sh
 # Build the CLI tools and MCP server (add `-p rpt-viewer` for the desktop viewer)

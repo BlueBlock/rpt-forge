@@ -8,7 +8,7 @@ the workspace.
 
 ## Getting started
 
-You need a Rust toolchain (the minimum supported version is **1.92**). Then:
+You need a Rust toolchain (the minimum supported version is **1.95**). Then:
 
 ```sh
 cargo build                                                  # build the workspace
