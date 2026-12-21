@@ -19,7 +19,7 @@ Regenerate with `scripts/gen-third-party-notices.sh`.
 
 ## Summary
 
-- [`Apache-2.0`](#apache-2.0) — 178 crates
+- [`Apache-2.0`](#apache-2.0) — 172 crates
 - [`MIT`](#mit) — 38 crates
 - [`MPL-2.0`](#mpl-2.0) — 31 crates
 - [`BSD-3-Clause`](#bsd-3-clause) — 5 crates
@@ -30,7 +30,7 @@ Regenerate with `scripts/gen-third-party-notices.sh`.
 
 ## Apache License 2.0 (`Apache-2.0`)
 
-178 crates are distributed under the terms below:
+172 crates are distributed under the terms below:
 
 - **adler2 2.0.1**
 - **arrayvec 0.7.8**
@@ -89,7 +89,7 @@ Regenerate with `scripts/gen-third-party-notices.sh`.
 - **image-webp 0.2.4**
 - **indexmap 2.14.0**
 - **itoa 1.0.18**
-- **kdl 6.5.0**
+- **kdl 6.7.1**
 - **krilla 0.8.2**
 - **kurbo 0.13.1**
 - **libc 0.2.186**
@@ -103,12 +103,6 @@ Regenerate with `scripts/gen-third-party-notices.sh`.
 - **miniz_oxide 0.8.9**
 - **miniz_oxide 0.9.1**
 - **multiversion_no_op 1.0.0**
-- **num 0.4.3**
-- **num-bigint 0.4.8**
-- **num-complex 0.4.6**
-- **num-integer 0.1.46**
-- **num-iter 0.1.46**
-- **num-rational 0.4.2**
 - **num-traits 0.2.19**
 - **objc2-core-foundation 0.3.2**
 - **objc2-system-configuration 0.3.2**
@@ -456,7 +450,7 @@ Apache License
 - **tracing 0.1.44** — Copyright (c) 2019 Tokio Contributors
 - **tracing-attributes 0.1.31** — Copyright (c) 2019 Tokio Contributors
 - **tracing-core 0.1.36** — Copyright (c) 2014 Mathijs van de Nes
-- **winnow 0.6.24**
+- **winnow 0.7.15**
 - **zmij 1.0.21**
 
 Terms, reproduced from the copy shipped by `mio 1.2.1`:
@@ -1327,7 +1321,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 Apache-2.0 §4(d) requires a redistributor to reproduce the attribution notices of any
 `NOTICE` file the work ships. These are those files, verbatim.
 
-## NOTICE shipped by kdl 6.5.0
+## NOTICE shipped by kdl 6.7.1
 
 ```
 kdl-rs
