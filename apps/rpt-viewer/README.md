@@ -1,6 +1,6 @@
 # rpt-viewer
 
-Interactive native Windows desktop viewer for Crystal Reports (`.rpt`) files, backed directly by the `rpt-forge` render
+Interactive native Windows desktop viewer for Crystal Reports (`.rpt` / `.rpt.kdl`) files, backed directly by the `rpt-forge` render
 pipeline and Win32 GDI (`rpt-render-winprint`).
 
 - **Zero SAP runtime / zero .NET:** single native Win32 Rust executable (`rpt-viewer.exe`), HiDPI Per-Monitor-Aware v2,
@@ -52,7 +52,8 @@ rpt-viewer report.rpt --print --printer "Microsoft Print to PDF"
 | `--printer <NAME>` | Target Windows printer name (default: system default) |
 | `-p, --param K=V` | Set report parameter `K` to `V` (repeatable) |
 | `--locale <TAG>` | Render locale (e.g. `en-US`, `de-DE`) |
-| `--system-fonts` | Use installed OS fonts for PDF export |
+| `--system-fonts` | Use installed OS fonts for layout and PDF export |
+| `--font-dir <DIR>` | Load `.ttf`/`.otf` fonts from `DIR` (plus bundled fallback; mutually exclusive with `--system-fonts`) |
 | `-h, --help` | Show CLI help and shortcut reference |
 | `-V, --version` | Show version and exit |
 
@@ -60,7 +61,7 @@ rpt-viewer report.rpt --print --printer "Microsoft Print to PDF"
 
 | Shortcut | Action |
 | --- | --- |
-| `Ctrl+O` | Open `.rpt` file (or drag & drop onto window) |
+| `Ctrl+O` | Open `.rpt` or `.rpt.kdl` file (or drag & drop onto window) |
 | `Ctrl+S` | Export to PDF (Save As dialog) |
 | `Ctrl+P` | Open interactive Print Preview |
 | `Ctrl+F` | Focus Find bar |

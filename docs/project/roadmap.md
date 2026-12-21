@@ -42,9 +42,10 @@ If the answer is **no**, do not build it.
 - **Cut — Destination Authoring Ecosystem (`.rptx` bundles & v2 format extensions):** `.rpt.kdl` is strictly an open,
   lossless interchange, inspection, and transition format mirroring `.rpt` semantics — **not** a competing long-term
   reporting format. Once a team migrates off `.rpt`, they should land in mainstream technology they already own.
-- **Frozen (Maintenance-Only) — `rpt-viewer` & `rpt-render-winprint`:** Keep compiling and fix real bugs, but do not
-  spend feature cycles on Win32 desktop viewer polish or Windows-only interactive UI. Focus engineering on the headless
-  cross-platform library/CLI/container and `rpt-mcp` surfaces.
+- **Kept Current (Engine Parity) — `rpt-viewer` & `rpt-render-winprint`:** Keep `rpt-viewer` aligned with core
+  `rpt-render` capabilities (e.g., `.rpt.kdl` loading, `--font-dir`, layout/export parity) and keep
+  `rpt-render-winprint` compiling cleanly; avoid unrelated Win32 UI polish or visual designer sprawl. Keep primary
+  feature investment focused on the headless cross-platform library/CLI/container and `rpt-mcp` surfaces.
 - **Out of Scope — General Binary `.rpt` Semantic Writer:** Keep byte-level write hygiene (`rpt anonymize`,
   `rpt reencode`, `rpt patch`); do not invest in general `rpt-model` → binary `.rpt` TSLV lowering.
 

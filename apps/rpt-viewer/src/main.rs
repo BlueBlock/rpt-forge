@@ -1,6 +1,6 @@
-//! `rpt-viewer` — interactive native Windows desktop viewer for Crystal Reports (`.rpt`) files.
+//! `rpt-viewer` — interactive native Windows desktop viewer for Crystal Reports (`.rpt` / `.rpt.kdl`) files.
 //!
-//! Loads a `.rpt` report through [`rpt_render::ReportDocument`] (or opens an interactive welcome
+//! Loads a `.rpt` or `.rpt.kdl` report through [`rpt_render::ReportDocument`] (or opens an interactive welcome
 //! screen when launched with no file argument), formats its pages into Page IR, and renders them
 //! inside a HiDPI dark-chrome Win32 GDI viewer with page thumbnails, Crystal-style Group Tree
 //! outline, click-to-inspect object panel, Fit Width / Fit Page zoom, live Find bar, native File
@@ -22,6 +22,15 @@ fn run() -> Result<(), ViewerError> {
         }
         CliAction::Run(a) => a,
     };
+
+    if let Some(dir) = &args.font_dir {
+        if !dir.is_dir() {
+            return Err(ViewerError::Usage(format!(
+                "--font-dir `{}` is not a readable directory",
+                dir.display()
+            )));
+        }
+    }
 
     let mut viewer = ViewerState::empty(&args);
     if let Some(ref file) = args.file {

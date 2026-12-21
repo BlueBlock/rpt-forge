@@ -747,7 +747,7 @@ impl WindowApp {
                     right: cx + bw / 2,
                     bottom: btn_top + bh,
                 },
-                label: "Open .rpt Report\u{2026}".into(),
+                label: "Open Report (.rpt / .kdl)\u{2026}".into(),
                 active: false,
             });
             if recent_n > 0 {
@@ -2868,7 +2868,7 @@ fn paint_welcome(mem_dc: HDC, app: &WindowApp, left: i32, top: i32, w: i32, h: i
             right: card.right - app.sc(20),
             bottom: card.top + app.sc(104),
         },
-        "Drop any Crystal Reports (.rpt) file here, or press Ctrl+O",
+        "Drop any .rpt or .rpt.kdl report here, or press Ctrl+O",
         app.ui_font,
         C_MUTED,
         DT_CENTER | DT_VCENTER | DT_SINGLELINE,
@@ -4725,7 +4725,7 @@ fn paint_help_overlay(mem_dc: HDC, app: &WindowApp, cw: i32, ch: i32) {
     );
 
     let rows: &[(&str, &str)] = &[
-        ("Ctrl+O / Drop .rpt", "Open Crystal Report file"),
+        ("Ctrl+O / Drop file", "Open .rpt or .rpt.kdl report"),
         ("Ctrl+S", "Export report to PDF (Save As)"),
         ("Ctrl+P", "Open interactive Print Preview"),
         ("Ctrl+F / F3 / Shift+F3", "Find text & cycle matches"),

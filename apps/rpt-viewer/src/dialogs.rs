@@ -33,12 +33,13 @@ pub struct PrintChoice {
     pub page_range: Option<RangeInclusive<usize>>,
 }
 
-/// Show the native Windows File Open dialog filtered to `.rpt` files.
+/// Show the native Windows File Open dialog filtered to `.rpt` and `.rpt.kdl` files.
 pub fn open_rpt_dialog(hwnd: HWND) -> Option<PathBuf> {
-    let filter: Vec<u16> = "Crystal Reports (*.rpt)\0*.rpt\0All Files (*.*)\0*.*\0\0"
-        .encode_utf16()
-        .collect();
-    let title = wide_z("Open Crystal Report (.rpt)");
+    let filter: Vec<u16> =
+        "Crystal Reports (*.rpt;*.kdl)\0*.rpt;*.kdl\0Crystal Reports (*.rpt)\0*.rpt\0KDL Reports (*.kdl)\0*.kdl\0All Files (*.*)\0*.*\0\0"
+            .encode_utf16()
+            .collect();
+    let title = wide_z("Open Crystal Report (.rpt / .rpt.kdl)");
     let mut file_buf = vec![0u16; 1024];
 
     let mut ofn = OPENFILENAMEW {

@@ -435,8 +435,10 @@ pub struct CliArgs {
     pub print: bool,
     /// Explicit Windows printer name for printing (`None` = system default).
     pub printer: Option<String>,
-    /// Use host system fonts for PDF export rather than bundled Liberation faces.
+    /// Use host system fonts for layout and PDF export rather than bundled Liberation faces.
     pub system_fonts: bool,
+    /// Optional directory of `.ttf`/`.otf` font files (mutually exclusive with `system_fonts`).
+    pub font_dir: Option<PathBuf>,
     /// Optional render locale tag (e.g. `en-US`, `de-DE`).
     pub locale: Option<String>,
     /// Initial parameter overrides supplied via `-p Name=Value` / `--param Name=Value`.
@@ -447,7 +449,7 @@ pub struct CliArgs {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum CliAction {
     /// Launch viewer / export / print with parsed arguments.
-    Run(CliArgs),
+    Run(Box<CliArgs>),
     /// Print usage text and exit 0.
     Help,
     /// Print version line and exit 0.
@@ -477,10 +479,10 @@ pub enum ViewerError {
 /// Short CLI help text.
 pub fn usage_text() -> String {
     format!(
-        "rpt-viewer {ver} — Native Windows Crystal Reports (.rpt) viewer\n\
+        "rpt-viewer {ver} — Native Windows Crystal Reports (.rpt / .rpt.kdl) viewer\n\
          \n\
          USAGE:\n\
-         \trpt-viewer [file.rpt] [OPTIONS]\n\
+         \trpt-viewer [file.rpt | file.rpt.kdl] [OPTIONS]\n\
          \n\
          OPTIONS:\n\
          \t--page <N>           start on 1-based page N (default: 1)\n\
@@ -491,12 +493,13 @@ pub fn usage_text() -> String {
          \t--printer <NAME>     target Windows printer name (default: system default)\n\
          \t-p, --param K=V      set report parameter K to V (repeatable)\n\
          \t--locale <TAG>       render locale (e.g. en-US, de-DE)\n\
-         \t--system-fonts       use installed OS fonts for PDF export\n\
+         \t--system-fonts       use installed OS fonts for layout and PDF export\n\
+         \t--font-dir <DIR>     load .ttf/.otf fonts from DIR (plus bundled fallback)\n\
          \t-h, --help           show this help\n\
          \t-V, --version        show version\n\
          \n\
          KEYBOARD SHORTCUTS:\n\
-         \tCtrl+O               open .rpt file (or drag & drop onto window)\n\
+         \tCtrl+O               open .rpt / .rpt.kdl file (or drag & drop onto window)\n\
          \tCtrl+S               export to PDF (Save As dialog)\n\
          \tCtrl+P               open interactive Print Preview\n\
          \tCtrl+F / F3          focus Find bar / next match (Shift+F3 previous)\n\
@@ -529,6 +532,7 @@ where
     let mut print = false;
     let mut printer = None;
     let mut system_fonts = false;
+    let mut font_dir: Option<PathBuf> = None;
     let mut locale = None;
     let mut params: Vec<(String, String)> = Vec::new();
 
@@ -592,6 +596,12 @@ where
                 params.push((k.trim().to_string(), val.to_string()));
             }
             "--system-fonts" => system_fonts = true,
+            "--font-dir" => {
+                let v = iter.next().ok_or_else(|| {
+                    ViewerError::Usage("--font-dir requires a directory path".into())
+                })?;
+                font_dir = Some(PathBuf::from(v));
+            }
             other if other.starts_with('-') => {
                 return Err(ViewerError::Usage(format!("unknown option {other:?}")));
             }
@@ -606,13 +616,19 @@ where
         }
     }
 
-    if (export_pdf.is_some() || print) && file.is_none() {
+    if system_fonts && font_dir.is_some() {
         return Err(ViewerError::Usage(
-            "<file.rpt> is required when using --export-pdf or --print".into(),
+            "--system-fonts and --font-dir are mutually exclusive".into(),
         ));
     }
 
-    Ok(CliAction::Run(CliArgs {
+    if (export_pdf.is_some() || print) && file.is_none() {
+        return Err(ViewerError::Usage(
+            "<file.rpt | file.rpt.kdl> is required when using --export-pdf or --print".into(),
+        ));
+    }
+
+    Ok(CliAction::Run(Box::new(CliArgs {
         file,
         initial_page,
         zoom_pct,
@@ -621,9 +637,10 @@ where
         print,
         printer,
         system_fonts,
+        font_dir,
         locale,
         params,
-    }))
+    })))
 }
 
 /// One case-insensitive text search match inside a [`PagedDocument`].
@@ -717,8 +734,10 @@ pub struct ViewerState {
     pub status_banner: Option<String>,
     /// Preferred Windows printer name (`None` = system default).
     pub printer: Option<String>,
-    /// Whether PDF export embeds system fonts.
+    /// Whether layout and PDF export embed system fonts.
     pub system_fonts: bool,
+    /// Optional directory of `.ttf`/`.otf` font files (plus bundled fallback).
+    pub font_dir: Option<PathBuf>,
     /// Optional render locale tag for re-opening reports.
     pub locale: Option<String>,
     /// Active Print Preview overlay state (`None` when viewing normally).
@@ -779,6 +798,7 @@ impl ViewerState {
             status_banner: None,
             printer: args.printer.clone(),
             system_fonts: args.system_fonts,
+            font_dir: args.font_dir.clone(),
             locale: args.locale.clone(),
             print_preview: None,
             help_open: false,
@@ -891,8 +911,22 @@ impl ViewerState {
         save_recent_files(&self.recent_files);
     }
 
+    /// Resolve the active [`FontSource`] for both page layout and PDF export.
+    pub fn font_source(&self) -> FontSource {
+        if let Some(dir) = &self.font_dir {
+            FontSource::Dir(dir.clone())
+        } else if self.system_fonts {
+            FontSource::System
+        } else {
+            FontSource::Bundled
+        }
+    }
+
     fn build_render_options(&self, params: &[ViewerParam]) -> RenderOptions<'_> {
-        let mut opts = RenderOptions::default();
+        let mut opts = RenderOptions {
+            fonts: self.font_source(),
+            ..RenderOptions::default()
+        };
         if let Some(tag) = &self.locale {
             opts.locale = Locale::from_tag(tag);
         }
@@ -1266,11 +1300,7 @@ impl ViewerState {
         let bytes: Vec<u8> = match format {
             ExportFormat::Pdf => {
                 let opts = PdfOptions {
-                    fonts: if self.system_fonts {
-                        FontSource::System
-                    } else {
-                        FontSource::Bundled
-                    },
+                    fonts: self.font_source(),
                     ..PdfOptions::default()
                 };
                 PdfBackend.render(&self.doc, &opts)
@@ -1664,6 +1694,25 @@ mod tests {
         assert_eq!(a.zoom_pct, Some(150));
         assert_eq!(a.find.as_deref(), Some("Acme"));
         assert!(a.system_fonts);
+        assert!(a.font_dir.is_none());
+
+        let CliAction::Run(fd) =
+            parse_args(["report.rpt.kdl", "--font-dir", "corp-fonts"]).unwrap()
+        else {
+            panic!("expected Run");
+        };
+        assert_eq!(fd.file, Some(PathBuf::from("report.rpt.kdl")));
+        assert_eq!(fd.font_dir, Some(PathBuf::from("corp-fonts")));
+        assert_eq!(
+            ViewerState::empty(&fd).font_source(),
+            FontSource::Dir(PathBuf::from("corp-fonts"))
+        );
+
+        let conflict = parse_args(["r.rpt", "--system-fonts", "--font-dir", "corp-fonts"])
+            .unwrap_err()
+            .to_string();
+        assert!(conflict.contains("mutually exclusive"), "{conflict}");
+        assert!(parse_args(["r.rpt", "--font-dir"]).is_err());
     }
 
     #[test]
