@@ -479,11 +479,23 @@ pub(crate) fn chart_series(
     locale: &Locale,
     chart: &m::ChartObject,
 ) -> Vec<(String, f64)> {
-    let field = chart.data_refs.first().map(|r| inner_field(r));
+    let field = chart
+        .data_refs
+        .first()
+        .or_else(|| chart.definition.data_refs.first())
+        .map(|r| inner_field(r));
     // The chart's aggregation operation is not surfaced as a declared summary field; it is named
-    // in the data-axis title ("Sum of id" / "Count of …") or the data-value label.
+    // in the data-axis title ("Sum of id" / "Count of …"), the data-value label, or the decoded
+    // definition binding ("Sum ({t.f}, {g})").
     let op = chart_summary_op(&chart.definition.data_axis_title)
-        .or_else(|| chart_summary_op(&chart.definition.data_label));
+        .or_else(|| chart_summary_op(&chart.definition.data_label))
+        .or_else(|| {
+            chart
+                .definition
+                .data_refs
+                .first()
+                .and_then(|r| chart_summary_op(r))
+        });
     // Fast path: the chart's category mirrors a report group section, so read one entry per group
     // instance. Kept byte-identical for already-grouped reports.
     let series: Vec<(String, f64)> = dataset
@@ -500,7 +512,11 @@ pub(crate) fn chart_series(
     // Fallback: the chart groups by its own "on change of" field, which need not match any report
     // group (e.g. a chart in the Report Header of an ungrouped report). Build the chart's own
     // category buckets from the detail rows.
-    let Some(category_ref) = chart.category_refs.first() else {
+    let Some(category_ref) = chart
+        .category_refs
+        .first()
+        .or_else(|| chart.definition.category_refs.first())
+    else {
         return series;
     };
     let period = chart_label_period(chart);

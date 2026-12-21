@@ -194,12 +194,23 @@ impl rpt_data::ScopeData for PgScopeData<'_> {
             .sql_expression_fields()
             .map(|(f, x)| (f.name.clone(), x.text.clone()))
             .collect();
-        // The fetch is fully determined by the scope's table graph and its SQL Expression fields —
-        // neither varies across the instances of one subreport, since the parent link is applied
-        // after the fetch. Over-keying only ever costs an extra fetch, never wrong rows.
+        // The fetch is determined by the scope's table graph, its pruned used-field projection, its
+        // record selection, and its SQL Expression fields. Two distinct subreports on the same table
+        // can project different columns, so `used_database_fields` must be part of the cache key.
+        let selection = report
+            .data_definition
+            .record_selection
+            .as_ref()
+            .map(|f| f.0.as_str());
+        let mut used_fields: Vec<String> = rpt_query::used_database_fields(report)
+            .into_iter()
+            .collect();
+        used_fields.sort();
         let key = {
             use std::hash::{Hash, Hasher};
             let mut h = std::collections::hash_map::DefaultHasher::new();
+            selection.hash(&mut h);
+            used_fields.hash(&mut h);
             format!("{:?}", report.database).hash(&mut h);
             sql_exprs.hash(&mut h);
             h.finish()

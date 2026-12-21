@@ -1869,6 +1869,185 @@ fn suppress_if_blank_section_reserves_no_space_when_empty() {
     assert_eq!(notes_shown, 4, "every non-blank note renders");
 }
 
+/// A `suppress-if-blank` detail section carrying a `Field` object with a static border and
+/// background tint fill (e.g. a callout-styled optional notes field like Solstice `28_richtext_running_totals`
+/// `Details b`) still suppresses when the field evaluates to NULL/empty, emitting neither border nor
+/// fill and reserving zero height; rows with non-empty text keep the band and its border/fill.
+#[test]
+fn suppress_if_blank_drops_empty_field_even_with_static_border_and_fill() {
+    use rpt_model::{Color, FieldObject, FieldRefKind, LineStyle};
+
+    let mut field_inner = FieldObject::default();
+    field_inner.data_source = "{t.note}".into();
+    field_inner.ref_kind = FieldRefKind::DatabaseField;
+    field_inner.value_type = FieldValueType::String;
+    let mut field_obj = ReportObject::default();
+    field_obj.name = "FRichNotes".into();
+    field_obj.bounds = Rect {
+        left: Twips(240),
+        top: Twips(15),
+        width: Twips(8000),
+        height: Twips(190),
+    };
+    field_obj.border.left = LineStyle::SingleLine;
+    field_obj.border.border_color = Some(Color {
+        a: 255,
+        r: 217,
+        g: 119,
+        b: 6,
+    });
+    field_obj.border.background_color = Some(Color {
+        a: 255,
+        r: 248,
+        g: 250,
+        b: 252,
+    });
+    field_obj.kind = ReportObjectKind::Field(Box::new(field_inner));
+
+    let mut notes = section(AreaSectionKind::Detail, "Notes", 220, vec![field_obj]);
+    notes.format.suppress_if_blank = true;
+
+    let mut report = Report::default();
+    report.print_options.content_width = Twips(12240);
+    report.print_options.content_height = Twips(5000);
+    report.report_definition.areas = vec![area(
+        AreaSectionKind::Detail,
+        vec![
+            section(
+                AreaSectionKind::Detail,
+                "Details",
+                300,
+                vec![text_object("Row", "row", 0)],
+            ),
+            notes,
+        ],
+    )];
+
+    let saved = SavedData {
+        record_count: 3,
+        columns: vec![SavedColumn {
+            name: "t.note".into(),
+            value_type: FieldValueType::String,
+        }],
+        rows: vec![
+            vec![None],
+            vec![Some("Actual note".into())],
+            vec![Some("   ".into())],
+        ],
+    };
+    let src = SavedDataSource::new(&saved);
+    let ds = build_dataset(&src, &report.data_definition);
+    let formulas = rpt_data::compile_formulas(&report.data_definition);
+    let doc = layout(&report, &ds, &formulas);
+
+    assert_eq!(doc.pages.len(), 1);
+    let note_ops: Vec<_> = doc.pages[0]
+        .ops
+        .iter()
+        .filter(|op| match op {
+            DrawOp::Text(t) => t
+                .source
+                .as_ref()
+                .is_some_and(|s| s.object_name.as_deref() == Some("FRichNotes")),
+            DrawOp::Line(l) => l
+                .source
+                .as_ref()
+                .is_some_and(|s| s.object_name.as_deref() == Some("FRichNotes")),
+            DrawOp::Rect(r) => r
+                .source
+                .as_ref()
+                .is_some_and(|s| s.object_name.as_deref() == Some("FRichNotes")),
+            _ => false,
+        })
+        .collect();
+    // Only the single non-empty row emits FRichNotes ops (fill rect + left border line + text).
+    let note_texts = note_ops
+        .iter()
+        .filter(|op| matches!(op, DrawOp::Text(_)))
+        .count();
+    let note_lines = note_ops
+        .iter()
+        .filter(|op| matches!(op, DrawOp::Line(_)))
+        .count();
+    assert_eq!(note_texts, 1, "only the non-empty row renders note text");
+    assert_eq!(
+        note_lines, 1,
+        "blank rows must not emit the static left border bar"
+    );
+}
+
+/// Sibling `ReportHeader` sections honour `new_page_after` (e.g. `RH1` `new_page_after: true` →
+/// `RH2` starts at the top of Page 2, and Page 1 carries no Page Footer because it holds only
+/// Report Header content — matching Crystal SP40 `34_music_sheet_and_typefaces`).
+#[test]
+fn report_header_new_page_after_breaks_between_sibling_sections() {
+    let mut rh1 = section(
+        AreaSectionKind::ReportHeader,
+        "RH1",
+        1000,
+        vec![text_object("T1", "ANTHEM_PAGE_1", 0)],
+    );
+    rh1.format.base.new_page_after = true;
+    let rh2 = section(
+        AreaSectionKind::ReportHeader,
+        "RH2",
+        1000,
+        vec![text_object("T2", "MATRIX_PAGE_2", 0)],
+    );
+    let detail = section(
+        AreaSectionKind::Detail,
+        "Details",
+        300,
+        vec![text_object("D1", "DETAIL_ROW", 0)],
+    );
+    let pf = section(
+        AreaSectionKind::PageFooter,
+        "PF",
+        300,
+        vec![text_object("F1", "FOOTER", 0)],
+    );
+
+    let mut report = Report::default();
+    report.print_options.content_width = Twips(12240);
+    report.print_options.content_height = Twips(10000);
+    report.report_definition.areas = vec![
+        area(AreaSectionKind::ReportHeader, vec![rh1, rh2]),
+        area(AreaSectionKind::Detail, vec![detail]),
+        area(AreaSectionKind::PageFooter, vec![pf]),
+    ];
+
+    let doc = rendered(&report, &numeric_rows(1));
+    assert_eq!(
+        doc.pages.len(),
+        2,
+        "RH1 new_page_after splits RH2 onto Page 2"
+    );
+    let page_texts = |idx: usize| -> Vec<&str> {
+        doc.pages[idx]
+            .ops
+            .iter()
+            .filter_map(|op| match op {
+                DrawOp::Text(t) => Some(t.text.as_str()),
+                _ => None,
+            })
+            .collect()
+    };
+    let p1 = page_texts(0);
+    let p2 = page_texts(1);
+    assert!(p1.contains(&"ANTHEM_PAGE_1"), "RH1 lands on Page 1: {p1:?}");
+    assert!(
+        !p1.contains(&"MATRIX_PAGE_2"),
+        "RH2 must not land on Page 1: {p1:?}"
+    );
+    assert!(
+        !p1.contains(&"FOOTER"),
+        "Report-Header-only Page 1 omits Page Footer: {p1:?}"
+    );
+    assert!(p2.contains(&"MATRIX_PAGE_2"), "RH2 lands on Page 2: {p2:?}");
+    assert!(p2.contains(&"DETAIL_ROW"), "Details land on Page 2: {p2:?}");
+    assert!(p2.contains(&"FOOTER"), "Page 2 carries Page Footer: {p2:?}");
+}
+
 // --- Per-section paging limits ("Records per page" / "Groups per page"). ---
 
 /// `groups` region groups of `rows_per_group` rows each, grouped by `t.region`, with a 300-twip

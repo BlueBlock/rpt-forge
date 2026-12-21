@@ -982,11 +982,11 @@ impl<'a> Formatter<'a> {
         (plans, height)
     }
 
-    /// Whether a suppress-if-blank section would draw nothing: every object is either suppressed or an
-    /// empty text/field with no border or fill. Any shape, picture, blob, chart, cross-tab, subreport,
-    /// or non-empty text makes the section non-blank — the engine's "Suppress Blank Section" rule. A
-    /// visible border/fill or a conditional-format formula on an otherwise-empty box counts as output,
-    /// so such a section is kept (the conservative direction: only the plainly-empty band is dropped).
+    /// Whether a suppress-if-blank section would draw nothing: every object is either suppressed, an
+    /// empty field (static border/fill on a blank field do not keep the band alive, matching Crystal
+    /// SP40), or an empty text/heading with no border or fill. Any shape, picture, blob, chart,
+    /// cross-tab, subreport, or non-empty text makes the section non-blank — the engine's "Suppress
+    /// Blank Section" rule.
     fn section_is_blank(
         &self,
         section: &Section,
@@ -1002,10 +1002,23 @@ impl<'a> Formatter<'a> {
             if suppressed {
                 return true;
             }
+            let plan_is_blank = || {
+                plans
+                    .get(i)
+                    .and_then(Option::as_ref)
+                    .map(|p| p.lines.iter().all(|l| l.text.trim().is_empty()))
+                    .unwrap_or(true)
+            };
             match &obj.kind {
-                ReportObjectKind::Field(_)
-                | ReportObjectKind::Text(_)
-                | ReportObjectKind::FieldHeading(_) => {
+                // A data/formula field whose value evaluates to NULL/empty is blank even when it
+                // carries a static border or tint fill (e.g. a callout-styled optional notes field).
+                ReportObjectKind::Field(_) => {
+                    if !obj.border.condition_formulas.is_empty() {
+                        return false;
+                    }
+                    plan_is_blank()
+                }
+                ReportObjectKind::Text(_) | ReportObjectKind::FieldHeading(_) => {
                     let border = &obj.border;
                     let has_edge = [border.top, border.bottom, border.left, border.right]
                         .iter()
@@ -1018,11 +1031,7 @@ impl<'a> Formatter<'a> {
                     if has_edge || visible_fill || !border.condition_formulas.is_empty() {
                         return false;
                     }
-                    plans
-                        .get(i)
-                        .and_then(Option::as_ref)
-                        .map(|p| p.lines.iter().all(|l| l.text.trim().is_empty()))
-                        .unwrap_or(true)
+                    plan_is_blank()
                 }
                 // Shapes, images, charts, cross-tabs, blobs, and subreports always draw.
                 _ => false,
@@ -1664,12 +1673,29 @@ impl<'a> Formatter<'a> {
         let rh: Vec<&Section> = self.bands.report_header.clone();
         let rh_paging = self.bands.report_header_paging;
         self.in_report_header = true;
+        // Page Header/Footer are deferred while Report Header sections are emitting so a page
+        // break between sibling Report Header sections (e.g. `RH1` `NewPageAfter=true` → `RH2`)
+        // keeps the Report-Header-only page free of Page Header and Page Footer (matching Crystal).
+        self.pending_page_header = true;
         let mut any_visible = false;
         for s in &rh {
             let state = self.state(None);
             if self.section_suppressed(s, first, &state) {
                 continue;
             }
+            let new_page_before = self.eval_flag(
+                s.format.base.new_page_before,
+                &s.condition_formulas,
+                crate::resolve::cond::NEW_PAGE_BEFORE,
+                first,
+                &state,
+            );
+            if (self.pending_page_break || new_page_before) && self.cursor_y > 0 {
+                self.finish_page();
+                self.begin_page();
+            }
+            self.pending_page_break = false;
+            let state = self.state(None);
             let empty = Row::default();
             let ctx = Some(self.context(first.unwrap_or(&empty), &state));
             let subs = self.run_band_subreports(s, ctx.as_ref());
@@ -1680,6 +1706,9 @@ impl<'a> Formatter<'a> {
                 &crosstabs,
                 self.grow_for_subreports(s, &subs, text_height),
             );
+            if s.format.suppress_if_blank && self.section_is_blank(s, &plans, ctx.as_ref()) {
+                continue;
+            }
             if !self.try_emit_flowing_subreport(
                 s,
                 &plans,
@@ -1697,6 +1726,10 @@ impl<'a> Formatter<'a> {
                 &subs,
                 &crosstabs,
             ) {
+                if self.cursor_y + height > self.body_bottom && self.cursor_y > 0 {
+                    self.finish_page();
+                    self.begin_page();
+                }
                 // Fits on the page: emit at the cursor, growing the band to any inline subreport's
                 // or cross-tab's content height instead of clipping it to the placeholder box.
                 let origin_y = self.cursor_y;

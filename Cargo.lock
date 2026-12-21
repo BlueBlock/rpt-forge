@@ -1490,6 +1490,7 @@ dependencies = [
  "rpt-kdl",
  "rpt-layout",
  "rpt-pages",
+ "rpt-query",
  "rpt-reader",
  "rpt-render-pdf",
  "rpt-test-support",

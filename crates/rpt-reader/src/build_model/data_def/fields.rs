@@ -201,7 +201,10 @@ fn is_custom_function_body(mut body: &str) -> bool {
         }
     }
     let bytes = body.as_bytes();
-    if bytes.len() < 8 || !body[..8].eq_ignore_ascii_case("function") {
+    if !bytes
+        .get(..8)
+        .is_some_and(|prefix| prefix.eq_ignore_ascii_case(b"function"))
+    {
         return false;
     }
     body[8..].trim_start().starts_with('(')
@@ -746,5 +749,19 @@ mod field_definition_tests {
         assert_eq!(f.name, "photo");
         assert_eq!(f.value_type, FieldValueType::Blob);
         assert_eq!(f.length, -1);
+    }
+
+    #[test]
+    fn custom_function_body_handles_multibyte_utf8_at_byte_8() {
+        use super::is_custom_function_body;
+        // `'·'` spans bytes 7..9 in `"Café · 東京"`, so slicing `&body[..8]` would panic.
+        assert!(!is_custom_function_body("Café · 東京"));
+        assert!(!is_custom_function_body("\"Café · 東京 · أنظمة\""));
+        assert!(!is_custom_function_body("·"));
+        assert!(!is_custom_function_body(""));
+        assert!(!is_custom_function_body("function_name"));
+        assert!(is_custom_function_body("function(x)"));
+        assert!(is_custom_function_body("FUNCTION (x)"));
+        assert!(is_custom_function_body("// comment\n  Function (a, b)"));
     }
 }

@@ -759,6 +759,32 @@ pub struct LiveScopeData<'a> {
     pub cache: std::cell::RefCell<std::collections::HashMap<u64, CachedRows>>,
 }
 
+/// Cache key for [`LiveScopeData`]: includes the server key, record-selection formula, SQL
+/// Expression fields, database table graph, and the sorted [`rpt_query::used_database_fields`]
+/// projection. Two distinct subreports sharing the same table schema can project different columns
+/// (because `build_query_for_report` prunes the `SELECT` list to each scope's used fields), so
+/// omitting `used_database_fields` would hand one subreport another's pruned column set.
+#[cfg(feature = "db")]
+fn scope_cache_key(
+    server_key: &str,
+    selection: Option<&str>,
+    sql_exprs: &[(String, String)],
+    report: &Report,
+) -> u64 {
+    use std::hash::{Hash, Hasher};
+    let mut used_fields: Vec<String> = rpt_query::used_database_fields(report)
+        .into_iter()
+        .collect();
+    used_fields.sort();
+    let mut h = std::collections::hash_map::DefaultHasher::new();
+    server_key.hash(&mut h);
+    selection.hash(&mut h);
+    sql_exprs.hash(&mut h);
+    used_fields.hash(&mut h);
+    format!("{:?}", report.database).hash(&mut h);
+    h.finish()
+}
+
 #[cfg(feature = "db")]
 impl rpt_data::ScopeData for LiveScopeData<'_> {
     fn rows_for(&self, report: &Report) -> Option<Box<dyn rpt_data::RowSource>> {
@@ -775,21 +801,7 @@ impl rpt_data::ScopeData for LiveScopeData<'_> {
             .sql_expression_fields()
             .map(|(f, x)| (f.name.clone(), x.text.clone()))
             .collect();
-        // Cache key: the fetch is fully determined by the scope's server, record-selection, SQL
-        // Expression fields, and table graph — none of which vary across the instances of one
-        // subreport (the parent link is applied in-memory after the fetch, never in the WHERE), so
-        // every instance issues the identical query. Params are render-fixed and so constant here.
-        // Over-keying (e.g. on an unused declared table) only ever causes a fresh fetch, never wrong
-        // rows, so a coarse structural fingerprint of the database is a safe key.
-        let key = {
-            use std::hash::{Hash, Hasher};
-            let mut h = std::collections::hash_map::DefaultHasher::new();
-            server_key.hash(&mut h);
-            selection.hash(&mut h);
-            sql_exprs.hash(&mut h);
-            format!("{:?}", report.database).hash(&mut h);
-            h.finish()
-        };
+        let key = scope_cache_key(&server_key, selection, &sql_exprs, report);
         if let Some(hit) = self.cache.borrow().get(&key) {
             self.log.detail(
                 Comp::Data,
@@ -1011,6 +1023,35 @@ mod tests {
         assert_eq!(
             super::redacted_summary("postgres://rpt@db/sales"),
             "postgres://rpt@db/sales"
+        );
+    }
+
+    #[cfg(feature = "db")]
+    #[test]
+    fn scope_cache_key_distinguishes_subreports_with_different_used_fields() {
+        let mut base = report_with(&[conn("db1", "solstice", "PostgreSQL")]);
+        base.database.tables[0].name = "work_order".into();
+        base.database.tables[0].alias = "work_order".into();
+
+        let mut sub_a = base.clone();
+        sub_a
+            .data_definition
+            .summary_binding_fields
+            .push("work_order.affected_mw".into());
+
+        let mut sub_b = base.clone();
+        sub_b
+            .data_definition
+            .summary_binding_fields
+            .push("work_order.repair_cost".into());
+
+        let key_a1 = scope_cache_key("db1", None, &[], &sub_a);
+        let key_a2 = scope_cache_key("db1", None, &[], &sub_a);
+        let key_b = scope_cache_key("db1", None, &[], &sub_b);
+        assert_eq!(key_a1, key_a2, "identical subreport instances share cache");
+        assert_ne!(
+            key_a1, key_b,
+            "subreports projecting different columns on the same table must not collide"
         );
     }
 }
