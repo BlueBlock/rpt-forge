@@ -4,7 +4,7 @@
     <a href="https://github.com/BlueBlock/rpt-forge/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/BlueBlock/rpt-forge/actions/workflows/ci.yml/badge.svg"></a>
     <a href="LICENSE"><img alt="License: MPL-2.0" src="https://img.shields.io/badge/license-MPL--2.0-blue.svg"></a>
     <img alt="Rust 1.92+" src="https://img.shields.io/badge/rust-1.92%2B-orange.svg">
-    <a href="https://github.com/BlueBlock/rpt-forge/releases/tag/v1.0.0-rc.1"><img alt="Version 1.0.0-rc.1" src="https://img.shields.io/badge/version-1.0.0--rc.1-informational.svg"></a>
+    <a href="https://github.com/BlueBlock/rpt-forge/releases/tag/v1.0.0"><img alt="Version 1.0.0" src="https://img.shields.io/badge/version-1.0.0-informational.svg"></a>
   </p>
   <p><strong>An independent, pure-Rust Crystal Reports (<code>.rpt</code>) runtime, high-fidelity renderer, and open-format migration bridge.</strong></p>
 </div>
@@ -77,7 +77,7 @@ Everything on the page comes directly from the `.rpt`: embedded brand logo, 3-le
 Download release archives for Linux (`x86_64` / `aarch64` static `musl`), macOS (`x86_64` / `aarch64`), and Windows (`x86_64`) from [GitHub Releases](https://github.com/BlueBlock/rpt-forge/releases). Every archive ships `rpt`, `rpt-render`, and `rpt-mcp` (plus `rpt-viewer.exe` on Windows), alongside `.sha256` checksums and SLSA build provenance attestations:
 
 ```sh
-gh attestation verify rpt-forge-v1.0.0-rc.1-<target>.tar.gz --repo BlueBlock/rpt-forge
+gh attestation verify rpt-forge-v1.0.0-<target>.tar.gz --repo BlueBlock/rpt-forge
 ```
 
 ### Build from source
@@ -178,7 +178,7 @@ Additional recipes — live databases, custom `RowSource` adapters, multi-format
 
 ## Project State
 
-> 🚧 Release candidate (`v1.0.0-rc.1`): public crate APIs are frozen for `1.0` soak testing ahead of the final `v1.0.0` release.
+> **v1.0.0 GA:** Vendor-independent `.rpt` runtime, verification oracle, and open-format migration bridge with semver-hardened public library APIs.
 
 - **Decoding, Formulas & Rendering are mature.** The binary decode pipeline (OLE2/CFBF container, decryption, decompression, record tree, subreports, maps, prompt groups, packed memo saved data) round-trips losslessly across the test corpus. On top of it sit the JSON/KDL exporters, the Crystal/Basic formula engine + UFL registry, dynamic LOVs, banded pagination, conditional formatting & highlighting, 2D/3D charts, cross-tabs, WMF/EMF/EMF+ playback, multiple live/file data sources, 5 output-backend crates (PDF, SVG, HTML, XLSX, CSV/TSV/JSON, and native Win32 print), `rpt-viewer`, and `rpt-mcp`.
 - **Open-format conversion & migration bridge.** Binary `.rpt` writing stays intentionally byte-level (`rpt reencode`, `rpt patch`, `rpt anonymize`). Full render-fidelity bidirectional **`.rpt.kdl`** serialization and parsing (`rpt-kdl`) — proven Page-IR-identical across all 183 committed corpus reports — is shipped alongside `rpt migrate`, direct `.rpt.kdl` loading in `rpt-render` and `rpt-mcp`, and single-call `get_migration_brief` extraction (no visual designer or competing authoring ecosystem); see the [roadmap](docs/project/roadmap.md).

@@ -3,10 +3,23 @@
 All notable changes to **rpt-forge** are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to
-[Semantic Versioning](https://semver.org/spec/v2.0.0.html) (pre-1.0: minor versions may introduce breaking library API
-changes).
+[Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+
+## [1.0.0] - 2026-12-20
+
+First stable **v1.0.0** general-availability release of **rpt-forge** — a vendor-independent, pure-Rust Crystal Reports
+(`.rpt`) runtime, verification oracle, and open-format migration bridge.
+
+### Changes Since `1.0.0-rc.1`
+- **`rpt-viewer` engine parity:** Added first-class `.rpt.kdl` support to the Windows desktop viewer (File Open filter,
+  drag-and-drop, welcome screen, and help overlay) and wired `--font-dir <DIR>` (mutually exclusive with
+  `--system-fonts`) into both layout and PDF export with unit tests.
+- Verified end-to-end `rpt migrate`, direct `.rpt.kdl` rendering, `MapObject` choropleth PDF export, multi-dialect
+  (`postgres`, `db2`, `oracle`) SQL extraction, and SLSA build provenance attestation verification on release archives.
+
+Includes every feature, parity fix, API hardening change, and workflow guide shipped in `1.0.0-rc.1` below.
 
 ## [1.0.0-rc.1] - 2026-12-20
 
