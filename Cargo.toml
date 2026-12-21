@@ -39,7 +39,7 @@ members = [
 # The single source of truth for the project version: every crate inherits it with
 # `version.workspace = true`, the binaries read it at compile time via `CARGO_PKG_VERSION`, and a
 # release tag is checked against it by `scripts/check-release-version.sh`.
-version = "1.0.0"
+version = "1.0.1"
 edition = "2021"
 license = "MPL-2.0"
 authors = [

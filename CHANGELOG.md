@@ -7,6 +7,34 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-21
+
+Patch release fixing four Crystal parity bugs uncovered by the expanded Solstice probe corpus (`P28`–`P32`, `P34`) and
+refreshing the `kdl` / MSRV toolchain floor.
+
+### Bug Fixes
+- **`rpt-reader` UTF-8 slicing panic (`is_custom_function_body`):** Fixed a panic when byte index 8 of a formula body
+  landed inside a multi-byte UTF-8 character (e.g., Unicode/CJK/RTL literals) by checking the ASCII `"function"` prefix
+  on `&[u8]` before slicing `&body[8..]`.
+- **Multi-section `ReportHeader` pagination:** Honored `new_page_after`, `new_page_before`, `suppress_if_blank`, and
+  vertical overflow between sibling `ReportHeader` sections in `rpt-layout`, and kept Report-Header-only pages free of
+  Page Header/Footer (matching Crystal SP40 on `34_music_sheet_and_typefaces`).
+- **Live-DB subreport query cache collisions & group chart fallback:** Included sorted `rpt_query::used_database_fields`
+  in `LiveScopeData` (`rpt-render`) and `PgScopeData` cache keys so distinct subreports sharing the same table schema
+  but projecting different columns never receive another subreport's pruned rowset (fixing empty charts on
+  `NumericAxis` and `SemiMonthly`/`Quarterly`/`SemiAnnually`/`Annually` date-period subreports). Also aligned
+  `chart_series` with `chart_series_multi` by falling back to `chart.definition.{data_refs,category_refs}` when bare
+  chart bindings are empty.
+- **`Suppress If Blank` sections with bordered empty fields:** Updated `section_is_blank` in `rpt-layout` so a
+  `FieldObject` evaluating to NULL/empty text is treated as blank even when styled with a static border or tint fill,
+  suppressing stray blank-row border bars (matching Crystal SP40 on `28_richtext_running_totals` `Details b`).
+
+### Corpus & Dependencies
+- Ingested Solstice Deliveries 004–006 (`28_richtext_running_totals` with all 6 native `#RT` fields placed, plus new
+  probes `29_charts_3d_and_numeric_axis`, `30_chart_edge_cases`, `31_report_alerts`, `32_layout_stress`, and
+  `34_music_sheet_and_typefaces`), expanding the blessed PostgreSQL L3 regression corpus to 72 reports.
+- Upgraded `kdl` to `6.7.1`, bumped workspace MSRV to Rust `1.95`, and refreshed `THIRD-PARTY-NOTICES.md`.
+
 ## [1.0.0] - 2026-12-20
 
 First stable **v1.0.0** general-availability release of **rpt-forge** — a vendor-independent, pure-Rust Crystal Reports
