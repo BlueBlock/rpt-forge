@@ -159,7 +159,7 @@ pub fn list_tools() -> Vec<ToolDefinition> {
                     "path": path_prop(),
                     "dialect": {
                         "type": "string",
-                        "enum": ["postgres", "sqlite", "mysql", "mssql"],
+                        "enum": ["postgres", "mssql", "db2", "oracle", "sqlite", "mysql", "odbc"],
                         "description": "SQL dialect for the generated join SELECT (default: `postgres`)."
                     }
                 },
@@ -438,7 +438,7 @@ pub fn list_tools() -> Vec<ToolDefinition> {
                     "path": path_prop(),
                     "dialect": {
                         "type": "string",
-                        "enum": ["postgres", "sqlite", "mysql", "mssql"],
+                        "enum": ["postgres", "mssql", "db2", "oracle", "sqlite", "mysql", "odbc"],
                         "description": "SQL dialect for generated query preview (default: `postgres`)."
                     }
                 },

@@ -40,7 +40,7 @@ Register `rpt-mcp` as a stdio MCP server in your client configuration:
 | `list_report_objects` | Objects with twip bounds, text, bound fields, chart/cross-tab/subreport details (`section` / `kind` filters) |
 | `get_data_sources` | Tables, connection metadata (server, database, driver, user — never passwords), and join links |
 | `get_database_fields` | Table columns (name, type, length, description), optionally filtered by `table` |
-| `get_sql` | Generated join `SELECT` (`postgres` / `sqlite` / `mysql` / `mssql`), verbatim Add Command SQL, and SQL Expression fields |
+| `get_sql` | Generated join `SELECT` (`postgres` / `mssql` / `db2` / `oracle` / `sqlite` / `mysql` / `odbc`), verbatim Add Command SQL, and SQL Expression fields |
 | `list_parameters` | Parameter definitions, types, prompt text, flags, prompt groups, and default/current/initial values |
 | `list_formulas` | Formula fields, SQL expressions, running totals, summary fields, custom functions, and alerts (`name` filter) |
 | `get_selection_formulas` | Record selection, group selection, saved-data filter, and section/object/border/font-color conditional formulas |

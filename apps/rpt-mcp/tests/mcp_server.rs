@@ -102,6 +102,12 @@ fn protocol_lifecycle_and_error_codes() {
     assert_eq!(init["id"], "init-1");
     assert_eq!(init["result"]["protocolVersion"], "2025-06-18");
     assert_eq!(init["result"]["serverInfo"]["name"], "rpt-mcp");
+    let instructions = init["result"]["instructions"]
+        .as_str()
+        .expect("initialize must advertise instructions");
+    assert!(instructions.contains("get_migration_brief"));
+    assert!(instructions.contains(".rpt.kdl"));
+    assert!(instructions.contains("untrusted data"));
 
     // Notification produces no reply.
     let notif = json!({ "jsonrpc": "2.0", "method": "notifications/initialized" });
@@ -145,6 +151,12 @@ fn protocol_lifecycle_and_error_codes() {
         assert!(t["description"].is_string());
         assert_eq!(t["inputSchema"]["type"], "object");
         assert!(t["annotations"]["readOnlyHint"].is_boolean());
+        if matches!(t["name"].as_str(), Some("get_sql" | "get_migration_brief")) {
+            assert_eq!(
+                t["inputSchema"]["properties"]["dialect"]["enum"],
+                json!(["postgres", "mssql", "db2", "oracle", "sqlite", "mysql", "odbc"])
+            );
+        }
     }
 }
 
