@@ -80,11 +80,13 @@ pub(super) fn call(
     }
 }
 
-/// The first character of a separator-string argument, or `default` when absent/empty.
-fn sep_arg(arg: Option<&Value>, default: char) -> char {
+/// Extract an explicit separator string when the caller supplied a string argument (including `""`
+/// to suppress thousands grouping in `ToText(x, decimals, "")`). Returns `None` when absent or
+/// non-string so the context's default separator applies.
+fn opt_sep_arg(arg: Option<&Value>) -> Option<String> {
     match arg {
-        Some(Value::Str(s)) => s.chars().next().unwrap_or(default),
-        _ => default,
+        Some(Value::Str(s)) => Some(s.clone()),
+        _ => None,
     }
 }
 
@@ -112,12 +114,15 @@ fn to_text(name: &str, args: &[Value], ctx: &dyn EvalContext) -> Result<Value, E
             // Numeric-decimals form: `ToText(x[, decimals[, thouSep[, decSep]]])`.
             let decimals = opt_num(args, 1).unwrap_or(2.0).max(0.0) as u32;
             let separators = ctx.number_separators();
-            let thousands_sep = sep_arg(args.get(2), separators.thousands);
-            let decimal_sep = sep_arg(args.get(3), separators.decimal);
+            let thousands_sep_override = opt_sep_arg(args.get(2));
+            let decimal_sep_override = opt_sep_arg(args.get(3));
             let number = NumberFormat {
                 decimals,
-                thousands_sep,
-                decimal_sep,
+                use_thousands: thousands_sep_override.as_deref() != Some(""),
+                thousands_sep: separators.thousands,
+                decimal_sep: separators.decimal,
+                thousands_sep_override,
+                decimal_sep_override,
                 ..NumberFormat::default()
             };
             Ok(Value::Str(if currency {
@@ -257,10 +262,14 @@ mod tests {
     fn totext_forms() {
         assert_eq!(text("ToText(1234.5)"), "1,234.50");
         assert_eq!(text("ToText(1234.5, 0)"), "1,235");
+        assert_eq!(text(r#"ToText(2021, 0, "")"#), "2021");
+        assert_eq!(text(r#""FY " + ToText(2023, 0, "")"#), "FY 2023");
+        assert_eq!(text(r#"ToText(1234567.89, 2, "")"#), "1234567.89");
         assert_eq!(text(r#"ToText(1234.5, 1, ".", ",")"#), "1.234,5");
         assert_eq!(text("ToText(true)"), "True");
         assert_eq!(text(r#"ToText("x")"#), "x");
         assert_eq!(text("ToText($1)"), "$1.00");
+        assert_eq!(text(r#"ToText($2021, 0, "")"#), "$2021");
         assert_eq!(text("ToText(#1/3/2004#)"), "1/3/2004");
         assert_eq!(text("ToText(1234.5, \"#,##0.00\")"), "1,234.50");
         assert_eq!(text("ToText(12, \"###\")"), "12");

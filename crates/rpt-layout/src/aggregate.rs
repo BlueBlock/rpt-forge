@@ -108,6 +108,7 @@ impl AxisNode {
                 out.push((
                     key_path.clone(),
                     crosstab::AxisSlot {
+                        keys: key_path.clone(),
                         labels: label_path.clone(),
                         is_subtotal: false,
                         subtotal_level: None,
@@ -122,6 +123,7 @@ impl AxisNode {
                     out.push((
                         key_path.clone(),
                         crosstab::AxisSlot {
+                            keys: key_path.clone(),
                             labels: sub_labels,
                             is_subtotal: true,
                             subtotal_level: Some(depth),

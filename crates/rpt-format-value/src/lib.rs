@@ -661,12 +661,13 @@ pub enum FormatSpec {
     String,
 }
 
-/// Scale `abs_value` by `scale` and round half away from zero, compensating for 1–2 ULP
+/// Scale `abs_value` by `scale` and round half away from zero, compensating for a few ULPs of
 /// IEEE-754 representation shortfall on exact decimal midpoints (e.g. `53.90 * 0.75 = 40.425`,
-/// whose scaled `f64` is `4042.4999999999995`). Multiplicative tolerance keeps `0.0` exact
-/// and never nudges values genuinely below half (e.g. `0.49999999`).
+/// whose scaled `f64` is `4042.4999999999995`). Using `4 * f64::EPSILON` keeps `0.0` exact,
+/// never nudges values genuinely below half (`0.49999999`), and avoids biasing multi-billion
+/// sums (e.g. `$10,098,925,089.69` where `scaled ≈ 1e12`) across an integer boundary.
 fn round_scaled(abs_value: f64, scale: f64) -> f64 {
-    (abs_value * scale * (1.0 + 1e-12)).round()
+    (abs_value * scale * (1.0 + 4.0 * f64::EPSILON)).round()
 }
 
 /// Format a number per `spec`. Rounds half away from zero (the engine's rule).
@@ -1423,5 +1424,16 @@ mod tests {
         assert_eq!(format_number(0.49999999, &int_spec), "0");
         assert_eq!(format_number(0.0049999, &spec), "0.00");
         assert_eq!(format_number(0.0, &spec), "0.00");
+
+        // Multi-billion currency totals must not be nudged up a cent by the ULP tolerance.
+        assert_eq!(
+            format_currency(10_098_925_089.692_091, &cur),
+            "$10,098,925,089.69"
+        );
+        assert_eq!(
+            format_currency(10_044_317_227.776_245, &cur),
+            "$10,044,317,227.78"
+        );
+        assert_eq!(format_number(10_098_925_089.69, &spec), "10,098,925,089.69");
     }
 }

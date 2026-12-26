@@ -236,12 +236,85 @@ impl CrossTabTemplate {
                 )
         })?;
 
+        let n_row_levels = ct
+            .rows
+            .iter()
+            .filter(|d| !d.field_ref.is_empty())
+            .count()
+            .max(1);
+        let n_col_levels = ct
+            .columns
+            .iter()
+            .filter(|d| !d.field_ref.is_empty())
+            .count()
+            .max(1);
+
         let data_col_left = col_hdr.bounds.left.0;
         let data_row_top = row_hdr.bounds.top.0;
+
+        // In multi-level cross-tabs, the outermost row header spans the inner row(s) + subtotal
+        // row(s) vertically, and the outermost column header spans the inner column(s) + subtotal
+        // column(s) horizontally. Measure single-row height (`data_row_h`) from the innermost row
+        // header and single-column width (`data_col_w`) from the innermost column header.
+        let mut row_hdr_fields: Vec<&ReportObject> = if n_row_levels > 1 {
+            let mut v: Vec<&ReportObject> = children
+                .iter()
+                .copied()
+                .filter(|o| {
+                    o.bounds.width.0 > 0
+                        && o.bounds.height.0 > 0
+                        && o.bounds.left.0 < data_col_left - tol
+                        && o.bounds.top.0 >= data_row_top - tol
+                        && matches!(
+                            &o.kind,
+                            ReportObjectKind::Field(f) if f.ref_kind != FieldRefKind::Summary
+                        )
+                })
+                .collect();
+            v.sort_by_key(|o| o.bounds.left.0);
+            v.dedup_by(|a, b| (a.bounds.left.0 - b.bounds.left.0).abs() <= tol);
+            v
+        } else {
+            Vec::new()
+        };
+        let mut col_hdr_fields: Vec<&ReportObject> = if n_col_levels > 1 {
+            let mut v: Vec<&ReportObject> = children
+                .iter()
+                .copied()
+                .filter(|o| {
+                    o.bounds.width.0 > 0
+                        && o.bounds.height.0 > 0
+                        && o.bounds.top.0 < data_row_top - tol
+                        && o.bounds.left.0 >= data_col_left - tol
+                        && matches!(
+                            &o.kind,
+                            ReportObjectKind::Field(f) if f.ref_kind != FieldRefKind::Summary
+                        )
+                })
+                .collect();
+            v.sort_by_key(|o| o.bounds.top.0);
+            v.dedup_by(|a, b| (a.bounds.top.0 - b.bounds.top.0).abs() <= tol);
+            v
+        } else {
+            Vec::new()
+        };
+
+        let inner_row_hdr = row_hdr_fields.last().copied().unwrap_or(row_hdr);
+        let inner_col_hdr = col_hdr_fields.last().copied().unwrap_or(col_hdr);
+        let data_row_inner_h = inner_row_hdr.bounds.height.0;
         let row_label_w = (row_hdr.bounds.width.0 + pad2).max(1);
-        let data_col_w = (col_hdr.bounds.width.0 + pad2).max(1);
+        let data_col_w = (inner_col_hdr.bounds.width.0 + pad2).max(1);
         let col_header_h = (col_hdr.bounds.height.0 + pad2).max(1);
-        let data_row_h = (row_hdr.bounds.height.0 + pad2).max(1);
+        let data_row_h = (data_row_inner_h + pad2).max(1);
+
+        let mut row_label_widths = vec![row_label_w; n_row_levels];
+        for (idx, o) in row_hdr_fields.drain(..).take(n_row_levels).enumerate() {
+            row_label_widths[idx] = (o.bounds.width.0 + pad2).max(1);
+        }
+        let mut col_header_heights = vec![col_header_h; n_col_levels];
+        for (idx, o) in col_hdr_fields.drain(..).take(n_col_levels).enumerate() {
+            col_header_heights[idx] = (o.bounds.height.0 + pad2).max(1);
+        }
 
         // Total-column header Text shares `top` with the column header Field.
         let gt_col_hdr = children.iter().copied().find(|o| {
@@ -292,7 +365,7 @@ impl CrossTabTemplate {
                     if f.ref_kind == FieldRefKind::Summary
                         && (o.bounds.left.0 - data_col_left).abs() <= tol
                         && o.bounds.top.0 >= data_row_top - tol
-                        && o.bounds.top.0 < data_row_top + row_hdr.bounds.height.0 + tol =>
+                        && o.bounds.top.0 < data_row_top + data_row_inner_h + tol =>
                 {
                     Some((o, f.as_ref()))
                 }
@@ -362,7 +435,7 @@ impl CrossTabTemplate {
         let in_data_col = |o: &ReportObject| (o.bounds.left.0 - data_col_left).abs() <= tol;
         let in_data_row = |o: &ReportObject| {
             o.bounds.top.0 >= data_row_top - tol
-                && o.bounds.top.0 < data_row_top + row_hdr.bounds.height.0 + tol
+                && o.bounds.top.0 < data_row_top + data_row_inner_h + tol
         };
         let data_cell_conds = data_summaries
             .first()
@@ -400,68 +473,6 @@ impl CrossTabTemplate {
             .map(CellConds::from_object)
             .filter(|c| !c.is_empty())
             .unwrap_or(fallback_total_conds);
-
-        let n_row_levels = ct
-            .rows
-            .iter()
-            .filter(|d| !d.field_ref.is_empty())
-            .count()
-            .max(1);
-        let n_col_levels = ct
-            .columns
-            .iter()
-            .filter(|d| !d.field_ref.is_empty())
-            .count()
-            .max(1);
-
-        // Extract per-level row-label widths and column-header heights when multi-level axes are
-        // present, falling back to `row_label_w` / `col_header_h` for any unrecovered level.
-        let mut row_label_widths = vec![row_label_w; n_row_levels];
-        if n_row_levels > 1 {
-            let mut row_hdr_cols: Vec<(i32, i32)> = children
-                .iter()
-                .copied()
-                .filter(|o| {
-                    o.bounds.width.0 > 0
-                        && o.bounds.height.0 > 0
-                        && o.bounds.left.0 < data_col_left - tol
-                        && o.bounds.top.0 >= data_row_top - tol
-                        && matches!(
-                            &o.kind,
-                            ReportObjectKind::Field(f) if f.ref_kind != FieldRefKind::Summary
-                        )
-                })
-                .map(|o| (o.bounds.left.0, (o.bounds.width.0 + pad2).max(1)))
-                .collect();
-            row_hdr_cols.sort_by_key(|(l, _)| *l);
-            row_hdr_cols.dedup_by(|a, b| (a.0 - b.0).abs() <= tol);
-            for (idx, (_, w)) in row_hdr_cols.into_iter().take(n_row_levels).enumerate() {
-                row_label_widths[idx] = w;
-            }
-        }
-        let mut col_header_heights = vec![col_header_h; n_col_levels];
-        if n_col_levels > 1 {
-            let mut col_hdr_rows: Vec<(i32, i32)> = children
-                .iter()
-                .copied()
-                .filter(|o| {
-                    o.bounds.width.0 > 0
-                        && o.bounds.height.0 > 0
-                        && o.bounds.top.0 < data_row_top - tol
-                        && o.bounds.left.0 >= data_col_left - tol
-                        && matches!(
-                            &o.kind,
-                            ReportObjectKind::Field(f) if f.ref_kind != FieldRefKind::Summary
-                        )
-                })
-                .map(|o| (o.bounds.top.0, (o.bounds.height.0 + pad2).max(1)))
-                .collect();
-            col_hdr_rows.sort_by_key(|(t, _)| *t);
-            col_hdr_rows.dedup_by(|a, b| (a.0 - b.0).abs() <= tol);
-            for (idx, (_, h)) in col_hdr_rows.into_iter().take(n_col_levels).enumerate() {
-                col_header_heights[idx] = h;
-            }
-        }
 
         Some(CrossTabTemplate {
             margin,
@@ -514,6 +525,24 @@ pub(crate) struct CrossTabPlan {
     /// Section and object names for `ObjectRef` tagging.
     section_name: String,
     obj_name: String,
+    /// Per-logical-row grouping key paths for vertical merge checks across `0..row_header_cols`
+    /// (`None` for column-header rows and the column-grand-total row).
+    row_merge_keys: Vec<Option<Vec<String>>>,
+    /// Per-logical-row un-suppressed outer labels so a merged outer row group that splits across a
+    /// vertical page break still shows its label at the top of the continuation page.
+    row_continuation_labels: Vec<Option<Vec<String>>>,
+    /// Horizontal row-label merge start column (`Some(start)` merges `start..row_header_cols` into
+    /// one label cell, e.g. `Some(0)` on the grand-total row and `Some(sub_l + 1)` on intermediate
+    /// row subtotals).
+    row_label_merge_from: Vec<Option<usize>>,
+    /// Per-logical-column grouping key paths for horizontal merge checks across `0..col_header_rows`
+    /// (`None` for row-header columns and the row-grand-total column).
+    col_merge_keys: Vec<Option<Vec<String>>>,
+    /// Per-logical-column un-suppressed outer labels for continuation strips.
+    col_continuation_labels: Vec<Option<Vec<String>>>,
+    /// Vertical column-header merge start row (`Some(0)` on the row-grand-total column and
+    /// `Some(sub_l + 1)` on intermediate column subtotals).
+    col_label_merge_from: Vec<Option<usize>>,
 }
 
 /// One logical cell in a [`CrossTabPlan`]: text, alignment, font, color, wrapping mode, and fill.
@@ -683,17 +712,15 @@ impl CrossTabPlan {
         let col_display = axis_display_labels(&grid.col_slots, &grid.col_headers, col_levels);
         for (c, labels) in col_display.iter().enumerate() {
             for (l, label) in labels.iter().enumerate() {
-                if !label.is_empty() {
-                    put(
-                        &mut m,
-                        l,
-                        data_c0 + c,
-                        label,
-                        tpl.col_header_align,
-                        &tpl.header_font,
-                        true,
-                    );
-                }
+                put(
+                    &mut m,
+                    l,
+                    data_c0 + c,
+                    label,
+                    tpl.col_header_align,
+                    &tpl.header_font,
+                    true,
+                );
             }
         }
 
@@ -738,17 +765,15 @@ impl CrossTabPlan {
             let rr = data_r0 + r;
             let row_sub = grid.is_row_subtotal(r);
             for (l, label) in labels.iter().enumerate() {
-                if !label.is_empty() {
-                    put(
-                        &mut m,
-                        rr,
-                        l,
-                        label,
-                        tpl.row_header_align,
-                        &tpl.header_font,
-                        true,
-                    );
-                }
+                put(
+                    &mut m,
+                    rr,
+                    l,
+                    label,
+                    tpl.row_header_align,
+                    &tpl.header_font,
+                    true,
+                );
             }
             if has_gt_col {
                 let v = grid.row_totals.get(r).map(String::as_str).unwrap_or("");
@@ -900,6 +925,42 @@ impl CrossTabPlan {
             }
         }
 
+        let mut row_merge_keys = vec![None; nrows];
+        let mut row_continuation_labels = vec![None; nrows];
+        let mut row_label_merge_from = vec![None; nrows];
+        if has_gt_row {
+            row_label_merge_from[gt_row] = Some(0);
+        }
+        for (r, slot) in grid.row_slots.iter().enumerate() {
+            let rr = data_r0 + r;
+            let keys = if slot.keys.is_empty() {
+                slot.labels.clone()
+            } else {
+                slot.keys.clone()
+            };
+            row_merge_keys[rr] = Some(keys);
+            row_continuation_labels[rr] = Some(slot.labels.clone());
+            row_label_merge_from[rr] = slot.subtotal_level.map(|d| d + 1);
+        }
+
+        let mut col_merge_keys = vec![None; ncols];
+        let mut col_continuation_labels = vec![None; ncols];
+        let mut col_label_merge_from = vec![None; ncols];
+        if has_gt_col {
+            col_label_merge_from[gt_col] = Some(0);
+        }
+        for (c, slot) in grid.col_slots.iter().enumerate() {
+            let cc = data_c0 + c;
+            let keys = if slot.keys.is_empty() {
+                slot.labels.clone()
+            } else {
+                slot.keys.clone()
+            };
+            col_merge_keys[cc] = Some(keys);
+            col_continuation_labels[cc] = Some(slot.labels.clone());
+            col_label_merge_from[cc] = slot.subtotal_level.map(|d| d + 1);
+        }
+
         Some(CrossTabPlan {
             matrix: m,
             col_widths,
@@ -910,6 +971,12 @@ impl CrossTabPlan {
             opts: opts.clone(),
             section_name: section_name.to_string(),
             obj_name: obj_name.to_string(),
+            row_merge_keys,
+            row_continuation_labels,
+            row_label_merge_from,
+            col_merge_keys,
+            col_continuation_labels,
+            col_label_merge_from,
         })
     }
 
@@ -1011,6 +1078,69 @@ impl CrossTabPlan {
         rows.iter().map(|&r| self.row_heights[r]).sum()
     }
 
+    /// Return `true` when vertically adjacent logical cells `(r_above, c)` and `(r_below, c)` belong
+    /// to the same merged outer-row-header or vertical-column-header span.
+    fn merged_vertically(&self, r_above: usize, r_below: usize, c: usize) -> bool {
+        if c < self.row_header_cols
+            && r_above >= self.col_header_rows
+            && r_below >= self.col_header_rows
+        {
+            let above_outer = self.row_label_merge_from[r_above]
+                .map_or(c + 1 < self.row_header_cols, |mf| c < mf);
+            let below_outer = self.row_label_merge_from[r_below]
+                .map_or(c + 1 < self.row_header_cols, |mf| c < mf);
+            if above_outer && below_outer {
+                if let (Some(ka), Some(kb)) =
+                    (&self.row_merge_keys[r_above], &self.row_merge_keys[r_below])
+                {
+                    if ka.len() > c && kb.len() > c && ka[..=c] == kb[..=c] {
+                        return true;
+                    }
+                }
+            }
+        }
+        if r_above < self.col_header_rows && r_below < self.col_header_rows {
+            if let Some(mf) = self.col_label_merge_from[c] {
+                if r_above >= mf && r_below >= mf {
+                    return true;
+                }
+            }
+        }
+        false
+    }
+
+    /// Return `true` when horizontally adjacent logical cells `(r, c_left)` and `(r, c_right)`
+    /// belong to the same merged row-label span (e.g. Grand Total across nested row columns) or
+    /// merged outer-column-header span.
+    fn merged_horizontally(&self, r: usize, c_left: usize, c_right: usize) -> bool {
+        if c_left < self.row_header_cols && c_right < self.row_header_cols {
+            if let Some(mf) = self.row_label_merge_from[r] {
+                if c_left >= mf && c_right >= mf {
+                    return true;
+                }
+            }
+        }
+        if r < self.col_header_rows
+            && c_left >= self.row_header_cols
+            && c_right >= self.row_header_cols
+        {
+            let left_outer =
+                self.col_label_merge_from[c_left].map_or(r + 1 < self.col_header_rows, |mf| r < mf);
+            let right_outer = self.col_label_merge_from[c_right]
+                .map_or(r + 1 < self.col_header_rows, |mf| r < mf);
+            if left_outer && right_outer {
+                if let (Some(kl), Some(kr)) =
+                    (&self.col_merge_keys[c_left], &self.col_merge_keys[c_right])
+                {
+                    if kl.len() > r && kr.len() > r && kl[..=r] == kr[..=r] {
+                        return true;
+                    }
+                }
+            }
+        }
+        false
+    }
+
     /// Emit [`DrawOp`]s for one `(row_indices × col_indices)` slice anchored at `(left, top)`.
     pub(crate) fn emit_slice(
         &self,
@@ -1063,8 +1193,11 @@ impl CrossTabPlan {
             }
         }
 
-        // Grid lines. When `(0, 0)` is the empty top-left corner cell, leave its outer top and left
-        // edges open (matching Crystal's cross-tab grid outline).
+        // Grid lines. When the top-left corner is empty, leave its outer and interior edges open,
+        // and omit interior dividers across vertically or horizontally merged multi-level header
+        // and total cells (coalescing contiguous drawn segments so 1×1 grids emit identical ops).
+        let crows = self.col_header_rows;
+        let rcols = self.row_header_cols;
         if self.opts.show_grid {
             let line = |ops: &mut Vec<DrawOp>, x1: i32, y1: i32, x2: i32, y2: i32| {
                 ops.push(DrawOp::Line(LineOp {
@@ -1080,51 +1213,140 @@ impl CrossTabPlan {
                     source: src(),
                 }));
             };
-            let crows = self.col_header_rows;
-            let rcols = self.row_header_cols;
             let open_corner = row_indices.len() > crows
                 && col_indices.len() > rcols
                 && (0..crows).all(|r| row_indices[r] == r)
                 && (0..rcols).all(|c| col_indices[c] == c)
                 && (0..crows).all(|r| (0..rcols).all(|c| self.matrix[r][c].text.is_empty()));
-            let right = *col_x.last().expect("non-empty col_x");
-            let bottom = *row_y.last().expect("non-empty row_y");
+            let nr = row_indices.len();
+            let nc = col_indices.len();
+
             for (ri, &yy) in row_y.iter().enumerate() {
-                let x_start = if open_corner && ri < crows {
-                    col_x[rcols]
-                } else {
-                    left
-                };
-                line(&mut ops, x_start, yy, right, yy);
+                let mut seg_start: Option<usize> = None;
+                for ci in 0..=nc {
+                    let draw = if ci < nc {
+                        if ri == 0 {
+                            !(open_corner && ci < rcols)
+                        } else if ri == nr {
+                            true
+                        } else if open_corner && ri < crows && ci < rcols {
+                            false
+                        } else {
+                            !self.merged_vertically(
+                                row_indices[ri - 1],
+                                row_indices[ri],
+                                col_indices[ci],
+                            )
+                        }
+                    } else {
+                        false
+                    };
+                    match (seg_start, draw) {
+                        (None, true) => seg_start = Some(ci),
+                        (Some(start), false) => {
+                            line(&mut ops, col_x[start], yy, col_x[ci], yy);
+                            seg_start = None;
+                        }
+                        _ => {}
+                    }
+                }
             }
+
             for (ci, &xx) in col_x.iter().enumerate() {
-                let y_start = if open_corner && ci < rcols {
-                    row_y[crows]
-                } else {
-                    top
-                };
-                line(&mut ops, xx, y_start, xx, bottom);
+                let mut seg_start: Option<usize> = None;
+                for ri in 0..=nr {
+                    let draw = if ri < nr {
+                        if ci == 0 {
+                            !(open_corner && ri < crows)
+                        } else if ci == nc {
+                            true
+                        } else if open_corner && ci < rcols && ri < crows {
+                            false
+                        } else {
+                            !self.merged_horizontally(
+                                row_indices[ri],
+                                col_indices[ci - 1],
+                                col_indices[ci],
+                            )
+                        }
+                    } else {
+                        false
+                    };
+                    match (seg_start, draw) {
+                        (None, true) => seg_start = Some(ri),
+                        (Some(start), false) => {
+                            line(&mut ops, xx, row_y[start], xx, row_y[ri]);
+                            seg_start = None;
+                        }
+                        _ => {}
+                    }
+                }
             }
         }
 
-        // Cell text.
+        // Cell text (rendered once per merged cell anchor, spanning its full merged bounds and
+        // re-displaying outer group labels when a group continues onto a new vertical/horizontal
+        // page slice).
         let pad = self.pad;
         for (ri, &r) in row_indices.iter().enumerate() {
-            let rh = self.row_heights[r];
-            let inner_h = (rh - 2 * pad).max(1);
             for (ci, &c) in col_indices.iter().enumerate() {
-                let cell = &self.matrix[r][c];
-                if cell.text.is_empty() {
+                if ri > 0 && self.merged_vertically(row_indices[ri - 1], r, c) {
                     continue;
                 }
-                let cw = self.col_widths[c];
+                if ci > 0 && self.merged_horizontally(r, col_indices[ci - 1], c) {
+                    continue;
+                }
+                let cell = &self.matrix[r][c];
+                let text: &str = if !cell.text.is_empty() {
+                    &cell.text
+                } else if ri == crows
+                    && c < rcols
+                    && self.row_label_merge_from[r].is_none_or(|mf| c < mf)
+                {
+                    self.row_continuation_labels[r]
+                        .as_deref()
+                        .and_then(|ls| ls.get(c))
+                        .map(String::as_str)
+                        .unwrap_or("")
+                } else if ci == rcols
+                    && r < crows
+                    && self.col_label_merge_from[c].is_none_or(|mf| r < mf)
+                {
+                    self.col_continuation_labels[c]
+                        .as_deref()
+                        .and_then(|ls| ls.get(r))
+                        .map(String::as_str)
+                        .unwrap_or("")
+                } else {
+                    ""
+                };
+                if text.is_empty() {
+                    continue;
+                }
+
+                let mut ri_end = ri + 1;
+                while ri_end < row_indices.len()
+                    && self.merged_vertically(row_indices[ri_end - 1], row_indices[ri_end], c)
+                {
+                    ri_end += 1;
+                }
+                let mut ci_end = ci + 1;
+                while ci_end < col_indices.len()
+                    && self.merged_horizontally(r, col_indices[ci_end - 1], col_indices[ci_end])
+                {
+                    ci_end += 1;
+                }
+
+                let rh = row_y[ri_end] - row_y[ri];
+                let cw = col_x[ci_end] - col_x[ci];
+                let inner_h = (rh - 2 * pad).max(1);
                 let inner_w = (cw - 2 * pad).max(1);
                 if cell.wrap {
                     let lh = (text_layout.line_height_twips(&cell.font).round() as i32).max(1);
                     let max_lines = (inner_h / lh).max(1) as usize;
                     let lines: Vec<String> = if max_lines > 1 {
                         text_layout
-                            .wrap(&cell.text, inner_w as f64, &cell.font)
+                            .wrap(text, inner_w as f64, &cell.font)
                             .into_iter()
                             .take(max_lines)
                             .map(|l| {
@@ -1133,7 +1355,7 @@ impl CrossTabPlan {
                             .collect()
                     } else {
                         vec![clip_text_to_width(
-                            &cell.text,
+                            text,
                             inner_w as f64,
                             &cell.font,
                             text_layout,
@@ -1173,7 +1395,7 @@ impl CrossTabPlan {
                         }));
                     }
                 } else {
-                    let lines: Vec<&str> = cell.text.split('\n').collect();
+                    let lines: Vec<&str> = text.split('\n').collect();
                     let line_h = (inner_h / lines.len() as i32).max(1);
                     for (li, line) in lines.iter().enumerate() {
                         if line.is_empty() {
@@ -1213,6 +1435,8 @@ impl CrossTabPlan {
 /// One flattened row or column entry on a multi-level cross-tab axis.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) struct AxisSlot {
+    /// Raw grouping keys at each axis level (`len <= axis_levels`, outer-to-inner).
+    pub keys: Vec<String>,
     /// Formatted label at each axis level (`len == axis_levels`, outer-to-inner).
     pub labels: Vec<String>,
     /// `true` when this slot is an intermediate subtotal rather than a leaf bucket.
@@ -2113,5 +2337,249 @@ mod tests {
             |ops: &[DrawOp]| ops.iter().filter(|o| !matches!(o, DrawOp::Line(_))).count();
         // Toggling the grid changes only the line ops; every other op (shading + text) is identical.
         assert_eq!(non_line(&on), non_line(&off));
+    }
+
+    #[test]
+    fn multilevel_template_uses_innermost_row_height_and_merges_grid_cells() {
+        use rpt_model::{
+            CrossTabDimension, FieldObject, Paragraph, TextObject, TextRun as ModelTextRun,
+        };
+
+        let make_field =
+            |left: i32, top: i32, width: i32, height: i32, ref_kind: FieldRefKind| ReportObject {
+                bounds: Rect {
+                    left: Twips(left),
+                    top: Twips(top),
+                    width: Twips(width),
+                    height: Twips(height),
+                },
+                kind: ReportObjectKind::Field(Box::new(FieldObject {
+                    ref_kind,
+                    value_type: FieldValueType::Number,
+                    ..FieldObject::default()
+                })),
+                ..ReportObject::default()
+            };
+        let make_text = |left: i32, top: i32, width: i32, height: i32, s: &str| ReportObject {
+            bounds: Rect {
+                left: Twips(left),
+                top: Twips(top),
+                width: Twips(width),
+                height: Twips(height),
+            },
+            kind: ReportObjectKind::Text(TextObject {
+                paragraphs: vec![Paragraph {
+                    runs: vec![ModelTextRun {
+                        text: s.into(),
+                        ..ModelTextRun::default()
+                    }],
+                    ..Paragraph::default()
+                }],
+                ..TextObject::default()
+            }),
+            ..ReportObject::default()
+        };
+
+        let ct = CrossTabObject {
+            rows: vec![
+                CrossTabDimension {
+                    field_ref: "region.name".into(),
+                    ..CrossTabDimension::default()
+                },
+                CrossTabDimension {
+                    field_ref: "cat_l1.name".into(),
+                    ..CrossTabDimension::default()
+                },
+            ],
+            columns: vec![CrossTabDimension {
+                field_ref: "@FiscalYear".into(),
+                ..CrossTabDimension::default()
+            }],
+            options: CrossTabGridOptions {
+                show_grid: true,
+                show_cell_margins: true,
+                ..CrossTabGridOptions::default()
+            },
+            ..CrossTabObject::default()
+        };
+        let ct_obj = ReportObject {
+            name: "CrossTab1".into(),
+            bounds: Rect {
+                left: Twips(0),
+                top: Twips(0),
+                width: Twips(9650),
+                height: Twips(1760),
+            },
+            kind: ReportObjectKind::CrossTab(ct.clone()),
+            ..ReportObject::default()
+        };
+        // Mirrors Crystal SP40's 2-level design template (outer row header height = 680 spanning
+        // inner row 240 + 200 margin + subtotal row 240; inner row height = 240).
+        let section = Section {
+            name: "Section4".into(),
+            objects: vec![
+                ct_obj.clone(),
+                make_text(7550, 100, 2000, 240, "Total"),
+                make_field(5450, 100, 1900, 240, FieldRefKind::GroupName),
+                make_text(100, 1420, 5150, 240, "Total"),
+                make_field(100, 540, 1900, 680, FieldRefKind::GroupName),
+                make_text(2200, 980, 3050, 240, "Total"),
+                make_field(2200, 540, 3050, 240, FieldRefKind::GroupName),
+                make_field(5450, 540, 1900, 240, FieldRefKind::Summary),
+                make_field(5450, 980, 1900, 240, FieldRefKind::Summary),
+                make_field(5450, 1420, 1900, 240, FieldRefKind::Summary),
+                make_field(7550, 540, 2000, 240, FieldRefKind::Summary),
+                make_field(7550, 1420, 2000, 240, FieldRefKind::Summary),
+            ],
+            ..Section::default()
+        };
+
+        let tpl = CrossTabTemplate::from_section(&section, &ct_obj, &ct, &Locale::default())
+            .expect("template extracted");
+        assert_eq!(tpl.data_row_h, 440, "uses innermost row header (240 + 200)");
+        assert_eq!(tpl.col_header_h, 440);
+        assert_eq!(tpl.total_row_h, 440);
+        assert_eq!(tpl.row_label_widths, vec![2100, 3250]);
+        assert_eq!(
+            tpl.measure_specs.len(),
+            1,
+            "subtotal summary at top=980 must not be mistaken for a second stacked measure"
+        );
+
+        let grid = Grid {
+            col_headers: vec!["FY 2021".into()],
+            row_headers: vec![
+                "Energy".into(),
+                "Grid".into(),
+                "APAC Total".into(),
+                "Energy".into(),
+                "EUR Total".into(),
+            ],
+            cells: vec![
+                vec!["10".into()],
+                vec!["20".into()],
+                vec!["30".into()],
+                vec!["40".into()],
+                vec!["40".into()],
+            ],
+            row_totals: vec![
+                "10".into(),
+                "20".into(),
+                "30".into(),
+                "40".into(),
+                "40".into(),
+            ],
+            col_totals: vec!["70".into()],
+            grand_total: "70".into(),
+            row_levels: 2,
+            col_levels: 1,
+            row_slots: vec![
+                AxisSlot {
+                    keys: vec!["APAC".into(), "Energy".into()],
+                    labels: vec!["APAC".into(), "Energy".into()],
+                    is_subtotal: false,
+                    subtotal_level: None,
+                },
+                AxisSlot {
+                    keys: vec!["APAC".into(), "Grid".into()],
+                    labels: vec!["APAC".into(), "Grid".into()],
+                    is_subtotal: false,
+                    subtotal_level: None,
+                },
+                AxisSlot {
+                    keys: vec!["APAC".into()],
+                    labels: vec!["APAC".into(), "Total".into()],
+                    is_subtotal: true,
+                    subtotal_level: Some(0),
+                },
+                AxisSlot {
+                    keys: vec!["EUR".into(), "Energy".into()],
+                    labels: vec!["EUR".into(), "Energy".into()],
+                    is_subtotal: false,
+                    subtotal_level: None,
+                },
+                AxisSlot {
+                    keys: vec!["EUR".into()],
+                    labels: vec!["EUR".into(), "Total".into()],
+                    is_subtotal: true,
+                    subtotal_level: Some(0),
+                },
+            ],
+            col_slots: vec![AxisSlot {
+                keys: vec!["FY 2021".into()],
+                labels: vec!["FY 2021".into()],
+                is_subtotal: false,
+                subtotal_level: None,
+            }],
+            ..Grid::default()
+        };
+
+        let formulas = FormulaRegistry::new();
+        let params = Parameters::default();
+        let plan = CrossTabPlan::build(
+            &grid,
+            &tpl,
+            &ct.options,
+            "Section4",
+            "CrossTab1",
+            &formulas,
+            &params,
+        )
+        .expect("plan built");
+
+        let all_rows: Vec<usize> = (0..plan.row_count()).collect();
+        let all_cols: Vec<usize> = (0..4).collect();
+        let mut inst = 0;
+        let ops = plan.emit_slice(
+            &all_rows,
+            &all_cols,
+            0,
+            0,
+            &rpt_pages::ApproxLayout,
+            &mut inst,
+        );
+
+        let h_lines: Vec<(i32, i32, i32)> = ops
+            .iter()
+            .filter_map(|o| match o {
+                DrawOp::Line(l) if l.from.y == l.to.y => Some((l.from.y.0, l.from.x.0, l.to.x.0)),
+                _ => None,
+            })
+            .collect();
+        // Inside APAC (between row 1->2 at y=880 and row 2->3 at y=1320), horizontal lines must
+        // start at col 1 (x=2100), leaving col 0 merged vertically.
+        assert!(h_lines.contains(&(880, 2100, 9650)), "h_lines={h_lines:?}");
+        assert!(h_lines.contains(&(1320, 2100, 9650)), "h_lines={h_lines:?}");
+        // Between APAC Total and EUR (y=1760), full-width divider resumes from x=0.
+        assert!(h_lines.contains(&(1760, 0, 9650)), "h_lines={h_lines:?}");
+
+        let v_lines: Vec<(i32, i32, i32)> = ops
+            .iter()
+            .filter_map(|o| match o {
+                DrawOp::Line(l) if l.from.x == l.to.x => Some((l.from.x.0, l.from.y.0, l.to.y.0)),
+                _ => None,
+            })
+            .collect();
+        // Vertical divider between col 0 and col 1 (x=2100) must stop at top of Grand Total row
+        // (y = 6 * 440 = 2640) rather than cutting through the merged Grand Total cell (y=3080).
+        assert!(
+            v_lines.contains(&(2100, 440, 2640)),
+            "col 0/1 divider stops above Grand Total row; v_lines={v_lines:?}"
+        );
+
+        // Continuation page slice starting mid-APAC (rows [0, 2, 3]) re-displays "APAC" in col 0.
+        let cont_ops = plan.emit_slice(
+            &[0, 2, 3],
+            &all_cols,
+            0,
+            0,
+            &rpt_pages::ApproxLayout,
+            &mut inst,
+        );
+        let cont_texts = texts(&cont_ops);
+        assert!(
+            cont_texts.contains(&"APAC".to_string()),
+            "continuation slice repeats outer group label; texts={cont_texts:?}"
+        );
     }
 }
