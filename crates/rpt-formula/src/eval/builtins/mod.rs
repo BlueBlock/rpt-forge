@@ -855,79 +855,45 @@ mod tests {
     #[test]
     fn implemented_funcs_are_typed() {
         use std::collections::HashSet;
-        // The date/time *constructors* are handled specially by the type system (as type
-        // constructors rather than ordinary calls), so they are legitimately absent from the type
-        // table. Every other implemented function must be present.
-        const CONSTRUCTOR_EXCEPTIONS: &[&str] = &["date", "datetime", "time"];
         let typed: HashSet<&str> = crate::types::BUILTINS.iter().map(|(n, ..)| *n).collect();
         for (name, kind) in TABLE {
-            if matches!(kind, Kind::Func(..)) && !CONSTRUCTOR_EXCEPTIONS.contains(name) {
+            if matches!(kind, Kind::Func(..)) {
                 assert!(
                     typed.contains(name),
                     "builtin `{name}` is implemented in eval::builtins TABLE but is missing from the \
                      type table (types_table.rs) — its return type / arg validation would be \
-                     unknown (add it there, or to CONSTRUCTOR_EXCEPTIONS if it is a special)"
+                     unknown"
                 );
             }
         }
     }
 
-    /// The non-`Func` names in [`TABLE`] — the print/record-state specials, markers, record-nav
-    /// functions and color constants — also produce a value, so `deduce_type` needs a type-table row
-    /// to infer each one's result kind (an absent name deduces as `Unknown`). The names in
-    /// `KNOWN_ABSENT` below are deliberately untyped rather than merely overlooked:
-    /// `crcyan`/`crmagenta`/`rowcounter`/`timestring` are names this crate accepts as a superset of
-    /// the language, and `next`/`nextvalue`/`previous`/`previousvalue` are prefix operators rather
-    /// than calls. They still evaluate correctly (`dispatch` handles them directly); only their
-    /// deduced type is `Unknown`. Typing the record-nav operators would need arg-type propagation,
-    /// not a table row. This test locks the invariant from both sides: no *other* non-`Func` name may
-    /// silently fall out of the type table, and any `KNOWN_ABSENT` name that ever gains a row must be
-    /// removed from the list.
+    /// Every non-`Func` name in [`TABLE`] — print/record-state specials, markers, record-nav
+    /// functions, and color/enum constants — must also carry a row in `types_table.rs` so
+    /// `deduce_type` and `is_builtin` stay in sync with the evaluator.
     #[test]
     fn non_func_names_typing_is_pinned() {
         use std::collections::HashSet;
-        // Deliberately untyped: a superset name, or a prefix operator rather than a call.
-        const KNOWN_ABSENT: &[&str] = &[
-            "crcyan",
-            "crmagenta",
-            "next",
-            "nextvalue",
-            "previous",
-            "previousvalue",
-            "rowcounter",
-            "timestring",
-        ];
         let typed: HashSet<&str> = crate::types::BUILTINS.iter().map(|(n, ..)| *n).collect();
         for (name, kind) in TABLE {
             if matches!(kind, Kind::Func(..)) {
                 continue; // covered by `implemented_funcs_are_typed`
             }
-            let present = typed.contains(name);
-            if KNOWN_ABSENT.contains(name) {
-                assert!(
-                    !present,
-                    "`{name}` is now in the type table — remove it from KNOWN_ABSENT"
-                );
-            } else {
-                assert!(
-                    present,
-                    "non-Func name `{name}` drifted out of the type table (its deduced type would \
-                     be Unknown); add a row, or add it to KNOWN_ABSENT if its typing is unknown"
-                );
-            }
+            assert!(
+                typed.contains(name),
+                "non-Func name `{name}` drifted out of the type table (its deduced type would \
+                 be Unknown); add a row in types_table.rs"
+            );
         }
     }
 
     /// Every dispatched eager builtin ([`Kind::Func`]) must carry a real argument-count bound in the
     /// type table — a `Sig::Any` would let a wrong-arity call slip past the
-    /// [`dispatch`](super::dispatch) arity gate. The date/time *constructors* have no row (see
-    /// `implemented_funcs_are_typed`), so there is nothing to hang a signature on; they are excluded,
-    /// matching that test's `CONSTRUCTOR_EXCEPTIONS`.
+    /// [`dispatch`](super::dispatch) arity gate.
     #[test]
     fn dispatched_funcs_have_a_bounded_signature() {
-        const CONSTRUCTOR_EXCEPTIONS: &[&str] = &["date", "datetime", "time"];
         for (name, kind) in TABLE {
-            if !matches!(kind, Kind::Func(..)) || CONSTRUCTOR_EXCEPTIONS.contains(name) {
+            if !matches!(kind, Kind::Func(..)) {
                 continue;
             }
             let (.., sig) = crate::types::rules(name)

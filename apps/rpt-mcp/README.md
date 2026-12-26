@@ -47,7 +47,7 @@ Register `rpt-mcp` as a stdio MCP server in your client configuration:
 | `get_grouping_and_sorting` | Groups (condition field, direction, date period, Top/Bottom N, hierarchical grouping) and record sorts |
 | `get_subreports` | Recursive subreport tree with field/parameter link wiring and table/command/parameter summaries |
 | `get_saved_data` | Saved-data schema and paginated rows (`offset` / `limit`, up to 500 per call) |
-| `get_migration_brief` | Single-call recursive migration specification: tables, joins, generated & command SQL, parameters, validated formulas, summaries, running totals, groups/sorts, layout inventory, charts, cross-tabs + measures, and subreport links |
+| `get_migration_brief` | Single-call recursive migration specification: tables, joins, generated & command SQL, parameters, validated formulas, conditional-formatting & custom-function bodies, summaries, running totals, groups/sorts, layout inventory, charts, cross-tabs + measures, maps, dynamic picture formulas, subreport links, and explicit `migrationRisks` |
 | `search_reports` | Recursive search across all `.rpt` and `.rpt.kdl` files under `dir` (`scope`: `all`, `sql`, `formulas`, `fields`, `text`, `parameters`, `tables`) |
 
 ### Formula Checking & Evaluation

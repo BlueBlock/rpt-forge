@@ -16,13 +16,17 @@
 
 ---
 
-## 1. Extract Lossless Open Artifacts (`rpt migrate`)
+## 1. Triage an Estate (`rpt audit`) & Extract Open Artifacts (`rpt migrate`)
 
-Convert a binary `.rpt` (or a directory of reports in CI) into human- and git-diffable **`.rpt.kdl`** plus extracted sidecar assets (embedded logos, pictures, WMF/EMF metafiles):
+Start by scanning an entire directory of `.rpt` files into a migration-readiness matrix (no SAP runtime or database required), then convert one file or the whole directory into human- and git-diffable **`.rpt.kdl`** plus isolated `<stem>.assets/` sidecars:
 
 ```sh
-# Convert and verify round-trip KDL idempotency + sidecar asset equality
+# Audit a portfolio into a table, JSON, or CSV matrix (UFLs, formula errors, subreports, maps, dynamic images)
+rpt audit legacy/ --csv > estate_audit.csv
+
+# Convert one file or batch-migrate an entire directory with post-write round-trip verification
 rpt migrate legacy/invoice_aging.rpt -o migrated/invoice_aging.rpt.kdl --json
+rpt migrate legacy/ -o migrated/ --strict --json
 ```
 
 `rpt migrate` writes `migrated/invoice_aging.rpt.kdl` (plus any embedded pictures in an isolated `migrated/invoice_aging.assets/` directory so sibling reports never overwrite each other's assets), immediately re-parses the written file from disk, and asserts byte-identical re-serialization and asset integrity before exiting 0.
@@ -64,9 +68,10 @@ Then ask the assistant to call **`get_migration_brief`** on a `.rpt` or `.rpt.kd
 
 - Tables, joins, stored-procedure calls, Add Command SQL, and generated target-dialect SQL
 - Parameters and prompt groups (types, defaults, multi-value/range flags)
-- Every Crystal/Basic formula with static validation diagnostics and referenced fields
+- Every Crystal/Basic formula with static validation diagnostics, custom-function bodies, and conditional-formatting formula bodies
 - Summaries, running totals (reset/evaluate conditions), groups, and sort order
-- Complete banded layout inventory, charts, cross-tabs (dimensions + measures), and subreport links
+- Complete banded layout inventory, charts, cross-tabs (dimensions + measures), geographic maps, dynamic `PictureObject.location_formula` paths, and subreport links
+- Explicit **`migrationRisks`** summary: non-pushed `record_selection` clauses, formula errors, detected unknown/UFL function calls, `WhilePrinting`/`Shared` pass-timing dependencies, pagination/underlay flags, dynamic image formulas, and unsupported/rare objects
 
 The assistant can also call **`render_report`** (supporting embedded saved data, `jsonPath`/`jsonData`, `csvPath`/`csvData`, `xmlPath`/`xsdPath`, `fontDir`, and sandboxed `imageDir`) to render the original `.rpt` or a modified `.rpt.kdl` to PDF, SVG, HTML, CSV, TSV, JSON rows, or XLSX as a live verification oracle during migration — even on data-less `.rpt` files.
 
@@ -86,7 +91,7 @@ Security & safety rules:
 
 Exact `rpt-forge` tools & flags (v1.0+):
 - `rpt-mcp`: `get_migration_brief` (`path`, `dialect`: `postgres|mssql|db2|oracle|sqlite|mysql|odbc`), `check_formulas`, `eval_formula`, `list_report_objects`, `get_selection_formulas`, `get_grouping_and_sorting`, `get_subreports`, `export_report` (`format`: `kdl`|`json`), `render_report` (`format`: `pdf`|`svg`|`html`|`csv`|`tsv`|`json-rows`|`xlsx`, `params`, `locale`, `jsonPath`|`jsonData`, `csvPath`|`csvData`, `xmlPath`, `fontDir`, `imageDir`), `anonymize_report` (`dryRun`).
-- CLI: `rpt migrate <in.rpt> -o <out.rpt.kdl> [--strict] [--json]`, `rpt sql <in.rpt> --dialect <dialect>`, `rpt formulas <in.rpt> --json`, `rpt-render <in> (--saved | --db | --json <path|-> | --csv <path|-> | --xml <path> [--xsd <path>]) [-p K=V] [--locale <tag>] [--font-dir <dir>] [--image-dir <dir>] [-f pdf|svg|html|csv|tsv|json-rows|xlsx] [--data-only] [--page N] -o <out>`.
+- CLI: `rpt audit <dir> [--json|--csv]`, `rpt migrate <in.rpt|dir> -o <out.rpt.kdl|out-dir> [--strict] [--json]`, `rpt sql <in.rpt> --dialect <dialect>`, `rpt formulas <in.rpt> --json`, `rpt-render <in> (--saved | --db | --json <path|-> | --csv <path|-> | --xml <path> [--xsd <path>]) [-p K=V] [--locale <tag>] [--font-dir <dir>] [--image-dir <dir>] [-f pdf|svg|html|csv|tsv|json-rows|xlsx] [--data-only] [--page N] -o <out>`.
 
 Context (fill in before sending):
 - Target stack: <e.g., HTML/CSS -> WeasyPrint, Typst, QuestPDF, BI / SQL>

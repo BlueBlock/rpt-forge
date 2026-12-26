@@ -29,7 +29,8 @@ rpt <COMMAND> <file.rpt> [--json] [--depth N] [--color | --no-color]
 | `dump <file…>`    | The byte-layout workbench for a record's raw bytes. Selects records by `--type` (hex `0x76` or a registry name like `Formula`) and dumps each one's **own field bytes**, demasked, as annotated hex plus the length-prefixed strings they contain, read through the reader's own scanner (`rpt_reader::raw::lp_strings`) so the workbench and the decoder cannot disagree about what is text. A record's content is a sequence of pieces — runs of its own field bytes and the records nested between them — and the hex joins the runs, so a record with children shows its seam offsets and bytes either side of a seam are not adjacent on disk. What follows the hex depends on the record type: one decoded from a declarative **field table** gets that table's own reading (every field's name, value and byte range, its skip runs left visible, and whether the table consumed the record exactly — the check a new table has to pass), while a type without one gets the **scalar-probe grid** (u16/u32, big- and little-endian, at every offset) — the instrument for locating a field no table names yet. With no `--type` it prints the stream's record-type index; given two or more files it also prints a byte-aligned minimal-pair diff of the first match in each. |
 | `saved <file>`    | The report's **decoded saved-data rows**: the column schema (names + value types) and the cached rowset a report carries when saved with data (stored record order; not the engine's result rowset). `--schema` prints only the columns + record count; `--limit N` caps the rows (default 20; `all` for every row). The decoded-rows counterpart to `dump`'s raw bytes — reports the record count even when the batch class doesn't decode, so you know to `dump` the raw bytes. Only the **top-level** report's batch is decoded; a report whose rows live in a subreport's own subdocument is reported as such rather than as a report with none.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 | `sql <file>`      | **Every SQL statement the report can run against its database**, each tagged with where it came from: the engine's generated join `SELECT` (built from the table/link graph, pruned to the referenced tables, with the record-selection formula pushed into `WHERE`), each **stored SQL Command** (`Table.CommandText`) emitted verbatim, and each **SQL Expression field** — recursively through subreports. Also summarises the **connections** (server / database / driver / user) and the table list. `--dialect postgres` (default) `/ mssql / db2 / oracle / sqlite / mysql / odbc` picks the generated query's dialect. Static analysis — **no database connection is made**; it's the SQL the report *would* issue. |
-| `formulas <file>` | **Every formula the report defines, listed and checked** — one line per formula marked `ok`/`warn`/`ERROR`/`empty`, with findings indented beneath, so you can see what was covered and not just how many; `--source` quotes each body. Covers formula fields, the record- and group-selection formulas, and conditional-format formulas wherever they hang (section, object format, border, font color), through every subreport. Reports syntax errors (the parser) and semantic ones (unknown functions, wrong arity, operator type errors) with the offending byte span. Exits 1 if any formula has an error, so it works as a CI gate. Reads the file alone — no database, no render. `--quiet` reports only through the exit status. This is the only thing that rejects a broken formula: everywhere else the parser recovers, the evaluator runs the partial parse, and the field renders blank.                                                                                                                                                                                                                                                                                                                                                                             |
+| `formulas <file>` | **Every formula the report defines, listed and checked** — one line per formula marked `ok`/`warn`/`ERROR`/`empty`, with findings indented beneath, so you can see what was covered and not just how many; `--source` quotes each body. Covers formula fields, the record- and group-selection formulas, and conditional-format formulas wherever they hang (section, object format, border, font color), through every subreport. Reports syntax errors (the parser) and semantic ones (unknown functions, wrong arity, operator type errors) with the offending byte span. Exits 1 if any formula has an error, so it works as a CI gate. Reads the file alone — no database, no render. `--quiet` reports only through the exit status. This is the only thing that rejects a broken formula: everywhere else the parser recovers, the evaluator runs the partial parse, and the field renders blank. |
+| `audit <dir\|file>` | **Estate-scale migration-readiness matrix** — recursively scans a directory (or single file) of `.rpt` / `.rpt.kdl` reports with no database required, reporting tables, servers, subreport depth, parameters, formula errors, likely UFL calls, charts/cross-tabs/maps/alerts/OLAP/Flash, dynamic image location formulas, pass-timing dependencies (`WhilePrinting`/`Shared`), non-pushed record selection clauses, saved-data status, and decode coverage as an aligned table, `--json`, or `--csv`. |
 
 `--json` emits the command's output as JSON instead of text, for scripting. `--depth N` (for `tree`) caps the tree at N
 record levels (the stream tier is always shown); deeper nodes are collapsed to a `… N more` marker.
@@ -228,7 +229,7 @@ call in-process (see [the codebase](../project/codebase.md)).
 ```
 rpt json-dump <file.rpt> [out.json] [--strict]
 rpt kdl       <file.rpt> [out.kdl]  [--strict]
-rpt migrate   <file.rpt> -o <out.rpt.kdl> [--no-verify] [--strict] [--json]
+rpt migrate   <file.rpt | dir> -o <out.rpt.kdl | out-dir> [--no-verify] [--strict] [--json]
 ```
 
 - **`json-dump`** writes the **exhaustive** JSON document: the full serde serialization of the decoded model under
@@ -243,10 +244,11 @@ rpt migrate   <file.rpt> -o <out.rpt.kdl> [--no-verify] [--strict] [--json]
   output path it also writes any embedded pictures into a collision-safe `<stem>.assets/` sidecar directory alongside
   the `.kdl` file (recorded via `assets-dir="…"` on the root `report` node, while each picture carries a scope-relative
   `source="…"` reference); on stdout the pictures are referenced but not written.
-- **`migrate`** converts a binary `.rpt` to `.rpt.kdl` + `<stem>.assets/` sidecar pictures and (unless `--no-verify` is
-  passed) immediately re-reads the written files from disk to verify byte-identical KDL idempotency and exact asset
-  preservation. Pass `--json` for a machine-readable migration summary (output byte size, extracted asset paths, table /
-  parameter / formula / subreport counts, verification status, and decode-coverage warnings).
+- **`migrate`** converts a single binary `.rpt` — or recursively converts an entire directory of `.rpt` files in batch
+  mode (`rpt migrate <dir> -o <out-dir>`) — to `.rpt.kdl` + `<stem>.assets/` sidecar pictures and (unless `--no-verify`
+  is passed) immediately re-reads each written file from disk to verify byte-identical KDL idempotency and exact asset
+  preservation. Pass `--json` for a machine-readable single-file or batch summary (output byte sizes, extracted asset
+  paths, table / parameter / formula / subreport counts, verification status, and decode-coverage warnings).
 
 ```sh
 # Everything the decoder knows, as JSON
@@ -257,6 +259,12 @@ rpt kdl report.rpt out.kdl
 
 # Verified migration off binary .rpt into open .rpt.kdl + isolated <stem>.assets/
 rpt migrate report.rpt -o migrated/report.rpt.kdl --json
+
+# Batch-migrate an entire estate directory (preserves folder structure + isolates per-report assets)
+rpt migrate legacy_reports/ -o migrated_kdl/ --strict --json
+
+# Scan an estate directory into a CSV or JSON migration-readiness matrix
+rpt audit legacy_reports/ --csv > estate_audit.csv
 ```
 
 Use `json-dump` for scripting, structural diffs, and regression baselines; `kdl` for quick inspection; `migrate` for

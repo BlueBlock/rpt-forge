@@ -1,5 +1,5 @@
-//! `migrate` — convert a binary `.rpt` file to open `.rpt.kdl` + extracted sidecar assets and
-//! verify round-trip fidelity from disk.
+//! `migrate` — convert a binary `.rpt` file (or an entire directory of `.rpt` files) to open
+//! `.rpt.kdl` + extracted sidecar assets and verify round-trip fidelity from disk.
 //!
 //! Built for migrating legacy Crystal Reports portfolios off proprietary `.rpt` binaries: exports
 //! the full render-fidelity KDL representation, writes embedded pictures into a collision-safe
@@ -7,19 +7,21 @@
 //! immediately re-reads the written files from disk to prove byte-identical KDL idempotency and
 //! asset preservation.
 
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use rpt_reader::model::FieldKindData;
 use rpt_reader::Rpt;
 use serde::Serialize;
 
+use crate::audit::collect_report_files;
 use crate::util::{print_json, CliError};
 
 pub(crate) const HELP: &str = "\
-rpt migrate — convert a Crystal Reports (.rpt) file to verified open .rpt.kdl + assets
+rpt migrate — convert Crystal Reports (.rpt) file(s) to verified open .rpt.kdl + assets
 
-Decodes <file.rpt>, writes its full render-fidelity KDL representation to <out.rpt.kdl> alongside
-any extracted sidecar picture assets (scoped under <stem>.assets/ so multiple reports can share an
+Decodes <file.rpt> (or recursively scans <dir> in batch mode), writes each report's full
+render-fidelity KDL representation to <out.rpt.kdl> (or mirrored under <out-dir>) alongside any
+extracted sidecar picture assets (scoped under <stem>.assets/ so multiple reports can share an
 output directory without overwriting each other), and immediately re-reads the written output from
 disk to verify byte-identical KDL idempotency and asset preservation.
 
@@ -28,16 +30,17 @@ The resulting .rpt.kdl can be inspected/diffed in Git, loaded directly by `rpt-r
 against the original .rpt.
 
 USAGE:
-    rpt migrate <file.rpt> -o <out.rpt.kdl> [OPTIONS]
-    rpt migrate <file.rpt> <out.rpt.kdl> [OPTIONS]
+    rpt migrate <file.rpt> -o <out.rpt.kdl | out-dir> [OPTIONS]
+    rpt migrate <dir>      -o <out-dir>               [OPTIONS]
+    rpt migrate <in> <out>                            [OPTIONS]
 
 ARGS:
-    <file.rpt>             the binary Crystal Reports file to convert
-    -o, --output <path>    destination .rpt.kdl path (or pass as second positional argument)
+    <file.rpt | dir>       a single binary .rpt file or a directory to migrate recursively
+    -o, --output <path>    destination .rpt.kdl path or output directory (or second positional arg)
 
 OPTIONS:
     --no-verify            skip the post-write disk round-trip verification check
-    --strict               fail instead of warning when the .rpt did not decode completely
+    --strict               fail instead of warning when a .rpt did not decode completely
     --json                 emit a machine-readable JSON summary to stdout
     -h, --help             show this help
 
@@ -48,9 +51,9 @@ ABOUT:
 ";
 
 #[derive(Serialize)]
-struct MigrateSummary<'a> {
-    input: &'a str,
-    output: &'a str,
+struct MigrateSummary {
+    input: String,
+    output: String,
     kdl_bytes: usize,
     assets: Vec<String>,
     subreports: usize,
@@ -63,8 +66,33 @@ struct MigrateSummary<'a> {
     warning: Option<String>,
 }
 
-/// Convert `input` (`.rpt`) to `output` (`.rpt.kdl` + sidecar assets) and optionally verify
-/// round-trip fidelity directly from the written files on disk.
+#[derive(Serialize)]
+struct BatchReportEntry {
+    input: String,
+    output: String,
+    status: &'static str,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    summary: Option<MigrateSummary>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    error: Option<String>,
+}
+
+#[derive(Serialize)]
+struct BatchMigrateSummary {
+    mode: &'static str,
+    input_dir: String,
+    output_dir: String,
+    total: usize,
+    migrated: usize,
+    failed: usize,
+    total_kdl_bytes: usize,
+    total_assets: usize,
+    verified: bool,
+    reports: Vec<BatchReportEntry>,
+}
+
+/// Convert `input` (a single `.rpt` file or a directory of `.rpt` files) to `.rpt.kdl` +
+/// `<stem>.assets/` sidecar assets and optionally verify round-trip fidelity directly from disk.
 pub(crate) fn run(
     input: &str,
     output: &str,
@@ -72,6 +100,168 @@ pub(crate) fn run(
     strict: bool,
     json: bool,
 ) -> Result<(), CliError> {
+    let in_path = Path::new(input);
+    if in_path.is_dir() {
+        return run_batch(in_path, Path::new(output), verify, strict, json);
+    }
+
+    let out_path = Path::new(output);
+    let resolved_out: PathBuf = if out_path.is_dir() {
+        let stem = in_path
+            .file_stem()
+            .and_then(|s| s.to_str())
+            .unwrap_or("report");
+        out_path.join(format!("{stem}.rpt.kdl"))
+    } else {
+        out_path.to_path_buf()
+    };
+    let resolved_out_str = resolved_out.to_string_lossy().into_owned();
+    let (summary, coverage) = migrate_single(input, &resolved_out_str, verify)?;
+
+    if json {
+        print_json(&summary);
+    } else {
+        let status = if verify { "verified" } else { "unverified" };
+        eprintln!(
+            "migrate: {} -> {} ({} bytes, {} asset{}, {} subreport{}, {status})",
+            summary.input,
+            summary.output,
+            summary.kdl_bytes,
+            summary.assets.len(),
+            if summary.assets.len() == 1 { "" } else { "s" },
+            summary.subreports,
+            if summary.subreports == 1 { "" } else { "s" }
+        );
+    }
+
+    crate::util::report_coverage(&coverage, input, strict)?;
+    Ok(())
+}
+
+fn run_batch(
+    in_dir: &Path,
+    out_dir: &Path,
+    verify: bool,
+    strict: bool,
+    json: bool,
+) -> Result<(), CliError> {
+    let files = collect_report_files(in_dir, true)?;
+    if files.is_empty() {
+        return Err(CliError::Migrate(format!(
+            "no .rpt files found under `{}`",
+            in_dir.display()
+        )));
+    }
+    std::fs::create_dir_all(out_dir)
+        .map_err(|e| CliError::io(format!("cannot create `{}`", out_dir.display()), e))?;
+
+    let mut entries = Vec::with_capacity(files.len());
+    let mut migrated = 0usize;
+    let mut failed = 0usize;
+    let mut total_kdl_bytes = 0usize;
+    let mut total_assets = 0usize;
+
+    for file in &files {
+        let rel = file.strip_prefix(in_dir).unwrap_or(file);
+        let stem = rel.file_stem().and_then(|s| s.to_str()).unwrap_or("report");
+        let dest_rel = match rel.parent() {
+            Some(p) if !p.as_os_str().is_empty() => p.join(format!("{stem}.rpt.kdl")),
+            _ => PathBuf::from(format!("{stem}.rpt.kdl")),
+        };
+        let dest_path = out_dir.join(&dest_rel);
+        let in_str = file.to_string_lossy().into_owned();
+        let out_str = dest_path.to_string_lossy().into_owned();
+
+        match migrate_single(&in_str, &out_str, verify) {
+            Ok((summary, coverage)) => {
+                if let Err(strict_err) = crate::util::report_coverage(&coverage, &in_str, strict) {
+                    failed += 1;
+                    entries.push(BatchReportEntry {
+                        input: in_str,
+                        output: out_str,
+                        status: "error",
+                        summary: Some(summary),
+                        error: Some(strict_err.to_string()),
+                    });
+                } else {
+                    migrated += 1;
+                    total_kdl_bytes += summary.kdl_bytes;
+                    total_assets += summary.assets.len();
+                    if !json {
+                        let status = if verify { "verified" } else { "unverified" };
+                        eprintln!(
+                            "migrate: {} -> {} ({} bytes, {} asset{}, {status})",
+                            rel.display(),
+                            dest_rel.display(),
+                            summary.kdl_bytes,
+                            summary.assets.len(),
+                            if summary.assets.len() == 1 { "" } else { "s" },
+                        );
+                    }
+                    entries.push(BatchReportEntry {
+                        input: in_str,
+                        output: out_str,
+                        status: "ok",
+                        summary: Some(summary),
+                        error: None,
+                    });
+                }
+            }
+            Err(err) => {
+                failed += 1;
+                if !json {
+                    eprintln!("migrate: {} -> ERROR: {err}", rel.display());
+                }
+                entries.push(BatchReportEntry {
+                    input: in_str,
+                    output: out_str,
+                    status: "error",
+                    summary: None,
+                    error: Some(err.to_string()),
+                });
+            }
+        }
+    }
+
+    let summary = BatchMigrateSummary {
+        mode: "batch",
+        input_dir: in_dir.to_string_lossy().into_owned(),
+        output_dir: out_dir.to_string_lossy().into_owned(),
+        total: files.len(),
+        migrated,
+        failed,
+        total_kdl_bytes,
+        total_assets,
+        verified: verify,
+        reports: entries,
+    };
+
+    if json {
+        print_json(&summary);
+    } else {
+        let status = if verify { "verified" } else { "unverified" };
+        eprintln!(
+            "migrate: {migrated}/{} reports migrated into {} ({total_kdl_bytes} bytes, \
+             {total_assets} assets, {status})",
+            files.len(),
+            out_dir.display()
+        );
+    }
+
+    if failed > 0 {
+        return Err(CliError::Migrate(format!(
+            "batch migration completed with {failed} failure(s) out of {} report(s)",
+            files.len()
+        )));
+    }
+    Ok(())
+}
+
+fn migrate_single(
+    input: &str,
+    output: &str,
+    verify: bool,
+) -> Result<(MigrateSummary, rpt_reader::DecodeCoverage), CliError> {
     let rpt = Rpt::open(input)?;
     let coverage = rpt.decode_coverage();
     let report = rpt.report();
@@ -150,39 +340,20 @@ pub(crate) fn run(
         .count();
     let warning = coverage.warning();
 
-    if json {
-        let summary = MigrateSummary {
-            input,
-            output,
-            kdl_bytes: kdl.len(),
-            assets: assets.iter().map(|a| a.path.clone()).collect(),
-            subreports: report.subreports.len(),
-            tables: report.database.tables.len(),
-            parameters,
-            formulas,
-            verified: verify,
-            coverage_complete: warning.is_none(),
-            warning,
-        };
-        print_json(&summary);
-    } else {
-        let status = if verify { "verified" } else { "unverified" };
-        eprintln!(
-            "migrate: {input} -> {output} ({} bytes, {} asset{}, {} subreport{}, {status})",
-            kdl.len(),
-            assets.len(),
-            if assets.len() == 1 { "" } else { "s" },
-            report.subreports.len(),
-            if report.subreports.len() == 1 {
-                ""
-            } else {
-                "s"
-            }
-        );
-    }
-
-    crate::util::report_coverage(&coverage, input, strict)?;
-    Ok(())
+    let summary = MigrateSummary {
+        input: input.to_string(),
+        output: output.to_string(),
+        kdl_bytes: kdl.len(),
+        assets: assets.iter().map(|a| a.path.clone()).collect(),
+        subreports: report.subreports.len(),
+        tables: report.database.tables.len(),
+        parameters,
+        formulas,
+        verified: verify,
+        coverage_complete: warning.is_none(),
+        warning,
+    };
+    Ok((summary, coverage))
 }
 
 #[cfg(test)]
@@ -253,6 +424,31 @@ mod tests {
             .unwrap();
         assert_eq!(rpt_kdl::assets(&reloaded_a), expected_a);
         assert_eq!(rpt_kdl::assets(&reloaded_b), expected_b);
+
+        let _ = std::fs::remove_dir_all(&tmp);
+    }
+
+    #[test]
+    fn migrate_batch_directory_preserves_structure_and_isolates_assets() {
+        let src_dir = rpt_test_support::fixture("tests/solstice/reports/hardware");
+        let tmp =
+            std::env::temp_dir().join(format!("rpt-cli-migrate-batch-test-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&tmp);
+
+        run(
+            src_dir.to_str().expect("utf8 src"),
+            tmp.to_str().expect("utf8 out"),
+            true,
+            true,
+            false,
+        )
+        .expect("batch directory migrate must succeed with --strict and verification");
+
+        assert!(tmp.join("01_customer_statement.rpt.kdl").is_file());
+        assert!(tmp.join("01_customer_statement.assets").is_dir());
+        assert!(tmp.join("02_equipment_catalog.rpt.kdl").is_file());
+        assert!(tmp.join("02_equipment_catalog.assets").is_dir());
+        assert!(tmp.join("05_invoice_aging_crosstab.rpt.kdl").is_file());
 
         let _ = std::fs::remove_dir_all(&tmp);
     }

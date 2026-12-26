@@ -600,6 +600,136 @@ fn kdl_loading_and_migration_brief_work_end_to_end() {
             .unwrap()
             > 0
     );
+    assert!(brief_rpt["report"]["businessLogic"]["conditionalFormulas"].is_array());
+    assert!(brief_rpt["report"]["layoutInventory"]["maps"].is_array());
+    assert!(brief_rpt["report"]["layoutInventory"]["dynamicPictures"].is_array());
+    assert!(brief_rpt["report"]["migrationRisks"]["hasRisks"].is_boolean());
+
+    // Enriched migration brief against a synthetic .rpt.kdl exercising UFL calls, Shared/WhilePrinting,
+    // custom function bodies, conditional formula bodies, MapObject, and dynamic PictureObject.
+    let risk_tmp = temp_dir("migration-brief-risks");
+    let risk_kdl = risk_tmp.join("risk_probe.rpt.kdl");
+    std::fs::write(
+        &risk_kdl,
+        r#"report version=700 {
+    page
+    database {
+        table orders alias=o {
+            connection kind=sql
+            column id value-type=int32
+            column amount value-type=currency
+        }
+    }
+    fields {
+        formula UflTotal "WhilePrintingRecords;\nShared NumberVar running;\nrunning := running + MyCustomUfl({o.amount}) + LocalHelper({o.amount})"
+    }
+    select-records "MyFilterUfl({o.amount}) > 0"
+    custom-function LocalHelper "Function (numberVar x)\n  x * 2"
+    layout {
+        area Details {
+            section Detail1 height=480 underlay=#true reset-page-number-after=#true {
+                when "Suppress" "{o.amount} = 0"
+                picture DynamicLogo x=0 y=0 w=720 h=720 location-formula="\"C:\\Images\\\" + {o.id} + \".png\""
+                map RegionMap x=800 y=0 w=2400 h=1800 geographic-field="o.region" title="Grid Map" {
+                    data "Sum({o.amount})"
+                }
+            }
+        }
+    }
+}
+"#,
+    )
+    .expect("write risk probe kdl");
+
+    let risk_brief = call_tool_ok(
+        &mut server,
+        "get_migration_brief",
+        json!({ "path": risk_kdl.display().to_string(), "dialect": "postgres" }),
+    );
+    let rep = &risk_brief["report"];
+    assert_eq!(
+        rep["businessLogic"]["customFunctions"][0]["name"],
+        "LocalHelper"
+    );
+    assert!(rep["businessLogic"]["customFunctions"][0]["body"]
+        .as_str()
+        .unwrap()
+        .contains("x * 2"));
+    assert_eq!(
+        rep["businessLogic"]["conditionalFormulas"][0]["property"],
+        "Suppress"
+    );
+    assert_eq!(
+        rep["businessLogic"]["conditionalFormulas"][0]["body"],
+        "{o.amount} = 0"
+    );
+    assert_eq!(rep["layoutInventory"]["maps"][0]["title"], "Grid Map");
+    assert_eq!(
+        rep["layoutInventory"]["maps"][0]["geographicField"],
+        "o.region"
+    );
+    assert_eq!(
+        rep["layoutInventory"]["dynamicPictures"][0]["name"],
+        "DynamicLogo"
+    );
+    assert!(
+        rep["layoutInventory"]["dynamicPictures"][0]["locationFormula"]
+            .as_str()
+            .unwrap()
+            .contains(".png")
+    );
+
+    let risks = &rep["migrationRisks"];
+    assert_eq!(risks["hasRisks"], true);
+    let ufls: Vec<&str> = risks["unknownOrUflFunctions"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|v| v.as_str().unwrap())
+        .collect();
+    assert!(
+        ufls.contains(&"MyCustomUfl"),
+        "expected MyCustomUfl in {ufls:?}"
+    );
+    assert!(
+        ufls.contains(&"MyFilterUfl"),
+        "expected MyFilterUfl in {ufls:?}"
+    );
+    assert!(
+        !ufls.contains(&"LocalHelper"),
+        "declared custom function must not be flagged as unknown UFL: {ufls:?}"
+    );
+    let timing: Vec<&str> = risks["passTimingDependencies"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|v| v.as_str().unwrap())
+        .collect();
+    assert!(
+        timing.iter().any(|t| t.contains("WhilePrintingRecords")),
+        "{timing:?}"
+    );
+    assert!(timing.iter().any(|t| t.contains("Shared")), "{timing:?}");
+    let pag: Vec<&str> = risks["paginationAndUnderlayFlags"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|v| v.as_str().unwrap())
+        .collect();
+    assert!(
+        pag.iter().any(|p| p.contains("UnderlayFollowing")),
+        "{pag:?}"
+    );
+    assert!(
+        pag.iter().any(|p| p.contains("ResetPageNumberAfter")),
+        "{pag:?}"
+    );
+    assert_eq!(risks["dynamicImageFormulas"], json!(["DynamicLogo"]));
+    assert!(
+        !risks["nonPushedSelection"].as_array().unwrap().is_empty(),
+        "non-pushable UFL selection must appear in nonPushedSelection"
+    );
+    let _ = std::fs::remove_dir_all(&risk_tmp);
 
     // 2. Export the .rpt to a temp .rpt.kdl file (+ sidecar assets) and inspect via MCP.
     let tmp = std::env::temp_dir().join(format!("rpt-mcp-kdl-test-{}", std::process::id()));

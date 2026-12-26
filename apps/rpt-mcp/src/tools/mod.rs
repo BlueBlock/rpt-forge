@@ -467,7 +467,7 @@ pub fn list_tools() -> Vec<ToolDefinition> {
         },
         ToolDefinition {
             name: "get_migration_brief",
-            description: "Single-call structured migration specification for a .rpt or .rpt.kdl report (and all nested subreports): tables, joins, generated SQL, Add Command SQL, parameters, validated formulas, summaries, running totals, groups/sorts, layout inventory, charts, cross-tabs + measures, conditional-formula counts, and subreport link wiring.",
+            description: "Single-call structured migration specification for a .rpt or .rpt.kdl report (and all nested subreports): tables, joins, generated SQL, Add Command SQL, parameters, validated formulas, conditional-formatting & custom-function bodies, summaries, running totals, groups/sorts, layout inventory, charts, cross-tabs + measures, maps, dynamic picture location formulas, subreport link wiring, and an explicit `migrationRisks` risk summary.",
             input_schema: json!({
                 "type": "object",
                 "properties": {

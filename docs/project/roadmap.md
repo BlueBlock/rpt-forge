@@ -105,14 +105,14 @@ High-ROI additions that close the remaining gaps in both Day-1 enterprise runtim
 - **SQL Server (`db-mssql`) in Release & Docker builds:** Enable pure-Rust `tiberius` + `rustls` MSSQL support in
   prebuilt GitHub Release archives and `ghcr.io/blueblock/rpt-forge` (after checking binary-size and `cargo-deny`
   impact) so SQL Server estates work out of the box without compiling from source.
-- **Enriched `get_migration_brief` (`rpt-mcp`):** Add `PictureObject.location_formula` paths, conditional-formatting
-  and custom-function bodies (not just counts/names), `MapObject` inventory, and an explicit `migrationRisks` section
-  (non-pushed `record_selection` clauses, detected unknown/UFL function calls, `WhilePrinting`/`Shared` pass-timing
-  dependencies, pagination/underlay flags, and unsupported object kinds).
-- **Estate-scale audit & batch migration (`rpt audit` / batch `rpt migrate`):** Directory scanner
-  (`rpt audit <dir> [--json|--csv]`) outputting a migration-readiness matrix across hundreds of `.rpt` files (tables,
-  servers, subreport depth, formula errors, likely UFLs, cross-tabs/charts/maps/alerts/OLAP/Flash, dynamic image
-  formulas, saved-data status, decode coverage), paired with collision-safe batch `rpt migrate <dir> -o <out-dir>`.
+- **Enriched `get_migration_brief` (`rpt-mcp`) *(Shipped on `main`)*:** Added `PictureObject.location_formula`
+  inventory, full conditional-formatting and custom-function bodies, `MapObject` inventory, and an explicit
+  `migrationRisks` section (non-pushed `record_selection` clauses, formula errors, detected unknown/UFL function calls,
+  `WhilePrinting`/`Shared` pass-timing dependencies, pagination/underlay flags, dynamic image formulas, and
+  unsupported/rare object kinds).
+- **Estate-scale audit & batch migration (`rpt audit` / batch `rpt migrate`) *(Shipped on `main`)*:** Added recursive
+  directory scanner (`rpt audit <dir|file> [--json|--csv]`) outputting a migration-readiness matrix across `.rpt` and
+  `.rpt.kdl` estates, paired with collision-safe recursive batch migration (`rpt migrate <dir> -o <out-dir>`).
 - **Semantic diff & oracle comparison (`rpt diff`):** Structural diff of two `.rpt` / `.rpt.kdl` definitions (SQL,
   formulas, parameters, layout) for Git/CI transition maintenance, plus optional data-row oracle comparison with
   numeric tolerance.

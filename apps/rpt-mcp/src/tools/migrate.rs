@@ -1,11 +1,16 @@
 //! Single-call structured migration dossier (`get_migration_brief`) for migrating a `.rpt` or
 //! `.rpt.kdl` report into modern target stacks (HTML/CSS→PDF, Typst, QuestPDF, BI, SQL/code).
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet, HashSet};
 
-use rpt_formula::{validate_str, Severity, Syntax, ValidationContext};
+use rpt_formula::{
+    is_builtin, parse, validate, Node, NodeKind, Severity, Syntax, ValidationContext, VarScope,
+};
 use rpt_query::{build_query_for_report, Dialect};
-use rpt_reader::model::{crosstab_measures, FormulaSyntax, Report, ReportObjectKind};
+use rpt_reader::model::{
+    crosstab_measures, FormulaSyntax, FormulaVariableScope, Report, ReportObjectKind,
+    SpecialFieldType,
+};
 use serde_json::{json, Value};
 
 use crate::cache::{ReportCache, ToolError};
@@ -43,6 +48,206 @@ fn object_kind_name(kind: &ReportObjectKind) -> &'static str {
         ReportObjectKind::Flash => "FlashObject",
         ReportObjectKind::Deferred(_) => "DeferredObject",
         ReportObjectKind::Unknown => "UnknownObject",
+    }
+}
+
+/// Walk a parsed formula AST to detect likely UFL/unknown function calls and Crystal pass-timing
+/// directives (`BeforeReadingRecords`, `WhileReadingRecords`, `WhilePrintingRecords`,
+/// `EvaluateAfter`, and `Shared` variables).
+fn scan_formula_ast(
+    ast: &Node,
+    custom_fns: &HashSet<String>,
+    unknown_calls: &mut BTreeSet<String>,
+    pass_timing: &mut BTreeSet<String>,
+) {
+    let mut declared_vars = HashSet::new();
+    collect_declared_vars(ast, &mut declared_vars);
+    walk_ast(ast, custom_fns, &declared_vars, unknown_calls, pass_timing);
+}
+
+fn collect_declared_vars(node: &Node, vars: &mut HashSet<String>) {
+    match &node.kind {
+        NodeKind::Declare { names, init, .. } => {
+            for n in names {
+                vars.insert(n.to_ascii_lowercase());
+            }
+            if let Some(e) = init {
+                collect_declared_vars(e, vars);
+            }
+        }
+        NodeKind::Call { args, .. }
+        | NodeKind::Array(args)
+        | NodeKind::Seq(args)
+        | NodeKind::Unparsed(args) => {
+            for a in args {
+                collect_declared_vars(a, vars);
+            }
+        }
+        NodeKind::Index { base, index } => {
+            collect_declared_vars(base, vars);
+            collect_declared_vars(index, vars);
+        }
+        NodeKind::Unary { expr, .. } | NodeKind::Assign { value: expr, .. } => {
+            collect_declared_vars(expr, vars);
+        }
+        NodeKind::Binary { left, right, .. } => {
+            collect_declared_vars(left, vars);
+            collect_declared_vars(right, vars);
+        }
+        NodeKind::If {
+            cond,
+            then,
+            elifs,
+            els,
+        } => {
+            collect_declared_vars(cond, vars);
+            collect_declared_vars(then, vars);
+            for (c, b) in elifs {
+                collect_declared_vars(c, vars);
+                collect_declared_vars(b, vars);
+            }
+            if let Some(e) = els {
+                collect_declared_vars(e, vars);
+            }
+        }
+        NodeKind::While { cond, body, .. } => {
+            collect_declared_vars(cond, vars);
+            collect_declared_vars(body, vars);
+        }
+        NodeKind::For {
+            from,
+            to,
+            step,
+            body,
+            ..
+        } => {
+            collect_declared_vars(from, vars);
+            collect_declared_vars(to, vars);
+            if let Some(s) = step {
+                collect_declared_vars(s, vars);
+            }
+            collect_declared_vars(body, vars);
+        }
+        NodeKind::Number(_)
+        | NodeKind::Str(_)
+        | NodeKind::Bool(_)
+        | NodeKind::DateLit(_)
+        | NodeKind::Reference { .. }
+        | NodeKind::Ident(_)
+        | NodeKind::Exit(_)
+        | NodeKind::Error
+        | NodeKind::Empty => {}
+    }
+}
+
+fn check_pass_directive(name: &str, pass_timing: &mut BTreeSet<String>) {
+    match name.to_ascii_lowercase().as_str() {
+        "beforereadingrecords" => {
+            pass_timing.insert("BeforeReadingRecords".to_string());
+        }
+        "whilereadingrecords" => {
+            pass_timing.insert("WhileReadingRecords".to_string());
+        }
+        "whileprintingrecords" => {
+            pass_timing.insert("WhilePrintingRecords".to_string());
+        }
+        "evaluateafter" => {
+            pass_timing.insert("EvaluateAfter".to_string());
+        }
+        _ => {}
+    }
+}
+
+fn walk_ast(
+    node: &Node,
+    custom_fns: &HashSet<String>,
+    declared_vars: &HashSet<String>,
+    unknown_calls: &mut BTreeSet<String>,
+    pass_timing: &mut BTreeSet<String>,
+) {
+    match &node.kind {
+        NodeKind::Ident(name) => check_pass_directive(name, pass_timing),
+        NodeKind::Call { name, args } => {
+            check_pass_directive(name, pass_timing);
+            let lower = name.to_ascii_lowercase();
+            if !is_builtin(name) && !custom_fns.contains(&lower) && !declared_vars.contains(&lower)
+            {
+                unknown_calls.insert(name.clone());
+            }
+            for a in args {
+                walk_ast(a, custom_fns, declared_vars, unknown_calls, pass_timing);
+            }
+        }
+        NodeKind::Declare {
+            scope, names, init, ..
+        } => {
+            if *scope == VarScope::Shared {
+                for n in names {
+                    pass_timing.insert(format!("Shared variable `{n}`"));
+                }
+            }
+            if let Some(e) = init {
+                walk_ast(e, custom_fns, declared_vars, unknown_calls, pass_timing);
+            }
+        }
+        NodeKind::Array(items) | NodeKind::Seq(items) | NodeKind::Unparsed(items) => {
+            for item in items {
+                walk_ast(item, custom_fns, declared_vars, unknown_calls, pass_timing);
+            }
+        }
+        NodeKind::Index { base, index } => {
+            walk_ast(base, custom_fns, declared_vars, unknown_calls, pass_timing);
+            walk_ast(index, custom_fns, declared_vars, unknown_calls, pass_timing);
+        }
+        NodeKind::Unary { expr, .. } | NodeKind::Assign { value: expr, .. } => {
+            walk_ast(expr, custom_fns, declared_vars, unknown_calls, pass_timing);
+        }
+        NodeKind::Binary { left, right, .. } => {
+            walk_ast(left, custom_fns, declared_vars, unknown_calls, pass_timing);
+            walk_ast(right, custom_fns, declared_vars, unknown_calls, pass_timing);
+        }
+        NodeKind::If {
+            cond,
+            then,
+            elifs,
+            els,
+        } => {
+            walk_ast(cond, custom_fns, declared_vars, unknown_calls, pass_timing);
+            walk_ast(then, custom_fns, declared_vars, unknown_calls, pass_timing);
+            for (c, b) in elifs {
+                walk_ast(c, custom_fns, declared_vars, unknown_calls, pass_timing);
+                walk_ast(b, custom_fns, declared_vars, unknown_calls, pass_timing);
+            }
+            if let Some(e) = els {
+                walk_ast(e, custom_fns, declared_vars, unknown_calls, pass_timing);
+            }
+        }
+        NodeKind::While { cond, body, .. } => {
+            walk_ast(cond, custom_fns, declared_vars, unknown_calls, pass_timing);
+            walk_ast(body, custom_fns, declared_vars, unknown_calls, pass_timing);
+        }
+        NodeKind::For {
+            from,
+            to,
+            step,
+            body,
+            ..
+        } => {
+            walk_ast(from, custom_fns, declared_vars, unknown_calls, pass_timing);
+            walk_ast(to, custom_fns, declared_vars, unknown_calls, pass_timing);
+            if let Some(s) = step {
+                walk_ast(s, custom_fns, declared_vars, unknown_calls, pass_timing);
+            }
+            walk_ast(body, custom_fns, declared_vars, unknown_calls, pass_timing);
+        }
+        NodeKind::Number(_)
+        | NodeKind::Str(_)
+        | NodeKind::Bool(_)
+        | NodeKind::DateLit(_)
+        | NodeKind::Reference { .. }
+        | NodeKind::Exit(_)
+        | NodeKind::Error
+        | NodeKind::Empty => {}
     }
 }
 
@@ -109,15 +314,18 @@ fn brief_for_scope(r: &Report, name: &str, dialect: Dialect, dialect_label: &str
         .map(|(fd, x)| (fd.name.clone(), x.text.clone()))
         .collect();
     let selection = dd.record_selection.as_ref().map(|f| f.0.as_str());
-    let generated_sql = build_query_for_report(r, &sql_exprs, selection, &[], dialect)
-        .ok()
-        .map(|q| {
-            json!({
-                "dialect": dialect_label,
-                "sql": q.sql,
-                "notPushedToWhere": q.not_pushed,
-            })
-        });
+    let built_query = build_query_for_report(r, &sql_exprs, selection, &[], dialect).ok();
+    let non_pushed_selection: Vec<String> = built_query
+        .as_ref()
+        .map(|q| q.not_pushed.clone())
+        .unwrap_or_default();
+    let generated_sql = built_query.map(|q| {
+        json!({
+            "dialect": dialect_label,
+            "sql": q.sql,
+            "notPushedToWhere": q.not_pushed,
+        })
+    });
 
     let sql_expressions: Vec<Value> = dd
         .sql_expression_fields()
@@ -153,8 +361,15 @@ fn brief_for_scope(r: &Report, name: &str, dialect: Dialect, dialect_label: &str
         })
         .collect();
 
-    // ── Formulas (with static validation status) ─────────────────────────────────────────
-    let val_ctx = ValidationContext::default();
+    // ── Formulas (with static validation + UFL / pass-timing risk scanning) ──────────────
+    let mut scanner = FormulaScanner::new(&dd.custom_functions, &dd.formula_variables);
+
+    if let Some(sel) = &dd.record_selection {
+        scanner.check_and_scan("recordSelection", &sel.0, Syntax::Crystal);
+    }
+    if let Some(gsel) = &dd.group_selection {
+        scanner.check_and_scan("groupSelection", &gsel.0, Syntax::Crystal);
+    }
 
     let formulas: Vec<Value> = dd
         .formula_fields()
@@ -163,15 +378,7 @@ fn brief_for_scope(r: &Report, name: &str, dialect: Dialect, dialect_label: &str
                 FormulaSyntax::Crystal => Syntax::Crystal,
                 FormulaSyntax::Basic => Syntax::Basic,
             };
-            let diags = if ff.text.0.trim().is_empty() {
-                Vec::new()
-            } else {
-                validate_str(&ff.text.0, syntax, &val_ctx)
-            };
-            let error_count = diags
-                .iter()
-                .filter(|d| d.severity == Severity::Error)
-                .count();
+            let (error_count, warning_count) = scanner.check_and_scan(&fd.name, &ff.text.0, syntax);
             json!({
                 "name": fd.name,
                 "valueType": format!("{:?}", fd.value_type),
@@ -179,7 +386,24 @@ fn brief_for_scope(r: &Report, name: &str, dialect: Dialect, dialect_label: &str
                 "nullTreatment": format!("{:?}", ff.null_treatment),
                 "body": ff.text.0,
                 "validationErrors": error_count,
-                "validationWarnings": diags.len() - error_count,
+                "validationWarnings": warning_count,
+            })
+        })
+        .collect();
+
+    let custom_functions: Vec<Value> = dd
+        .custom_functions
+        .iter()
+        .map(|c| {
+            let syntax = match c.syntax {
+                FormulaSyntax::Crystal => Syntax::Crystal,
+                FormulaSyntax::Basic => Syntax::Basic,
+            };
+            scanner.scan_custom_function(&c.name, &c.text, syntax);
+            json!({
+                "name": c.name,
+                "syntax": format!("{:?}", c.syntax),
+                "body": c.text,
             })
         })
         .collect();
@@ -212,11 +436,30 @@ fn brief_for_scope(r: &Report, name: &str, dialect: Dialect, dialect_label: &str
         })
         .collect();
 
+    let mut pagination_and_underlay_flags: BTreeSet<String> = BTreeSet::new();
+    if po.multi_column.is_some() {
+        pagination_and_underlay_flags.insert("MultiColumn detail layout".to_string());
+    }
+    for (_, sp) in dd.special_fields() {
+        if matches!(
+            sp.special_type,
+            SpecialFieldType::PageNofM | SpecialFieldType::TotalPageCount
+        ) {
+            pagination_and_underlay_flags.insert(format!("SpecialField::{:?}", sp.special_type));
+        }
+    }
+
     let groups: Vec<Value> = dd
         .groups
         .iter()
         .enumerate()
         .map(|(i, g)| {
+            if g.area_format.keep_group_together {
+                pagination_and_underlay_flags.insert(format!("Group {} KeepGroupTogether", i + 1));
+            }
+            if g.area_format.repeat_group_header {
+                pagination_and_underlay_flags.insert(format!("Group {} RepeatGroupHeader", i + 1));
+            }
             json!({
                 "level": i + 1,
                 "conditionField": g.condition_field,
@@ -253,19 +496,56 @@ fn brief_for_scope(r: &Report, name: &str, dialect: Dialect, dialect_label: &str
         })
         .collect();
 
-    // ── Layout & visual inventory ────────────────────────────────────────────────────────
+    // ── Layout, conditional-formula bodies, maps, dynamic pictures & risks ───────────────
     let mut object_counts: BTreeMap<&'static str, usize> = BTreeMap::new();
     let mut charts = Vec::new();
     let mut crosstabs = Vec::new();
+    let mut maps = Vec::new();
+    let mut dynamic_pictures = Vec::new();
     let mut subreport_objects = Vec::new();
-    let mut conditional_formula_count = 0usize;
+    let mut conditional_formulas = Vec::new();
     let mut embedded_picture_count = 0usize;
     let mut sections = Vec::new();
+    let mut unsupported_or_rare_objects: BTreeSet<String> = BTreeSet::new();
+
+    if !dd.alerts.is_empty() {
+        unsupported_or_rare_objects.insert(format!("ReportAlerts ({})", dd.alerts.len()));
+    }
 
     for area in &r.report_definition.areas {
-        conditional_formula_count += area.condition_formulas.len();
+        for (prop, body) in &area.condition_formulas {
+            push_conditional(
+                &mut scanner,
+                &mut conditional_formulas,
+                "area",
+                &area.name,
+                prop,
+                body,
+            );
+        }
         for sec in &area.sections {
-            conditional_formula_count += sec.condition_formulas.len();
+            for (prop, body) in &sec.condition_formulas {
+                push_conditional(
+                    &mut scanner,
+                    &mut conditional_formulas,
+                    "section",
+                    &sec.name,
+                    prop,
+                    body,
+                );
+            }
+            if sec.format.underlay_section {
+                pagination_and_underlay_flags
+                    .insert(format!("Section `{}` UnderlayFollowing", sec.name));
+            }
+            if sec.format.base.reset_page_number_after {
+                pagination_and_underlay_flags
+                    .insert(format!("Section `{}` ResetPageNumberAfter", sec.name));
+            }
+            if sec.format.base.print_at_bottom_of_page {
+                pagination_and_underlay_flags
+                    .insert(format!("Section `{}` PrintAtBottomOfPage", sec.name));
+            }
             sections.push(json!({
                 "area": area.name,
                 "kind": format!("{:?}", area.kind),
@@ -273,24 +553,91 @@ fn brief_for_scope(r: &Report, name: &str, dialect: Dialect, dialect_label: &str
                 "heightTwips": sec.height.0,
                 "suppress": sec.format.base.suppress,
                 "suppressIfBlank": sec.format.suppress_if_blank,
+                "underlayFollowing": sec.format.underlay_section,
                 "keepTogether": sec.format.base.keep_together,
                 "newPageBefore": sec.format.base.new_page_before,
                 "newPageAfter": sec.format.base.new_page_after,
+                "resetPageNumberAfter": sec.format.base.reset_page_number_after,
+                "printAtBottomOfPage": sec.format.base.print_at_bottom_of_page,
                 "objectCount": sec.objects.len(),
             }));
             for obj in &sec.objects {
                 *object_counts
                     .entry(object_kind_name(&obj.kind))
                     .or_default() += 1;
-                conditional_formula_count += obj.format.condition_formulas.len();
-                conditional_formula_count += obj.border.condition_formulas.len();
-                if obj.format.suppress.formula.is_some() {
-                    conditional_formula_count += 1;
+                for (prop, body) in &obj.format.condition_formulas {
+                    push_conditional(
+                        &mut scanner,
+                        &mut conditional_formulas,
+                        "object",
+                        &obj.name,
+                        prop,
+                        body,
+                    );
+                }
+                for (prop, body) in &obj.border.condition_formulas {
+                    push_conditional(
+                        &mut scanner,
+                        &mut conditional_formulas,
+                        "border",
+                        &obj.name,
+                        prop,
+                        body,
+                    );
+                }
+                if let Some(f) = &obj.format.suppress.formula {
+                    push_conditional(
+                        &mut scanner,
+                        &mut conditional_formulas,
+                        "object-suppress",
+                        &obj.name,
+                        "Suppress",
+                        &f.0,
+                    );
                 }
                 match &obj.kind {
+                    ReportObjectKind::Field(f) => {
+                        for (prop, body) in &f.font_color.condition_formulas {
+                            push_conditional(
+                                &mut scanner,
+                                &mut conditional_formulas,
+                                "font-color",
+                                &obj.name,
+                                prop,
+                                body,
+                            );
+                        }
+                    }
+                    ReportObjectKind::Text(t) => {
+                        for (prop, body) in &t.font_color.condition_formulas {
+                            push_conditional(
+                                &mut scanner,
+                                &mut conditional_formulas,
+                                "font-color",
+                                &obj.name,
+                                prop,
+                                body,
+                            );
+                        }
+                    }
                     ReportObjectKind::Picture(p) => {
                         if !p.data.is_empty() {
                             embedded_picture_count += 1;
+                        }
+                        if let Some(loc) = &p.location_formula {
+                            if !loc.0.trim().is_empty() {
+                                scanner.check_and_scan(
+                                    &format!("picture:{}.locationFormula", obj.name),
+                                    &loc.0,
+                                    Syntax::Crystal,
+                                );
+                                dynamic_pictures.push(json!({
+                                    "name": obj.name,
+                                    "section": sec.name,
+                                    "locationFormula": loc.0,
+                                    "hasEmbeddedFallback": !p.data.is_empty(),
+                                }));
+                            }
                         }
                     }
                     ReportObjectKind::Chart(c) => {
@@ -339,6 +686,17 @@ fn brief_for_scope(r: &Report, name: &str, dialect: Dialect, dialect_label: &str
                             "measures": measures,
                         }));
                     }
+                    ReportObjectKind::Map(m) => {
+                        maps.push(json!({
+                            "name": obj.name,
+                            "section": sec.name,
+                            "title": m.title,
+                            "geographicField": m.geographic_field,
+                            "layoutType": format!("{:?}", m.layout_type),
+                            "dataRefs": m.data_refs,
+                            "categoryRefs": m.category_refs,
+                        }));
+                    }
                     ReportObjectKind::Subreport(sr) => {
                         subreport_objects.push(json!({
                             "name": obj.name,
@@ -352,11 +710,37 @@ fn brief_for_scope(r: &Report, name: &str, dialect: Dialect, dialect_label: &str
                             })).collect::<Vec<_>>(),
                         }));
                     }
+                    ReportObjectKind::OlapGrid => {
+                        unsupported_or_rare_objects
+                            .insert(format!("OlapGridObject `{}`", obj.name));
+                    }
+                    ReportObjectKind::Flash => {
+                        unsupported_or_rare_objects.insert(format!("FlashObject `{}`", obj.name));
+                    }
+                    ReportObjectKind::Deferred(code) => {
+                        unsupported_or_rare_objects
+                            .insert(format!("DeferredObject(0x{code:04x}) `{}`", obj.name));
+                    }
+                    ReportObjectKind::Unknown => {
+                        unsupported_or_rare_objects.insert(format!("UnknownObject `{}`", obj.name));
+                    }
                     _ => {}
                 }
             }
         }
     }
+
+    let dynamic_image_names: Vec<String> = dynamic_pictures
+        .iter()
+        .filter_map(|p| p["name"].as_str().map(str::to_string))
+        .collect();
+    let has_risks = !non_pushed_selection.is_empty()
+        || !scanner.formula_errors.is_empty()
+        || !scanner.unknown_or_ufl_functions.is_empty()
+        || !scanner.pass_timing_deps.is_empty()
+        || !pagination_and_underlay_flags.is_empty()
+        || !dynamic_image_names.is_empty()
+        || !unsupported_or_rare_objects.is_empty();
 
     let subreports: Vec<Value> = r
         .subreports
@@ -398,11 +782,12 @@ fn brief_for_scope(r: &Report, name: &str, dialect: Dialect, dialect_label: &str
             "groupSelection": dd.group_selection.as_ref().map(|f| &f.0),
             "savedDataFilter": dd.saved_data_filter.as_ref().map(|f| &f.0),
             "formulas": formulas,
+            "conditionalFormulas": conditional_formulas,
             "summaries": summaries,
             "runningTotals": running_totals,
             "groups": groups,
             "recordSorts": record_sorts,
-            "customFunctions": dd.custom_functions.iter().map(|c| &c.name).collect::<Vec<_>>(),
+            "customFunctions": custom_functions,
             "alerts": dd.alerts.iter().map(|a| json!({
                 "name": a.name,
                 "condition": a.condition.0,
@@ -414,12 +799,131 @@ fn brief_for_scope(r: &Report, name: &str, dialect: Dialect, dialect_label: &str
             "objectCountsByKind": object_counts,
             "charts": charts,
             "crossTabs": crosstabs,
+            "maps": maps,
+            "dynamicPictures": dynamic_pictures,
             "subreportObjects": subreport_objects,
-            "conditionalFormulaCount": conditional_formula_count,
+            "conditionalFormulaCount": conditional_formulas.len(),
             "embeddedPictureCount": embedded_picture_count,
+        },
+        "migrationRisks": {
+            "hasRisks": has_risks,
+            "nonPushedSelection": non_pushed_selection,
+            "formulaErrors": scanner.formula_errors,
+            "unknownOrUflFunctions": scanner.unknown_or_ufl_functions.into_iter().collect::<Vec<_>>(),
+            "passTimingDependencies": scanner.pass_timing_deps.into_iter().collect::<Vec<_>>(),
+            "paginationAndUnderlayFlags": pagination_and_underlay_flags.into_iter().collect::<Vec<_>>(),
+            "dynamicImageFormulas": dynamic_image_names,
+            "unsupportedOrRareObjects": unsupported_or_rare_objects.into_iter().collect::<Vec<_>>(),
         },
         "subreports": subreports,
     })
+}
+
+/// Stateful helper that validates formulas and collects UFL / pass-timing risks without
+/// overlapping closure borrows.
+struct FormulaScanner {
+    custom_fn_names: HashSet<String>,
+    val_ctx: ValidationContext,
+    unknown_or_ufl_functions: BTreeSet<String>,
+    pass_timing_deps: BTreeSet<String>,
+    formula_errors: Vec<Value>,
+}
+
+impl FormulaScanner {
+    fn new(
+        custom_functions: &[rpt_reader::model::CustomFunction],
+        formula_variables: &[rpt_reader::model::FormulaVariable],
+    ) -> Self {
+        let custom_fn_names: HashSet<String> = custom_functions
+            .iter()
+            .map(|c| c.name.to_ascii_lowercase())
+            .collect();
+        let val_ctx = if custom_fn_names.is_empty() {
+            ValidationContext::default()
+        } else {
+            ValidationContext::default().with_functions(custom_fn_names.iter().cloned())
+        };
+        let mut pass_timing_deps = BTreeSet::new();
+        for fv in formula_variables {
+            if fv.scope == FormulaVariableScope::Shared {
+                pass_timing_deps.insert(format!("Shared variable `{}`", fv.name));
+            }
+        }
+        Self {
+            custom_fn_names,
+            val_ctx,
+            unknown_or_ufl_functions: BTreeSet::new(),
+            pass_timing_deps,
+            formula_errors: Vec::new(),
+        }
+    }
+
+    fn scan_custom_function(&mut self, name: &str, body: &str, syntax: Syntax) {
+        if body.trim().is_empty() {
+            return;
+        }
+        let (ast, parse_diags) = parse(body, syntax);
+        for d in &parse_diags {
+            if d.severity == Severity::Error {
+                self.formula_errors.push(json!({
+                    "formula": format!("customFunction:{name}"),
+                    "message": d.message,
+                }));
+            }
+        }
+        scan_formula_ast(
+            &ast,
+            &self.custom_fn_names,
+            &mut self.unknown_or_ufl_functions,
+            &mut self.pass_timing_deps,
+        );
+    }
+
+    fn check_and_scan(&mut self, label: &str, body: &str, syntax: Syntax) -> (usize, usize) {
+        if body.trim().is_empty() {
+            return (0, 0);
+        }
+        let (ast, mut diags) = parse(body, syntax);
+        scan_formula_ast(
+            &ast,
+            &self.custom_fn_names,
+            &mut self.unknown_or_ufl_functions,
+            &mut self.pass_timing_deps,
+        );
+        diags.extend(validate(&ast, &self.val_ctx));
+        let mut errs = 0usize;
+        for d in &diags {
+            if d.severity == Severity::Error {
+                errs += 1;
+                self.formula_errors.push(json!({
+                    "formula": label,
+                    "message": d.message,
+                }));
+            }
+        }
+        (errs, diags.len() - errs)
+    }
+}
+
+fn push_conditional(
+    scanner: &mut FormulaScanner,
+    out: &mut Vec<Value>,
+    scope: &'static str,
+    owner: &str,
+    property: &str,
+    body: &str,
+) {
+    if body.trim().is_empty() {
+        return;
+    }
+    let label = format!("{scope}:{owner}.{property}");
+    scanner.check_and_scan(&label, body, Syntax::Crystal);
+    out.push(json!({
+        "scope": scope,
+        "owner": owner,
+        "property": property,
+        "body": body,
+    }));
 }
 
 /// `get_migration_brief` — single-call structured migration specification for a `.rpt` or

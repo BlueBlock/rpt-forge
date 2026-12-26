@@ -6,6 +6,7 @@
 //! silently swallowed. Each command maps to a [`Command`] variant carrying exactly the typed
 //! options it needs — the per-command surfaces are explicit and unit-testable.
 
+use crate::audit::AuditFormat;
 use crate::dump::DumpOpts;
 use crate::util::{use_color, CliError};
 
@@ -73,6 +74,10 @@ pub(crate) enum Command {
         verify: bool,
         strict: bool,
         json: bool,
+    },
+    Audit {
+        target: String,
+        format: AuditFormat,
     },
     Anonymize {
         input: String,
@@ -426,6 +431,25 @@ pub(crate) fn parse(cmd: &str, args: &[String]) -> Result<Command, ArgsError> {
                 json: bag.has("--json"),
             })
         }
+        "audit" => {
+            let bag = collect(cmd, &[("--json", Flag), ("--csv", Flag)], args)?;
+            if bag.has("--json") && bag.has("--csv") {
+                return Err(ArgsError::usage(
+                    "--json and --csv are mutually exclusive for 'audit'",
+                ));
+            }
+            let format = if bag.has("--json") {
+                AuditFormat::Json
+            } else if bag.has("--csv") {
+                AuditFormat::Csv
+            } else {
+                AuditFormat::Table
+            };
+            Ok(Command::Audit {
+                target: one_file(&bag)?,
+                format,
+            })
+        }
         "anonymize" => {
             let bag = collect(cmd, &[("--json", Flag), ("--dry-run", Flag)], args)?;
             let dry_run = bag.has("--dry-run");
@@ -683,6 +707,37 @@ mod tests {
         }
         assert!(matches!(
             parse("migrate", &argv(&["in.rpt"])),
+            Err(ArgsError::Malformed)
+        ));
+    }
+
+    #[test]
+    fn audit_parses_table_json_and_csv_modes() {
+        assert!(matches!(
+            parse("audit", &argv(&["reports/"])),
+            Ok(Command::Audit {
+                ref target,
+                format: AuditFormat::Table
+            }) if target == "reports/"
+        ));
+        assert!(matches!(
+            parse("audit", &argv(&["reports/", "--json"])),
+            Ok(Command::Audit {
+                format: AuditFormat::Json,
+                ..
+            })
+        ));
+        assert!(matches!(
+            parse("audit", &argv(&["reports/", "--csv"])),
+            Ok(Command::Audit {
+                format: AuditFormat::Csv,
+                ..
+            })
+        ));
+        let err = parse("audit", &argv(&["reports/", "--json", "--csv"])).expect_err("conflict");
+        assert!(usage_msg(err).contains("mutually exclusive"));
+        assert!(matches!(
+            parse("audit", &argv(&[])),
             Err(ArgsError::Malformed)
         ));
     }
