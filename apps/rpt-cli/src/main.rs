@@ -16,6 +16,7 @@
 mod anonymize;
 mod args;
 mod audit;
+mod diff;
 mod dump;
 mod formulas;
 mod inputs;
@@ -66,6 +67,7 @@ COMMANDS:
     kdl        export the report as a KDL document (open-format representation)
     migrate    convert .rpt file(s) or a directory to verified .rpt.kdl + extracted sidecar assets
     audit      scan a directory of .rpt / .rpt.kdl files into a migration-readiness matrix
+    diff       semantic diff of two .rpt/.rpt.kdl reports, or --oracle CSV/TSV/JSON row comparison
     anonymize  remove authoring metadata (author, last saver, import paths) to a new .rpt
     reencode   re-encode Contents via the writer (no-op round-trip) to a new .rpt
     patch      change one field of one record, writing a new .rpt
@@ -100,6 +102,7 @@ fn help_for(cmd: &str) -> Option<&'static str> {
         "kdl" => Some(kdl::HELP),
         "migrate" => Some(migrate::HELP),
         "audit" => Some(audit::HELP),
+        "diff" => Some(diff::HELP),
         "anonymize" => Some(anonymize::HELP),
         "reencode" => Some(reencode::HELP),
         "patch" => Some(reencode::PATCH_HELP),
@@ -213,6 +216,11 @@ fn dispatch(command: Command) -> ExitCode {
             json,
         } => run(migrate::run(&input, &output, verify, strict, json)),
         Command::Audit { target, format } => run(audit::run(&target, format)),
+        Command::Diff { opts } => match diff::run(&opts) {
+            Ok(true) => ExitCode::SUCCESS,
+            Ok(false) => ExitCode::FAILURE,
+            Err(e) => run(Err(e)),
+        },
         Command::Anonymize {
             input,
             output,

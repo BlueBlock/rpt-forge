@@ -92,7 +92,7 @@ Low-risk polish and invariant tightening completed before adding new CLI/MCP sur
   subdirectories across `rpt migrate`, `rpt kdl <out>`, and `rpt-mcp` `export_report`, while keeping legacy unprefixed
   `.rpt.kdl` files 100% backward-compatible.
 
-### Next Feature Release — `v1.1` (Unified Oracle, MSSQL Out-of-the-Box & Estate Triage)
+### Next Feature Release — `v1.1` (Unified Oracle, MSSQL Out-of-the-Box & Estate Triage) *(Ready on `main`)*
 
 High-ROI additions that close the remaining gaps in both Day-1 enterprise runtime execution and estate-scale migration:
 
@@ -102,9 +102,10 @@ High-ROI additions that close the remaining gaps in both Day-1 enterprise runtim
 - **Fixture data inputs in `rpt-mcp` `render_report` *(Shipped on `main`)*:** Added `jsonPath`/`jsonData`/`jsonTable`,
   `csvPath`/`csvData`/`csvDelimiter`, and `xmlPath`/`xmlTable`/`xsdPath` support alongside saved data so AI migration
   workflows can run closed-loop visual and data-row oracles on data-less `.rpt` and `.rpt.kdl` files.
-- **SQL Server (`db-mssql`) in Release & Docker builds:** Enable pure-Rust `tiberius` + `rustls` MSSQL support in
-  prebuilt GitHub Release archives and `ghcr.io/blueblock/rpt-forge` (after checking binary-size and `cargo-deny`
-  impact) so SQL Server estates work out of the box without compiling from source.
+- **SQL Server (`db-mssql`) in Release & Docker builds *(Shipped on `main`)*:** Enabled pure-Rust `tiberius` + `rustls`
+  `db-mssql` support (+1.03 MB measured binary delta, zero new `cargo-deny` or notice issues) in prebuilt GitHub Release
+  archives (`.github/workflows/ci.yml`) and `Dockerfile` / `ghcr.io/blueblock/rpt-forge` so SQL Server estates work out
+  of the box.
 - **Enriched `get_migration_brief` (`rpt-mcp`) *(Shipped on `main`)*:** Added `PictureObject.location_formula`
   inventory, full conditional-formatting and custom-function bodies, `MapObject` inventory, and an explicit
   `migrationRisks` section (non-pushed `record_selection` clauses, formula errors, detected unknown/UFL function calls,
@@ -113,9 +114,9 @@ High-ROI additions that close the remaining gaps in both Day-1 enterprise runtim
 - **Estate-scale audit & batch migration (`rpt audit` / batch `rpt migrate`) *(Shipped on `main`)*:** Added recursive
   directory scanner (`rpt audit <dir|file> [--json|--csv]`) outputting a migration-readiness matrix across `.rpt` and
   `.rpt.kdl` estates, paired with collision-safe recursive batch migration (`rpt migrate <dir> -o <out-dir>`).
-- **Semantic diff & oracle comparison (`rpt diff`):** Structural diff of two `.rpt` / `.rpt.kdl` definitions (SQL,
-  formulas, parameters, layout) for Git/CI transition maintenance, plus optional data-row oracle comparison with
-  numeric tolerance.
+- **Semantic diff & oracle comparison (`rpt diff`) *(Shipped on `main`)*:** Added structural diff of two `.rpt` /
+  `.rpt.kdl` definitions (`rpt diff <a> <b>`, covering SQL, tables/links, parameters, formulas, grouping/summaries,
+  layout, and subreports) plus `--oracle` CSV/TSV/JSON data-row parity checking with numeric tolerance (`--tolerance`).
 
 ### Backlog — `v1.2+` (Runtime Depth & Ecosystem Adoption)
 

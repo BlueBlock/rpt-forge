@@ -34,7 +34,7 @@ RUN --mount=type=cache,target=/usr/local/cargo/registry \
     --mount=type=cache,target=/src/target \
     set -eux; \
     RUST_TARGET="$(cat /tmp/rust-target)"; \
-    cargo build --release --target "${RUST_TARGET}" -p rpt-cli -p rpt-render-cli -p rpt-mcp; \
+    cargo build --release --target "${RUST_TARGET}" -p rpt-cli -p rpt-render-cli -p rpt-mcp --features rpt-render-cli/db-mssql; \
     mkdir -p /out; \
     cp "target/${RUST_TARGET}/release/rpt" \
        "target/${RUST_TARGET}/release/rpt-render" \

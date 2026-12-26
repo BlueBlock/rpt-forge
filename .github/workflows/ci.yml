@@ -456,7 +456,7 @@ jobs:
           if [ "${{ runner.os }}" = "Windows" ]; then
             pkgs+=(-p rpt-viewer)
           fi
-          cargo build --release --target ${{ matrix.target }} "${pkgs[@]}"
+          cargo build --release --target ${{ matrix.target }} "${pkgs[@]}" --features rpt-render-cli/db-mssql
 
       # Split the debug info out rather than discarding it. `strip` alone would throw away the
       # symbols; this keeps them in a sidecar and records a .gnu_debuglink in the binary, so Rust's

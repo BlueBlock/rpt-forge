@@ -91,7 +91,7 @@ Security & safety rules:
 
 Exact `rpt-forge` tools & flags (v1.0+):
 - `rpt-mcp`: `get_migration_brief` (`path`, `dialect`: `postgres|mssql|db2|oracle|sqlite|mysql|odbc`), `check_formulas`, `eval_formula`, `list_report_objects`, `get_selection_formulas`, `get_grouping_and_sorting`, `get_subreports`, `export_report` (`format`: `kdl`|`json`), `render_report` (`format`: `pdf`|`svg`|`html`|`csv`|`tsv`|`json-rows`|`xlsx`, `params`, `locale`, `jsonPath`|`jsonData`, `csvPath`|`csvData`, `xmlPath`, `fontDir`, `imageDir`), `anonymize_report` (`dryRun`).
-- CLI: `rpt audit <dir> [--json|--csv]`, `rpt migrate <in.rpt|dir> -o <out.rpt.kdl|out-dir> [--strict] [--json]`, `rpt sql <in.rpt> --dialect <dialect>`, `rpt formulas <in.rpt> --json`, `rpt-render <in> (--saved | --db | --json <path|-> | --csv <path|-> | --xml <path> [--xsd <path>]) [-p K=V] [--locale <tag>] [--font-dir <dir>] [--image-dir <dir>] [-f pdf|svg|html|csv|tsv|json-rows|xlsx] [--data-only] [--page N] -o <out>`.
+- CLI: `rpt audit <dir> [--json|--csv]`, `rpt migrate <in.rpt|dir> -o <out.rpt.kdl|out-dir> [--strict] [--json]`, `rpt diff <a.rpt|kdl> <b.rpt|kdl> [--json]`, `rpt diff --oracle <expected.csv|json> <actual.csv|json> [--tolerance 0.01]`, `rpt sql <in.rpt> --dialect <dialect>`, `rpt formulas <in.rpt> --json`, `rpt-render <in> (--saved | --db | --json <path|-> | --csv <path|-> | --xml <path> [--xsd <path>]) [-p K=V] [--locale <tag>] [--font-dir <dir>] [--image-dir <dir>] [-f pdf|svg|html|csv|tsv|json-rows|xlsx] [--data-only] [--page N] -o <out>`.
 
 Context (fill in before sending):
 - Target stack: <e.g., HTML/CSS -> WeasyPrint, Typst, QuestPDF, BI / SQL>
@@ -137,7 +137,9 @@ rpt-render legacy/invoice_aging.rpt --json fixtures/aging_rows.json -o oracle/ag
 # 2. Programmatic data-row oracle (CSV, TSV, JSON rows, or raw XLSX directly from rpt-render or rpt-mcp render_report)
 rpt-render legacy/invoice_aging.rpt --json fixtures/aging_rows.json --format json-rows -o oracle/aging_rows.json
 rpt-render legacy/invoice_aging.rpt --json fixtures/aging_rows.json --format csv -o oracle/aging_rows.csv
-# Compare totals, group subtotals, row counts, and formatted values against your new report.
+
+# 3. Automated parity check in CI (exits 0 on match within tolerance, 1 on mismatch)
+rpt diff --oracle oracle/aging_rows.csv target_app/aging_rows.csv --tolerance 0.01
 ```
 
 Because `rpt-render` runs deterministically on Linux CI with `--json` / `--csv` / `--db` and pinned `--font-dir`, you can diff your migrated report's outputs against the `.rpt` oracle automatically on every pull request until parity is signed off.

@@ -31,6 +31,7 @@ rpt <COMMAND> <file.rpt> [--json] [--depth N] [--color | --no-color]
 | `sql <file>`      | **Every SQL statement the report can run against its database**, each tagged with where it came from: the engine's generated join `SELECT` (built from the table/link graph, pruned to the referenced tables, with the record-selection formula pushed into `WHERE`), each **stored SQL Command** (`Table.CommandText`) emitted verbatim, and each **SQL Expression field** — recursively through subreports. Also summarises the **connections** (server / database / driver / user) and the table list. `--dialect postgres` (default) `/ mssql / db2 / oracle / sqlite / mysql / odbc` picks the generated query's dialect. Static analysis — **no database connection is made**; it's the SQL the report *would* issue. |
 | `formulas <file>` | **Every formula the report defines, listed and checked** — one line per formula marked `ok`/`warn`/`ERROR`/`empty`, with findings indented beneath, so you can see what was covered and not just how many; `--source` quotes each body. Covers formula fields, the record- and group-selection formulas, and conditional-format formulas wherever they hang (section, object format, border, font color), through every subreport. Reports syntax errors (the parser) and semantic ones (unknown functions, wrong arity, operator type errors) with the offending byte span. Exits 1 if any formula has an error, so it works as a CI gate. Reads the file alone — no database, no render. `--quiet` reports only through the exit status. This is the only thing that rejects a broken formula: everywhere else the parser recovers, the evaluator runs the partial parse, and the field renders blank. |
 | `audit <dir\|file>` | **Estate-scale migration-readiness matrix** — recursively scans a directory (or single file) of `.rpt` / `.rpt.kdl` reports with no database required, reporting tables, servers, subreport depth, parameters, formula errors, likely UFL calls, charts/cross-tabs/maps/alerts/OLAP/Flash, dynamic image location formulas, pass-timing dependencies (`WhilePrinting`/`Shared`), non-pushed record selection clauses, saved-data status, and decode coverage as an aligned table, `--json`, or `--csv`. |
+| `diff <a> <b>` | **Semantic report diff & oracle comparison** — in default mode, compares two `.rpt` and/or `.rpt.kdl` definitions across SQL, tables/links, parameters, selection formulas, formulas, custom functions, summaries, running totals, grouping/sorting, layout sections/objects, and recursive subreports (exits 0 when identical, 1 when changes exist). With `--oracle`, compares two CSV, TSV, or JSON data-row oracle files row-by-row with optional numeric tolerance (`--tolerance 0.01`, handling currency symbols, commas, percents, and `(negatives)`). |
 
 `--json` emits the command's output as JSON instead of text, for scripting. `--depth N` (for `tree`) caps the tree at N
 record levels (the stream tier is always shown); deeper nodes are collapsed to a `… N more` marker.
@@ -265,6 +266,12 @@ rpt migrate legacy_reports/ -o migrated_kdl/ --strict --json
 
 # Scan an estate directory into a CSV or JSON migration-readiness matrix
 rpt audit legacy_reports/ --csv > estate_audit.csv
+
+# Semantic structural diff of two report revisions (accepts .rpt and/or .rpt.kdl)
+rpt diff v1.rpt v2.rpt.kdl
+
+# CI parity gate comparing ground-truth oracle rows against a migrated report's output
+rpt diff --oracle oracle/rows.csv target/rows.csv --tolerance 0.01
 ```
 
 Use `json-dump` for scripting, structural diffs, and regression baselines; `kdl` for quick inspection; `migrate` for

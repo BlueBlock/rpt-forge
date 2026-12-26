@@ -65,7 +65,7 @@ docker run --rm -i -v "$PWD:/data" ghcr.io/blueblock/rpt-forge:1 rpt-mcp
 gh attestation verify oci://ghcr.io/blueblock/rpt-forge:1 --repo BlueBlock/rpt-forge
 ```
 
-Each image contains the **three** statically linked Linux binaries (`rpt`, `rpt-render`, and `rpt-mcp`), a CA certificate bundle for PostgreSQL/SQL Server TLS verification, and, under `/usr/local/share/licenses/rpt-forge/`, the `LICENSE` and `THIRD-PARTY-NOTICES.md` the image redistributes on their behalf (there is no shell to read them with — extract them with `docker cp`).
+Each image contains the **three** statically linked Linux binaries (`rpt`, `rpt-render` built with PostgreSQL, SQLite, and SQL Server `db-mssql` support, and `rpt-mcp`), a CA certificate bundle for PostgreSQL/SQL Server TLS verification, and, under `/usr/local/share/licenses/rpt-forge/`, the `LICENSE` and `THIRD-PARTY-NOTICES.md` the image redistributes on their behalf (there is no shell to read them with — extract them with `docker cp`).
 
 To build the image locally from source (supports both `amd64` and `arm64` hosts via `TARGETARCH`):
 

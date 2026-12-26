@@ -7,6 +7,7 @@
 //! options it needs — the per-command surfaces are explicit and unit-testable.
 
 use crate::audit::AuditFormat;
+use crate::diff::{parse_delimiter, DiffOpts};
 use crate::dump::DumpOpts;
 use crate::util::{use_color, CliError};
 
@@ -78,6 +79,9 @@ pub(crate) enum Command {
     Audit {
         target: String,
         format: AuditFormat,
+    },
+    Diff {
+        opts: DiffOpts,
     },
     Anonymize {
         input: String,
@@ -450,6 +454,71 @@ pub(crate) fn parse(cmd: &str, args: &[String]) -> Result<Command, ArgsError> {
                 format,
             })
         }
+        "diff" => {
+            let bag = collect(
+                cmd,
+                &[
+                    ("--oracle", Flag),
+                    ("--dialect", Value),
+                    ("--tolerance", Value),
+                    ("--delimiter", Value),
+                    ("--max-mismatches", Value),
+                    ("--json", Flag),
+                ],
+                args,
+            )?;
+            let oracle = bag.has("--oracle");
+            let dialect = bag.get("--dialect").map(str::to_string);
+            let tolerance = match bag.get("--tolerance") {
+                None => None,
+                Some(raw) => {
+                    let val: f64 = raw.parse().map_err(|_| {
+                        ArgsError::usage(format!("--tolerance expects a number, got '{raw}'"))
+                    })?;
+                    if !val.is_finite() || val < 0.0 {
+                        return Err(ArgsError::usage(format!(
+                            "--tolerance must be a non-negative finite number, got '{raw}'"
+                        )));
+                    }
+                    Some(val)
+                }
+            };
+            let delimiter = match bag.get("--delimiter") {
+                None => None,
+                Some(raw) => Some(parse_delimiter(raw).map_err(ArgsError::usage)?),
+            };
+            let max_mismatches = bag.get_usize("--max-mismatches")?.unwrap_or(50);
+
+            if !oracle
+                && (tolerance.is_some()
+                    || delimiter.is_some()
+                    || bag.get("--max-mismatches").is_some())
+            {
+                return Err(ArgsError::usage(
+                    "--tolerance, --delimiter, and --max-mismatches require --oracle",
+                ));
+            }
+            if oracle && dialect.is_some() {
+                return Err(ArgsError::usage(
+                    "--dialect does not apply to --oracle mode",
+                ));
+            }
+            let [left, right] = bag.positionals.as_slice() else {
+                return Err(ArgsError::Malformed);
+            };
+            Ok(Command::Diff {
+                opts: DiffOpts {
+                    left: left.clone(),
+                    right: right.clone(),
+                    oracle,
+                    dialect,
+                    tolerance,
+                    delimiter,
+                    max_mismatches,
+                    json: bag.has("--json"),
+                },
+            })
+        }
         "anonymize" => {
             let bag = collect(cmd, &[("--json", Flag), ("--dry-run", Flag)], args)?;
             let dry_run = bag.has("--dry-run");
@@ -738,6 +807,67 @@ mod tests {
         assert!(usage_msg(err).contains("mutually exclusive"));
         assert!(matches!(
             parse("audit", &argv(&[])),
+            Err(ArgsError::Malformed)
+        ));
+    }
+
+    #[test]
+    fn diff_parses_report_and_oracle_modes_and_validates_flags() {
+        let rep = parse(
+            "diff",
+            &argv(&["a.rpt", "b.rpt.kdl", "--dialect", "oracle"]),
+        )
+        .expect("report diff");
+        match rep {
+            Command::Diff { opts } => {
+                assert!(!opts.oracle);
+                assert_eq!(opts.left, "a.rpt");
+                assert_eq!(opts.right, "b.rpt.kdl");
+                assert_eq!(opts.dialect.as_deref(), Some("oracle"));
+            }
+            other => panic!("wrong variant: {other:?}"),
+        }
+
+        let ora = parse(
+            "diff",
+            &argv(&[
+                "--oracle",
+                "exp.csv",
+                "act.csv",
+                "--tolerance",
+                "0.01",
+                "--delimiter",
+                "tab",
+                "--max-mismatches",
+                "10",
+                "--json",
+            ]),
+        )
+        .expect("oracle diff");
+        match ora {
+            Command::Diff { opts } => {
+                assert!(opts.oracle);
+                assert_eq!(opts.tolerance, Some(0.01));
+                assert_eq!(opts.delimiter, Some(b'\t'));
+                assert_eq!(opts.max_mismatches, 10);
+                assert!(opts.json);
+            }
+            other => panic!("wrong variant: {other:?}"),
+        }
+
+        assert!(parse("diff", &argv(&["a.rpt", "b.rpt", "--tolerance", "0.01"])).is_err());
+        assert!(parse(
+            "diff",
+            &argv(&["--oracle", "a.csv", "b.csv", "--dialect", "mssql"])
+        )
+        .is_err());
+        assert!(parse(
+            "diff",
+            &argv(&["--oracle", "a.csv", "b.csv", "--tolerance", "-1"])
+        )
+        .is_err());
+        assert!(matches!(
+            parse("diff", &argv(&["only-one.rpt"])),
             Err(ArgsError::Malformed)
         ));
     }

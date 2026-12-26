@@ -30,7 +30,7 @@ Point it at a `.rpt` file and it can:
 
 | Binary | Crate | Purpose |
 | --- | --- | --- |
-| **`rpt`** | [`apps/rpt-cli`](apps/rpt-cli) | Inspection, estate-scale triage (`audit`), SQL extraction, formula validation, JSON/KDL export, single-file & batch `.rpt` → `.rpt.kdl` migration (`migrate`), and byte-level write hygiene (`anonymize`, `reencode`, `patch`) |
+| **`rpt`** | [`apps/rpt-cli`](apps/rpt-cli) | Inspection, estate-scale triage (`audit`), semantic & oracle comparison (`diff`), SQL extraction, formula validation, JSON/KDL export, single-file & batch `.rpt` → `.rpt.kdl` migration (`migrate`), and byte-level write hygiene (`anonymize`, `reencode`, `patch`) |
 | **`rpt-render`** | [`apps/rpt-render-cli`](apps/rpt-render-cli) | Headless CLI renderer (`.rpt` or `.rpt.kdl`) to PDF (including PDF/A & PDF/UA-1), SVG, HTML, CSV, TSV, JSON rows, and XLSX from saved data, live DBs, or XML/XSD, JSON, and CSV/TSV datasets, with `--font-dir` for pinned container fonts |
 | **`rpt-viewer`** | [`apps/rpt-viewer`](apps/rpt-viewer/README.md) | Native Windows desktop viewer with Win32 GDI rendering, thumbnails, group-tree outline, object inspector, zoom, live search, print preview, printing, and PDF/SVG/HTML/CSV/JSON/XLSX export |
 | **`rpt-mcp`** | [`apps/rpt-mcp`](apps/rpt-mcp/README.md) | Pure-Rust stdio [Model Context Protocol](https://modelcontextprotocol.io/) server exposing 19 tools for inspecting, migrating, checking, evaluating, exporting, rendering, and anonymizing `.rpt` and `.rpt.kdl` files |
@@ -74,7 +74,7 @@ Everything on the page comes directly from the `.rpt`: embedded brand logo, 3-le
 
 ### Pre-built binaries
 
-Download release archives for Linux (`x86_64` / `aarch64` static `musl`), macOS (`x86_64` / `aarch64`), and Windows (`x86_64`) from [GitHub Releases](https://github.com/BlueBlock/rpt-forge/releases). Every archive ships `rpt`, `rpt-render`, and `rpt-mcp` (plus `rpt-viewer.exe` on Windows), alongside `.sha256` checksums and SLSA build provenance attestations:
+Download release archives for Linux (`x86_64` / `aarch64` static `musl`), macOS (`x86_64` / `aarch64`), and Windows (`x86_64`) from [GitHub Releases](https://github.com/BlueBlock/rpt-forge/releases). Every archive ships `rpt`, `rpt-render` (with PostgreSQL, SQLite, and SQL Server `db-mssql` compiled in), and `rpt-mcp` (plus `rpt-viewer.exe` on Windows), alongside `.sha256` checksums and SLSA build provenance attestations:
 
 ```sh
 gh attestation verify rpt-forge-v1.0.2-<target>.tar.gz --repo BlueBlock/rpt-forge
@@ -114,6 +114,8 @@ rpt kdl report.rpt out.kdl          # sparse, human-readable KDL export
 rpt migrate report.rpt -o out.rpt.kdl  # convert to verified .rpt.kdl + isolated <stem>.assets/
 rpt migrate legacy/ -o migrated/       # batch-migrate a directory with per-report asset isolation
 rpt audit legacy/ --csv                # estate-wide migration-readiness matrix (table, --json, --csv)
+rpt diff a.rpt b.rpt.kdl               # semantic diff of two report definitions (SQL, formulas, layout)
+rpt diff --oracle exp.csv act.csv --tolerance 0.01  # CI data-row parity check with numeric tolerance
 rpt sql report.rpt                  # generated and stored SQL commands with provenance
 rpt formulas report.rpt             # static check every formula; exits 1 on error
 rpt anonymize report.rpt clean.rpt  # strip authoring metadata into a clean round-tripped .rpt
@@ -186,7 +188,7 @@ Security & safety rules:
 
 Exact `rpt-forge` surface (v1.0+):
 - `rpt-mcp` tools: `get_migration_brief` (`path`, `dialect`), `get_report_summary`, `get_report_structure`, `list_report_objects`, `get_data_sources`, `get_database_fields`, `get_sql`, `list_parameters`, `list_formulas`, `get_selection_formulas`, `get_grouping_and_sorting`, `get_subreports`, `get_saved_data`, `search_reports`, `check_formulas`, `eval_formula`, `export_report` (`format`: `kdl`|`json`), `render_report` (`format`: `pdf`|`svg`|`html`|`csv`|`tsv`|`json-rows`|`xlsx`, `params`, `locale`, `jsonPath`|`jsonData`, `csvPath`|`csvData`, `xmlPath`, `fontDir`, `imageDir`), `anonymize_report` (`dryRun`).
-- `rpt` CLI: `inspect`, `inputs`, `formulas [--json]`, `sql --dialect <postgres|mssql|db2|oracle|sqlite|mysql|odbc>`, `audit <dir|file> [--json|--csv]`, `migrate <in.rpt|dir> -o <out.rpt.kdl|out-dir> [--strict] [--json]`, `saved --schema`, `anonymize <in.rpt> --dry-run`.
+- `rpt` CLI: `inspect`, `inputs`, `formulas [--json]`, `sql --dialect <postgres|mssql|db2|oracle|sqlite|mysql|odbc>`, `audit <dir|file> [--json|--csv]`, `diff <a.rpt|kdl> <b.rpt|kdl> [--json]`, `diff --oracle <expected.csv|json> <actual.csv|json> [--tolerance 0.01]`, `migrate <in.rpt|dir> -o <out.rpt.kdl|out-dir> [--strict] [--json]`, `saved --schema`, `anonymize <in.rpt> --dry-run`.
 - `rpt-render` CLI (accepts `.rpt` or `.rpt.kdl`): `--list-sources`, `--list-fonts`, `--saved`, `--db`, `--json <path|->` (`--json-table`), `--csv <path|->` (`--csv-delimiter`), `--xml <path>` (`--xsd`, `--xml-table`), `-p Name=Value`, `--selection`, `--locale`, `--font-dir <dir>`, `--image-dir <dir>`, `-f`/`--format <pdf|svg|html|csv|tsv|json-rows|xlsx>`, `--page <N>`, `--data-only`, `--pdfa <1b|2b|3b|1a|2a|3a>`, `--pdfua --lang <tag> --title <text> --alt <Obj>=<text>`, `-o <out>`.
 
 Tasks:

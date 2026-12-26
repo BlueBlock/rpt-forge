@@ -95,7 +95,7 @@ RPT_DB_URL='postgres://rpt_ro:secret@db.internal:5432/billing?sslmode=require' \
   -p Region=North -p Region=West \
   -o statement.pdf -v
 
-# SQL Server / MSSQL (requires `--features db-mssql`)
+# SQL Server / MSSQL (included out of the box in prebuilt Release archives & Docker image; use `--features db-mssql` when building from source)
 RPT_DB_URL='mssql://rpt_ro:secret@sql.internal:1433/ERP' \
   rpt-render ledger.rpt --db -o ledger.pdf
 
