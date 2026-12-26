@@ -29,7 +29,18 @@ bash scripts/check-error-handling.sh    # discarded formula diagnostics; doubly-
 ```
 
 A third script, `scripts/check-release-version.sh v<x.y.z>`, guards a release rather than a change: it runs in CI only
-on a version tag (see [CI](#ci)) and is worth running by hand before pushing one.
+on a version tag (see [CI](#ci)) and is worth running by hand before pushing one. It verifies that the tag matches
+`[workspace.package] version`, every workspace member inherits `version.workspace = true`, and every publishable
+internal path dependency in `[workspace.dependencies]` pins the same version.
+
+To verify crates.io packaging across all 30 publishable workspace crates (excluding `rpt-test-support` and
+`solstice-seed`, which set `publish = false`; `crates/metafile` publishes under the crates.io package name
+`rpt-metafile` with `[lib] name = "metafile"`), run:
+
+```sh
+bash scripts/publish-crates.sh            # runs `cargo publish --workspace --dry-run`
+bash scripts/publish-crates.sh --execute  # publishes to crates.io (requires CARGO_REGISTRY_TOKEN / `cargo login`)
+```
 
 `THIRD-PARTY-NOTICES.md` is generated, not hand-edited — regenerate it with `scripts/gen-third-party-notices.sh`
 (needs `cargo install cargo-about --locked --features cli`) whenever a dependency is added, removed or bumped. It lists

@@ -9,7 +9,7 @@ cargo-fuzz = true
 
 [dependencies]
 libfuzzer-sys = "0.4"
-metafile = { path = "../crates/metafile" }
+metafile = { package = "rpt-metafile", path = "../crates/metafile" }
 rpt-formula = { path = "../crates/rpt-formula" }
 rpt-reader = { path = "../crates/rpt-reader" }
 

@@ -1,5 +1,5 @@
 [package]
-name = "metafile"
+name = "rpt-metafile"
 description = "A dependency-free, cross-platform Windows Metafile (EMF/WMF/EMF+) vector parser with a backend-agnostic sink"
 version.workspace = true
 edition.workspace = true
@@ -10,6 +10,10 @@ license = "MIT OR Apache-2.0"
 readme = "README.md"
 keywords = ["emf", "wmf", "metafile", "vector", "gdi"]
 categories = ["parser-implementations", "graphics", "no-std"]
+
+[lib]
+name = "metafile"
+path = "src/lib.rs"
 
 [lints]
 workspace = true

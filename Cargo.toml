@@ -89,30 +89,31 @@ missing_panics_doc = "warn"
 # often than it flags a deliberate choice.
 
 [workspace.dependencies]
-metafile = { path = "crates/metafile" }
-rpt-reader = { path = "crates/rpt-reader" }
-rpt-model = { path = "crates/rpt-model" }
-rpt-formula = { path = "crates/rpt-formula" }
-rpt-kdl = { path = "crates/rpt-kdl" }
-rpt-json = { path = "crates/rpt-json" }
-rpt-pages = { path = "crates/rpt-pages" }
-rpt-format-value = { path = "crates/rpt-format-value" }
-rpt-data = { path = "crates/rpt-data" }
-rpt-query = { path = "crates/rpt-query" }
-rpt-db-postgres = { path = "crates/rpt-db-postgres" }
-rpt-db-sqlite = { path = "crates/rpt-db-sqlite" }
-rpt-db-mssql = { path = "crates/rpt-db-mssql" }
-rpt-db-xml = { path = "crates/rpt-db-xml" }
-rpt-db-json = { path = "crates/rpt-db-json" }
-rpt-layout = { path = "crates/rpt-layout" }
-rpt-text = { path = "crates/rpt-text", default-features = false }
-rpt-render = { path = "crates/rpt-render" }
-rpt-render-pdf = { path = "crates/rpt-render-pdf" }
-rpt-render-svg = { path = "crates/rpt-render-svg" }
-rpt-render-csv = { path = "crates/rpt-render-csv" }
-rpt-render-xlsx = { path = "crates/rpt-render-xlsx" }
-rpt-render-winprint = { path = "crates/rpt-render-winprint" }
-rpt-render-util = { path = "crates/rpt-render-util" }
+metafile = { package = "rpt-metafile", path = "crates/metafile", version = "1.0.2" }
+rpt-reader = { path = "crates/rpt-reader", version = "1.0.2" }
+rpt-model = { path = "crates/rpt-model", version = "1.0.2" }
+rpt-formula = { path = "crates/rpt-formula", version = "1.0.2" }
+rpt-kdl = { path = "crates/rpt-kdl", version = "1.0.2" }
+rpt-json = { path = "crates/rpt-json", version = "1.0.2" }
+rpt-pages = { path = "crates/rpt-pages", version = "1.0.2" }
+rpt-format-value = { path = "crates/rpt-format-value", version = "1.0.2" }
+rpt-data = { path = "crates/rpt-data", version = "1.0.2" }
+rpt-query = { path = "crates/rpt-query", version = "1.0.2" }
+rpt-db-postgres = { path = "crates/rpt-db-postgres", version = "1.0.2" }
+rpt-db-sqlite = { path = "crates/rpt-db-sqlite", version = "1.0.2" }
+rpt-db-mssql = { path = "crates/rpt-db-mssql", version = "1.0.2" }
+rpt-db-xml = { path = "crates/rpt-db-xml", version = "1.0.2" }
+rpt-db-json = { path = "crates/rpt-db-json", version = "1.0.2" }
+rpt-layout = { path = "crates/rpt-layout", version = "1.0.2" }
+rpt-text = { path = "crates/rpt-text", version = "1.0.2", default-features = false }
+rpt-render = { path = "crates/rpt-render", version = "1.0.2" }
+rpt-render-pdf = { path = "crates/rpt-render-pdf", version = "1.0.2" }
+rpt-render-svg = { path = "crates/rpt-render-svg", version = "1.0.2" }
+rpt-render-csv = { path = "crates/rpt-render-csv", version = "1.0.2" }
+rpt-render-xlsx = { path = "crates/rpt-render-xlsx", version = "1.0.2" }
+rpt-render-winprint = { path = "crates/rpt-render-winprint", version = "1.0.2" }
+rpt-render-util = { path = "crates/rpt-render-util", version = "1.0.2" }
+# Dev-only unpublished helper (`publish = false`): keep path-only so Cargo strips it during `cargo package`/`publish`.
 rpt-test-support = { path = "crates/rpt-test-support" }
 cfb = "0.17"
 kdl = "6"

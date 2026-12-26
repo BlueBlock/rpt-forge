@@ -52,6 +52,24 @@ for m in crates/*/Cargo.toml apps/*/Cargo.toml; do
   fi
 done
 
+# Every publishable internal path dependency in [workspace.dependencies] must also pin the same
+# version so `cargo publish` stays synchronized with `[workspace.package] version`.
+while IFS= read -r line; do
+  dep_name=$(printf '%s\n' "$line" | awk '{print $1}')
+  # Skip dev-only unpublished crates (kept path-only so Cargo strips them on package/publish).
+  if [[ $dep_name == "rpt-test-support" ]]; then
+    continue
+  fi
+  if ! printf '%s\n' "$line" | grep -q "version = \"${manifest}\""; then
+    echo "error: [workspace.dependencies] '$dep_name' must declare version = \"$manifest\" alongside its path" >&2
+    fail=1
+  fi
+done < <(awk '
+  /^\[workspace\.dependencies\]/ { in_table = 1; next }
+  /^\[/                          { in_table = 0 }
+  in_table && /path[[:space:]]*=[[:space:]]*"crates\// { print }
+' Cargo.toml)
+
 if ((fail)); then
   exit 1
 fi

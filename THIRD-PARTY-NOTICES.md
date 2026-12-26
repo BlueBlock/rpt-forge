@@ -98,7 +98,6 @@ Regenerate with `scripts/gen-third-party-notices.sh`.
 - **log 0.4.33**
 - **md-5 0.11.0**
 - **memmap2 0.9.11** — Copyright [2015] [Dan Burkert]
-- **metafile 1.0.2** — Copyright 2026 Martin Srsen
 - **miette 7.6.0**
 - **miniz_oxide 0.8.9**
 - **miniz_oxide 0.9.1**
@@ -112,7 +111,7 @@ Regenerate with `scripts/gen-third-party-notices.sh`.
 - **parking_lot_core 0.9.12**
 - **pdf-writer 0.15.0**
 - **percent-encoding 2.3.2**
-- **pin-project-lite 0.2.17**
+- **pin-project-lite 0.2.19**
 - **png 0.18.1**
 - **polycool 0.4.0**
 - **postgres 0.19.15**
@@ -129,6 +128,7 @@ Regenerate with `scripts/gen-third-party-notices.sh`.
 - **read-fonts 0.37.0** — Copyright 2019 Colin Rothfels
 - **read-fonts 0.39.2** — Copyright 2019 Colin Rothfels
 - **roxmltree 0.20.0**
+- **rpt-metafile 1.0.2** — Copyright 2026 Martin Srsen
 - **rustc-hash 2.1.3**
 - **rustls 0.23.49**
 - **rustls-native-certs 0.8.5**

@@ -308,7 +308,7 @@ jobs:
         run: >-
           cargo build --target wasm32-unknown-unknown
           -p rpt-model -p rpt-pages -p rpt-layout -p rpt-data -p rpt-query
-          -p rpt-format-value -p rpt-kdl -p rpt-formula -p metafile
+          -p rpt-format-value -p rpt-kdl -p rpt-formula -p rpt-metafile
           -p rpt-text -p rpt-render -p rpt-render-pdf -p rpt-render-util
 
   # Supply-chain gate: RUSTSEC advisories, duplicate-version drift, license allowlist, and crate
