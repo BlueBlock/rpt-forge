@@ -7,6 +7,57 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-26
+
+Feature release delivering a unified multi-format CLI oracle, fixture-driven MCP rendering for data-less reports,
+out-of-the-box SQL Server (`db-mssql`) support in prebuilt archives and GHCR Docker images, estate-scale migration
+triage (`rpt audit`, batch `rpt migrate`, `rpt diff`), collision-safe `.rpt.kdl` sidecar assets, and an expanded
+18-crate WebAssembly CI gate.
+
+### Rendering, Oracle & Database Runtime
+- **Multi-format `rpt-render --format`:** Added `-f` / `--format` (`pdf` default, `svg`, `html`, `csv`, `tsv`,
+  `json-rows`, `xlsx`), `--page <N>` (single-page SVG; directory `-o` for multi-page `page-001.svg`..`page-NNN.svg`),
+  `--data-only` (raw unstyled XLSX cells), and automatic `-o` extension inference (`.pdf`, `.svg`, `.html`/`.htm`,
+  `.csv`, `.tsv`, `.json`, `.xlsx`), unifying visual and data-row oracle generation directly from the CLI and Docker
+  image while refusing `.png` and guarding PDF-only archival/tagging flags.
+- **SQL Server (`db-mssql`) out of the box in Release & Docker builds:** Enabled pure-Rust `tiberius` + `rustls`
+  `mssql://` / `sqlserver://` support (`--features rpt-render-cli/db-mssql`) in all prebuilt GitHub Release archives
+  and the signed multi-arch `scratch` Docker image (`ghcr.io/blueblock/rpt-forge:1.1.0`, `:1.1`, `:1`, `:latest`).
+- **Signed multi-arch GHCR container publishing:** Added `.github/workflows/docker-publish.yml` and multi-arch
+  `Dockerfile` (`linux/amd64` + `linux/arm64`) with SLSA build provenance and SPDX SBOM attestations.
+
+### Estate Migration Tooling & MCP
+- **Estate-scale audit (`rpt audit`):** Added `rpt audit <dir|file> [--json|--csv]` to scan directories of `.rpt` and
+  `.rpt.kdl` reports into a migration-readiness matrix (tables, servers, subreports & nesting depth, parameters,
+  formulas & errors, likely UFL calls, charts/cross-tabs/maps/alerts/OLAP/Flash, dynamic image formulas, pass-timing
+  dependencies, non-pushed selection clauses, saved data, and decode coverage) with no SAP or database access.
+- **Batch directory migration (`rpt migrate <dir> -o <out-dir>`):** Extended `rpt migrate` to recursively convert
+  entire directories of `.rpt` files into mirrored `.rpt.kdl` files with per-file disk round-trip verification.
+- **Collision-safe `rpt-kdl` sidecar assets:** Added an optional root `assets-dir="…"` property, relative-path
+  traversal validation on both `assets-dir` and picture `source`, and automatic `<stem>.assets/` sidecar isolation
+  across `rpt migrate`, `rpt kdl <out>`, and `rpt-mcp` `export_report`, while keeping legacy unprefixed `.rpt.kdl`
+  files 100% backward-compatible.
+- **Semantic & oracle diff (`rpt diff`):** Added structural `.rpt` / `.rpt.kdl` diffing (`rpt diff <a> <b>`) across
+  SQL, tables/links, parameters, formulas, custom functions, grouping/summaries, layout, and subreports, plus
+  `rpt diff --oracle <expected> <actual> [--tolerance <float>]` for CI data-row parity checks across CSV, TSV,
+  `ExtractedRow[]` JSON, and flat JSON row arrays.
+- **Fixture data inputs in `rpt-mcp` `render_report`:** Added `jsonPath`, `jsonData` (inline mock arrays/objects),
+  `jsonTable`, `csvPath`, `csvData`, `csvDelimiter`, `xmlPath`, `xmlTable`, and `xsdPath` so AI migration workflows
+  can run closed-loop visual and data-row oracles on data-less `.rpt` and `.rpt.kdl` files.
+- **Enriched `rpt-mcp` `get_migration_brief`:** Added full `customFunctions` and `conditionalFormulas` bodies,
+  `MapObject` inventory, dynamic `PictureObject.location_formula` entries, and an explicit `migrationRisks` risk
+  summary.
+
+### Formula Engine, Packaging & CI Hardening
+- **`rpt-formula` builtin type-table completeness:** Added 12 missing Crystal builtin rows (`Date`, `DateTime`, `Time`,
+  `Picture`, `Next`/`NextValue`, `Previous`/`PreviousValue`, `crCyan`/`crMagenta`, `RowCounter`, `TimeString`) to
+  `types_table.rs`, eliminating false-positive unknown-function / UFL diagnostics across the corpus.
+- **Expanded CI WASM compile gate (13 → 18 crates):** Added `rpt-render-svg`, `rpt-render-csv`, `rpt-render-xlsx`,
+  `rpt-db-xml`, and `rpt-db-json` to the `wasm` job in `.github/workflows/ci.yml`.
+- **crates.io packaging readiness:** Renamed `crates/metafile` package to `rpt-metafile` (preserving `[lib] name = "metafile"`),
+  pinned all 24 publishable internal workspace dependency versions, added `scripts/publish-crates.sh`, and verified
+  `cargo publish --workspace --dry-run` across all 30 publishable crates.
+
 ## [1.0.2] - 2026-12-26
 
 Patch release fixing Crystal Reports parity bugs in `ToText` separator handling, multi-level Cross-Tab layout &

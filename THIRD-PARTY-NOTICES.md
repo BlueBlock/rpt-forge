@@ -128,7 +128,7 @@ Regenerate with `scripts/gen-third-party-notices.sh`.
 - **read-fonts 0.37.0** — Copyright 2019 Colin Rothfels
 - **read-fonts 0.39.2** — Copyright 2019 Colin Rothfels
 - **roxmltree 0.20.0**
-- **rpt-metafile 1.0.2** — Copyright 2026 Martin Srsen
+- **rpt-metafile 1.1.0** — Copyright 2026 Martin Srsen
 - **rustc-hash 2.1.3**
 - **rustls 0.23.49**
 - **rustls-native-certs 0.8.5**
@@ -511,39 +511,39 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 31 crates are distributed under the terms below:
 
-- **rpt-cli 1.0.2**
-- **rpt-data 1.0.2**
-- **rpt-db-json 1.0.2**
-- **rpt-db-mssql 1.0.2**
-- **rpt-db-odbc 1.0.2**
-- **rpt-db-postgres 1.0.2**
-- **rpt-db-sqlite 1.0.2**
-- **rpt-db-xml 1.0.2**
-- **rpt-format-value 1.0.2**
-- **rpt-formula 1.0.2**
-- **rpt-json 1.0.2**
-- **rpt-kdl 1.0.2**
-- **rpt-layout 1.0.2**
-- **rpt-mcp 1.0.2**
-- **rpt-model 1.0.2**
-- **rpt-pages 1.0.2**
-- **rpt-query 1.0.2**
-- **rpt-reader 1.0.2**
-- **rpt-render 1.0.2**
-- **rpt-render-cli 1.0.2**
-- **rpt-render-csv 1.0.2**
-- **rpt-render-pdf 1.0.2**
-- **rpt-render-svg 1.0.2**
-- **rpt-render-util 1.0.2**
-- **rpt-render-winprint 1.0.2**
-- **rpt-render-xlsx 1.0.2**
-- **rpt-test-support 1.0.2**
-- **rpt-text 1.0.2**
-- **rpt-text-directwrite 1.0.2**
-- **rpt-viewer 1.0.2**
-- **solstice-seed 1.0.2**
+- **rpt-cli 1.1.0**
+- **rpt-data 1.1.0**
+- **rpt-db-json 1.1.0**
+- **rpt-db-mssql 1.1.0**
+- **rpt-db-odbc 1.1.0**
+- **rpt-db-postgres 1.1.0**
+- **rpt-db-sqlite 1.1.0**
+- **rpt-db-xml 1.1.0**
+- **rpt-format-value 1.1.0**
+- **rpt-formula 1.1.0**
+- **rpt-json 1.1.0**
+- **rpt-kdl 1.1.0**
+- **rpt-layout 1.1.0**
+- **rpt-mcp 1.1.0**
+- **rpt-model 1.1.0**
+- **rpt-pages 1.1.0**
+- **rpt-query 1.1.0**
+- **rpt-reader 1.1.0**
+- **rpt-render 1.1.0**
+- **rpt-render-cli 1.1.0**
+- **rpt-render-csv 1.1.0**
+- **rpt-render-pdf 1.1.0**
+- **rpt-render-svg 1.1.0**
+- **rpt-render-util 1.1.0**
+- **rpt-render-winprint 1.1.0**
+- **rpt-render-xlsx 1.1.0**
+- **rpt-test-support 1.1.0**
+- **rpt-text 1.1.0**
+- **rpt-text-directwrite 1.1.0**
+- **rpt-viewer 1.1.0**
+- **solstice-seed 1.1.0**
 
-Terms, reproduced from the copy shipped by `rpt-cli 1.0.2`:
+Terms, reproduced from the copy shipped by `rpt-cli 1.1.0`:
 
 ```
 Mozilla Public License Version 2.0

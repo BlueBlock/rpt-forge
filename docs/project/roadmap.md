@@ -24,7 +24,7 @@ Transition edits:       .rpt.kdl ──(rpt-kdl parse)─▶ rpt-model ──▶
 ```
 
 **Target Outcome:** A focused, rock-solid open-source legacy `.rpt` runtime and migration toolkit — now GA at
-**v1.0.x** and advancing along the scoped Post-1.0 milestones below.
+**v1.1** and advancing along the scoped Post-1.0 milestones below.
 
 ---
 
@@ -92,7 +92,7 @@ Low-risk polish and invariant tightening completed before adding new CLI/MCP sur
   subdirectories across `rpt migrate`, `rpt kdl <out>`, and `rpt-mcp` `export_report`, while keeping legacy unprefixed
   `.rpt.kdl` files 100% backward-compatible.
 
-### Next Feature Release — `v1.1` (Unified Oracle, MSSQL Out-of-the-Box & Estate Triage) *(Ready on `main`)*
+### `v1.1.0` — Unified Oracle, MSSQL Out-of-the-Box & Estate Triage *(Shipped)*
 
 High-ROI additions that close the remaining gaps in both Day-1 enterprise runtime execution and estate-scale migration:
 

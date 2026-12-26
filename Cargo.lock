@@ -1271,7 +1271,7 @@ checksum = "6c20b6793b5c2fa6553b250154b78d6d0db37e72700ae35fad9387a46f487c97"
 
 [[package]]
 name = "rpt-cli"
-version = "1.0.2"
+version = "1.1.0"
 dependencies = [
  "kdl",
  "rpt-formula",
@@ -1288,7 +1288,7 @@ dependencies = [
 
 [[package]]
 name = "rpt-data"
-version = "1.0.2"
+version = "1.1.0"
 dependencies = [
  "rpt-formula",
  "rpt-model",
@@ -1298,7 +1298,7 @@ dependencies = [
 
 [[package]]
 name = "rpt-db-json"
-version = "1.0.2"
+version = "1.1.0"
 dependencies = [
  "rpt-data",
  "rpt-formula",
@@ -1309,7 +1309,7 @@ dependencies = [
 
 [[package]]
 name = "rpt-db-mssql"
-version = "1.0.2"
+version = "1.1.0"
 dependencies = [
  "rpt-data",
  "rpt-formula",
@@ -1323,7 +1323,7 @@ dependencies = [
 
 [[package]]
 name = "rpt-db-odbc"
-version = "1.0.2"
+version = "1.1.0"
 dependencies = [
  "odbc-api",
  "rpt-data",
@@ -1335,7 +1335,7 @@ dependencies = [
 
 [[package]]
 name = "rpt-db-postgres"
-version = "1.0.2"
+version = "1.1.0"
 dependencies = [
  "postgres",
  "rpt-data",
@@ -1348,7 +1348,7 @@ dependencies = [
 
 [[package]]
 name = "rpt-db-sqlite"
-version = "1.0.2"
+version = "1.1.0"
 dependencies = [
  "rpt-data",
  "rpt-formula",
@@ -1360,7 +1360,7 @@ dependencies = [
 
 [[package]]
 name = "rpt-db-xml"
-version = "1.0.2"
+version = "1.1.0"
 dependencies = [
  "rpt-data",
  "rpt-formula",
@@ -1370,7 +1370,7 @@ dependencies = [
 
 [[package]]
 name = "rpt-format-value"
-version = "1.0.2"
+version = "1.1.0"
 dependencies = [
  "proptest",
  "serde",
@@ -1378,7 +1378,7 @@ dependencies = [
 
 [[package]]
 name = "rpt-formula"
-version = "1.0.2"
+version = "1.1.0"
 dependencies = [
  "proptest",
  "rpt-format-value",
@@ -1386,7 +1386,7 @@ dependencies = [
 
 [[package]]
 name = "rpt-json"
-version = "1.0.2"
+version = "1.1.0"
 dependencies = [
  "rpt-reader",
  "serde",
@@ -1396,7 +1396,7 @@ dependencies = [
 
 [[package]]
 name = "rpt-kdl"
-version = "1.0.2"
+version = "1.1.0"
 dependencies = [
  "kdl",
  "rpt-model",
@@ -1405,7 +1405,7 @@ dependencies = [
 
 [[package]]
 name = "rpt-layout"
-version = "1.0.2"
+version = "1.1.0"
 dependencies = [
  "rpt-data",
  "rpt-format-value",
@@ -1418,7 +1418,7 @@ dependencies = [
 
 [[package]]
 name = "rpt-mcp"
-version = "1.0.2"
+version = "1.1.0"
 dependencies = [
  "rpt-data",
  "rpt-db-json",
@@ -1439,11 +1439,11 @@ dependencies = [
 
 [[package]]
 name = "rpt-metafile"
-version = "1.0.2"
+version = "1.1.0"
 
 [[package]]
 name = "rpt-model"
-version = "1.0.2"
+version = "1.1.0"
 dependencies = [
  "serde",
  "serde_json",
@@ -1451,7 +1451,7 @@ dependencies = [
 
 [[package]]
 name = "rpt-pages"
-version = "1.0.2"
+version = "1.1.0"
 dependencies = [
  "rpt-model",
  "rpt-test-support",
@@ -1461,7 +1461,7 @@ dependencies = [
 
 [[package]]
 name = "rpt-query"
-version = "1.0.2"
+version = "1.1.0"
 dependencies = [
  "rpt-data",
  "rpt-formula",
@@ -1472,7 +1472,7 @@ dependencies = [
 
 [[package]]
 name = "rpt-reader"
-version = "1.0.2"
+version = "1.1.0"
 dependencies = [
  "cfb",
  "miniz_oxide 0.9.1",
@@ -1484,7 +1484,7 @@ dependencies = [
 
 [[package]]
 name = "rpt-render"
-version = "1.0.2"
+version = "1.1.0"
 dependencies = [
  "rpt-data",
  "rpt-db-postgres",
@@ -1504,7 +1504,7 @@ dependencies = [
 
 [[package]]
 name = "rpt-render-cli"
-version = "1.0.2"
+version = "1.1.0"
 dependencies = [
  "rpt-data",
  "rpt-db-json",
@@ -1526,7 +1526,7 @@ dependencies = [
 
 [[package]]
 name = "rpt-render-csv"
-version = "1.0.2"
+version = "1.1.0"
 dependencies = [
  "rpt-model",
  "rpt-pages",
@@ -1536,7 +1536,7 @@ dependencies = [
 
 [[package]]
 name = "rpt-render-pdf"
-version = "1.0.2"
+version = "1.1.0"
 dependencies = [
  "fontdb",
  "harfrust",
@@ -1552,7 +1552,7 @@ dependencies = [
 
 [[package]]
 name = "rpt-render-svg"
-version = "1.0.2"
+version = "1.1.0"
 dependencies = [
  "rpt-model",
  "rpt-pages",
@@ -1560,7 +1560,7 @@ dependencies = [
 
 [[package]]
 name = "rpt-render-util"
-version = "1.0.2"
+version = "1.1.0"
 dependencies = [
  "rpt-model",
  "rpt-pages",
@@ -1568,7 +1568,7 @@ dependencies = [
 
 [[package]]
 name = "rpt-render-winprint"
-version = "1.0.2"
+version = "1.1.0"
 dependencies = [
  "rpt-model",
  "rpt-pages",
@@ -1579,7 +1579,7 @@ dependencies = [
 
 [[package]]
 name = "rpt-render-xlsx"
-version = "1.0.2"
+version = "1.1.0"
 dependencies = [
  "miniz_oxide 0.9.1",
  "rpt-model",
@@ -1588,7 +1588,7 @@ dependencies = [
 
 [[package]]
 name = "rpt-test-support"
-version = "1.0.2"
+version = "1.1.0"
 dependencies = [
  "miniz_oxide 0.9.1",
  "rpt-model",
@@ -1596,7 +1596,7 @@ dependencies = [
 
 [[package]]
 name = "rpt-text"
-version = "1.0.2"
+version = "1.1.0"
 dependencies = [
  "cosmic-text",
  "fontdb",
@@ -1606,7 +1606,7 @@ dependencies = [
 
 [[package]]
 name = "rpt-text-directwrite"
-version = "1.0.2"
+version = "1.1.0"
 dependencies = [
  "rpt-pages",
  "rpt-text",
@@ -1616,7 +1616,7 @@ dependencies = [
 
 [[package]]
 name = "rpt-viewer"
-version = "1.0.2"
+version = "1.1.0"
 dependencies = [
  "rpt-data",
  "rpt-formula",
@@ -1926,7 +1926,7 @@ dependencies = [
 
 [[package]]
 name = "solstice-seed"
-version = "1.0.2"
+version = "1.1.0"
 dependencies = [
  "rand_chacha",
  "rand_core",
