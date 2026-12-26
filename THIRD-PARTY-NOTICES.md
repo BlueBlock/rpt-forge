@@ -98,7 +98,7 @@ Regenerate with `scripts/gen-third-party-notices.sh`.
 - **log 0.4.33**
 - **md-5 0.11.0**
 - **memmap2 0.9.11** — Copyright [2015] [Dan Burkert]
-- **metafile 1.0.1** — Copyright 2026 Martin Srsen
+- **metafile 1.0.2** — Copyright 2026 Martin Srsen
 - **miette 7.6.0**
 - **miniz_oxide 0.8.9**
 - **miniz_oxide 0.9.1**
@@ -511,39 +511,39 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 31 crates are distributed under the terms below:
 
-- **rpt-cli 1.0.1**
-- **rpt-data 1.0.1**
-- **rpt-db-json 1.0.1**
-- **rpt-db-mssql 1.0.1**
-- **rpt-db-odbc 1.0.1**
-- **rpt-db-postgres 1.0.1**
-- **rpt-db-sqlite 1.0.1**
-- **rpt-db-xml 1.0.1**
-- **rpt-format-value 1.0.1**
-- **rpt-formula 1.0.1**
-- **rpt-json 1.0.1**
-- **rpt-kdl 1.0.1**
-- **rpt-layout 1.0.1**
-- **rpt-mcp 1.0.1**
-- **rpt-model 1.0.1**
-- **rpt-pages 1.0.1**
-- **rpt-query 1.0.1**
-- **rpt-reader 1.0.1**
-- **rpt-render 1.0.1**
-- **rpt-render-cli 1.0.1**
-- **rpt-render-csv 1.0.1**
-- **rpt-render-pdf 1.0.1**
-- **rpt-render-svg 1.0.1**
-- **rpt-render-util 1.0.1**
-- **rpt-render-winprint 1.0.1**
-- **rpt-render-xlsx 1.0.1**
-- **rpt-test-support 1.0.1**
-- **rpt-text 1.0.1**
-- **rpt-text-directwrite 1.0.1**
-- **rpt-viewer 1.0.1**
-- **solstice-seed 1.0.1**
+- **rpt-cli 1.0.2**
+- **rpt-data 1.0.2**
+- **rpt-db-json 1.0.2**
+- **rpt-db-mssql 1.0.2**
+- **rpt-db-odbc 1.0.2**
+- **rpt-db-postgres 1.0.2**
+- **rpt-db-sqlite 1.0.2**
+- **rpt-db-xml 1.0.2**
+- **rpt-format-value 1.0.2**
+- **rpt-formula 1.0.2**
+- **rpt-json 1.0.2**
+- **rpt-kdl 1.0.2**
+- **rpt-layout 1.0.2**
+- **rpt-mcp 1.0.2**
+- **rpt-model 1.0.2**
+- **rpt-pages 1.0.2**
+- **rpt-query 1.0.2**
+- **rpt-reader 1.0.2**
+- **rpt-render 1.0.2**
+- **rpt-render-cli 1.0.2**
+- **rpt-render-csv 1.0.2**
+- **rpt-render-pdf 1.0.2**
+- **rpt-render-svg 1.0.2**
+- **rpt-render-util 1.0.2**
+- **rpt-render-winprint 1.0.2**
+- **rpt-render-xlsx 1.0.2**
+- **rpt-test-support 1.0.2**
+- **rpt-text 1.0.2**
+- **rpt-text-directwrite 1.0.2**
+- **rpt-viewer 1.0.2**
+- **solstice-seed 1.0.2**
 
-Terms, reproduced from the copy shipped by `rpt-cli 1.0.1`:
+Terms, reproduced from the copy shipped by `rpt-cli 1.0.2`:
 
 ```
 Mozilla Public License Version 2.0

@@ -7,6 +7,35 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.0.2] - 2026-12-26
+
+Patch release fixing Crystal Reports parity bugs in `ToText` separator handling, multi-level Cross-Tab layout &
+pagination, and large-sum currency rounding (uncovered by upgrading Solstice `R16` to a native 2-level nested Cross-Tab),
+alongside `rpt-mcp` schema alignment and collapsible BYO-Agent prompts in the docs.
+
+### Bug Fixes
+- **`ToText(num, decimals, "")` empty thousands separator (`rpt-formula`):** Passed explicit `thousands_sep_override` and
+  `decimal_sep_override` strings into `NumberFormat` so passing `""` suppresses thousands grouping (matching Crystal SP40
+  on `FY 2021`–`FY 2023` in `16_revenue_crosstab` and fixing `2,023-08` → `2023-08` in `11_monthly_output_trend`).
+- **Multi-level Cross-Tab template sizing & merged cells (`rpt-layout`):** Measured `data_row_h`, `data_col_w`, and
+  `data_summaries` from the innermost row/column header template instead of the outer spanning header (restoring exact
+  2-page Landscape pagination on `16_revenue_crosstab`), omitted interior dividers across vertically merged outer row
+  headers and horizontally merged Grand Total / subtotal label cells (with symmetric multi-level column support and
+  page-break continuation labels), and preserved byte-identical output for all single-level `1×1` cross-tabs.
+- **Large-sum rounding precision (`rpt-format-value`):** Tightened `round_scaled`'s IEEE-754 midpoint ULP tolerance from
+  `1e-12` to `4.0 * f64::EPSILON`, eliminating a 1-cent upward bias on `$694M–$10.1B` totals across `16_revenue_crosstab`
+  (`$10,098,925,089.69`), `04_top10_customers`, `06_order_pipeline`, and `18_project_budget_vs_actual`.
+
+### MCP, Docs & Corpus
+- **`rpt-mcp` schema & instructions alignment:** Expanded the JSON Schema `dialect` enum on `get_sql` and
+  `get_migration_brief` to advertise all 7 supported dialects (`postgres`, `mssql`, `db2`, `oracle`, `sqlite`, `mysql`,
+  `odbc`), and updated `initialize` `SERVER_INSTRUCTIONS` to advertise `get_migration_brief`, `.rpt.kdl`,
+  `anonymize_report`, and untrusted-data handling.
+- **Collapsible BYO-Agent prompts:** Added copy-ready, security-hardened `<details>` AI prompts in `README.md`,
+  `docs/guides/migrating-off-rpt.md`, and `docs/guides/headless-runtime.md`.
+- **Solstice corpus (Delivery 007):** Upgraded `R16` (`tests/solstice/reports/executive/16_revenue_crosstab.rpt`) to a
+  native 2-level nested `0x00a1` Cross-Tab and refreshed L1/L3 regression baselines.
+
 ## [1.0.1] - 2026-12-21
 
 Patch release fixing four Crystal parity bugs uncovered by the expanded Solstice probe corpus (`P28`–`P32`, `P34`) and
