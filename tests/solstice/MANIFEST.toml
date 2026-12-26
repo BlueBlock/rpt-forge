@@ -1,6 +1,6 @@
 # Solstice Energy & Grid Systems — Corpus Manifest
 #
-# Authoritative tracking registry for the 33-report Solstice corpus and its base template.
+# Authoritative tracking registry for the 36-report Solstice corpus and its base template.
 # Table names match `apps/solstice-seed/schema.sql` and `tests/solstice/SCHEMA.md`.
 #
 # Status lifecycle: "planned" -> "authored" -> "sanitized" -> "blessed"
@@ -562,3 +562,58 @@ features = [
   "font-fallback-matrix",
 ]
 notes = "Delivery 006 probe exercising multi-section ReportHeader new_page_after pagination, dense LineObject musical staves, and typeface/charset fallback coverage."
+
+[[reports]]
+id = "P35"
+phase = 2
+division = "probes"
+path = "reports/probes/35_multilevel_crosstab_and_chart.rpt"
+title = "Probe: Multi-Level Cross-Tab & Cross-Tab Chart"
+orientation = "landscape"
+status = "blessed"
+tables = ["sales_order", "order_line", "product", "cat_l3", "cat_l2", "cat_l1", "customer", "city", "state_province", "country", "region", "exchange_rate_latest"]
+features = [
+  "landscape",
+  "crosstab:2x2-nested",
+  "crosstab:stacked-multi-measure",
+  "crosstab:suppress-subtotal-and-label",
+  "crosstab:repeat-row-labels",
+  "chart:crosstab-subdivided-bar",
+]
+notes = "Delivery 008 probe exercising 2x2 nested stacked-measure Cross-Tab, Suppress Subtotal + Suppress Label column collapse, and a Cross-Tab-bound subdivided multi-series Bar Chart."
+
+[[reports]]
+id = "P36"
+phase = 2
+division = "probes"
+path = "reports/probes/36_dynamic_picture_and_crosstab_cond.rpt"
+title = "Probe: Dynamic Picture & Conditional Cross-Tab"
+orientation = "landscape"
+status = "blessed"
+tables = ["region", "country", "state_province", "city", "customer", "invoice", "payment_status"]
+features = [
+  "landscape",
+  "picture:graphic-location-formula",
+  "crosstab:cond-back-color",
+  "crosstab:cond-font-color-gridrowcolumnvalue",
+  "crosstab:cond-col-grand-total",
+  "crosstab:bracketed-currency",
+]
+notes = "Delivery 008 probe exercising PictureObject Graphic_Location condition formula with embedded fallback and a conditionally formatted native Cross-Tab (CurrentFieldValue + GridRowColumnValue)."
+
+[[reports]]
+id = "P37"
+phase = 2
+division = "probes"
+path = "reports/probes/37_custom_functions_and_wide_crosstab.rpt"
+title = "Probe: Custom Functions, Group-Scoped & Wide Cross-Tab"
+orientation = "portrait"
+status = "blessed"
+tables = ["customer", "industry", "invoice", "payment_status", "region", "country", "state_province", "city"]
+features = [
+  "custom-functions:0x0076-crystal-syntax",
+  "crosstab:group-scoped-gf1",
+  "crosstab:monthly-date-period",
+  "crosstab:wide-horizontal-overflow-repeat-row-labels",
+]
+notes = "Delivery 008 probe exercising 0x0076 Report Custom Functions (FormatTierBadge, SafeMarginPct), a GF1 group-scoped Cross-Tab, and a 36-month horizontal-overflow Cross-Tab with Repeat Row Labels."

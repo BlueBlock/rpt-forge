@@ -2097,3 +2097,159 @@ fn scatter_negative_x_and_manual_axis_ranges() {
         "expected manual Gantt X ticks spanning 0..100, got {gtexts:?}"
     );
 }
+
+/// A cross-tab-bound chart whose `group_axis_title` encodes `"<category> & <series>"` binds to the
+/// adjacent section's `CrossTabObject` (where Crystal inserts cross-tab charts directly above their
+/// source cross-tab) and plots a multi-series grouped bar chart with per-series legend labels.
+#[test]
+fn crosstab_chart_subdivided_renders_multi_series_from_adjacent_section() {
+    use rpt_model::{
+        ChartLayoutType, ChartObject, CrossTabDimension, CrossTabObject, FieldDef, FieldKindData,
+        SummaryField, SummaryOperation,
+    };
+
+    let mut report = Report::default();
+    report.print_options.content_width = Twips(14400);
+    report.print_options.content_height = Twips(10800);
+    report.data_definition.field_definitions.push(FieldDef {
+        kind: FieldKindData::Summary(SummaryField {
+            operation: SummaryOperation::Sum,
+            summarized_field: "t.amt".into(),
+            ..Default::default()
+        }),
+        ..FieldDef::default()
+    });
+
+    // Earlier section holds an unrelated CrossTab1; Graph1 sits in RF_c right above CrossTab3 in RF_d.
+    let mut ct1_obj = ReportObject::default();
+    ct1_obj.name = "CrossTab1".into();
+    ct1_obj.kind = ReportObjectKind::CrossTab(CrossTabObject {
+        rows: vec![
+            CrossTabDimension::default(),
+            CrossTabDimension {
+                field_ref: "t.other_row".into(),
+                ..Default::default()
+            },
+        ],
+        columns: vec![
+            CrossTabDimension::default(),
+            CrossTabDimension {
+                field_ref: "t.other_col".into(),
+                ..Default::default()
+            },
+        ],
+        ..Default::default()
+    });
+
+    let mut ct3_obj = ReportObject::default();
+    ct3_obj.name = "CrossTab3".into();
+    ct3_obj.kind = ReportObjectKind::CrossTab(CrossTabObject {
+        rows: vec![
+            CrossTabDimension::default(),
+            CrossTabDimension {
+                field_ref: "region.name".into(),
+                ..Default::default()
+            },
+        ],
+        columns: vec![
+            CrossTabDimension::default(),
+            CrossTabDimension {
+                field_ref: "t.fy".into(),
+                ..Default::default()
+            },
+        ],
+        ..Default::default()
+    });
+
+    let mut cdef = ChartObject::default();
+    cdef.definition.layout_type = ChartLayoutType::CrossTab;
+    cdef.definition.legend_visible = true;
+    cdef.definition.title = "Sum of amt / fy & name".into();
+    cdef.definition.group_axis_title = "fy & name".into();
+    cdef.definition.data_axis_title = "Sum of amt".into();
+    let mut chart_obj = ReportObject::default();
+    chart_obj.name = "Graph1".into();
+    chart_obj.bounds = Rect {
+        left: Twips(100),
+        top: Twips(100),
+        width: Twips(7200),
+        height: Twips(4320),
+    };
+    chart_obj.kind = ReportObjectKind::Chart(Box::new(cdef));
+
+    report.report_definition.areas = vec![
+        area(
+            AreaSectionKind::Detail,
+            vec![section(AreaSectionKind::Detail, "D", 240, vec![])],
+        ),
+        area(
+            AreaSectionKind::ReportFooter,
+            vec![
+                section(AreaSectionKind::ReportFooter, "RF_a", 1000, vec![ct1_obj]),
+                section(AreaSectionKind::ReportFooter, "RF_c", 4600, vec![chart_obj]),
+                section(AreaSectionKind::ReportFooter, "RF_d", 1000, vec![ct3_obj]),
+            ],
+        ),
+    ];
+
+    let saved = saved_data(
+        &[
+            ("region.name", FieldValueType::String),
+            ("t.fy", FieldValueType::String),
+            ("t.amt", FieldValueType::Number),
+        ],
+        &[
+            &["Asia Pacific", "FY 2022", "300"],
+            &["Europe", "FY 2022", "100"],
+            &["Asia Pacific", "FY 2023", "400"],
+            &["Europe", "FY 2023", "150"],
+        ],
+    );
+
+    let ds = ungrouped_dataset(&saved);
+    let formulas = rpt_data::compile_formulas(&report.data_definition);
+    let ReportObjectKind::Chart(ref chart_ref) =
+        report.report_definition.areas[1].sections[1].objects[0].kind
+    else {
+        panic!("expected chart");
+    };
+    let (cats, series) = crate::aggregate::crosstab_chart_series_multi(
+        &report,
+        &ds,
+        &formulas,
+        &crate::Locale::default(),
+        "RF_c",
+        chart_ref,
+    );
+    assert_eq!(cats, vec!["FY 2022", "FY 2023"]);
+    assert_eq!(
+        series,
+        vec![
+            ("Asia Pacific".to_string(), vec![300.0, 400.0]),
+            ("Europe".to_string(), vec![100.0, 150.0]),
+        ]
+    );
+
+    // End-to-end layout emits both categories and both series labels in the legend.
+    let doc = rendered(&report, &saved);
+    let chart_texts: Vec<&str> = doc
+        .pages
+        .iter()
+        .flat_map(|p| p.ops.iter())
+        .filter_map(|op| match op {
+            DrawOp::Text(t)
+                if t.source.as_ref().and_then(|s| s.object_name.as_deref()) == Some("Graph1") =>
+            {
+                Some(t.text.as_str())
+            }
+            _ => None,
+        })
+        .collect();
+    assert!(
+        chart_texts.contains(&"FY 2022")
+            && chart_texts.contains(&"FY 2023")
+            && chart_texts.contains(&"Asia Pacific")
+            && chart_texts.contains(&"Europe"),
+        "expected categories + series legend entries, got {chart_texts:?}"
+    );
+}

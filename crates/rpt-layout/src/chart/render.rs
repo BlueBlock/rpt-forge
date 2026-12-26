@@ -126,6 +126,29 @@ impl Formatter<'_> {
                 _ => {}
             }
         }
+        if chart.definition.layout_type == rpt_model::ChartLayoutType::CrossTab
+            && matches!(
+                chart.definition.graph_type,
+                rpt_model::ChartGraphType::Bar | rpt_model::ChartGraphType::Line
+            )
+        {
+            let (categories, series) = aggregate::crosstab_chart_series_multi(
+                self.report,
+                self.dataset,
+                self.formulas,
+                &self.locale,
+                section_name,
+                chart,
+            );
+            if !categories.is_empty() && !series.is_empty() {
+                if chart.definition.graph_type == rpt_model::ChartGraphType::Bar {
+                    self.emit_bar_multi_series(chart, rect, section_name, obj, categories, series);
+                } else {
+                    self.emit_line_multi_series(chart, rect, section_name, obj, categories, series);
+                }
+                return;
+            }
+        }
         let mut series = aggregate::chart_series(self.dataset, &self.locale, chart);
         if series.is_empty() && chart.definition.layout_type == rpt_model::ChartLayoutType::CrossTab
         {
@@ -438,11 +461,6 @@ impl Formatter<'_> {
         section_name: &str,
         obj: &ReportObject,
     ) {
-        // Chart text scales with the chart's own height, so take it before a band reduces `rect`.
-        let style = chart::ChartStyle {
-            def: &chart.definition,
-            height: rect.height,
-        };
         let (categories, series) = aggregate::chart_series_multi(self.dataset, &self.locale, chart);
         if categories.is_empty() || series.is_empty() {
             self.chart_empty(
@@ -453,6 +471,24 @@ impl Formatter<'_> {
             );
             return;
         }
+        self.emit_bar_multi_series(chart, rect, section_name, obj, categories, series);
+    }
+
+    /// Draw a multi-series bar chart from pre-computed `(categories, series)` data.
+    fn emit_bar_multi_series(
+        &mut self,
+        chart: &rpt_model::ChartObject,
+        rect: Rect,
+        section_name: &str,
+        obj: &ReportObject,
+        categories: Vec<String>,
+        series: Vec<(String, Vec<f64>)>,
+    ) {
+        // Chart text scales with the chart's own height, so take it before a band reduces `rect`.
+        let style = chart::ChartStyle {
+            def: &chart.definition,
+            height: rect.height,
+        };
         // The chart title alone tops the plot; the group-axis title moves to the X-axis position.
         let axis_titles = chart::AxisTitles {
             value: &chart.definition.data_axis_title,
@@ -513,11 +549,6 @@ impl Formatter<'_> {
         section_name: &str,
         obj: &ReportObject,
     ) {
-        // Chart text scales with the chart's own height, so take it before a band reduces `rect`.
-        let style = chart::ChartStyle {
-            def: &chart.definition,
-            height: rect.height,
-        };
         let (categories, series) = aggregate::chart_series_multi(self.dataset, &self.locale, chart);
         if categories.is_empty() || series.is_empty() {
             self.chart_empty(
@@ -528,6 +559,24 @@ impl Formatter<'_> {
             );
             return;
         }
+        self.emit_line_multi_series(chart, rect, section_name, obj, categories, series);
+    }
+
+    /// Draw a multi-series line chart from pre-computed `(categories, series)` data.
+    fn emit_line_multi_series(
+        &mut self,
+        chart: &rpt_model::ChartObject,
+        rect: Rect,
+        section_name: &str,
+        obj: &ReportObject,
+        categories: Vec<String>,
+        series: Vec<(String, Vec<f64>)>,
+    ) {
+        // Chart text scales with the chart's own height, so take it before a band reduces `rect`.
+        let style = chart::ChartStyle {
+            def: &chart.definition,
+            height: rect.height,
+        };
         // The chart title alone tops the plot; the group-axis title moves to the X-axis position.
         // A 2-D line chart has no series (Z) axis, so that title reserves no band.
         let axis_titles = chart::AxisTitles {

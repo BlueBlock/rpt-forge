@@ -469,6 +469,8 @@ pub(crate) fn crosstab_pivot_multilevel_rows<'a>(
         col_levels: c_levels,
         row_slots,
         col_slots,
+        row_suppress_labels: row_dims.iter().map(|d| d.suppress_label).collect(),
+        col_suppress_labels: col_dims.iter().map(|d| d.suppress_label).collect(),
     }
 }
 
@@ -529,13 +531,14 @@ pub(crate) fn chart_series(
 /// ([`m::ChartLayoutType::CrossTab`]).
 ///
 /// Crystal cross-tab charts store no `category_refs` or `data_refs` of their own — they bind to a
-/// [`m::CrossTabObject`] in the report (preferring one in `section_name`, falling back to the
-/// first in the report). The charted dimension is selected by matching
+/// [`m::CrossTabObject`] in the report (preferring the same section, then the immediately adjacent
+/// section in the same area where Crystal inserts cross-tab charts, then the same area, then the
+/// first cross-tab in the report). The charted dimension is selected by matching
 /// [`m::ChartDefinition::group_axis_title`] against the cross-tab's non-empty column and row
 /// dimensions (defaulting to the first non-empty column dimension, then row dimension), and the
-/// measure is chosen from [`m::crosstab_measures`] matching `data_axis_title` / `data_label` (else
-/// the first measure with a field reference). Categories are ordered ascending by value to match
-/// Crystal's cross-tab axis ordering.
+/// measure is chosen from that cross-tab's own summary template fields (falling back to
+/// [`m::crosstab_measures`]) matching `data_axis_title` / `data_label`. Categories are ordered
+/// ascending by value to match Crystal's cross-tab axis ordering.
 pub(crate) fn crosstab_chart_series(
     report: &m::Report,
     dataset: &Dataset,
@@ -549,16 +552,13 @@ pub(crate) fn crosstab_chart_series(
     if chart.definition.layout_type != m::ChartLayoutType::CrossTab {
         return Vec::new();
     }
-    let Some(ct) = find_crosstab_for_chart(report, section_name) else {
+    let Some((sec, ct_obj, ct)) = find_crosstab_for_chart(report, section_name) else {
         return Vec::new();
     };
     let Some(dim) = pick_crosstab_dimension(ct, &chart.definition.group_axis_title) else {
         return Vec::new();
     };
-    let measures: Vec<m::CrossTabMeasure> = m::crosstab_measures(report)
-        .into_iter()
-        .filter(|meas| !meas.field.is_empty())
-        .collect();
+    let measures = crosstab_chart_measures(report, sec, ct_obj, ct, locale);
     let Some(measure) = pick_crosstab_measure(
         &measures,
         &chart.definition.data_axis_title,
@@ -603,27 +603,201 @@ pub(crate) fn crosstab_chart_series(
         .collect()
 }
 
-/// Locate the [`m::CrossTabObject`] a cross-tab chart binds to: prefer one in the same section,
-/// falling back to the first cross-tab in the report.
+/// Build the 2-D `(categories, series)` matrix for a cross-tab-bound chart subdivided across both
+/// cross-tab axes (Crystal encodes `On change of` + `Subdivided by` as `"<cat> & <series>"` in
+/// `group_axis_title`, e.g. `"@FiscalYear & name"`). Returns empty vectors when the chart is not
+/// subdivided across two distinct dimensions so callers fall back to single-series
+/// [`crosstab_chart_series`].
+pub(crate) fn crosstab_chart_series_multi(
+    report: &m::Report,
+    dataset: &Dataset,
+    formulas: &FormulaRegistry,
+    locale: &Locale,
+    section_name: &str,
+    chart: &m::ChartObject,
+) -> CategorySeries {
+    use std::collections::HashMap;
+
+    if chart.definition.layout_type != m::ChartLayoutType::CrossTab {
+        return (Vec::new(), Vec::new());
+    }
+    let Some((cat_hint, series_hint)) = chart.definition.group_axis_title.split_once(" & ") else {
+        return (Vec::new(), Vec::new());
+    };
+    let Some((sec, ct_obj, ct)) = find_crosstab_for_chart(report, section_name) else {
+        return (Vec::new(), Vec::new());
+    };
+    let Some(cat_dim) = pick_crosstab_dimension(ct, cat_hint) else {
+        return (Vec::new(), Vec::new());
+    };
+    let series_dim = pick_crosstab_dimension_excluding(ct, series_hint, &cat_dim.field_ref);
+    let Some(series_dim) = series_dim else {
+        return (Vec::new(), Vec::new());
+    };
+    let measures = crosstab_chart_measures(report, sec, ct_obj, ct, locale);
+    let Some(measure) = pick_crosstab_measure(
+        &measures,
+        &chart.definition.data_axis_title,
+        &chart.definition.data_label,
+    ) else {
+        return (Vec::new(), Vec::new());
+    };
+
+    let mut cat_order: Vec<String> = Vec::new();
+    let mut cat_vals: HashMap<String, Value> = HashMap::new();
+    let mut ser_order: Vec<String> = Vec::new();
+    let mut ser_vals: HashMap<String, Value> = HashMap::new();
+    let mut cells: HashMap<(String, String), rpt_data::SummaryAccumulator> = HashMap::new();
+
+    for row in dataset.iter_detail_rows() {
+        let ctx = rpt_data::DataContext::new(row, formulas);
+        let raw_cat = eval_field_ref(&cat_dim.field_ref, &ctx);
+        let raw_ser = eval_field_ref(&series_dim.field_ref, &ctx);
+        if matches!(raw_cat, Value::Null) || matches!(raw_ser, Value::Null) {
+            continue;
+        }
+        let cat_bucket = rpt_data::date_bucket(raw_cat, cat_dim.period);
+        let ser_bucket = rpt_data::date_bucket(raw_ser, series_dim.period);
+        let ck = value_key(&cat_bucket);
+        let sk = value_key(&ser_bucket);
+        if !cat_vals.contains_key(&ck) {
+            cat_order.push(ck.clone());
+            cat_vals.insert(ck.clone(), cat_bucket);
+        }
+        if !ser_vals.contains_key(&sk) {
+            ser_order.push(sk.clone());
+            ser_vals.insert(sk.clone(), ser_bucket);
+        }
+        let val = eval_field_ref(&measure.field, &ctx);
+        cells.entry((ck, sk)).or_default().fold(&val);
+    }
+
+    cat_order.sort_by(|a, b| compare_values(&cat_vals[a], &cat_vals[b]));
+    ser_order.sort_by(|a, b| compare_values(&ser_vals[a], &ser_vals[b]));
+
+    let cat_period = LabelPeriod::from_group(cat_dim.period);
+    let ser_period = LabelPeriod::from_group(series_dim.period);
+    let categories: Vec<String> = cat_order
+        .iter()
+        .map(|ck| format_period_label(&cat_vals[ck], locale, cat_period))
+        .collect();
+    let series: Vec<ChartSeries> = ser_order
+        .iter()
+        .map(|sk| {
+            let sname = format_period_label(&ser_vals[sk], locale, ser_period);
+            let vals: Vec<f64> = cat_order
+                .iter()
+                .map(|ck| {
+                    cells
+                        .get(&(ck.clone(), sk.clone()))
+                        .and_then(|acc| acc.value(measure.operation))
+                        .and_then(|v| v.as_number())
+                        .map(finite)
+                        .unwrap_or(0.0)
+                })
+                .collect();
+            (sname, vals)
+        })
+        .collect();
+
+    (categories, series)
+}
+
+/// Resolve the measures belonging to a specific cross-tab (from its own decomposed template
+/// summary fields when present, falling back to report-wide [`m::crosstab_measures`]).
+fn crosstab_chart_measures(
+    report: &m::Report,
+    sec: &m::Section,
+    ct_obj: &m::ReportObject,
+    ct: &m::CrossTabObject,
+    locale: &Locale,
+) -> Vec<m::CrossTabMeasure> {
+    if let Some(tpl) = crosstab::CrossTabTemplate::from_section(sec, ct_obj, ct, locale) {
+        let own: Vec<m::CrossTabMeasure> = tpl
+            .measures
+            .into_iter()
+            .filter(|meas| !meas.field.is_empty())
+            .collect();
+        if !own.is_empty() {
+            return own;
+        }
+    }
+    m::crosstab_measures(report)
+        .into_iter()
+        .filter(|meas| !meas.field.is_empty())
+        .collect()
+}
+
+/// Locate the [`m::CrossTabObject`] a cross-tab chart binds to:
+/// 1. Same section (`section_name`),
+/// 2. Immediately following section in the same area (Crystal's "Insert Cross-Tab Chart" inserts a
+///    dedicated section directly above the cross-tab),
+/// 3. Immediately preceding section in the same area,
+/// 4. Any other section in the same area,
+/// 5. First cross-tab anywhere in the report.
 fn find_crosstab_for_chart<'a>(
     report: &'a m::Report,
     section_name: &str,
-) -> Option<&'a m::CrossTabObject> {
+) -> Option<(&'a m::Section, &'a m::ReportObject, &'a m::CrossTabObject)> {
+    let first_ct_in = |sec: &'a m::Section| {
+        sec.objects.iter().find_map(|obj| match &obj.kind {
+            m::ReportObjectKind::CrossTab(ct) => Some((sec, obj, ct)),
+            _ => None,
+        })
+    };
     for area in &report.report_definition.areas {
-        for sec in &area.sections {
-            if sec.name == section_name {
-                for obj in &sec.objects {
-                    if let m::ReportObjectKind::CrossTab(ct) = &obj.kind {
-                        return Some(ct);
-                    }
+        if let Some(idx) = area.sections.iter().position(|s| s.name == section_name) {
+            if let Some(hit) = first_ct_in(&area.sections[idx]) {
+                return Some(hit);
+            }
+            if let Some(next_sec) = area.sections.get(idx + 1) {
+                if let Some(hit) = first_ct_in(next_sec) {
+                    return Some(hit);
+                }
+            }
+            if idx > 0 {
+                if let Some(hit) = first_ct_in(&area.sections[idx - 1]) {
+                    return Some(hit);
+                }
+            }
+            for sec in &area.sections {
+                if let Some(hit) = first_ct_in(sec) {
+                    return Some(hit);
                 }
             }
         }
     }
-    report.objects().find_map(|obj| match &obj.kind {
-        m::ReportObjectKind::CrossTab(ct) => Some(ct),
-        _ => None,
-    })
+    for area in &report.report_definition.areas {
+        for sec in &area.sections {
+            if let Some(hit) = first_ct_in(sec) {
+                return Some(hit);
+            }
+        }
+    }
+    None
+}
+
+/// Pick a second distinct cross-tab dimension (used for the `Subdivided by` series axis of a
+/// cross-tab chart), matching `axis_title` against dimensions other than `exclude_field` and
+/// falling back to the first remaining non-empty row then column dimension.
+fn pick_crosstab_dimension_excluding<'a>(
+    ct: &'a m::CrossTabObject,
+    axis_title: &str,
+    exclude_field: &str,
+) -> Option<&'a m::CrossTabDimension> {
+    let dims = || {
+        ct.rows
+            .iter()
+            .chain(ct.columns.iter())
+            .filter(|d| !d.field_ref.is_empty() && d.field_ref != exclude_field)
+    };
+    let want = axis_title.trim();
+    if !want.is_empty() {
+        if let Some(matched) = dims().find(|d| field_matches(&d.field_ref, want)) {
+            return Some(matched);
+        }
+    }
+    dims().next()
 }
 
 /// Pick the cross-tab dimension charted on the category axis: match `axis_title` against non-empty

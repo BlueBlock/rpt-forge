@@ -1196,3 +1196,322 @@ fn crosstab_col_total_template_uses_own_conditional_formula() {
         .expect("grand total");
     assert_eq!(grand_total.color, slate);
 }
+
+/// Multiple cross-tabs in one report (plus unrelated summary definitions) must each render ONLY
+/// the measures carried by their own decomposed `Summary` template fields, never leaking
+/// report-wide summaries from sibling cross-tabs or group bands.
+#[test]
+fn crosstab_isolates_own_measures_from_sibling_crosstabs() {
+    use rpt_model::{
+        CrossTabDimension, CrossTabObject, FieldDef, FieldKindData, FieldObject, FieldRefKind,
+        SummaryField, SummaryOperation, TextObject,
+    };
+    use rpt_pages::DrawOp;
+
+    let make_field = |l, t, w, h, ref_kind, ds: &str| {
+        let mut o = ReportObject::default();
+        o.bounds = Rect {
+            left: Twips(l),
+            top: Twips(t),
+            width: Twips(w),
+            height: Twips(h),
+        };
+        o.kind = ReportObjectKind::Field(Box::new(FieldObject {
+            ref_kind,
+            data_source: ds.into(),
+            value_type: FieldValueType::Number,
+            ..Default::default()
+        }));
+        o
+    };
+    let make_text = |l, t, w, h| {
+        let mut o = ReportObject::default();
+        o.bounds = Rect {
+            left: Twips(l),
+            top: Twips(t),
+            width: Twips(w),
+            height: Twips(h),
+        };
+        o.kind = ReportObjectKind::Text(TextObject::default());
+        o
+    };
+    let build_ct_section = |sec_name: &str, ct_name: &str, ds_expr: &str| {
+        let mut ct = CrossTabObject::default();
+        ct.options.show_grid = true;
+        ct.options.show_cell_margins = true;
+        ct.rows = vec![
+            CrossTabDimension::default(),
+            CrossTabDimension {
+                field_ref: "t.region".into(),
+                ..Default::default()
+            },
+        ];
+        ct.columns = vec![
+            CrossTabDimension::default(),
+            CrossTabDimension {
+                field_ref: "t.status".into(),
+                ..Default::default()
+            },
+        ];
+        let mut ct_obj = ReportObject::default();
+        ct_obj.name = ct_name.into();
+        ct_obj.bounds = Rect {
+            left: Twips(0),
+            top: Twips(0),
+            width: Twips(5600),
+            height: Twips(1320),
+        };
+        ct_obj.kind = ReportObjectKind::CrossTab(ct);
+        section(
+            AreaSectionKind::ReportFooter,
+            sec_name,
+            1500,
+            vec![
+                ct_obj,
+                make_text(3700, 100, 1800, 240),
+                make_field(1700, 100, 1800, 240, FieldRefKind::GroupName, ""),
+                make_text(100, 980, 1400, 240),
+                make_field(100, 540, 1400, 240, FieldRefKind::GroupName, ""),
+                make_field(3700, 980, 1800, 240, FieldRefKind::Summary, ds_expr),
+                make_field(3700, 540, 1800, 240, FieldRefKind::Summary, ds_expr),
+                make_field(1700, 980, 1800, 240, FieldRefKind::Summary, ds_expr),
+                make_field(1700, 540, 1800, 240, FieldRefKind::Summary, ds_expr),
+            ],
+        )
+    };
+
+    let mut report = Report::default();
+    report.data_definition.field_definitions = vec![
+        FieldDef {
+            kind: FieldKindData::Summary(SummaryField {
+                operation: SummaryOperation::Count,
+                summarized_field: "t.id".into(),
+                ..Default::default()
+            }),
+            ..FieldDef::default()
+        },
+        FieldDef {
+            kind: FieldKindData::Summary(SummaryField {
+                operation: SummaryOperation::Sum,
+                summarized_field: "t.amt".into(),
+                ..Default::default()
+            }),
+            ..FieldDef::default()
+        },
+    ];
+    report.print_options.content_width = Twips(14400);
+    report.print_options.content_height = Twips(10800);
+    report.report_definition.areas = vec![area(
+        AreaSectionKind::ReportFooter,
+        vec![
+            build_ct_section("RF_Count", "CT_Count", "Count ({t.id})"),
+            build_ct_section("RF_Sum", "CT_Sum", "Sum ({t.amt})"),
+        ],
+    )];
+
+    let saved = saved_data(
+        &[
+            ("t.id", FieldValueType::Number),
+            ("t.region", FieldValueType::String),
+            ("t.status", FieldValueType::String),
+            ("t.amt", FieldValueType::Number),
+        ],
+        &[&["1", "APAC", "PAID", "250"], &["2", "APAC", "PAID", "750"]],
+    );
+    let ds = build_dataset(&SavedDataSource::new(&saved), &report.data_definition);
+    let formulas = rpt_data::compile_formulas(&report.data_definition);
+    let doc = layout(&report, &ds, &formulas);
+
+    let texts_for = |obj_name: &str| -> Vec<String> {
+        doc.pages[0]
+            .ops
+            .iter()
+            .filter_map(|op| match op {
+                DrawOp::Text(t)
+                    if t.source.as_ref().and_then(|s| s.object_name.as_deref())
+                        == Some(obj_name) =>
+                {
+                    Some(t.text.clone())
+                }
+                _ => None,
+            })
+            .collect()
+    };
+    let count_texts = texts_for("CT_Count");
+    let sum_texts = texts_for("CT_Sum");
+    assert!(
+        count_texts.iter().all(|t| !t.contains("1,000")),
+        "CT_Count must not leak Sum(t.amt): {count_texts:?}"
+    );
+    assert!(
+        sum_texts.iter().any(|t| t.contains("1,000")),
+        "CT_Sum must contain Sum(t.amt)=1,000: {sum_texts:?}"
+    );
+    assert!(
+        sum_texts.iter().all(|t| t != "2.00" && t != "2"),
+        "CT_Sum must not leak Count(t.id): {sum_texts:?}"
+    );
+}
+
+/// When an outer row dimension sets `suppress_label = true`, its empty header column collapses
+/// completely out of the rendered grid (matching Crystal SP40), and an explicitly authored total
+/// cell with no conditional formulas does not inherit the data cell's `Back_Color`.
+#[test]
+fn crosstab_suppress_label_collapses_column_and_unformatted_totals_stay_unshaded() {
+    use rpt_model::{
+        Color, CrossTabDimension, CrossTabObject, FieldObject, FieldRefKind, TextObject,
+    };
+    use rpt_pages::DrawOp;
+
+    let make_field = |l, t, w, h, ref_kind, ds: &str| {
+        let mut o = ReportObject::default();
+        o.bounds = Rect {
+            left: Twips(l),
+            top: Twips(t),
+            width: Twips(w),
+            height: Twips(h),
+        };
+        o.kind = ReportObjectKind::Field(Box::new(FieldObject {
+            ref_kind,
+            data_source: ds.into(),
+            value_type: FieldValueType::Number,
+            ..Default::default()
+        }));
+        o
+    };
+    let make_text = |l, t, w, h| {
+        let mut o = ReportObject::default();
+        o.bounds = Rect {
+            left: Twips(l),
+            top: Twips(t),
+            width: Twips(w),
+            height: Twips(h),
+        };
+        o.kind = ReportObjectKind::Text(TextObject::default());
+        o
+    };
+
+    let mut ct = CrossTabObject::default();
+    ct.options.show_grid = true;
+    ct.options.show_cell_margins = true;
+    ct.rows = vec![
+        CrossTabDimension::default(),
+        CrossTabDimension {
+            field_ref: "t.region".into(),
+            suppress_label: true,
+            suppress_subtotal: true,
+            ..Default::default()
+        },
+        CrossTabDimension {
+            field_ref: "t.cat".into(),
+            ..Default::default()
+        },
+    ];
+    ct.columns = vec![
+        CrossTabDimension::default(),
+        CrossTabDimension {
+            field_ref: "t.fy".into(),
+            ..Default::default()
+        },
+    ];
+    let mut ct_obj = ReportObject::default();
+    ct_obj.name = "CrossTab2".into();
+    ct_obj.bounds = Rect {
+        left: Twips(0),
+        top: Twips(0),
+        width: Twips(7600),
+        height: Twips(1760),
+    };
+    ct_obj.kind = ReportObjectKind::CrossTab(ct);
+
+    let mut data_cell = make_field(4000, 540, 1600, 240, FieldRefKind::Summary, "Sum ({t.amt})");
+    data_cell.border.condition_formulas.push((
+        "Back_Color".into(),
+        "If CurrentFieldValue > 50 Then Color(220, 252, 231) Else crNoColor".into(),
+    ));
+
+    let mut report = Report::default();
+    report.data_definition.field_definitions = vec![crosstab_measure_def()];
+    report.print_options.content_width = Twips(14400);
+    report.print_options.content_height = Twips(10800);
+    report.report_definition.areas = vec![area(
+        AreaSectionKind::ReportFooter,
+        vec![section(
+            AreaSectionKind::ReportFooter,
+            "RF",
+            2000,
+            vec![
+                ct_obj,
+                make_text(5800, 100, 1600, 240),
+                make_field(4000, 100, 1600, 240, FieldRefKind::GroupName, ""),
+                make_text(100, 1420, 3700, 240),
+                make_field(100, 540, 1400, 680, FieldRefKind::GroupName, ""),
+                make_field(1700, 540, 2100, 240, FieldRefKind::GroupName, ""),
+                make_field(
+                    5800,
+                    1420,
+                    1600,
+                    240,
+                    FieldRefKind::Summary,
+                    "Sum ({t.amt})",
+                ),
+                make_field(5800, 540, 1600, 240, FieldRefKind::Summary, "Sum ({t.amt})"),
+                make_field(
+                    4000,
+                    1420,
+                    1600,
+                    240,
+                    FieldRefKind::Summary,
+                    "Sum ({t.amt})",
+                ),
+                data_cell,
+            ],
+        )],
+    )];
+
+    let saved = saved_data(
+        &[
+            ("t.region", FieldValueType::String),
+            ("t.cat", FieldValueType::String),
+            ("t.fy", FieldValueType::String),
+            ("t.amt", FieldValueType::Number),
+        ],
+        &[&["APAC", "Solar", "FY22", "100"]],
+    );
+    let ds = build_dataset(&SavedDataSource::new(&saved), &report.data_definition);
+    let formulas = rpt_data::compile_formulas(&report.data_definition);
+    let doc = layout(&report, &ds, &formulas);
+
+    // 1. Only 1 row-label column should exist: "Solar" starts at x = pad (100), not shifted right
+    //    past a collapsed 1600-twip outer region column.
+    let solar = doc.pages[0]
+        .ops
+        .iter()
+        .find_map(|op| match op {
+            DrawOp::Text(t) if t.text == "Solar" => Some(t),
+            _ => None,
+        })
+        .expect("Solar row label");
+    assert_eq!(
+        solar.bounds.left.0, 100,
+        "suppressed outer row label column must collapse completely"
+    );
+
+    // 2. Only the single data cell (100 > 50) gets the mint-green fill; row total, column total,
+    //    and corner grand total have explicit empty condition templates and stay unshaded.
+    let mint = Color {
+        a: 255,
+        r: 220,
+        g: 252,
+        b: 231,
+    };
+    let mint_fills = doc.pages[0]
+        .ops
+        .iter()
+        .filter(|op| matches!(op, DrawOp::Rect(r) if r.fill == Some(rpt_pages::Fill::Solid(mint))))
+        .count();
+    assert_eq!(
+        mint_fills, 1,
+        "only the data cell should be shaded; explicitly unformatted total cells must stay unshaded"
+    );
+}

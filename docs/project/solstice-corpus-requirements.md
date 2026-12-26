@@ -9,7 +9,7 @@ the `rpt-forge` repository (which owns the seed generator, schema, test harnesse
 > - [`tests/solstice/README.md`](../../tests/solstice/README.md) — fictional company story, divisions, and data signals.
 > - [`tests/solstice/SCHEMA.md`](../../tests/solstice/SCHEMA.md) — canonical database table and field catalog.
 > - [`tests/solstice/template/STYLE.md`](../../tests/solstice/template/STYLE.md) — brand tokens, US Letter geometry, and base template recipe.
-> - [`tests/solstice/MANIFEST.toml`](../../tests/solstice/MANIFEST.toml) — machine-readable registry of all 33 reports, phasing, parameters, and status.
+> - [`tests/solstice/MANIFEST.toml`](../../tests/solstice/MANIFEST.toml) — machine-readable registry of all 36 reports, phasing, parameters, and status.
 
 ---
 
@@ -24,7 +24,7 @@ the `rpt-forge` repository (which owns the seed generator, schema, test harnesse
    vector/raster brand assets, and baselines are committed to `rpt-forge`. External authoring scripts, local ODBC
    configuration, staging dumps, and Crystal Designer scratch exports stay outside this repository.
 4. **Replacement of legacy Meridian corpus *(Complete)*:** The Solstice corpus ran side-by-side during authoring and has
-   now fully replaced `tests/meridian/` + `apps/meridian-seed/`, with all 33 reports + base template blessed across L1,
+   now fully replaced `tests/meridian/` + `apps/meridian-seed/`, with all 36 reports + base template blessed across L1,
    `rpt-kdl` round-trip, and L3 PostgreSQL Page IR, and the public `README.md` showcase switched to Solstice.
 
 ---
@@ -104,11 +104,12 @@ Full typography, formatting masks, and step-by-step template build instructions 
 
 ---
 
-## 5. Phased 33-Report Coverage Matrix
+## 5. Phased 36-Report Coverage Matrix
 
-All 33 reports are tracked in [`tests/solstice/MANIFEST.toml`](../../tests/solstice/MANIFEST.toml). Authoring landed across
-Phase 1 (6 flagship reports), Phase 2 (22 parity + gap-filler reports), and 5 extended probes (`P29`–`P32`, `P34`)
-covering 3-D charts, chart edge cases, alerts, layout stress, and typeface/charset fallback.
+All 36 reports are tracked in [`tests/solstice/MANIFEST.toml`](../../tests/solstice/MANIFEST.toml). Authoring landed across
+Phase 1 (6 flagship reports), Phase 2 (22 parity + gap-filler reports), and 8 extended probes (`P29`–`P32`, `P34`–`P37`)
+covering 3-D charts, chart edge cases, alerts, layout stress, typeface/charset fallback, 2×2 nested cross-tabs,
+cross-tab charts, dynamic picture formulas, and custom functions.
 
 ### Phase 1 — Flagship Core (6 reports, **blessed**)
 
@@ -153,12 +154,15 @@ covering 3-D charts, chart edge cases, alerts, layout stress, and typeface/chars
 - **P27** `probes/27_conditional_format_matrix.rpt` *(New)* — Formula-driven font color, background fill, border styles, `Suppress`, rotated text, and dynamic hyperlinks.
 - **P28** `probes/28_richtext_running_totals.rpt` *(New)* — Rich-text / HTML-interpreted text fields plus conditional Running Totals (`Evaluate on Formula`, `Reset on Group`).
 
-#### Extended Feature Probes (5 additional reports, **blessed**)
+#### Extended Feature Probes (8 additional reports, **blessed**)
 - **P29** `probes/29_charts_3d_and_numeric_axis.rpt` — 3-D Riser/Surface chart presets, depth-effect Area, and Numeric-Axis subreport charts.
 - **P30** `probes/30_chart_edge_cases.rpt` — 100% stacked bar, negative zero-crossing bar, null-bucket pie, and four calendar date-period chart subreports (semimonthly, quarterly, semiannually, annually).
 - **P31** `probes/31_report_alerts.rpt` — Report Alerts base report with signed invoice amounts (baseline fixture for alert formula/record probes).
 - **P32** `probes/32_layout_stress.rpt` — Layout stress matrix exercising `KeepTogether`, `CanGrow`, `UnderlayFollowing`, `NewPageAfter`, 0/1/58-row linked subreports, and Unicode/RTL edge strings.
 - **P34** `probes/34_music_sheet_and_typefaces.rpt` — Multi-section `ReportHeader` `NewPageAfter`, dense `LineObject` musical staves, symbol/barcode font references, and Unicode CJK/Indic/Arabic/Hebrew/Cyrillic/Greek fallback coverage.
+- **P35** `probes/35_multilevel_crosstab_and_chart.rpt` — 2×2 nested stacked-measure Cross-Tab, `Suppress Subtotal` + `Suppress Label` column collapse, and a Cross-Tab-bound subdivided multi-series Bar Chart.
+- **P36** `probes/36_dynamic_picture_and_crosstab_cond.rpt` — `PictureObject` `Graphic_Location` condition formula with embedded fallback and conditionally formatted native Cross-Tab (`CurrentFieldValue` + `GridRowColumnValue`).
+- **P37** `probes/37_custom_functions_and_wide_crosstab.rpt` — Report Custom Functions (`0x0076`), group-scoped `GF1` Cross-Tab, and 36-month horizontal-overflow Cross-Tab with `Repeat Row Labels`.
 
 ---
 
@@ -174,5 +178,5 @@ covering 3-D charts, chart edge cases, alerts, layout stress, and typeface/chars
 1. **Scaffold (done):** Docs, schema contract, style guide, vector logo, and `MANIFEST.toml` live in `tests/solstice/`.
 2. **Seeder & Harness Wiring (done):** `apps/solstice-seed/`, `tests/solstice/sql/solstice.sql` + `pg-init/`, and `solstice` registration in `apps/rpt-cli/tests/json_baseline.rs`, `crates/rpt-render/tests/postgres_fixtures.rs`, and `docker-compose.yml` are committed.
 3. **Phase 1 Landing (done):** `solstice_template.rpt` + all 6 Phase 1 flagship reports are blessed across L1 and L3, and `README.md` + `docs/assets/example-render.png` showcase `hardware/02_equipment_catalog.rpt`.
-4. **Phase 2 & Extended Probes Completion (done):** All 33 Solstice reports + base template are anonymized and blessed across L1 (JSON decode), `rpt-kdl` round-trip, and L3 (PostgreSQL Page IR).
+4. **Phase 2 & Extended Probes Completion (done):** All 36 Solstice reports + base template are anonymized and blessed across L1 (JSON decode), `rpt-kdl` round-trip, and L3 (PostgreSQL Page IR).
 5. **Meridian Retirement (done):** `tests/meridian/` and `apps/meridian-seed/` have been retired and removed from the workspace.

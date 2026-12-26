@@ -610,9 +610,20 @@ impl Formatter<'_> {
         let rect = self.page_rect(&obj.bounds, at.origin_y);
         self.push_object_fill(obj, rect, at.section_name, at.instance);
 
-        let dynamic_pic = p
+        let location_expr: Option<&str> = p
             .location_formula
             .as_ref()
+            .map(|f| f.0.as_str())
+            .filter(|s| !s.trim().is_empty())
+            .or_else(|| {
+                obj.format
+                    .condition_formulas
+                    .iter()
+                    .find(|(k, _)| k.eq_ignore_ascii_case(crate::resolve::cond::GRAPHIC_LOCATION))
+                    .map(|(_, b)| b.as_str())
+                    .filter(|s| !s.trim().is_empty())
+            });
+        let dynamic_pic = location_expr
             .zip(self.image_resolver)
             .and_then(|(formula, resolver)| {
                 let fallback_row = rpt_data::Row::default();
@@ -620,7 +631,7 @@ impl Formatter<'_> {
                 let ctx = DataContext::new(row, self.formulas)
                     .with_params(&self.dataset.params)
                     .with_state(self.state_vars);
-                let loc = crate::resolve::eval_string(&formula.0, &ctx)?;
+                let loc = crate::resolve::eval_string(formula, &ctx)?;
                 if loc.trim().is_empty() {
                     return None;
                 }

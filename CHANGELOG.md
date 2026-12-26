@@ -7,6 +7,35 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Bug Fixes
+- **Per-Cross-Tab summary isolation (`rpt-layout`):** Parsed each Cross-Tab's own measures from its decomposed
+  data-cell `Summary` template fields (`CrossTabTemplate::measures`) instead of attributing report-wide
+  `crosstab_measures(report)`, preventing unrelated group summaries or sibling Cross-Tab measures from leaking into
+  every Cross-Tab cell and restoring exact `CurrentFieldValue` evaluation and per-measure formatting on multi-Cross-Tab
+  reports (`35_multilevel_crosstab_and_chart`, `36_dynamic_picture_and_crosstab_cond`,
+  `37_custom_functions_and_wide_crosstab`).
+- **Cross-Tab `Suppress Label` collapse & unformatted total cells (`rpt-layout`):** Collapsed row/column header tracks
+  whose `CrossTabDimension::suppress_label` is `true` completely out of the rendered grid (matching Crystal SP40 on
+  `35_multilevel_crosstab_and_chart`), and preserved explicitly authored empty conditional-formatting templates on Row
+  Total / Column Total / Grand Total cells instead of inheriting data-cell `Back_Color` fills (matching Crystal SP40 on
+  `36_dynamic_picture_and_crosstab_cond`).
+- **Cross-Tab horizontal continuation strips (`rpt-layout`):** Anchored horizontal overflow strips (`si >= 1`) flush at
+  the printable left margin (`x = 0`, width `content_w`), matching Crystal SP40's 5-column continuation pagination
+  (`12/12` pages on `37_custom_functions_and_wide_crosstab`).
+- **Subdivided Cross-Tab charts (`rpt-layout`):** Added adjacent-section binding priority (`find_crosstab_for_chart`)
+  and 2-D `"<category> & <series>"` multi-series aggregation (`crosstab_chart_series_multi`) so `ChartLayoutType::CrossTab`
+  bar/line charts render per-series grouped bars and legends (matching Crystal SP40 on `35_multilevel_crosstab_and_chart`).
+- **Native SP40 `Graphic_Location` dynamic pictures & custom-function auditing (`rpt-layout`, `rpt`, `rpt-mcp`):**
+  Resolved `format.condition_formulas["Graphic_Location"]` alongside `PictureObject.location_formula` in dynamic image
+  rendering (`--image-dir`), `rpt audit`, and `rpt-mcp` `get_migration_brief`, and parsed `0x0076` Report Custom
+  Functions with `rpt_formula::parse_custom_function` in `rpt audit` and `rpt-mcp` `get_migration_brief` (eliminating
+  false-positive `Function` UFL diagnostics on `37_custom_functions_and_wide_crosstab`).
+
+### Corpus
+- **Solstice corpus (Delivery 008):** Ingested 3 new Crystal SP40 probes (`35_multilevel_crosstab_and_chart`,
+  `36_dynamic_picture_and_crosstab_cond`, `37_custom_functions_and_wide_crosstab`), expanding the blessed Solstice
+  corpus to 36 reports and 75 L3 PostgreSQL Page IR baselines.
+
 ## [1.1.0] - 2026-12-26
 
 Feature release delivering a unified multi-format CLI oracle, fixture-driven MCP rendering for data-less reports,

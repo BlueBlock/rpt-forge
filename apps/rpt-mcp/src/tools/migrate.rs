@@ -638,6 +638,17 @@ fn brief_for_scope(r: &Report, name: &str, dialect: Dialect, dialect_label: &str
                                     "hasEmbeddedFallback": !p.data.is_empty(),
                                 }));
                             }
+                        } else if let Some((_, body)) =
+                            obj.format.condition_formulas.iter().find(|(k, b)| {
+                                k.eq_ignore_ascii_case("Graphic_Location") && !b.trim().is_empty()
+                            })
+                        {
+                            dynamic_pictures.push(json!({
+                                "name": obj.name,
+                                "section": sec.name,
+                                "locationFormula": body,
+                                "hasEmbeddedFallback": !p.data.is_empty(),
+                            }));
                         }
                     }
                     ReportObjectKind::Chart(c) => {
@@ -862,7 +873,7 @@ impl FormulaScanner {
         if body.trim().is_empty() {
             return;
         }
-        let (ast, parse_diags) = parse(body, syntax);
+        let (parsed, parse_diags) = rpt_formula::parse_custom_function(name, body, syntax);
         for d in &parse_diags {
             if d.severity == Severity::Error {
                 self.formula_errors.push(json!({
@@ -871,12 +882,24 @@ impl FormulaScanner {
                 }));
             }
         }
-        scan_formula_ast(
-            &ast,
-            &self.custom_fn_names,
-            &mut self.unknown_or_ufl_functions,
-            &mut self.pass_timing_deps,
-        );
+        if let Some(def) = parsed {
+            for p in &def.params {
+                if let Some(default) = &p.default {
+                    scan_formula_ast(
+                        default,
+                        &self.custom_fn_names,
+                        &mut self.unknown_or_ufl_functions,
+                        &mut self.pass_timing_deps,
+                    );
+                }
+            }
+            scan_formula_ast(
+                &def.body,
+                &self.custom_fn_names,
+                &mut self.unknown_or_ufl_functions,
+                &mut self.pass_timing_deps,
+            );
+        }
     }
 
     fn check_and_scan(&mut self, label: &str, body: &str, syntax: Syntax) -> (usize, usize) {

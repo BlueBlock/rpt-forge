@@ -547,6 +547,8 @@ pub mod cond {
     pub const FONT_STYLE: &str = "Font_Style";
     /// Display string override of an object (`@Display_String`).
     pub const DISPLAY_STRING: &str = "Display_String";
+    /// Dynamic graphic location formula of a picture object (`@Graphic_Location`).
+    pub const GRAPHIC_LOCATION: &str = "Graphic_Location";
     /// Horizontal alignment override of an object (`@Horizontal_Alignment`).
     pub const HORIZONTAL_ALIGNMENT: &str = "Horizontal_Alignment";
     /// Conditional `EnableCanGrow` flag of an object (`@Enable_Can_Grow`).

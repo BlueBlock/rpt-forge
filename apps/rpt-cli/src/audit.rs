@@ -394,19 +394,32 @@ fn collect_metrics(r: &Report, depth: usize, acc: &mut Metrics) {
             FormulaSyntax::Crystal => Syntax::Crystal,
             FormulaSyntax::Basic => Syntax::Basic,
         };
-        let (ast, parse_diags) = parse(&cf.text, syntax);
+        let (parsed, parse_diags) = rpt_formula::parse_custom_function(&cf.name, &cf.text, syntax);
         if parse_diags.iter().any(|d| d.severity == Severity::Error) {
             acc.formula_errors += 1;
         }
-        let mut declared = HashSet::new();
-        collect_declared_vars(&ast, &mut declared);
-        walk_ast(
-            &ast,
-            &custom_fns,
-            &declared,
-            &mut acc.likely_ufls,
-            &mut acc.pass_timing,
-        );
+        if let Some(def) = parsed {
+            let mut declared: HashSet<String> = def.params.iter().map(|p| p.name.clone()).collect();
+            collect_declared_vars(&def.body, &mut declared);
+            for p in &def.params {
+                if let Some(default) = &p.default {
+                    walk_ast(
+                        default,
+                        &custom_fns,
+                        &declared,
+                        &mut acc.likely_ufls,
+                        &mut acc.pass_timing,
+                    );
+                }
+            }
+            walk_ast(
+                &def.body,
+                &custom_fns,
+                &declared,
+                &mut acc.likely_ufls,
+                &mut acc.pass_timing,
+            );
+        }
     }
 
     let mut check_body = |body: &str, syntax: Syntax| {
@@ -483,6 +496,10 @@ fn collect_metrics(r: &Report, depth: usize, acc: &mut Metrics) {
                                 acc.dynamic_images += 1;
                                 check_body(&loc.0, Syntax::Crystal);
                             }
+                        } else if obj.format.condition_formulas.iter().any(|(k, b)| {
+                            k.eq_ignore_ascii_case("Graphic_Location") && !b.trim().is_empty()
+                        }) {
+                            acc.dynamic_images += 1;
                         }
                     }
                     _ => {}

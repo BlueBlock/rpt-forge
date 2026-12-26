@@ -1760,3 +1760,73 @@ fn picture_location_formula_loads_dynamic_images_when_opt_in_resolver_provided()
     assert_eq!(image_ids[2], "ProductPhoto");
     assert_eq!(doc_dyn.assets["ProductPhoto"].bytes, static_png);
 }
+
+/// Crystal SP40 stores Format Editor -> Picture -> Graphic Location inside
+/// `obj.format.condition_formulas` under the reserved key `"Graphic_Location"` (leaving
+/// `PictureObject.location_formula` as `None`). Verify dynamic image resolution honors that
+/// formula and falls back to the embedded bytes on empty string.
+#[test]
+fn picture_graphic_location_condition_formula_loads_dynamic_image() {
+    use rpt_pages::DrawOp;
+
+    let static_png = vec![0x89, b'P', b'N', b'G', 0x0d, 0x0a, 0x1a, 0x0a, 0x00];
+    let dyn_png = vec![0x89, b'P', b'N', b'G', 0x0d, 0x0a, 0x1a, 0x0a, 0xCC];
+
+    let mut pic = ReportObject::default();
+    pic.name = "Picture2".into();
+    pic.bounds = Rect {
+        left: Twips(100),
+        top: Twips(100),
+        width: Twips(1000),
+        height: Twips(600),
+    };
+    pic.format.condition_formulas.push((
+        "Graphic_Location".into(),
+        "If {t.code} = \"NAM\" Then \"logo.png\" Else \"\"".into(),
+    ));
+    pic.kind = ReportObjectKind::Picture(rpt_model::PictureObject {
+        data: static_png.clone(),
+        location_formula: None,
+        ..rpt_model::PictureObject::default()
+    });
+
+    let mut report = Report::default();
+    report.print_options.content_width = Twips(12240);
+    report.print_options.content_height = Twips(15840);
+    report.report_definition.areas = vec![area(
+        AreaSectionKind::Detail,
+        vec![section(AreaSectionKind::Detail, "D", 800, vec![pic])],
+    )];
+
+    let saved = saved_data(
+        &[("t.code", FieldValueType::String)],
+        &[&["APAC"], &["NAM"]],
+    );
+    let ds = build_dataset(&SavedDataSource::new(&saved), &report.data_definition);
+    let formulas = rpt_data::compile_formulas(&report.data_definition);
+    let mut resolver = std::collections::BTreeMap::new();
+    resolver.insert("logo.png".to_string(), dyn_png.clone());
+
+    let doc = crate::layout_with_images(
+        &report,
+        &ds,
+        &formulas,
+        Box::new(rpt_pages::ApproxLayout),
+        None,
+        crate::Locale::default(),
+        Some(&resolver),
+    );
+    let image_ids: Vec<&str> = doc.pages[0]
+        .ops
+        .iter()
+        .filter_map(|op| match op {
+            DrawOp::Image(im) => Some(im.image_id.as_str()),
+            _ => None,
+        })
+        .collect();
+    assert_eq!(image_ids.len(), 2);
+    assert_eq!(image_ids[0], "Picture2");
+    assert_eq!(doc.assets[image_ids[0]].bytes, static_png);
+    assert_ne!(image_ids[1], "Picture2");
+    assert_eq!(doc.assets[image_ids[1]].bytes, dyn_png);
+}

@@ -143,6 +143,56 @@ pub(crate) struct CrossTabTemplate {
     pub row_label_widths: Vec<i32>,
     /// Per-level heights for nested column-header rows (`len == M`, outer-to-inner), in twips.
     pub col_header_heights: Vec<i32>,
+    /// Measures parsed from this cross-tab's own decomposed data-cell `Summary` template fields
+    /// (in vertical stack order). Empty when the template carries no summary `data_source` strings
+    /// (e.g. synthetic unit-test fixtures), in which case the caller falls back to report-wide
+    /// [`rpt_model::crosstab_measures`].
+    pub measures: Vec<rpt_model::CrossTabMeasure>,
+}
+
+/// Parse a decomposed cross-tab summary template's `data_source` (e.g. `Sum ({@LineUsd})`,
+/// `Count ({invoice.invoice_id}, {region.name})`, `PercentOfSum ({order_line.amount})`) into a
+/// [`rpt_model::CrossTabMeasure`] so each cross-tab uses only its own measures instead of
+/// inheriting unrelated summaries from other cross-tabs or group bands in the same report.
+pub(crate) fn parse_summary_data_source(ds: &str) -> Option<rpt_model::CrossTabMeasure> {
+    use rpt_model::SummaryOperation as Op;
+    let (op_raw, rest) = ds.split_once('(')?;
+    let op_trimmed = op_raw.trim();
+    let (is_percentage, op_name) = match op_trimmed.strip_prefix("PercentOf") {
+        Some(inner) => (true, inner.trim()),
+        None => (false, op_trimmed),
+    };
+    let operation = match op_name {
+        "Sum" => Op::Sum,
+        "Average" | "Avg" => Op::Average,
+        "SampleVariance" => Op::SampleVariance,
+        "SampleStandardDeviation" => Op::SampleStandardDeviation,
+        "Maximum" | "Max" => Op::Maximum,
+        "Minimum" | "Min" => Op::Minimum,
+        "Count" => Op::Count,
+        "PopVariance" => Op::PopVariance,
+        "PopStandardDeviation" => Op::PopStandardDeviation,
+        "DistinctCount" | "Distinct Count" => Op::DistinctCount,
+        "Correlation" => Op::Correlation,
+        "Covariance" => Op::Covariance,
+        "WeightedAvg" | "WeightedAverage" => Op::WeightedAvg,
+        "Median" => Op::Median,
+        "Percentile" => Op::Percentile,
+        "NthLargest" => Op::NthLargest,
+        "NthSmallest" => Op::NthSmallest,
+        "Mode" => Op::Mode,
+        "NthMostFrequent" => Op::NthMostFrequent,
+        _ => return None,
+    };
+    let field = rpt_model::first_brace_ref(rest)?.trim();
+    if !(field.starts_with('@') || field.contains('.')) {
+        return None;
+    }
+    Some(rpt_model::CrossTabMeasure {
+        operation,
+        field: field.to_string(),
+        is_percentage,
+    })
 }
 
 /// Map a Crystal [`Alignment`] onto a header cell's [`TextAlign`] (defaulting to left, matching
@@ -401,6 +451,11 @@ impl CrossTabTemplate {
             })
             .unwrap_or_else(|| cell_font.clone());
 
+        let measures: Vec<rpt_model::CrossTabMeasure> = data_summaries
+            .iter()
+            .filter_map(|(_, f)| parse_summary_data_source(&f.data_source))
+            .collect();
+
         let measure_specs = data_summaries
             .iter()
             .map(|(_, f)| {
@@ -457,21 +512,18 @@ impl CrossTabTemplate {
             .copied()
             .find(|o| is_summary(o) && in_gt_row(o) && in_data_col(o))
             .map(CellConds::from_object)
-            .filter(|c| !c.is_empty())
             .unwrap_or_else(|| fallback_total_conds.clone());
         let row_total_cell_conds = children
             .iter()
             .copied()
             .find(|o| is_summary(o) && in_gt_col(o) && in_data_row(o))
             .map(CellConds::from_object)
-            .filter(|c| !c.is_empty())
             .unwrap_or_else(|| fallback_total_conds.clone());
         let grand_total_cell_conds = children
             .iter()
             .copied()
             .find(|o| is_summary(o) && in_gt_col(o) && in_gt_row(o))
             .map(CellConds::from_object)
-            .filter(|c| !c.is_empty())
             .unwrap_or(fallback_total_conds);
 
         Some(CrossTabTemplate {
@@ -500,6 +552,7 @@ impl CrossTabTemplate {
             grand_total_cell_conds,
             row_label_widths,
             col_header_heights,
+            measures,
         })
     }
 }
@@ -612,8 +665,30 @@ impl CrossTabPlan {
         if grid.col_headers.is_empty() || grid.row_headers.is_empty() {
             return None;
         }
-        let row_levels = grid.effective_row_levels();
-        let col_levels = grid.effective_col_levels();
+        let raw_row_levels = grid.effective_row_levels();
+        let raw_col_levels = grid.effective_col_levels();
+        let visible_row_levels: Vec<usize> = {
+            let v: Vec<usize> = (0..raw_row_levels)
+                .filter(|&l| !grid.row_suppress_labels.get(l).copied().unwrap_or(false))
+                .collect();
+            if v.is_empty() {
+                (0..raw_row_levels).collect()
+            } else {
+                v
+            }
+        };
+        let visible_col_levels: Vec<usize> = {
+            let v: Vec<usize> = (0..raw_col_levels)
+                .filter(|&l| !grid.col_suppress_labels.get(l).copied().unwrap_or(false))
+                .collect();
+            if v.is_empty() {
+                (0..raw_col_levels).collect()
+            } else {
+                v
+            }
+        };
+        let row_levels = visible_row_levels.len();
+        let col_levels = visible_col_levels.len();
         let has_gt_col = !grid.row_totals.is_empty() && !opts.suppress_row_grand_totals;
         let has_gt_row = !grid.col_totals.is_empty() && !opts.suppress_column_grand_totals;
         let ncols = row_levels + grid.col_headers.len() + usize::from(has_gt_col);
@@ -641,10 +716,10 @@ impl CrossTabPlan {
         };
 
         let mut col_widths = vec![tpl.data_col_w; ncols];
-        for (l, w) in col_widths.iter_mut().enumerate().take(row_levels) {
-            *w = tpl
+        for (vl, &raw_l) in visible_row_levels.iter().enumerate() {
+            col_widths[vl] = tpl
                 .row_label_widths
-                .get(l)
+                .get(raw_l)
                 .copied()
                 .unwrap_or(tpl.row_label_w);
         }
@@ -652,10 +727,10 @@ impl CrossTabPlan {
             col_widths[gt_col] = tpl.total_col_w;
         }
         let mut row_heights = vec![tpl.data_row_h; nrows];
-        for (l, h) in row_heights.iter_mut().enumerate().take(col_levels) {
-            *h = tpl
+        for (vl, &raw_l) in visible_col_levels.iter().enumerate() {
+            row_heights[vl] = tpl
                 .col_header_heights
-                .get(l)
+                .get(raw_l)
                 .copied()
                 .unwrap_or(tpl.col_header_h);
         }
@@ -709,18 +784,20 @@ impl CrossTabPlan {
                 true,
             );
         }
-        let col_display = axis_display_labels(&grid.col_slots, &grid.col_headers, col_levels);
+        let col_display = axis_display_labels(&grid.col_slots, &grid.col_headers, raw_col_levels);
         for (c, labels) in col_display.iter().enumerate() {
-            for (l, label) in labels.iter().enumerate() {
-                put(
-                    &mut m,
-                    l,
-                    data_c0 + c,
-                    label,
-                    tpl.col_header_align,
-                    &tpl.header_font,
-                    true,
-                );
+            for (vl, &raw_l) in visible_col_levels.iter().enumerate() {
+                if let Some(label) = labels.get(raw_l) {
+                    put(
+                        &mut m,
+                        vl,
+                        data_c0 + c,
+                        label,
+                        tpl.col_header_align,
+                        &tpl.header_font,
+                        true,
+                    );
+                }
             }
         }
 
@@ -760,20 +837,22 @@ impl CrossTabPlan {
         }
 
         // Data & subtotal rows: nested row labels, per-row total, and body cells.
-        let row_display = axis_display_labels(&grid.row_slots, &grid.row_headers, row_levels);
+        let row_display = axis_display_labels(&grid.row_slots, &grid.row_headers, raw_row_levels);
         for (r, labels) in row_display.iter().enumerate() {
             let rr = data_r0 + r;
             let row_sub = grid.is_row_subtotal(r);
-            for (l, label) in labels.iter().enumerate() {
-                put(
-                    &mut m,
-                    rr,
-                    l,
-                    label,
-                    tpl.row_header_align,
-                    &tpl.header_font,
-                    true,
-                );
+            for (vl, &raw_l) in visible_row_levels.iter().enumerate() {
+                if let Some(label) = labels.get(raw_l) {
+                    put(
+                        &mut m,
+                        rr,
+                        vl,
+                        label,
+                        tpl.row_header_align,
+                        &tpl.header_font,
+                        true,
+                    );
+                }
             }
             if has_gt_col {
                 let v = grid.row_totals.get(r).map(String::as_str).unwrap_or("");
@@ -831,11 +910,12 @@ impl CrossTabPlan {
         // across all N×M row and column levels.
         for c in 0..grid.col_headers.len() {
             let col_bindings = grid.col_axis_bindings(c);
-            for (l, row) in m.iter_mut().enumerate().take(col_levels) {
+            for (vl, &raw_l) in visible_col_levels.iter().enumerate() {
+                let row = &mut m[vl];
                 if !row[data_c0 + c].text.is_empty() {
-                    let level_end = (l + 1).min(col_bindings.len());
+                    let level_end = (raw_l + 1).min(col_bindings.len());
                     let cur = col_bindings
-                        .get(l)
+                        .get(raw_l)
                         .map(|(_, v)| v.clone())
                         .unwrap_or_else(|| {
                             grid.col_key_values.get(c).cloned().unwrap_or(Value::Null)
@@ -875,11 +955,12 @@ impl CrossTabPlan {
         for r in 0..grid.row_headers.len() {
             let rr = data_r0 + r;
             let row_bindings = grid.row_axis_bindings(r);
-            for (l, cell) in m[rr].iter_mut().enumerate().take(row_levels) {
+            for (vl, &raw_l) in visible_row_levels.iter().enumerate() {
+                let cell = &mut m[rr][vl];
                 if !cell.text.is_empty() {
-                    let level_end = (l + 1).min(row_bindings.len());
+                    let level_end = (raw_l + 1).min(row_bindings.len());
                     let cur = row_bindings
-                        .get(l)
+                        .get(raw_l)
                         .map(|(_, v)| v.clone())
                         .unwrap_or_else(|| {
                             grid.row_key_values.get(r).cloned().unwrap_or(Value::Null)
@@ -933,14 +1014,27 @@ impl CrossTabPlan {
         }
         for (r, slot) in grid.row_slots.iter().enumerate() {
             let rr = data_r0 + r;
-            let keys = if slot.keys.is_empty() {
-                slot.labels.clone()
+            let src_keys = if slot.keys.is_empty() {
+                &slot.labels
             } else {
-                slot.keys.clone()
+                &slot.keys
             };
+            let keys: Vec<String> = visible_row_levels
+                .iter()
+                .map(|&raw_l| {
+                    let end = (raw_l + 1).min(src_keys.len());
+                    src_keys[..end].join("\x1f")
+                })
+                .collect();
+            let cont: Vec<String> = visible_row_levels
+                .iter()
+                .map(|&raw_l| slot.labels.get(raw_l).cloned().unwrap_or_default())
+                .collect();
             row_merge_keys[rr] = Some(keys);
-            row_continuation_labels[rr] = Some(slot.labels.clone());
-            row_label_merge_from[rr] = slot.subtotal_level.map(|d| d + 1);
+            row_continuation_labels[rr] = Some(cont);
+            row_label_merge_from[rr] = slot
+                .subtotal_level
+                .and_then(|sub_l| visible_row_levels.iter().position(|&raw_l| raw_l > sub_l));
         }
 
         let mut col_merge_keys = vec![None; ncols];
@@ -951,14 +1045,27 @@ impl CrossTabPlan {
         }
         for (c, slot) in grid.col_slots.iter().enumerate() {
             let cc = data_c0 + c;
-            let keys = if slot.keys.is_empty() {
-                slot.labels.clone()
+            let src_keys = if slot.keys.is_empty() {
+                &slot.labels
             } else {
-                slot.keys.clone()
+                &slot.keys
             };
+            let keys: Vec<String> = visible_col_levels
+                .iter()
+                .map(|&raw_l| {
+                    let end = (raw_l + 1).min(src_keys.len());
+                    src_keys[..end].join("\x1f")
+                })
+                .collect();
+            let cont: Vec<String> = visible_col_levels
+                .iter()
+                .map(|&raw_l| slot.labels.get(raw_l).cloned().unwrap_or_default())
+                .collect();
             col_merge_keys[cc] = Some(keys);
-            col_continuation_labels[cc] = Some(slot.labels.clone());
-            col_label_merge_from[cc] = slot.subtotal_level.map(|d| d + 1);
+            col_continuation_labels[cc] = Some(cont);
+            col_label_merge_from[cc] = slot
+                .subtotal_level
+                .and_then(|sub_l| visible_col_levels.iter().position(|&raw_l| raw_l > sub_l));
         }
 
         Some(CrossTabPlan {
@@ -996,13 +1103,23 @@ impl CrossTabPlan {
         self.row_heights.len()
     }
 
-    /// Partition columns into horizontal strips fitting within `avail_w` twips.
-    ///
-    /// Strip 0 starts with the row-label columns (`0..row_header_cols`) followed by as many
-    /// columns as fit; each continuation strip repeats those row-label columns only when
-    /// [`CrossTabGridOptions::repeat_row_labels`] is set, matching Crystal's horizontal overflow
-    /// pages.
+    /// Partition columns into horizontal strips fitting within `avail_w` twips on every strip.
+    #[cfg(test)]
+    #[allow(dead_code)]
     pub(crate) fn col_strips(&self, avail_w: i32) -> Vec<Vec<usize>> {
+        self.col_strips_paged(avail_w, avail_w)
+    }
+
+    /// Partition columns into horizontal strips: strip 0 fits within `first_avail_w` (respecting
+    /// the cross-tab's authored `left` inset on the primary page) and each continuation strip fits
+    /// within `cont_avail_w` (Crystal anchors horizontal overflow strips flush at the printable
+    /// left margin `x = 0`). Continuation strips repeat the row-label columns only when
+    /// [`CrossTabGridOptions::repeat_row_labels`] is set.
+    pub(crate) fn col_strips_paged(
+        &self,
+        first_avail_w: i32,
+        cont_avail_w: i32,
+    ) -> Vec<Vec<usize>> {
         let ncols = self.col_widths.len();
         let rcols = self.row_header_cols.min(ncols);
         if ncols <= rcols {
@@ -1012,6 +1129,11 @@ impl CrossTabPlan {
         let mut next_c = rcols;
         while next_c < ncols {
             let is_first = strips.is_empty();
+            let avail_w = if is_first {
+                first_avail_w
+            } else {
+                cont_avail_w
+            };
             let include_row_labels = is_first || self.opts.repeat_row_labels;
             let mut strip = Vec::new();
             let mut used_w = 0i32;
@@ -1482,10 +1604,17 @@ fn axis_display_labels(
                     Some(sub_l) => l <= sub_l,
                     None => l + 1 < levels,
                 };
-                is_outer
-                    && prev.labels.len() > l
-                    && slot.labels.len() > l
-                    && prev.labels[..=l] == slot.labels[..=l]
+                if is_outer {
+                    if prev.keys.len() > l && slot.keys.len() > l {
+                        prev.keys[..=l] == slot.keys[..=l]
+                    } else {
+                        prev.labels.len() > l
+                            && slot.labels.len() > l
+                            && prev.labels[..=l] == slot.labels[..=l]
+                    }
+                } else {
+                    false
+                }
             } else {
                 false
             };
@@ -1551,6 +1680,11 @@ pub(crate) struct Grid {
     pub row_slots: Vec<AxisSlot>,
     /// Per-column multi-level axis slots (empty when constructed via legacy 1-level literals).
     pub col_slots: Vec<AxisSlot>,
+    /// Per-row-level `suppress_label` flags (outer → inner); suppressed header columns collapse
+    /// completely out of the rendered grid, matching Crystal SP40.
+    pub row_suppress_labels: Vec<bool>,
+    /// Per-column-level `suppress_label` flags (outer → inner).
+    pub col_suppress_labels: Vec<bool>,
 }
 
 impl Default for Grid {
@@ -1579,6 +1713,8 @@ impl Default for Grid {
             col_levels: 0,
             row_slots: Vec::new(),
             col_slots: Vec::new(),
+            row_suppress_labels: Vec::new(),
+            col_suppress_labels: Vec::new(),
         }
     }
 }
@@ -1921,7 +2057,11 @@ impl crate::Formatter<'_> {
                 if row_dims.is_empty() || col_dims.is_empty() {
                     return None;
                 }
-                let measures = rpt_model::crosstab_measures(self.report);
+                let measures = if !tpl.measures.is_empty() {
+                    tpl.measures.clone()
+                } else {
+                    rpt_model::crosstab_measures(self.report)
+                };
                 if measures.is_empty() {
                     return None;
                 }
@@ -1981,13 +2121,15 @@ impl crate::Formatter<'_> {
     ) {
         let margins = &self.report.print_options.margins;
         let content_w = self.page_size.width.0 - margins.left.0 - margins.right.0;
-        let avail_w = (content_w - left).max(1);
-        let strips = plan.col_strips(avail_w);
+        let first_avail_w = (content_w - left).max(1);
+        let cont_avail_w = content_w.max(1);
+        let strips = plan.col_strips_paged(first_avail_w, cont_avail_w);
         for (si, cols) in strips.iter().enumerate() {
+            let strip_left = if si == 0 { left } else { 0 };
             let ops = plan.emit_slice(
                 row_indices,
                 cols,
-                left,
+                strip_left,
                 top,
                 self.text_layout,
                 &mut self.next_instance_id,
