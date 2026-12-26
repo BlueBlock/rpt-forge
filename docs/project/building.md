@@ -43,10 +43,20 @@ as two font databases disagreeing.
 
 ## Docker
 
-A multistage build produces a `scratch` image containing the **three** statically linked Linux binaries (`rpt`,
-`rpt-render`, and `rpt-mcp`), a CA certificate bundle for PostgreSQL/SQL Server TLS verification, and, under
-`/usr/local/share/licenses/rpt-forge/`, the `LICENSE` and `THIRD-PARTY-NOTICES.md` the image redistributes on their
-behalf (there is no shell to read them with — extract them with `docker cp`):
+Pre-built multi-arch (`linux/amd64`, `linux/arm64`) `scratch` images are published automatically to GHCR on every release tag (`ghcr.io/blueblock/rpt-forge:<version>`, `:<major>.<minor>`, `:<major>`, and `:latest` for stable releases), carrying SLSA build provenance and SPDX SBOM attestations:
+
+```sh
+docker run --rm -v "$PWD:/data" ghcr.io/blueblock/rpt-forge:1 rpt inspect report.rpt
+docker run --rm -v "$PWD:/data" ghcr.io/blueblock/rpt-forge:1 rpt-render report.rpt -o out.pdf
+docker run --rm -i -v "$PWD:/data" ghcr.io/blueblock/rpt-forge:1 rpt-mcp
+
+# Verify SLSA provenance on the published OCI image
+gh attestation verify oci://ghcr.io/blueblock/rpt-forge:1 --repo BlueBlock/rpt-forge
+```
+
+Each image contains the **three** statically linked Linux binaries (`rpt`, `rpt-render`, and `rpt-mcp`), a CA certificate bundle for PostgreSQL/SQL Server TLS verification, and, under `/usr/local/share/licenses/rpt-forge/`, the `LICENSE` and `THIRD-PARTY-NOTICES.md` the image redistributes on their behalf (there is no shell to read them with — extract them with `docker cp`).
+
+To build the image locally from source (supports both `amd64` and `arm64` hosts via `TARGETARCH`):
 
 ```sh
 docker build -t rpt-forge .

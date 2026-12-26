@@ -94,7 +94,12 @@ cargo build --release -p rpt-render-cli --features db-mssql
 
 Binaries land in `target/release/`: `rpt`, `rpt-render`, `rpt-mcp`, and (when built) `rpt-viewer` (whose interactive Win32 GUI and `--print` require Windows; headless `--export-pdf` works on all platforms).
 
-Prefer containers? Build the static `scratch`-based [Docker image](docs/project/building.md#docker) shipping `rpt`, `rpt-render`, and `rpt-mcp` with zero runtime dependencies.
+Prefer containers? Pull the signed multi-arch (`linux/amd64`, `linux/arm64`) `scratch` image from GHCR (or build locally from [`Dockerfile`](docs/project/building.md#docker)):
+
+```sh
+docker run --rm -v "$PWD:/data" ghcr.io/blueblock/rpt-forge:1 rpt-render report.rpt -o out.pdf
+gh attestation verify oci://ghcr.io/blueblock/rpt-forge:1.0.2 --repo BlueBlock/rpt-forge
+```
 
 ---
 

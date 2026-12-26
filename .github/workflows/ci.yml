@@ -582,3 +582,18 @@ jobs:
           gh release upload "$GITHUB_REF_NAME" \
             "$ARCHIVE" "$ARCHIVE.sha256" "$DEBUG_ARCHIVE" \
             --repo "$GITHUB_REPOSITORY" --clobber
+
+  # Publish the multi-arch (`linux/amd64`, `linux/arm64`) scratch container image to GHCR once the
+  # attested Linux musl release archives have been uploaded to the GitHub Release above.
+  docker-release:
+    name: docker-release
+    needs: [release]
+    if: startsWith(github.ref, 'refs/tags/v')
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+      attestations: write
+    uses: ./.github/workflows/docker-publish.yml
+    with:
+      tag: ${{ github.ref_name }}

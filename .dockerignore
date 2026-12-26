@@ -5,8 +5,10 @@ target/
 
 # Sensitive / local-only — must never enter the build context or image.
 research/
+render-out/
 .claude/
 CLAUDE.md
+AGENTS.md
 
 # Not needed to build the binaries.
 docs/

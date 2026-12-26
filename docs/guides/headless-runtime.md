@@ -10,12 +10,19 @@ This guide covers the full operational loop: discovering data sources, supplying
 
 Download a static pre-built archive (`rpt`, `rpt-render`, `rpt-mcp`) from [GitHub Releases](https://github.com/BlueBlock/rpt-forge/releases) — Linux builds are statically linked `musl` binaries (`x86_64` / `aarch64`) that drop cleanly into `scratch`, Alpine, or distroless containers.
 
-Or build the minimal `scratch` container image directly from the repository [`Dockerfile`](../../Dockerfile):
+Or run the published multi-arch (`linux/amd64`, `linux/arm64`) `scratch` container image directly from GHCR (with SLSA build provenance & SPDX SBOM attestations):
+
+```sh
+docker run --rm -v "$PWD/reports:/reports:ro" -v "$PWD/out:/out" \
+  ghcr.io/blueblock/rpt-forge:1 rpt-render /reports/invoice.rpt -o /out/invoice.pdf
+```
+
+You can also build the image locally from the repository [`Dockerfile`](../../Dockerfile):
 
 ```sh
 docker build -t rpt-forge:local .
 docker run --rm -v "$PWD/reports:/reports:ro" -v "$PWD/out:/out" \
-  rpt-forge:local /reports/invoice.rpt -o /out/invoice.pdf
+  rpt-forge:local rpt-render /reports/invoice.rpt -o /out/invoice.pdf
 ```
 
 <details>

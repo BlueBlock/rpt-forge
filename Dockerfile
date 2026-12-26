@@ -1,21 +1,29 @@
 # syntax=docker/dockerfile:1
 
-# Build stage: compile fully static musl binaries.
+# Build stage: compile fully static musl binaries for the target architecture.
 #
 # Pinned to the crate's MSRV; combined with the committed Cargo.lock this makes
 # the build reproducible (same compiler + same dependency versions).
 #
-# Targets x86_64 musl so the binaries are statically linked and depend on no
-# system libraries — letting the final image be `scratch` (just the binaries).
+# Targets Linux musl (`x86_64` or `aarch64`) so the binaries are statically linked
+# and depend on no system libraries — letting the final image be `scratch`.
 FROM rust:1.95-slim-bookworm@sha256:d7482085ff5b415f84dba5647ae71606650bdef00db7aeb69f4b3d170c3e4082 AS builder
+ARG TARGETARCH=amd64
 WORKDIR /src
-
-RUN rustup target add x86_64-unknown-linux-musl
 
 # The SQLite driver bundles C, so a musl C toolchain is required despite the rest
 # of the tree being pure Rust. `cc` looks for the target-prefixed name first.
-RUN apt-get update && apt-get install -y --no-install-recommends musl-tools \
-    && rm -rf /var/lib/apt/lists/*
+RUN set -eux; \
+    case "${TARGETARCH}" in \
+      amd64) RUST_TARGET="x86_64-unknown-linux-musl" ;; \
+      arm64) RUST_TARGET="aarch64-unknown-linux-musl" ;; \
+      *) echo "unsupported TARGETARCH: ${TARGETARCH}" >&2; exit 1 ;; \
+    esac; \
+    echo "${RUST_TARGET}" > /tmp/rust-target; \
+    rustup target add "${RUST_TARGET}"; \
+    apt-get update; \
+    apt-get install -y --no-install-recommends musl-tools; \
+    rm -rf /var/lib/apt/lists/*
 
 COPY . .
 
@@ -24,13 +32,35 @@ COPY . .
 # binaries out to /out where the final stage can pick them up.
 RUN --mount=type=cache,target=/usr/local/cargo/registry \
     --mount=type=cache,target=/src/target \
-    cargo build --release --target x86_64-unknown-linux-musl -p rpt-cli -p rpt-render-cli -p rpt-mcp \
-    && mkdir -p /out \
-    && cp target/x86_64-unknown-linux-musl/release/rpt \
-          target/x86_64-unknown-linux-musl/release/rpt-render \
-          target/x86_64-unknown-linux-musl/release/rpt-mcp /out/
+    set -eux; \
+    RUST_TARGET="$(cat /tmp/rust-target)"; \
+    cargo build --release --target "${RUST_TARGET}" -p rpt-cli -p rpt-render-cli -p rpt-mcp; \
+    mkdir -p /out; \
+    cp "target/${RUST_TARGET}/release/rpt" \
+       "target/${RUST_TARGET}/release/rpt-render" \
+       "target/${RUST_TARGET}/release/rpt-mcp" /out/
 
-# Runtime stage: nothing but the binaries.
+# Prebuilt runtime stage used by CI (`--target runtime-prebuilt`) to package the
+# already-built, stripped, and SLSA-attested Linux musl release binaries into a
+# multi-arch (`linux/amd64`, `linux/arm64`) `scratch` image with zero QEMU emulation.
+# Local `docker build .` skips this stage and uses the default `runtime` stage below.
+FROM scratch AS runtime-prebuilt
+ARG TARGETARCH
+
+COPY dist/${TARGETARCH}/rpt dist/${TARGETARCH}/rpt-render dist/${TARGETARCH}/rpt-mcp /usr/local/bin/
+COPY ca-certificates.crt /etc/ssl/certs/ca-certificates.crt
+COPY LICENSE THIRD-PARTY-NOTICES.md /usr/local/share/licenses/rpt-forge/
+
+LABEL org.opencontainers.image.source="https://github.com/BlueBlock/rpt-forge" \
+      org.opencontainers.image.licenses="MPL-2.0"
+
+ENV PATH=/usr/local/bin
+WORKDIR /data
+USER 10001:10001
+
+CMD ["rpt", "--help"]
+
+# Default runtime stage for local `docker build .`: nothing but the binaries.
 FROM scratch AS runtime
 
 # Static binaries, so no libc, shell, or package manager is needed.
