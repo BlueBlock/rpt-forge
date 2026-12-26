@@ -3,9 +3,12 @@
 
 use std::path::Path;
 
-use rpt_data::{normalize_param_name, Parameters};
+use rpt_data::{normalize_param_name, DatasetOptions, Parameters, RowSource};
+use rpt_reader::model::Report;
 use rpt_reader::{error_chain, Rpt};
-use rpt_render::{render_with, try_render_document, Locale, PdfOptions, RenderOptions};
+use rpt_render::{
+    render_with, try_render_document, Locale, PdfOptions, RenderOptions, RenderSource, ScopeData,
+};
 use rpt_render_csv::{render_document_csv, render_document_json, CsvOptions, JsonOptions};
 use rpt_render_svg::{
     render_document_html, render_document_svg, render_page_svg, HtmlOptions, SvgOptions,
@@ -13,7 +16,9 @@ use rpt_render_svg::{
 use rpt_render_xlsx::{render_document_xlsx, XlsxMode, XlsxOptions};
 use serde_json::{json, Value};
 
-use crate::cache::{resolve_output_path, ReportCache, ToolError};
+use crate::cache::{
+    resolve_dir_path, resolve_file_path, resolve_output_path, ReportCache, ToolError,
+};
 use crate::tools::formulas::json_to_formula_value;
 use crate::tools::{opt_bool, opt_str, opt_usize, req_str};
 
@@ -101,8 +106,9 @@ pub fn export_report(args: &Value, cache: &mut ReportCache) -> Result<Value, Too
     }))
 }
 
-/// `render_report` — render a `.rpt` using its saved data (with optional parameter overrides and
-/// locale) to `pdf`, `svg`, `html`, `csv`, `tsv`, `json-rows`, or `xlsx`.
+/// `render_report` — render a `.rpt` or `.rpt.kdl` using embedded saved data (default) or
+/// optional JSON/CSV/XML fixture inputs (files or inline mock rows), with parameter overrides and
+/// locale, to `pdf`, `svg`, `html`, `csv`, `tsv`, `json-rows`, or `xlsx`.
 pub fn render_report(args: &Value, cache: &mut ReportCache) -> Result<Value, ToolError> {
     let path_arg = req_str(args, "path")?;
     let format = opt_str(args, "format")?
@@ -114,6 +120,7 @@ pub fn render_report(args: &Value, cache: &mut ReportCache) -> Result<Value, Too
     let data_only = opt_bool(args, "dataOnly")?.unwrap_or(false);
     let max_chars = opt_usize(args, "maxChars")?.unwrap_or(DEFAULT_INLINE_MAX_CHARS);
 
+    let fixture_spec = parse_fixture_spec(args)?;
     let params = parse_render_params(args.get("params"))?;
     let locale = match locale_tag {
         Some(tag) => Locale::from_tag(tag),
@@ -123,7 +130,7 @@ pub fn render_report(args: &Value, cache: &mut ReportCache) -> Result<Value, Too
     let font_dir_arg = opt_str(args, "fontDir")?;
     let fonts = match font_dir_arg {
         Some(dir) => {
-            let dir_path = crate::cache::resolve_dir_path(dir)?;
+            let dir_path = resolve_dir_path(dir)?;
             rpt_render::FontSource::Dir(dir_path)
         }
         None => rpt_render::FontSource::Bundled,
@@ -132,7 +139,7 @@ pub fn render_report(args: &Value, cache: &mut ReportCache) -> Result<Value, Too
     let image_dir_arg = opt_str(args, "imageDir")?;
     let image_resolver = match image_dir_arg {
         Some(dir) => {
-            let dir_path = crate::cache::resolve_dir_path(dir)?;
+            let dir_path = resolve_dir_path(dir)?;
             Some(DirImageResolver::new(&dir_path))
         }
         None => None,
@@ -140,18 +147,63 @@ pub fn render_report(args: &Value, cache: &mut ReportCache) -> Result<Value, Too
 
     let cached = cache.load(path_arg)?;
     let report = cached.report();
-    let pages = render_with(
-        report,
-        RenderOptions {
-            params,
-            locale,
-            fonts: fonts.clone(),
-            image_resolver: image_resolver
-                .as_ref()
-                .map(|r| r as &dyn rpt_render::ImageResolver),
-            ..RenderOptions::default()
-        },
-    );
+    let as_of = rpt_render::default_as_of();
+    let (pages, data_source_label) = match fixture_spec {
+        None => (
+            render_with(
+                report,
+                RenderOptions {
+                    params,
+                    locale,
+                    as_of: Some(as_of),
+                    fonts: fonts.clone(),
+                    image_resolver: image_resolver
+                        .as_ref()
+                        .map(|r| r as &dyn rpt_render::ImageResolver),
+                    ..RenderOptions::default()
+                },
+            ),
+            "saved",
+        ),
+        Some(spec) => {
+            let loaded = load_fixture_rows(spec, report)?;
+            let label = loaded.label;
+            let mut dataset = rpt_data::build_dataset_opts(
+                loaded.source.as_ref(),
+                &report.data_definition,
+                DatasetOptions {
+                    params: Some(&params),
+                    datetime: Some(as_of),
+                    ..Default::default()
+                },
+            );
+            dataset.params = params;
+            let scope: Option<&dyn ScopeData> = if let Some(ds) = &loaded.json_dataset {
+                Some(ds as &dyn ScopeData)
+            } else if let Some(ds) = &loaded.xml_dataset {
+                Some(ds as &dyn ScopeData)
+            } else {
+                None
+            };
+            (
+                render_with(
+                    report,
+                    RenderOptions {
+                        datasource: RenderSource::Dataset(&dataset),
+                        locale,
+                        scope,
+                        as_of: Some(as_of),
+                        fonts: fonts.clone(),
+                        image_resolver: image_resolver
+                            .as_ref()
+                            .map(|r| r as &dyn rpt_render::ImageResolver),
+                        ..RenderOptions::default()
+                    },
+                ),
+                label,
+            )
+        }
+    };
     let page_count = pages.pages.len();
     let diagnostics: Vec<Value> = pages
         .diagnostics
@@ -184,6 +236,7 @@ pub fn render_report(args: &Value, cache: &mut ReportCache) -> Result<Value, Too
             Ok(json!({
                 "path": cached.path.display().to_string(),
                 "format": "pdf",
+                "dataSource": data_source_label,
                 "out": out_path.display().to_string(),
                 "bytes": bytes.len(),
                 "pageCount": page_count,
@@ -208,6 +261,7 @@ pub fn render_report(args: &Value, cache: &mut ReportCache) -> Result<Value, Too
             Ok(json!({
                 "path": cached.path.display().to_string(),
                 "format": "xlsx",
+                "dataSource": data_source_label,
                 "out": out_path.display().to_string(),
                 "bytes": bytes.len(),
                 "pageCount": page_count,
@@ -224,6 +278,7 @@ pub fn render_report(args: &Value, cache: &mut ReportCache) -> Result<Value, Too
             finish_text_render(
                 &cached.path,
                 &format,
+                data_source_label,
                 &text,
                 out_arg,
                 page_count,
@@ -236,6 +291,7 @@ pub fn render_report(args: &Value, cache: &mut ReportCache) -> Result<Value, Too
             finish_text_render(
                 &cached.path,
                 "json-rows",
+                data_source_label,
                 &text,
                 out_arg,
                 page_count,
@@ -248,6 +304,7 @@ pub fn render_report(args: &Value, cache: &mut ReportCache) -> Result<Value, Too
             finish_text_render(
                 &cached.path,
                 "html",
+                data_source_label,
                 &html,
                 out_arg,
                 page_count,
@@ -266,6 +323,7 @@ pub fn render_report(args: &Value, cache: &mut ReportCache) -> Result<Value, Too
                 finish_text_render(
                     &cached.path,
                     "svg",
+                    data_source_label,
                     &svg,
                     out_arg,
                     page_count,
@@ -285,6 +343,7 @@ pub fn render_report(args: &Value, cache: &mut ReportCache) -> Result<Value, Too
                     Ok(json!({
                         "path": cached.path.display().to_string(),
                         "format": "svg",
+                        "dataSource": data_source_label,
                         "out": out_path.display().to_string(),
                         "page": 1,
                         "pageCount": page_count,
@@ -307,6 +366,7 @@ pub fn render_report(args: &Value, cache: &mut ReportCache) -> Result<Value, Too
                     Ok(json!({
                         "path": cached.path.display().to_string(),
                         "format": "svg",
+                        "dataSource": data_source_label,
                         "outDir": out_path.display().to_string(),
                         "files": files,
                         "pageCount": page_count,
@@ -323,6 +383,7 @@ pub fn render_report(args: &Value, cache: &mut ReportCache) -> Result<Value, Too
                 Ok(json!({
                     "path": cached.path.display().to_string(),
                     "format": "svg",
+                    "dataSource": data_source_label,
                     "page": if page_count > 0 { Some(1) } else { None },
                     "pageCount": page_count,
                     "bytes": svg.len(),
@@ -417,9 +478,11 @@ pub fn anonymize_report(args: &Value, cache: &mut ReportCache) -> Result<Value, 
     }))
 }
 
+#[allow(clippy::too_many_arguments)]
 fn finish_text_render(
     source_path: &Path,
     format: &str,
+    data_source: &str,
     text: &str,
     out_arg: Option<&str>,
     page_count: usize,
@@ -432,6 +495,7 @@ fn finish_text_render(
         return Ok(json!({
             "path": source_path.display().to_string(),
             "format": format,
+            "dataSource": data_source,
             "out": out_path.display().to_string(),
             "bytes": text.len(),
             "pageCount": page_count,
@@ -442,12 +506,285 @@ fn finish_text_render(
     Ok(json!({
         "path": source_path.display().to_string(),
         "format": format,
+        "dataSource": data_source,
         "bytes": text.len(),
         "pageCount": page_count,
         "truncated": truncated,
         "content": content,
         "diagnostics": diagnostics,
     }))
+}
+
+/// Validated fixture data specification for `render_report`.
+enum FixtureSpec<'a> {
+    JsonPath {
+        path: &'a str,
+        table: Option<&'a str>,
+    },
+    JsonInline {
+        value: &'a Value,
+        table: Option<&'a str>,
+    },
+    CsvPath {
+        path: &'a str,
+        delimiter: u8,
+    },
+    CsvInline {
+        text: &'a str,
+        delimiter: u8,
+    },
+    XmlPath {
+        path: &'a str,
+        xsd: Option<&'a str>,
+        table: Option<&'a str>,
+    },
+}
+
+struct LoadedFixture {
+    label: &'static str,
+    source: Box<dyn RowSource>,
+    json_dataset: Option<rpt_db_json::JsonDataSet>,
+    xml_dataset: Option<rpt_db_xml::XmlDataSet>,
+}
+
+fn parse_fixture_spec<'a>(args: &'a Value) -> Result<Option<FixtureSpec<'a>>, ToolError> {
+    let json_path = opt_str(args, "jsonPath")?;
+    let json_data = match args.get("jsonData") {
+        None | Some(Value::Null) => None,
+        Some(v @ (Value::Array(_) | Value::Object(_))) => Some(v),
+        Some(_) => {
+            return Err(ToolError::msg(
+                "argument `jsonData` must be a JSON array of row objects or a multi-table JSON object",
+            ));
+        }
+    };
+    let json_table = opt_str(args, "jsonTable")?;
+    let csv_path = opt_str(args, "csvPath")?;
+    let csv_data = opt_str(args, "csvData")?;
+    let csv_delim_raw = opt_str(args, "csvDelimiter")?;
+    let xml_path = opt_str(args, "xmlPath")?;
+    let xml_table = opt_str(args, "xmlTable")?;
+    let xsd_path = opt_str(args, "xsdPath")?;
+
+    let mut chosen: Vec<&'static str> = Vec::new();
+    if json_path.is_some() {
+        chosen.push("jsonPath");
+    }
+    if json_data.is_some() {
+        chosen.push("jsonData");
+    }
+    if csv_path.is_some() {
+        chosen.push("csvPath");
+    }
+    if csv_data.is_some() {
+        chosen.push("csvData");
+    }
+    if xml_path.is_some() {
+        chosen.push("xmlPath");
+    }
+    if chosen.len() > 1 {
+        return Err(ToolError::msg(format!(
+            "`{}` and `{}` are mutually exclusive fixture data sources",
+            chosen[0], chosen[1]
+        )));
+    }
+    if json_table.is_some() && json_path.is_none() && json_data.is_none() {
+        return Err(ToolError::msg(
+            "`jsonTable` requires `jsonPath` or `jsonData`",
+        ));
+    }
+    if csv_delim_raw.is_some() && csv_path.is_none() && csv_data.is_none() {
+        return Err(ToolError::msg(
+            "`csvDelimiter` requires `csvPath` or `csvData`",
+        ));
+    }
+    if (xml_table.is_some() || xsd_path.is_some()) && xml_path.is_none() {
+        return Err(ToolError::msg("`xmlTable` and `xsdPath` require `xmlPath`"));
+    }
+
+    let delimiter = match csv_delim_raw {
+        Some(raw) => parse_csv_delimiter(raw)?,
+        None => b',',
+    };
+
+    if let Some(path) = json_path {
+        Ok(Some(FixtureSpec::JsonPath {
+            path,
+            table: json_table,
+        }))
+    } else if let Some(value) = json_data {
+        Ok(Some(FixtureSpec::JsonInline {
+            value,
+            table: json_table,
+        }))
+    } else if let Some(path) = csv_path {
+        Ok(Some(FixtureSpec::CsvPath { path, delimiter }))
+    } else if let Some(text) = csv_data {
+        Ok(Some(FixtureSpec::CsvInline { text, delimiter }))
+    } else if let Some(path) = xml_path {
+        Ok(Some(FixtureSpec::XmlPath {
+            path,
+            xsd: xsd_path,
+            table: xml_table,
+        }))
+    } else {
+        Ok(None)
+    }
+}
+
+fn parse_csv_delimiter(raw: &str) -> Result<u8, ToolError> {
+    match raw.to_ascii_lowercase().as_str() {
+        "tab" | "\\t" | "\t" => Ok(b'\t'),
+        "comma" => Ok(b','),
+        "semicolon" => Ok(b';'),
+        "pipe" => Ok(b'|'),
+        _ => {
+            let bytes = raw.as_bytes();
+            if bytes.len() == 1 && bytes[0].is_ascii() {
+                Ok(bytes[0])
+            } else {
+                Err(ToolError::msg(format!(
+                    "`csvDelimiter` expects a single ASCII character or `tab`/`comma`/`semicolon`/`pipe`, got `{raw}`"
+                )))
+            }
+        }
+    }
+}
+
+fn load_fixture_rows(spec: FixtureSpec<'_>, report: &Report) -> Result<LoadedFixture, ToolError> {
+    let default_table = report
+        .database
+        .tables
+        .first()
+        .map(|t| {
+            if t.alias.is_empty() {
+                t.name.as_str()
+            } else {
+                t.alias.as_str()
+            }
+        })
+        .unwrap_or("data");
+
+    match spec {
+        FixtureSpec::JsonPath { path, table } => {
+            let canonical = resolve_file_path(path)?;
+            let text = std::fs::read_to_string(&canonical)
+                .map_err(|e| ToolError::msg(format!("cannot read JSON fixture `{path}`: {e}")))?;
+            build_json_fixture(default_table, &text, table, report)
+        }
+        FixtureSpec::JsonInline { value, table } => {
+            let text = serde_json::to_string(value)
+                .map_err(|e| ToolError::msg(format!("failed to serialize `jsonData`: {e}")))?;
+            build_json_fixture(default_table, &text, table, report)
+        }
+        FixtureSpec::CsvPath { path, delimiter } => {
+            let canonical = resolve_file_path(path)?;
+            let text = std::fs::read_to_string(&canonical)
+                .map_err(|e| ToolError::msg(format!("cannot read CSV fixture `{path}`: {e}")))?;
+            build_csv_fixture(&text, delimiter, report)
+        }
+        FixtureSpec::CsvInline { text, delimiter } => build_csv_fixture(text, delimiter, report),
+        FixtureSpec::XmlPath { path, xsd, table } => {
+            let canonical = resolve_file_path(path)?;
+            let xml = std::fs::read_to_string(&canonical)
+                .map_err(|e| ToolError::msg(format!("cannot read XML fixture `{path}`: {e}")))?;
+            let ds = match xsd {
+                Some(xsd_path) => {
+                    let xsd_canon = resolve_file_path(xsd_path)?;
+                    let xsd_str = std::fs::read_to_string(&xsd_canon).map_err(|e| {
+                        ToolError::msg(format!("cannot read XSD schema `{xsd_path}`: {e}"))
+                    })?;
+                    rpt_db_xml::XmlDataSet::parse_with_xsd(&xml, &xsd_str)
+                        .map_err(|e| ToolError::msg(format!("XML/XSD parse failed: {e}")))?
+                }
+                None => rpt_db_xml::XmlDataSet::parse(&xml)
+                    .map_err(|e| ToolError::msg(format!("XML parse failed: {e}")))?,
+            };
+            let src = if let Some(name) = table {
+                ds.table(name).cloned().ok_or_else(|| {
+                    ToolError::msg(format!(
+                        "XML table `{name}` not found (available XML tables: {:?})",
+                        ds.table_names()
+                    ))
+                })?
+            } else if !report.database.tables.is_empty() {
+                ds.source_for_report(report).map_err(|e| {
+                    ToolError::msg(format!(
+                        "{e} (available XML tables: {:?}; pass `xmlTable` to select explicitly)",
+                        ds.table_names()
+                    ))
+                })?
+            } else {
+                ds.table_names()
+                    .first()
+                    .and_then(|name| ds.table(name))
+                    .cloned()
+                    .ok_or_else(|| ToolError::msg("XML dataset contains no tables"))?
+            };
+            Ok(LoadedFixture {
+                label: "xml",
+                source: Box::new(src),
+                json_dataset: None,
+                xml_dataset: Some(ds),
+            })
+        }
+    }
+}
+
+fn build_json_fixture(
+    default_table: &str,
+    json_text: &str,
+    table: Option<&str>,
+    report: &Report,
+) -> Result<LoadedFixture, ToolError> {
+    let ds = rpt_db_json::JsonDataSet::parse_any(default_table, json_text)
+        .map_err(|e| ToolError::msg(format!("JSON fixture parse failed: {e}")))?;
+    let src = if let Some(name) = table {
+        ds.table(name).cloned().ok_or_else(|| {
+            ToolError::msg(format!(
+                "JSON table `{name}` not found (available JSON tables: {:?})",
+                ds.table_names()
+            ))
+        })?
+    } else if !report.database.tables.is_empty() {
+        ds.source_for_report(report).map_err(|e| {
+            ToolError::msg(format!(
+                "{e} (available JSON tables: {:?}; pass `jsonTable` to select explicitly)",
+                ds.table_names()
+            ))
+        })?
+    } else {
+        ds.table_names()
+            .first()
+            .and_then(|name| ds.table(name))
+            .cloned()
+            .ok_or_else(|| ToolError::msg("JSON dataset contains no tables"))?
+    };
+    Ok(LoadedFixture {
+        label: "json",
+        source: Box::new(src),
+        json_dataset: Some(ds),
+        xml_dataset: None,
+    })
+}
+
+fn build_csv_fixture(
+    csv_text: &str,
+    delimiter: u8,
+    report: &Report,
+) -> Result<LoadedFixture, ToolError> {
+    let opts = rpt_db_json::CsvSourceOptions {
+        delimiter,
+        ..Default::default()
+    };
+    let src = rpt_db_json::CsvRowSource::from_csv_for_report(report, csv_text, &opts)
+        .map_err(|e| ToolError::msg(format!("CSV fixture parse failed: {e}")))?;
+    Ok(LoadedFixture {
+        label: "csv",
+        source: Box::new(src),
+        json_dataset: None,
+        xml_dataset: None,
+    })
 }
 
 /// Sandboxed directory-backed [`rpt_render::ImageResolver`] for `render_report`'s `imageDir`.

@@ -68,7 +68,7 @@ Then ask the assistant to call **`get_migration_brief`** on a `.rpt` or `.rpt.kd
 - Summaries, running totals (reset/evaluate conditions), groups, and sort order
 - Complete banded layout inventory, charts, cross-tabs (dimensions + measures), and subreport links
 
-The assistant can also call **`render_report`** (supporting `fontDir` and sandboxed `imageDir`) to render the original `.rpt` or a modified `.rpt.kdl` to PDF, SVG, HTML, CSV, TSV, JSON rows, or XLSX as a live verification oracle during migration.
+The assistant can also call **`render_report`** (supporting embedded saved data, `jsonPath`/`jsonData`, `csvPath`/`csvData`, `xmlPath`/`xsdPath`, `fontDir`, and sandboxed `imageDir`) to render the original `.rpt` or a modified `.rpt.kdl` to PDF, SVG, HTML, CSV, TSV, JSON rows, or XLSX as a live verification oracle during migration — even on data-less `.rpt` files.
 
 <details>
 <summary><strong>Copy AI Prompt:</strong> Migrate a <code>.rpt</code> report with verified parity</summary>
@@ -85,8 +85,8 @@ Security & safety rules:
 - Keep `.rpt.kdl` strictly as an interchange/transition artifact while migrating; once the target-stack report reaches parity, plan to retire both `.rpt` and `.rpt.kdl`.
 
 Exact `rpt-forge` tools & flags (v1.0+):
-- `rpt-mcp`: `get_migration_brief` (`path`, `dialect`: `postgres|mssql|db2|oracle|sqlite|mysql|odbc`), `check_formulas`, `eval_formula`, `list_report_objects`, `get_selection_formulas`, `get_grouping_and_sorting`, `get_subreports`, `export_report` (`format`: `kdl`|`json`), `render_report` (`format`: `pdf`|`svg`|`html`|`csv`|`tsv`|`json-rows`|`xlsx`, `params`, `locale`, `fontDir`, `imageDir`), `anonymize_report` (`dryRun`).
-- CLI: `rpt migrate <in.rpt> -o <out.rpt.kdl> [--strict] [--json]`, `rpt sql <in.rpt> --dialect <dialect>`, `rpt formulas <in.rpt> --json`, `rpt-render <in> (--saved | --db | --json <path|-> | --csv <path|-> | --xml <path> [--xsd <path>]) [-p K=V] [--locale <tag>] [--font-dir <dir>] [--image-dir <dir>] -o <out.pdf>`.
+- `rpt-mcp`: `get_migration_brief` (`path`, `dialect`: `postgres|mssql|db2|oracle|sqlite|mysql|odbc`), `check_formulas`, `eval_formula`, `list_report_objects`, `get_selection_formulas`, `get_grouping_and_sorting`, `get_subreports`, `export_report` (`format`: `kdl`|`json`), `render_report` (`format`: `pdf`|`svg`|`html`|`csv`|`tsv`|`json-rows`|`xlsx`, `params`, `locale`, `jsonPath`|`jsonData`, `csvPath`|`csvData`, `xmlPath`, `fontDir`, `imageDir`), `anonymize_report` (`dryRun`).
+- CLI: `rpt migrate <in.rpt> -o <out.rpt.kdl> [--strict] [--json]`, `rpt sql <in.rpt> --dialect <dialect>`, `rpt formulas <in.rpt> --json`, `rpt-render <in> (--saved | --db | --json <path|-> | --csv <path|-> | --xml <path> [--xsd <path>]) [-p K=V] [--locale <tag>] [--font-dir <dir>] [--image-dir <dir>] [-f pdf|svg|html|csv|tsv|json-rows|xlsx] [--data-only] [--page N] -o <out>`.
 
 Context (fill in before sending):
 - Target stack: <e.g., HTML/CSS -> WeasyPrint, Typst, QuestPDF, BI / SQL>
@@ -129,7 +129,9 @@ Before retiring a legacy `.rpt`, freeze a deterministic input snapshot (e.g. a s
 # 1. Visual oracle (deterministic bundled fonts, or pinned --font-dir)
 rpt-render legacy/invoice_aging.rpt --json fixtures/aging_rows.json -o oracle/aging.pdf
 
-# 2. Programmatic data-row oracle (using rpt-render-csv or rpt-mcp `render_report` with format `csv` / `json-rows`)
+# 2. Programmatic data-row oracle (CSV, TSV, JSON rows, or raw XLSX directly from rpt-render or rpt-mcp render_report)
+rpt-render legacy/invoice_aging.rpt --json fixtures/aging_rows.json --format json-rows -o oracle/aging_rows.json
+rpt-render legacy/invoice_aging.rpt --json fixtures/aging_rows.json --format csv -o oracle/aging_rows.csv
 # Compare totals, group subtotals, row counts, and formatted values against your new report.
 ```
 

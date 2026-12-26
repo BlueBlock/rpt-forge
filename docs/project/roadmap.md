@@ -96,12 +96,12 @@ Low-risk polish and invariant tightening completed before adding new CLI/MCP sur
 
 High-ROI additions that close the remaining gaps in both Day-1 enterprise runtime execution and estate-scale migration:
 
-- **Multi-format `rpt-render --format`:** Expose `pdf` (default), `svg`, `html`, `csv`, `tsv`, `json-rows`, and `xlsx`
-  (with `--data-only` for XLSX) directly from `rpt-render` CLI and the `scratch` Docker image — unifying visual and
-  data-row oracle generation without requiring Rust library glue or MCP.
-- **Fixture data inputs in `rpt-mcp` `render_report`:** Accept JSON/CSV/XML fixture files (or inline mock row arrays)
-  alongside saved data so AI migration workflows can run closed-loop visual and data-row oracles on data-less `.rpt`
-  files.
+- **Multi-format `rpt-render --format` *(Shipped on `main`)*:** Exposed `pdf` (default), `svg` (`--page <N>` or
+  directory), `html`, `csv`, `tsv`, `json-rows`, and `xlsx` (`--data-only`) — with automatic `-o` extension inference —
+  directly from `rpt-render` CLI and the `scratch` Docker image, unifying visual and data-row oracle generation.
+- **Fixture data inputs in `rpt-mcp` `render_report` *(Shipped on `main`)*:** Added `jsonPath`/`jsonData`/`jsonTable`,
+  `csvPath`/`csvData`/`csvDelimiter`, and `xmlPath`/`xmlTable`/`xsdPath` support alongside saved data so AI migration
+  workflows can run closed-loop visual and data-row oracles on data-less `.rpt` and `.rpt.kdl` files.
 - **SQL Server (`db-mssql`) in Release & Docker builds:** Enable pure-Rust `tiberius` + `rustls` MSSQL support in
   prebuilt GitHub Release archives and `ghcr.io/blueblock/rpt-forge` (after checking binary-size and `cargo-deny`
   impact) so SQL Server estates work out of the box without compiling from source.

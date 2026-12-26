@@ -21,10 +21,12 @@ rpt-formula.workspace = true
 rpt-data.workspace = true
 rpt-query.workspace = true
 rpt-kdl.workspace = true
-rpt-render.workspace = true
+rpt-render = { workspace = true }
 rpt-render-svg.workspace = true
 rpt-render-csv.workspace = true
 rpt-render-xlsx.workspace = true
+rpt-db-json.workspace = true
+rpt-db-xml.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 thiserror.workspace = true

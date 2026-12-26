@@ -42,8 +42,7 @@ Security & safety rules:
 Exact `rpt` & `rpt-render` flags (v1.0+):
 - Discovery: `rpt inputs <file>`, `rpt formulas <file> [--json]`, `rpt-render <file> --list-sources`, `rpt-render --list-fonts -v [--font-dir <dir>]`.
 - Datasources (mutually exclusive): `--saved`, `--db` (`postgres://`, `sqlite://`, `mssql://` with `--features db-mssql`), `--json <path|->` (`--json-table <name>`), `--csv <path|->` (`--csv-delimiter <char|tab>`), `--xml <path>` (`--xsd <path>`, `--xml-table <name>`).
-- Parameters, layout & compliance: `-p Name=Value` (repeatable), `--selection '<crystal expr>'`, `--locale <tag>`, `--font-dir <dir>` (mutually exclusive with `--system-fonts`), `--image-dir <dir>`, `--pdfa <1b|2b|3b|1a|2a|3a>`, `--pdfua --lang <tag> --title <text> --alt <Obj>=<text>`, `-o <out.pdf>`, `-v` / `-q`.
-- Note: `rpt-render` emits PDF only (there is no `--format` flag); use `rpt-render-{svg,csv,xlsx}` crates or `rpt-mcp` `render_report` for SVG/HTML/CSV/TSV/JSON/XLSX.
+- Parameters, layout & output: `-p Name=Value` (repeatable), `--selection '<crystal expr>'`, `--locale <tag>`, `--font-dir <dir>` (mutually exclusive with `--system-fonts`), `--image-dir <dir>`, `-f`/`--format <pdf|svg|html|csv|tsv|json-rows|xlsx>` (inferred from `-o` extension when omitted), `--page <N>` (for SVG), `--data-only` (for XLSX), `--pdfa <1b|2b|3b|1a|2a|3a>`, `--pdfua --lang <tag> --title <text> --alt <Obj>=<text>`, `-o <out>`, `-v` / `-q`.
 
 Tasks:
 1. Inspect the report's parameters, formula health, and required DB env var names (`rpt inputs`, `rpt formulas`, `rpt-render --list-sources`).

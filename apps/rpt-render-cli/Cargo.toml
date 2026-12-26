@@ -1,6 +1,6 @@
 [package]
 name = "rpt-render-cli"
-description = "The `rpt-render` command-line renderer: a decoded .rpt/.rpt.kdl + its data (saved data, live DB, XML/XSD, JSON, or CSV) → PDF / PDF/A / PDF/UA"
+description = "The `rpt-render` command-line renderer: a decoded .rpt/.rpt.kdl + its data (saved data, live DB, XML/XSD, JSON, or CSV) → PDF / PDF/A / PDF/UA / SVG / HTML / CSV / TSV / JSON rows / XLSX"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -21,6 +21,9 @@ rpt-formula = { workspace = true }
 rpt-data = { workspace = true }
 rpt-pages = { workspace = true }
 rpt-render = { workspace = true }
+rpt-render-svg = { workspace = true }
+rpt-render-csv = { workspace = true }
+rpt-render-xlsx = { workspace = true }
 rpt-db-xml = { workspace = true }
 rpt-db-json = { workspace = true }
 thiserror = { workspace = true }

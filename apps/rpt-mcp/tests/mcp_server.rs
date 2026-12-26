@@ -670,3 +670,132 @@ fn kdl_loading_and_migration_brief_work_end_to_end() {
 
     let _ = std::fs::remove_dir_all(&tmp);
 }
+
+#[test]
+fn render_report_accepts_json_csv_and_xml_fixtures() {
+    let mut server = McpServer::new();
+    let rpt_path = fixture("tests/fixtures/reports/worrall/AlphaISOsByCountry.rpt")
+        .display()
+        .to_string();
+    let dir = temp_dir("fixtures");
+
+    // 1. Inline jsonData array feeds the report without writing any fixture file.
+    let inline_json = call_tool_ok(
+        &mut server,
+        "render_report",
+        json!({
+            "path": rpt_path,
+            "format": "json-rows",
+            "jsonData": [
+                {"id": 1, "name": "Arboria", "alpha_2_code": "AR", "alpha_3_code": "ARB", "numeric_code": 101, "internet_cctld": ".ar"},
+                {"id": 2, "name": "Azuria",  "alpha_2_code": "AZ", "alpha_3_code": "AZU", "numeric_code": 102, "internet_cctld": ".az"}
+            ]
+        }),
+    );
+    assert_eq!(inline_json["dataSource"], "json");
+    let content = inline_json["content"].as_str().unwrap();
+    assert!(
+        content.contains("Arboria") && content.contains("Azuria"),
+        "{content}"
+    );
+
+    // 2. Multi-table jsonPath + jsonTable renders PDF cleanly.
+    let json_file = dir.join("countries.json");
+    std::fs::write(
+        &json_file,
+        r#"{"countries_all_iso": [{"id": 3, "name": "Banovia", "alpha_2_code": "BA", "alpha_3_code": "BAN", "numeric_code": 111, "internet_cctld": ".ba"}], "other": []}"#,
+    )
+    .expect("write json fixture");
+    let pdf_out = dir.join("from_json.pdf");
+    let from_json_file = call_tool_ok(
+        &mut server,
+        "render_report",
+        json!({
+            "path": rpt_path,
+            "format": "pdf",
+            "jsonPath": json_file.display().to_string(),
+            "jsonTable": "countries_all_iso",
+            "out": pdf_out.display().to_string()
+        }),
+    );
+    assert_eq!(from_json_file["dataSource"], "json");
+    assert!(std::fs::read(&pdf_out).unwrap().starts_with(b"%PDF-"));
+
+    // 3. Inline csvData with tab delimiter renders CSV cleanly.
+    let inline_csv = call_tool_ok(
+        &mut server,
+        "render_report",
+        json!({
+            "path": rpt_path,
+            "format": "csv",
+            "csvData": "id\tname\talpha_2_code\talpha_3_code\tnumeric_code\tinternet_cctld\n10\tSolaria\tSO\tSOL\t201\t.so\n",
+            "csvDelimiter": "tab"
+        }),
+    );
+    assert_eq!(inline_csv["dataSource"], "csv");
+    assert!(inline_csv["content"].as_str().unwrap().contains("Solaria"));
+
+    // 4. XML / ADO.NET DataSet file renders JSON rows cleanly.
+    let xml_file = dir.join("countries.xml");
+    std::fs::write(
+        &xml_file,
+        r#"<?xml version="1.0" encoding="utf-8"?>
+<NewDataSet>
+  <countries_all_iso>
+    <id>20</id>
+    <name>Veridia</name>
+    <alpha_2_code>VE</alpha_2_code>
+    <alpha_3_code>VER</alpha_3_code>
+    <numeric_code>301</numeric_code>
+    <internet_cctld>.ve</internet_cctld>
+  </countries_all_iso>
+</NewDataSet>"#,
+    )
+    .expect("write xml fixture");
+    let from_xml = call_tool_ok(
+        &mut server,
+        "render_report",
+        json!({
+            "path": rpt_path,
+            "format": "json-rows",
+            "xmlPath": xml_file.display().to_string()
+        }),
+    );
+    assert_eq!(from_xml["dataSource"], "xml");
+    assert!(from_xml["content"].as_str().unwrap().contains("Veridia"));
+
+    // 5. Conflicting or orphaned fixture options are rejected cleanly.
+    let conflict = call_tool_err(
+        &mut server,
+        "render_report",
+        json!({
+            "path": rpt_path,
+            "jsonData": [],
+            "csvData": "id\n1\n"
+        }),
+    );
+    assert!(conflict.contains("mutually exclusive"), "{conflict}");
+
+    let orphan_table = call_tool_err(
+        &mut server,
+        "render_report",
+        json!({ "path": rpt_path, "jsonTable": "Orders" }),
+    );
+    assert!(orphan_table.contains("jsonTable"), "{orphan_table}");
+
+    let orphan_delim = call_tool_err(
+        &mut server,
+        "render_report",
+        json!({ "path": rpt_path, "csvDelimiter": "tab" }),
+    );
+    assert!(orphan_delim.contains("csvDelimiter"), "{orphan_delim}");
+
+    let orphan_xsd = call_tool_err(
+        &mut server,
+        "render_report",
+        json!({ "path": rpt_path, "xsdPath": "schema.xsd" }),
+    );
+    assert!(orphan_xsd.contains("xmlPath"), "{orphan_xsd}");
+
+    let _ = std::fs::remove_dir_all(&dir);
+}

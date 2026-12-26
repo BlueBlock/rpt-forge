@@ -41,7 +41,12 @@ FONTS & ASSETS (default: the bundled faces, so the render is reproducible on any
     --crystal-font-scale  scale non-chart text by Crystal SP40's ForceLargerFonts=0 cell-height factor
 
 OUTPUT
-    -o, --output <path>  output file; '-' or omitted writes to stdout
+    -f, --format <fmt>   output format: pdf (default), svg, html, csv, tsv, json-rows, or xlsx
+                         (inferred from -o extension when omitted)
+    --page <N>           1-based page number for single-page svg output (omit + pass a directory
+                         to -o to write page-001.svg, page-002.svg, ...)
+    --data-only          for xlsx, emit raw unstyled data cells instead of formatted cells
+    -o, --output <path>  output file (or directory for multi-page svg); '-' or omitted = stdout
 
 PDF STANDARDS (default: an ordinary PDF, claiming no standard)
     --pdfa <1b|2b|3b|1a|2a|3a>  export against a PDF/A standard
@@ -59,12 +64,26 @@ LOGGING
     -V, --version      show the version and exit
 ```
 
-PDF is a single self-contained file, safe to pipe to stdout, and it always overwrites. `rpt-render` itself targets PDF
-only (there is no `--format` flag), so `-o` just names a path and any name is accepted — except `.html`, `.svg`, or
-`.png`, which are refused with a clear hint so old scripts aren't silently written PDF bytes under a mismatched
-extension. For **SVG, HTML, CSV, TSV, JSON rows, or Excel (`.xlsx`)** output, use the in-tree library backends
-(`rpt-render-svg`, `rpt-render-csv`, `rpt-render-xlsx`), the Windows desktop viewer (`rpt-viewer`), or the MCP server's
-`render_report` tool (`rpt-mcp`).
+`rpt-render` supports seven output formats via `-f` / `--format`: **`pdf`** (default, including checked PDF/A and
+PDF/UA-1), **`svg`**, **`html`**, **`csv`**, **`tsv`**, **`json-rows`**, and **`xlsx`** (with optional `--data-only`
+for raw unstyled cells). When `--format` is omitted, known extensions on `-o` (`.pdf`, `.svg`, `.html`/`.htm`, `.csv`,
+`.tsv`, `.json`, `.xlsx`) select the matching format automatically, while unrecognized extensions and stdout default to
+`pdf`. A `.png` path is refused because raster PNG output is not emitted.
+
+Binary formats (`pdf`, `xlsx`) are single self-contained files (safe to pipe, refused on an interactive terminal). Text
+formats (`svg`, `html`, `csv`, `tsv`, `json-rows`) write cleanly to files or stdout. For multi-page `svg`, pass `--page
+<N>` to emit one page to a `.svg` file or stdout, or pass a directory path to `-o` (without `.svg`) to write
+`page-001.svg`, `page-002.svg`, ….
+
+```sh
+# Visual + data-row oracles directly from the CLI
+rpt-render report.rpt -o oracle.pdf
+rpt-render report.rpt --format json-rows -o oracle_rows.json
+rpt-render report.rpt --format csv > oracle_rows.csv
+rpt-render report.rpt --format xlsx --data-only -o oracle.xlsx
+rpt-render report.rpt --format svg --page 1 -o page1.svg
+rpt-render report.rpt --format svg -o ./svg_pages/
+```
 
 ## Parameters
 

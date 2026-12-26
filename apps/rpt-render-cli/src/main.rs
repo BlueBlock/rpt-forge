@@ -51,7 +51,12 @@
 //! - `--title <text>` — the document's title, overriding the report's own summary title.
 //! - `--alt <Object>=<text>` — alternate text for a picture or chart; repeatable, and an empty text
 //!   marks the graphic decorative.
-//! - `-o`, `--output <path>` — output file (`-` or omitted = stdout).
+//! - `-f`, `--format <fmt>` — output format: `pdf` (default), `svg`, `html`, `csv`, `tsv`,
+//!   `json-rows`, or `xlsx`. When omitted, inferred from `-o`'s extension (`.svg`, `.html`,
+//!   `.csv`, `.tsv`, `.json`, `.xlsx`, `.pdf`), defaulting to `pdf`.
+//! - `--page <N>` — 1-based page number for `svg` output (single-page SVG to `-o` or stdout).
+//! - `--data-only` — for `xlsx`, emit raw unstyled data cells instead of formatted cells.
+//! - `-o`, `--output <path>` — output file (or directory for multi-page `svg`; `-` or omitted = stdout).
 //! - `-v`/`--verbose`, `-q`/`--quiet` (mutually exclusive), `-h`/`--help`, `-V`/`--version`.
 //!
 //! ## Datasource (`--db`) URL schemes
@@ -113,11 +118,10 @@
 //!   each undescribed figure, so a first run tells you exactly which `--alt` flags to add.
 //!
 //! ## Output
-//! PDF is the only output format, so there is nothing to select and no `--format` flag: `-o` names a
-//! path, `-` or omitting it writes to stdout. The document is a single self-contained file, safe to
-//! pipe, and always overwrites. A path ending `.html`, `.svg` or `.png` is refused — those formats
-//! existed in 0.3.0, so such a command was written against the old CLI and its extension says what the
-//! caller expected.
+//! Supports `pdf` (default), `svg`, `html`, `csv`, `tsv`, `json-rows`, and `xlsx` via `-f`/`--format`
+//! (or inferred from `-o`'s file extension). `-o` names an output file (or a directory for multi-page
+//! `svg`), while `-` or omitting `-o` writes to stdout (binary `pdf`/`xlsx` refuse interactive
+//! terminals). A `.png` path is refused because raster PNG output is not emitted.
 
 // `db` is an umbrella over the driver-agnostic live-DB machinery, turned on BY each driver feature
 // and never selectable alone: without a driver every `--db` render resolves its connections and then
@@ -158,7 +162,7 @@ const VERSION: &str = concat!("rpt-render ", env!("CARGO_PKG_VERSION"));
 const USAGE: &str = concat!(
     "rpt-render ",
     env!("CARGO_PKG_VERSION"),
-    " — render a Crystal Reports (.rpt) or .rpt.kdl file to PDF
+    " — render a Crystal Reports (.rpt) or .rpt.kdl file to PDF, SVG, HTML, CSV, TSV, JSON rows, or XLSX
 
 Opens the report, runs the data pipeline + layout engine, and writes the paginated result through
 the chosen backend. Rows come from the report's embedded saved data (default) or a live database
@@ -285,10 +289,15 @@ ACCESSIBILITY (default: no structure tree):
                            exactly which flags to add.
 
 OUTPUT:
-    -o, --output <path>    output file; '-' or omitted writes to stdout. PDF is the only output
-                           format, so there is no --format flag. The PDF is one self-contained file,
-                           safe to pipe, and always overwrites. A .html/.svg/.png path is refused:
-                           those formats were removed in 0.4.0.
+    -f, --format <fmt>     output format: pdf (default), svg, html, csv, tsv, json-rows, or xlsx.
+                           When omitted, inferred from -o's extension (.pdf, .svg, .html, .csv,
+                           .tsv, .json, .xlsx), defaulting to pdf.
+        --page <N>         1-based page number to emit when rendering SVG (writes one page to
+                           -o <file.svg> or stdout). For multi-page SVG without --page, pass a
+                           directory path to -o (writes page-001.svg, page-002.svg, ...).
+        --data-only        for XLSX, emit raw unstyled data cells instead of formatted cells.
+    -o, --output <path>    output file (or directory for multi-page SVG); '-' or omitted writes to
+                           stdout (binary PDF/XLSX refuse interactive terminals). Always overwrites.
 
 LOGGING:
     -v, --verbose          verbose: also log the SQL sent, timings, and push-down decisions
@@ -297,8 +306,12 @@ LOGGING:
     -V, --version          show the version and exit
 
 EXAMPLES:
-    # Render the report's saved data to a PDF
+    # Render the report's saved data to a PDF, CSV, JSON rows, or Excel workbook
     rpt-render report.rpt -o out.pdf
+    rpt-render report.rpt --format csv > oracle_rows.csv
+    rpt-render report.rpt --format json-rows -o oracle_rows.json
+    rpt-render report.rpt --format xlsx --data-only -o workbook.xlsx
+    rpt-render report.rpt --format svg --page 1 -o page1.svg
 
     # Pass parameters (repeat a name for a multi-value parameter); pipe the PDF to stdout
     rpt-render report.rpt -p AsOfDate=2026-01-31 -p Region=West -p Region=East > out.pdf
@@ -591,6 +604,12 @@ struct Cli {
     paper: Option<rpt_reader::model::PaperSize>,
     /// `--selection <formula>`: an extra record-selection formula, ANDed with the report's own.
     selection: Option<String>,
+    /// `-f`, `--format <fmt>`: explicit output format override (inferred from `-o` when `None`).
+    format: Option<output::OutputFormat>,
+    /// `--page <N>`: 1-based page number for single-page SVG output.
+    page: Option<usize>,
+    /// `--data-only`: for XLSX, emit raw unstyled data cells.
+    data_only: bool,
     output: Option<String>,
     level: Level,
 
@@ -850,6 +869,9 @@ fn parse_args(args: impl Iterator<Item = String>) -> Result<Option<Cli>, String>
     let mut locale: Option<String> = None;
     let mut paper: Option<rpt_reader::model::PaperSize> = None;
     let mut selection: Option<String> = None;
+    let mut format: Option<output::OutputFormat> = None;
+    let mut page: Option<usize> = None;
+    let mut data_only = false;
     let mut output: Option<String> = None;
     let mut verbose = false;
     let mut quiet = false;
@@ -923,6 +945,18 @@ fn parse_args(args: impl Iterator<Item = String>) -> Result<Option<Cli>, String>
                     }
                 }
             }
+            "-f" | "--format" => format = Some(output::OutputFormat::parse(&take("--format")?)?),
+            "--page" => {
+                let raw = take("--page")?;
+                let parsed: usize = raw.parse().map_err(|_| {
+                    format!("--page expects a positive 1-based integer, got {raw:?}")
+                })?;
+                if parsed == 0 {
+                    return Err("--page is 1-based and must be >= 1".to_string());
+                }
+                page = Some(parsed);
+            }
+            "--data-only" => data_only = true,
             "-o" | "--output" => output = Some(take("--output")?),
             "-v" | "--verbose" => verbose = true,
             "-q" | "--quiet" => quiet = true,
@@ -1017,6 +1051,22 @@ fn parse_args(args: impl Iterator<Item = String>) -> Result<Option<Cli>, String>
         },
         (false, false, None, None, None) => DataMode::Auto,
     };
+    let effective_format = resolve_format(format, output.as_deref())?;
+    if data_only && effective_format != output::OutputFormat::Xlsx {
+        return Err(
+            "--data-only only applies to XLSX output (--format xlsx / -o out.xlsx)".to_string(),
+        );
+    }
+    if page.is_some() && effective_format != output::OutputFormat::Svg {
+        return Err("--page only applies to SVG output (--format svg / -o out.svg)".to_string());
+    }
+    if (pdfa.is_some() || pdfua || tagged) && effective_format != output::OutputFormat::Pdf {
+        return Err(format!(
+            "--pdfa / --pdfua / --tagged only apply to PDF output (selected format: {})",
+            effective_format.label()
+        ));
+    }
+
     let level = if quiet {
         Level::Quiet
     } else if verbose {
@@ -1032,6 +1082,9 @@ fn parse_args(args: impl Iterator<Item = String>) -> Result<Option<Cli>, String>
         locale,
         paper,
         selection,
+        format,
+        page,
+        data_only,
         output,
         level,
         list_sources,
@@ -1079,16 +1132,17 @@ fn run(cli: &Cli, log: &Log) -> Result<(), RenderError> {
     }
 
     // Resolve output destination + format first, so we can report them up front.
-    let dest = resolve_output(cli)?;
+    let (dest, effective_format) = resolve_output(cli)?;
     log.info(
         Comp::Render,
         format!(
-            "rendering {:?} → {} (PDF)",
+            "rendering {:?} → {} ({})",
             cli.input,
             match &dest {
                 Dest::File(p) => p.as_str(),
                 Dest::Stdout => "stdout",
-            }
+            },
+            effective_format.label()
         ),
     );
     if !report.subreports.is_empty() {
@@ -1227,7 +1281,12 @@ fn run(cli: &Cli, log: &Log) -> Result<(), RenderError> {
     // `doc.diagnostics`) followed by layout/render's — into the CLI's channels and summary count.
     report_diagnostics(data_diagnostics.iter().chain(&doc.diagnostics), log);
 
-    output::write_output(&dest, &doc, &cli.pdf_options(semantics), log)?;
+    let out_opts = output::OutputOptions {
+        format: effective_format,
+        page: cli.page,
+        data_only: cli.data_only,
+    };
+    output::write_output(&dest, &doc, &cli.pdf_options(semantics), &out_opts, log)?;
 
     // End-of-run summary (always, unless quiet): selected rows → pages, wall-clock, warning count.
     let warns = log.warning_count();
@@ -1296,32 +1355,30 @@ fn report_diagnostics<'a>(diagnostics: impl Iterator<Item = &'a rpt_pages::Diagn
     }
 }
 
-/// Resolve the output destination: a path, or stdout for `-`/omitted. There is no format to choose —
-/// PDF is the only output — so the path is taken as given rather than inferred from.
-///
-/// One exception, and it is about migration rather than format selection: a `.html`, `.svg` or `.png`
-/// path is refused. Those formats existed in 0.3.0, so such a path is a command written against the
-/// old CLI, and writing a PDF into it would satisfy the letter of the request while ignoring what was
-/// asked for.
-fn resolve_output(cli: &Cli) -> Result<Dest, RenderError> {
-    match cli.output.as_deref() {
-        None | Some("-") => Ok(Dest::Stdout),
-        Some(path) => {
-            if let Some(ext) = Path::new(path)
-                .extension()
-                .and_then(|e| e.to_str())
-                .map(str::to_ascii_lowercase)
-                .filter(|e| matches!(e.as_str(), "html" | "svg" | "png"))
-            {
-                return Err(RenderError::Output(format!(
-                    "refusing to write {path:?}: the {} output format was removed in 0.4.0 and PDF is \
-                     the only one left. Write to a .pdf path (or `-` for stdout).",
-                    ext.to_ascii_uppercase()
-                )));
-            }
-            Ok(Dest::File(path.to_string()))
+/// Resolve the effective output format from an explicit `--format` or `-o`'s extension.
+fn resolve_format(
+    explicit: Option<output::OutputFormat>,
+    output: Option<&str>,
+) -> Result<output::OutputFormat, String> {
+    if let Some(fmt) = explicit {
+        return Ok(fmt);
+    }
+    if let Some(path) = output.filter(|p| *p != "-") {
+        if let Some(inferred) = output::OutputFormat::from_extension(path)? {
+            return Ok(inferred);
         }
     }
+    Ok(output::OutputFormat::Pdf)
+}
+
+/// Resolve the output destination and effective format.
+fn resolve_output(cli: &Cli) -> Result<(Dest, output::OutputFormat), RenderError> {
+    let fmt = resolve_format(cli.format, cli.output.as_deref()).map_err(RenderError::Output)?;
+    let dest = match cli.output.as_deref() {
+        None | Some("-") => Dest::Stdout,
+        Some(path) => Dest::File(path.to_string()),
+    };
+    Ok((dest, fmt))
 }
 
 /// Resolve the effective render locale from `--locale` / the host environment (see [`locale`]),
@@ -1793,45 +1850,92 @@ mod tests {
         }
     }
 
-    /// `-o` selects the destination: a path is a file, `-`/omitted is stdout. There is no format to
-    /// resolve — PDF is the only output — so any path the user names is taken as given.
+    /// `-o` selects the destination and infers known output formats when `--format` is omitted;
+    /// `-`/omitted writes to stdout, and unrecognized extensions default to PDF.
     #[test]
-    fn resolve_output_destination() {
+    fn resolve_output_destination_and_extension_inference() {
+        use output::OutputFormat as F;
         let out = |args: &[&str]| resolve_output(&cli(args)).expect("resolves");
-        assert!(matches!(out(&["r.rpt"]), Dest::Stdout));
-        assert!(matches!(out(&["r.rpt", "-o", "-"]), Dest::Stdout));
-        for path in ["out.pdf", "out.PDF", "noext", "report.dat"] {
+        assert!(matches!(out(&["r.rpt"]), (Dest::Stdout, F::Pdf)));
+        assert!(matches!(out(&["r.rpt", "-o", "-"]), (Dest::Stdout, F::Pdf)));
+        for (path, expected_fmt) in [
+            ("out.pdf", F::Pdf),
+            ("out.PDF", F::Pdf),
+            ("noext", F::Pdf),
+            ("report.dat", F::Pdf),
+            ("out.svg", F::Svg),
+            ("out.html", F::Html),
+            ("out.htm", F::Html),
+            ("out.csv", F::Csv),
+            ("out.tsv", F::Tsv),
+            ("out.json", F::JsonRows),
+            ("out.xlsx", F::Xlsx),
+        ] {
             match out(&["r.rpt", "-o", path]) {
-                Dest::File(p) => assert_eq!(p, path),
-                Dest::Stdout => panic!("expected a file destination for {path}"),
+                (Dest::File(p), fmt) => {
+                    assert_eq!(p, path);
+                    assert_eq!(fmt, expected_fmt, "{path}");
+                }
+                (Dest::Stdout, _) => panic!("expected a file destination for {path}"),
             }
         }
     }
 
-    /// A path named for one of the formats 0.3.0 could write is refused rather than quietly receiving
-    /// PDF bytes: such a command was written against the old CLI, and the extension says what the
-    /// caller expected.
+    /// `.png` is refused because raster PNG output is not emitted.
     #[test]
-    fn resolve_output_rejects_a_removed_format_extension() {
-        for (path, named) in [("out.svg", "SVG"), ("out.png", "PNG"), ("out.html", "HTML")] {
-            let err = resolve_output(&cli(&["r.rpt", "-o", path]))
-                .expect_err("a removed format's extension must not silently receive PDF");
-            let msg = err.to_string();
+    fn resolve_output_rejects_png_extension() {
+        let err = parse_args(["r.rpt", "-o", "out.png"].iter().map(|s| s.to_string()))
+            .err()
+            .expect("png extension must not silently receive PDF");
+        assert!(err.contains("out.png") && err.contains("PNG"), "{err}");
+    }
+
+    /// `-f`/`--format`, `--page`, and `--data-only` parse cleanly and reject incompatible
+    /// combinations up front.
+    #[test]
+    fn format_page_and_data_only_flags_validate() {
+        use output::OutputFormat as F;
+        for (arg, expected) in [
+            ("pdf", F::Pdf),
+            ("svg", F::Svg),
+            ("html", F::Html),
+            ("csv", F::Csv),
+            ("tsv", F::Tsv),
+            ("json-rows", F::JsonRows),
+            ("xlsx", F::Xlsx),
+        ] {
+            let parsed = cli(&["r.rpt", "--format", arg]);
+            assert_eq!(parsed.format, Some(expected), "{arg}");
+            let (_, eff) = resolve_output(&parsed).expect("resolves");
+            assert_eq!(eff, expected, "{arg}");
+        }
+
+        // Explicit --format overrides the -o extension (e.g. writing SVG pages to a directory).
+        let svg_dir = cli(&["r.rpt", "-f", "svg", "-o", "out_svgs"]);
+        assert!(matches!(
+            resolve_output(&svg_dir),
+            Ok((Dest::File(_), F::Svg))
+        ));
+
+        assert_eq!(cli(&["r.rpt", "-f", "svg", "--page", "2"]).page, Some(2));
+        assert!(cli(&["r.rpt", "-f", "xlsx", "--data-only"]).data_only);
+        assert!(cli(&["r.rpt", "-o", "out.xlsx", "--data-only"]).data_only);
+
+        // Incompatible combinations are rejected at parse time.
+        for bad in [
+            vec!["r.rpt", "--format", "png"],
+            vec!["r.rpt", "--data-only"],
+            vec!["r.rpt", "-f", "csv", "--data-only"],
+            vec!["r.rpt", "--page", "1"],
+            vec!["r.rpt", "-f", "svg", "--page", "0"],
+            vec!["r.rpt", "-f", "csv", "--pdfa", "2b"],
+            vec!["r.rpt", "-f", "html", "--pdfua"],
+            vec!["r.rpt", "-f", "xlsx", "--tagged"],
+        ] {
             assert!(
-                msg.contains(path) && msg.contains(named) && msg.contains(".pdf"),
-                "{msg}"
+                parse_args(bad.iter().map(|s| s.to_string())).is_err(),
+                "{bad:?} must be rejected"
             );
-        }
-    }
-
-    /// `--format` is gone with the choice it expressed; the parser must reject it rather than ignore it.
-    #[test]
-    fn the_format_flag_is_gone() {
-        for args in [vec!["r.rpt", "-f", "pdf"], vec!["r.rpt", "--format", "pdf"]] {
-            match parse_args(args.iter().map(|s| s.to_string())) {
-                Err(err) => assert!(err.contains("-f") || err.contains("format"), "{err}"),
-                Ok(_) => panic!("--format is no longer an option: {args:?} must not parse"),
-            }
         }
     }
 

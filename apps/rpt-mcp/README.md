@@ -61,6 +61,6 @@ Register `rpt-mcp` as a stdio MCP server in your client configuration:
 
 | Tool | Purpose |
 | --- | --- |
-| `export_report` | Export the report definition as compact `kdl` (default; writes sidecar picture assets when `out` is given) or exhaustive `json` (inline or written to `out`) |
-| `render_report` | Render saved data (with optional `params`, `locale`, `fontDir`, and `imageDir`) to `pdf`, `svg`, `html`, `csv`, `tsv`, `json-rows`, or `xlsx` |
+| `export_report` | Export the report definition as compact `kdl` (default; writes collision-safe `<stem>.assets/` sidecar pictures when `out` is given) or exhaustive `json` (inline or written to `out`) |
+| `render_report` | Render saved data or JSON/CSV/XML fixtures (`jsonPath`/`jsonData`, `csvPath`/`csvData`, `xmlPath`/`xsdPath`, with optional `params`, `locale`, `fontDir`, and `imageDir`) to `pdf`, `svg`, `html`, `csv`, `tsv`, `json-rows`, or `xlsx` |
 | `anonymize_report` | Strip identifying authoring metadata into a new `.rpt` and immediately re-open it to verify roundtrip integrity (binary `.rpt` only; supports `dryRun`) |

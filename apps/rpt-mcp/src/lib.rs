@@ -15,7 +15,8 @@
 //! - **Formula validation & evaluation**: `check_formulas` statically checks every formula in a
 //!   report; `eval_formula` parses and runs ad-hoc Crystal or Basic expressions with mock bindings.
 //! - **Export & rendering**: `export_report` emits compact KDL or full JSON; `render_report`
-//!   renders saved data to PDF, SVG, HTML, CSV, TSV, JSON rows, or XLSX.
+//!   renders saved data or JSON/CSV/XML fixtures (files or inline mock rows) to PDF, SVG, HTML,
+//!   CSV, TSV, JSON rows, or XLSX.
 //! - **Safe metadata hygiene**: `anonymize_report` strips identifying authoring metadata into a
 //!   new `.rpt` and immediately re-opens it to verify roundtrip integrity.
 

@@ -195,6 +195,26 @@ pub fn resolve_rpt_path(input: &str) -> Result<PathBuf, ToolError> {
     Ok(canonical)
 }
 
+/// Validate that `input` points to an existing regular file and return its canonical path.
+///
+/// # Errors
+///
+/// Returns [`ToolError`] if `input` is empty, does not exist, or is not a regular file.
+pub fn resolve_file_path(input: &str) -> Result<PathBuf, ToolError> {
+    let trimmed = input.trim();
+    if trimmed.is_empty() {
+        return Err(ToolError::msg("file path must not be empty"));
+    }
+    let canonical = std::fs::canonicalize(Path::new(trimmed))
+        .map_err(|e| ToolError::msg(format!("file not found `{trimmed}`: {e}")))?;
+    let meta = std::fs::metadata(&canonical)
+        .map_err(|e| ToolError::msg(format!("cannot read metadata for `{trimmed}`: {e}")))?;
+    if !meta.is_file() {
+        return Err(ToolError::msg(format!("path is not a file: `{trimmed}`")));
+    }
+    Ok(canonical)
+}
+
 /// Validate that `input` points to an existing directory and return its canonical path.
 ///
 /// # Errors

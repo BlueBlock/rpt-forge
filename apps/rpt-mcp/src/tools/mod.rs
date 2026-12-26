@@ -360,7 +360,7 @@ pub fn list_tools() -> Vec<ToolDefinition> {
         },
         ToolDefinition {
             name: "render_report",
-            description: "Render a .rpt file (using its saved data, with optional parameter overrides and locale) to `pdf`, `svg`, `html`, `csv`, `tsv`, `json-rows`, or `xlsx`. Binary formats (`pdf`, `xlsx`) require `out`; text formats can return inline or write to `out`.",
+            description: "Render a .rpt or .rpt.kdl file (using embedded saved data by default, or optional JSON/CSV/XML fixture files or inline mock rows, with parameter overrides and locale) to `pdf`, `svg`, `html`, `csv`, `tsv`, `json-rows`, or `xlsx`. Binary formats (`pdf`, `xlsx`) require `out`; text formats can return inline or write to `out`.",
             input_schema: json!({
                 "type": "object",
                 "properties": {
@@ -386,6 +386,42 @@ pub fn list_tools() -> Vec<ToolDefinition> {
                     "locale": {
                         "type": "string",
                         "description": "Optional BCP 47 locale tag for number/date formatting (e.g. `en-US`, `de-DE`)."
+                    },
+                    "jsonPath": {
+                        "type": "string",
+                        "description": "Optional path to a JSON fixture file (top-level array of row objects or multi-table `{\"Table\": [...]}` object). Mutually exclusive with `jsonData`, `csvPath`, `csvData`, and `xmlPath`."
+                    },
+                    "jsonData": {
+                        "type": ["array", "object"],
+                        "description": "Optional inline JSON fixture rows (array of row objects or multi-table `{\"Table\": [...]}` object) for testing data-less reports without writing a temp file."
+                    },
+                    "jsonTable": {
+                        "type": "string",
+                        "description": "Optional table name to select from a multi-table `jsonPath` / `jsonData` dataset (overrides QESession join/table resolution)."
+                    },
+                    "csvPath": {
+                        "type": "string",
+                        "description": "Optional path to an RFC 4180 CSV/TSV fixture file."
+                    },
+                    "csvData": {
+                        "type": "string",
+                        "description": "Optional inline RFC 4180 CSV/TSV text for testing data-less reports without writing a temp file."
+                    },
+                    "csvDelimiter": {
+                        "type": "string",
+                        "description": "Optional field delimiter for `csvPath` / `csvData` (default `,`; accepts `tab`, `comma`, `semicolon`, `pipe`, or a single ASCII character)."
+                    },
+                    "xmlPath": {
+                        "type": "string",
+                        "description": "Optional path to an XML / ADO.NET DataSet fixture file."
+                    },
+                    "xmlTable": {
+                        "type": "string",
+                        "description": "Optional table name to select from `xmlPath` (overrides QESession join/table resolution)."
+                    },
+                    "xsdPath": {
+                        "type": "string",
+                        "description": "Optional standalone `.xsd` schema file augmenting/overriding `xmlPath` column types."
                     },
                     "fontDir": {
                         "type": "string",
