@@ -319,8 +319,9 @@ status = "blessed"
 tables = ["sales_order", "order_line", "product", "product_category", "customer", "city", "state_province", "country", "region", "exchange_rate_latest"]
 features = [
   "landscape",
+  "native-crosstab",
+  "multi-level-crosstab",
   "multi-page-crosstab",
-  "horizontal-and-vertical-page-breaks",
   "fx-view-conversion",
 ]
 
