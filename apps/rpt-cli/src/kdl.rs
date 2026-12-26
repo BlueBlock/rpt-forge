@@ -19,8 +19,9 @@ child nodes, and only non-default values emitted. Geometry stays in raw twips, c
 #rrggbb, enums as kebab-case tokens, and formula bodies as multi-line strings.
 
 Embedded picture bytes never enter the KDL: each picture references a sidecar file (embed-N.<ext>,
-namespaced per subreport). When an output path is given, those sidecar files are written alongside
-the .kdl document.
+namespaced per subreport). When an output path is given, those sidecar files are written under a
+collision-safe <stem>.assets/ directory alongside the .kdl document (recorded via assets-dir on
+the root report node).
 
 USAGE:
     rpt kdl <file.rpt> [out.kdl] [--strict]
@@ -48,14 +49,35 @@ pub(crate) fn run(input: &str, output: Option<&str>, strict: bool) -> Result<(),
     let rpt = Rpt::open(input)?;
     let coverage = rpt.decode_coverage();
     let report = rpt.report();
-    let kdl = rpt_kdl::to_kdl_string(report);
     match output {
-        None => print!("{kdl}"),
+        None => {
+            let kdl = rpt_kdl::to_kdl_string(report);
+            print!("{kdl}");
+        }
         Some(path) => {
-            std::fs::write(path, &kdl)
+            let out_path = Path::new(path);
+            let file_name = out_path
+                .file_name()
+                .and_then(|n| n.to_str())
+                .unwrap_or(path);
+            let candidate_dir = rpt_kdl::default_assets_dir(file_name);
+            let assets = rpt_kdl::assets_with_dir(report, Some(&candidate_dir)).map_err(|e| {
+                CliError::Migrate(format!("invalid asset directory for `{path}`: {e}"))
+            })?;
+            let assets_dir = (!assets.is_empty()).then_some(candidate_dir);
+            let kdl = rpt_kdl::to_kdl_string_with_assets_dir(report, assets_dir.as_deref())
+                .map_err(|e| CliError::Migrate(format!("KDL export failed for `{path}`: {e}")))?;
+
+            if let Some(parent) = out_path.parent() {
+                if !parent.as_os_str().is_empty() {
+                    std::fs::create_dir_all(parent).map_err(|e| {
+                        CliError::io(format!("cannot create `{}`", parent.display()), e)
+                    })?;
+                }
+            }
+            std::fs::write(out_path, &kdl)
                 .map_err(|e| CliError::io(format!("cannot write `{path}`"), e))?;
-            let base = Path::new(path).parent().unwrap_or_else(|| Path::new(""));
-            let assets = rpt_kdl::assets(report);
+            let base = out_path.parent().unwrap_or_else(|| Path::new(""));
             for asset in &assets {
                 let dest = base.join(&asset.path);
                 if let Some(dir) = dest.parent() {

@@ -33,6 +33,53 @@ pub fn export_report(args: &Value, cache: &mut ReportCache) -> Result<Value, Too
     let cached = cache.load(path_arg)?;
     let report = cached.report();
 
+    if let Some(out_str) = out_arg {
+        let out_path = resolve_output_path(out_str, None)?;
+        let mut written_assets = Vec::new();
+        let text = match format.as_str() {
+            "kdl" => {
+                let file_name = out_path
+                    .file_name()
+                    .and_then(|n| n.to_str())
+                    .unwrap_or(out_str);
+                let candidate_dir = rpt_kdl::default_assets_dir(file_name);
+                let assets =
+                    rpt_kdl::assets_with_dir(report, Some(&candidate_dir)).map_err(|e| {
+                        ToolError::msg(format!("invalid asset directory for `{out_str}`: {e}"))
+                    })?;
+                let assets_dir = (!assets.is_empty()).then_some(candidate_dir);
+                let kdl = rpt_kdl::to_kdl_string_with_assets_dir(report, assets_dir.as_deref())
+                    .map_err(|e| ToolError::msg(format!("KDL export failed: {e}")))?;
+                write_bytes(&out_path, kdl.as_bytes())?;
+                let base = out_path.parent().unwrap_or_else(|| Path::new(""));
+                for asset in assets {
+                    let dest = base.join(&asset.path);
+                    write_bytes(&dest, &asset.bytes)?;
+                    written_assets.push(asset.path);
+                }
+                kdl
+            }
+            "json" => {
+                let json_text = serde_json::to_string_pretty(report)
+                    .map_err(|e| ToolError::msg(format!("JSON serialization failed: {e}")))?;
+                write_bytes(&out_path, json_text.as_bytes())?;
+                json_text
+            }
+            other => {
+                return Err(ToolError::msg(format!(
+                    "unsupported export format `{other}`; expected `kdl` or `json`"
+                )));
+            }
+        };
+        return Ok(json!({
+            "path": cached.path.display().to_string(),
+            "format": format,
+            "out": out_path.display().to_string(),
+            "bytes": text.len(),
+            "assets": written_assets,
+        }));
+    }
+
     let text = match format.as_str() {
         "kdl" => rpt_kdl::to_kdl_string(report),
         "json" => serde_json::to_string_pretty(report)
@@ -43,27 +90,6 @@ pub fn export_report(args: &Value, cache: &mut ReportCache) -> Result<Value, Too
             )));
         }
     };
-
-    if let Some(out_str) = out_arg {
-        let out_path = resolve_output_path(out_str, None)?;
-        write_bytes(&out_path, text.as_bytes())?;
-        let mut written_assets = Vec::new();
-        if format == "kdl" {
-            let base = out_path.parent().unwrap_or_else(|| Path::new(""));
-            for asset in rpt_kdl::assets(report) {
-                let dest = base.join(&asset.path);
-                write_bytes(&dest, &asset.bytes)?;
-                written_assets.push(asset.path);
-            }
-        }
-        return Ok(json!({
-            "path": cached.path.display().to_string(),
-            "format": format,
-            "out": out_path.display().to_string(),
-            "bytes": text.len(),
-            "assets": written_assets,
-        }));
-    }
 
     let (content, truncated) = truncate_utf8(&text, max_chars);
     Ok(json!({

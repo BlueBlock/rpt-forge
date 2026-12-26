@@ -6,17 +6,23 @@ render needs — the report, a datasource, a locale, parameters, and an output d
 The [rendering guide](README.md) covers the pipeline design; this is the flag-and-contract reference.
 
 ```
-rpt-render <file.rpt> [OPTIONS]
+rpt-render <file.rpt | file.rpt.kdl> [OPTIONS]
 
 DATASOURCE (default: the report's saved data if present, else empty)
-    --saved            use the report's embedded saved data
-    --db               fetch rows live from the database URL(s) in the environment
-    --xml <path>       load rows from an XML / ADO.NET DataSet file
-    --xml-table <name> select a specific table from the --xml dataset (overrides QESession resolution)
-    --xsd <path>       optional standalone XSD schema augmenting/overriding --xml column types
-    --list-sources     print the report's live sources + the env var to set for each, then exit
-    --list-fonts       print the font library a render would use, then exit (needs no <file.rpt>);
-                       -v lists every face, --system-fonts lists the host's library instead
+    --saved              use the report's embedded saved data
+    --db                 fetch rows live from the database URL(s) in the environment
+    --xml <path>         load rows from an XML / ADO.NET DataSet file
+    --xml-table <name>   select a specific table from the --xml dataset (overrides QESession resolution)
+    --xsd <path>         optional standalone XSD schema augmenting/overriding --xml column types
+    --json <path>        load rows from a JSON file ('-' reads stdin): array of row objects or
+                         multi-table {"Table": [{...}, ...]} object
+    --json-table <name>  select a specific table from a multi-table --json dataset
+    --csv <path>         load rows from an RFC 4180 CSV/TSV file ('-' reads stdin)
+    --csv-delimiter <d>  field delimiter for --csv (default ','; accepts 'tab'/'\t', 'comma',
+                         'semicolon', 'pipe', or a single ASCII byte)
+    --list-sources       print the report's live sources + the env var to set for each, then exit
+    --list-fonts         print the font library a render would use, then exit (needs no report);
+                         -v lists every face, --system-fonts lists the host's library instead
 
 PARAMETERS & FILTERING
     -p, --param Name=Value   repeatable; repeat a name for a multi-value parameter
@@ -26,8 +32,12 @@ PARAMETERS & FILTERING
 LOCALE
     --locale <tag>     e.g. en-US, de-DE (default: the host locale, else en-US)
 
-FONTS (default: the bundled faces, so the render is reproducible on any machine)
+FONTS & ASSETS (default: the bundled faces, so the render is reproducible on any machine)
     --system-fonts        lay out and embed the host's installed faces instead
+    --font-dir <dir>      lay out and embed `.ttf`/`.otf` faces from <dir> (plus bundled fallback,
+                          no OS font scan — ideal for Docker/CI with corporate fonts)
+    --image-dir <dir>     opt-in sandboxed directory for resolving dynamic `PictureObject` location
+                          formulas (falls back to basename lookup for legacy Windows paths)
     --crystal-font-scale  scale non-chart text by Crystal SP40's ForceLargerFonts=0 cell-height factor
 
 OUTPUT
@@ -109,21 +119,30 @@ explicit size: `a3`, `a4`, `a5`, `b4`, `b5`, `letter`, `legal`, `tabloid`, `ledg
 `folio` (case-insensitive; a landscape report stays landscape). The printable area is the paper less the report's own
 margins.
 
-## Fonts
+## Fonts and dynamic images
 
 Both halves of the font stack — the metrics the layout engine measures with and the faces the PDF embeds — come from the
 **bundled** Liberation/DejaVu set by default, so the same report and the same rows produce the same pages and the same
-bytes on every machine. `--system-fonts` switches both halves to the host's installed library.
+bytes on every machine. `--system-fonts` switches both halves to the host's installed library, while `--font-dir <dir>`
+loads `.ttf`/`.otf` faces from a pinned directory (with bundled fallback and no host OS scan — ideal for mounting
+licensed corporate fonts into Linux/Docker CI containers reproducibly).
 
 Which one you want is a trade: the bundled Liberation faces are metric-compatible with **Arial, Times New Roman and
 Courier New and nothing else**, so a report in any other family lays out differently under the two modes. Reach for
-`--system-fonts` when the report's real fonts are installed on this machine and fidelity to them matters more than
-reproducibility — output then depends on the host's font library, which is exactly why it is not the default. `-v` logs
-which library the run used.
+`--system-fonts` or `--font-dir` when the report's real fonts are available and fidelity to them matters more than
+zero-dependency portability. `-v` logs which library the run used.
+
+For reports containing dynamic `PictureObject` location formulas (e.g., `C:\Images\{Product.Sku}.png`), pass
+`--image-dir <dir>` to opt into sandboxed local image loading. Relative and absolute paths are resolved strictly inside
+`<dir>` (with basename fallback so legacy Windows paths resolve cleanly on Linux/Docker without traversing outside the
+directory).
 
 ```sh
 # Reproducible (default): the bundled faces, whatever this machine has installed
 rpt-render report.rpt -o out.pdf
+
+# Pinned corporate fonts + sandboxed dynamic picture directory (Docker/Linux CI)
+rpt-render report.rpt.kdl --font-dir ./fonts --image-dir ./images -o out.pdf
 
 # This machine's real Arial / Calibri / …
 rpt-render report.rpt --system-fonts -o out.pdf
@@ -180,6 +199,22 @@ types from a standalone XSD file, and `--xml-table <name>` to select a specific 
 ```sh
 rpt-render report.rpt --xml data.xml --xsd schema.xsd -o out.pdf
 rpt-render report.rpt --xml dataset.xml --xml-table Orders -o out.pdf
+```
+
+## Host-pushed JSON and CSV (`--json` / `--csv`)
+
+`--json <path>` and `--csv <path>` push rows directly from files or stdin (`-`) through `rpt-db-json` with no database
+server required:
+
+- `--json` accepts either a top-level array of row objects (`[{"id": 1, ...}]`) or a multi-table object
+  (`{"Orders": [...], "Customers": [...]}`), resolving joins from `QESession` automatically (use `--json-table <name>`
+  to pick a single table explicitly).
+- `--csv` reads RFC 4180 CSV/TSV rows and binds them to the report's primary table alias and declared column types; pass
+  `--csv-delimiter tab` (or `semicolon`, `pipe`, or any single ASCII character) for non-comma delimiters.
+
+```sh
+rpt-render report.rpt --json fixtures/rows.json -o out.pdf
+cat rows.tsv | rpt-render report.rpt --csv - --csv-delimiter tab -o out.pdf
 ```
 
 ## Archival output (`--pdfa`)

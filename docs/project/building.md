@@ -107,11 +107,11 @@ explicitly to `render_dataset_with`. It is chosen at the call site, never fallen
 
 ### WebAssembly (`wasm32-unknown-unknown`)
 
-`wasm32-unknown-unknown` is a first-class target for the pipeline, and CI's `wasm` job builds **13 core pipeline crates**
-for it on every push: the render/data path plus its dependency-free leaves (`rpt-model`, `rpt-pages`, `rpt-layout`,
-`rpt-data`, `rpt-query`, `rpt-format-value`, `rpt-kdl`, `rpt-formula`, `metafile`, `rpt-text`, `rpt-render`,
-`rpt-render-pdf`, `rpt-render-util`). The pure-Rust file/export crates (`rpt-render-svg`, `rpt-render-csv`,
-`rpt-render-xlsx`, `rpt-db-xml`, `rpt-db-json`) are also WASM-portable with zero platform dependencies.
+`wasm32-unknown-unknown` is a first-class target for the pipeline, and CI's `wasm` job builds **18 portable crates**
+for it on every push: the render/data path, its dependency-free leaves, and the pure-Rust file/export crates
+(`rpt-model`, `rpt-pages`, `rpt-layout`, `rpt-data`, `rpt-query`, `rpt-format-value`, `rpt-kdl`, `rpt-formula`,
+`rpt-metafile`, `rpt-text`, `rpt-render`, `rpt-render-pdf`, `rpt-render-svg`, `rpt-render-csv`, `rpt-render-xlsx`,
+`rpt-render-util`, `rpt-db-xml`, `rpt-db-json`).
 
 Native-only crates are excluded **by design** rather than by defect — the live database drivers (`rpt-db-postgres`,
 `rpt-db-sqlite`, `rpt-db-mssql`, `rpt-db-odbc`) and Windows-native crates (`rpt-render-winprint`,

@@ -24,13 +24,19 @@ use crate::objects::object_node;
 
 /// The root `report` node for a whole report (recursive: subreports embed their own `report` node).
 pub(crate) fn report_node(report: &Report) -> Node {
+    report_node_with_assets_dir(report, None)
+}
+
+/// The root `report` node with an optional report-scoped `assets-dir` directory prefix.
+pub(crate) fn report_node_with_assets_dir(report: &Report, assets_dir: Option<&str>) -> Node {
     let mut node = Node::new("report").prop("version", int(report.version));
     // Only when the file states one — a report that records no authoring version says nothing here
     // rather than "0.0".
     if report.authoring_version != Default::default() {
         node = node.prop("authored-by", report.authoring_version.to_string());
     }
-    node.flag("saved-data", report.has_saved_data)
+    node.opt_str("assets-dir", assets_dir)
+        .flag("saved-data", report.has_saved_data)
         .children(report_children(report))
 }
 

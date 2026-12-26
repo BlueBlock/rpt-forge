@@ -488,6 +488,7 @@ fn parse_picture(
     p.location_formula = opt_str_prop(node, "location-formula")?.map(|s| Formula(s.to_string()));
 
     if let Some(source) = opt_str_prop(node, "source")? {
+        crate::assets::validate_asset_source(source, "picture", "source")?;
         let full_path = format!("{asset_prefix}{source}");
         if let Some(bytes) = resolver(&full_path) {
             p.data = bytes;

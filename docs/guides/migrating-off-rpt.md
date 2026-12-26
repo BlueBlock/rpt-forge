@@ -25,7 +25,7 @@ Convert a binary `.rpt` (or a directory of reports in CI) into human- and git-di
 rpt migrate legacy/invoice_aging.rpt -o migrated/invoice_aging.rpt.kdl --json
 ```
 
-`rpt migrate` writes `migrated/invoice_aging.rpt.kdl` (plus any sibling asset files), immediately re-parses the written file from disk, and asserts byte-identical re-serialization and asset integrity before exiting 0.
+`rpt migrate` writes `migrated/invoice_aging.rpt.kdl` (plus any embedded pictures in an isolated `migrated/invoice_aging.assets/` directory so sibling reports never overwrite each other's assets), immediately re-parses the written file from disk, and asserts byte-identical re-serialization and asset integrity before exiting 0.
 
 You can also extract target-dialect SQL and validate every formula ahead of rewriting business logic:
 
@@ -68,7 +68,7 @@ Then ask the assistant to call **`get_migration_brief`** on a `.rpt` or `.rpt.kd
 - Summaries, running totals (reset/evaluate conditions), groups, and sort order
 - Complete banded layout inventory, charts, cross-tabs (dimensions + measures), and subreport links
 
-The assistant can also call **`render_report`** (supporting `fontDir` and sandboxed `imageDir`) to render the original `.rpt` or a modified `.rpt.kdl` to PDF/PNG/SVG/CSV/JSON as a live verification oracle during migration.
+The assistant can also call **`render_report`** (supporting `fontDir` and sandboxed `imageDir`) to render the original `.rpt` or a modified `.rpt.kdl` to PDF, SVG, HTML, CSV, TSV, JSON rows, or XLSX as a live verification oracle during migration.
 
 <details>
 <summary><strong>Copy AI Prompt:</strong> Migrate a <code>.rpt</code> report with verified parity</summary>
@@ -129,7 +129,7 @@ Before retiring a legacy `.rpt`, freeze a deterministic input snapshot (e.g. a s
 # 1. Visual oracle (deterministic bundled fonts, or pinned --font-dir)
 rpt-render legacy/invoice_aging.rpt --json fixtures/aging_rows.json -o oracle/aging.pdf
 
-# 2. Programmatic data-row oracle (using rpt-render-csv / rpt-mcp export_data)
+# 2. Programmatic data-row oracle (using rpt-render-csv or rpt-mcp `render_report` with format `csv` / `json-rows`)
 # Compare totals, group subtotals, row counts, and formatted values against your new report.
 ```
 

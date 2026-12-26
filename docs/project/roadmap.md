@@ -23,7 +23,8 @@ Open-format bridge:     .rpt     ──(rpt kdl / json)▶ .rpt.kdl / JSON / SQL
 Transition edits:       .rpt.kdl ──(rpt-kdl parse)─▶ rpt-model ──▶ verified render equivalence against original .rpt
 ```
 
-**Target Outcome:** A focused, rock-solid open-source **v1.0** legacy `.rpt` runtime and migration toolkit.
+**Target Outcome:** A focused, rock-solid open-source legacy `.rpt` runtime and migration toolkit — now GA at
+**v1.0.x** and advancing along the scoped Post-1.0 milestones below.
 
 ---
 
@@ -51,74 +52,94 @@ If the answer is **no**, do not build it.
 
 ---
 
-## Priority 1 — High-Fidelity `.rpt` Runtime & Verification Oracle (Core Moat)
+## Shipped Foundation (v1.0 GA)
 
-High-fidelity execution is what makes `rpt-forge` trustworthy both as a Day-1 SAP replacement and as a ground-truth
-oracle when verifying migrated reports:
+The core runtime, open-format bridge, and corpus infrastructure are shipped and verified in `v1.0.0`–`v1.0.2`:
 
-- **Enterprise data & query parity:** Prioritize **PostgreSQL**, **SQL Server (MSSQL)**, and **IBM DB2 / Oracle**
-  readiness — real-world SQL/parameter edge cases across PostgreSQL, MSSQL, DB2, Oracle, SQLite, ODBC, and
-  XML/JSON/CSV adapters *(shipped: `QESession` stored-procedure call routing, IBM DB2 & Oracle SQL dialects across
-  `rpt-query`/`rpt sql`/`rpt-mcp`/`rpt-db-odbc`, and host-pushed `--json`/`--csv` with stdin, joins, and subreport
-  `ScopeData` in `rpt-render`; pure-Rust MySQL/MariaDB deferred unless demanded)*.
-- **Visual, layout & formula parity:** Close remaining rare record families (OLAP grids, Alerts, Flash/Xcelsius,
-  XML/XSLT export definitions) as clean-room probe fixtures arrive *(shipped: multi-level N×M cross-tabs with full-axis
-  `GridRowColumnValue` & `CurrentFieldValue` conditional cell/header/column-total formatting, `0x0126 ChartDataLayout`
-  detail-label decoding, group-scoped Gantt charts with expanded `"For @<group>"` auto-subtitles, scatter negative-X &
-  manual axis ranges, geographic `MapObject` choropleth tile-map rendering, UAX #9 RTL BiDi visual reordering in
-  `rpt-render-pdf`, and opt-in dynamic `PictureObject.location_formula` via `ImageResolver`)*.
-- **Corpus consolidation *(Shipped)*:** All 28/28 [Solstice corpus](solstice-corpus-requirements.md) reports + base
-  template are committed and passing L1/L3 baselines; legacy `tests/meridian/` and `apps/meridian-seed/` have been
-  retired.
-
----
-
-## Priority 2 — High-Fidelity `.rpt` Conversion & AI Migration Bridge (Bounded)
-
-Finish the narrow, high-leverage conversion and verification capabilities that make moving off `.rpt` effortless — then
-stop expanding the format:
-
-### Stage 1 — Bidirectional `rpt-kdl` & Lossless Corpus Proof *(Shipped)*
-
-- Shipped `from_kdl_str`, `from_document`, `from_kdl_str_with_assets`, and `from_document_with_assets` in
-  [`crates/rpt-kdl`](../../crates/rpt-kdl) (pure data, zero I/O, `unsafe_code = "forbid"`, WASM-safe).
-- Verified across the entire committed `.rpt` corpus (`tests/fixtures/`, `tests/solstice/`): 100%
-  parse cleanly, re-export to byte-identical KDL, preserve byte-identical extracted assets, and render identically on
-  sampled offline reports.
-
-### Stage 1B — Full Render-Fidelity `.rpt.kdl` Projection *(Shipped)*
-
-- Projected all remaining render-affecting model fields in [`crates/rpt-kdl`](../../crates/rpt-kdl): complete
-  `ChartDefinition` styling/axes/element-fonts/definition-refs (no wildcard skips), `Paragraph.indent` (including
-  `line_spacing`) & `horizontal_alignment`, `TextRun.format` for embedded fields, `CrossTabDimension.period` &
-  `CrossTabObject.grid_format`, `FormulaField.null_treatment`, `Group.hierarchical_options`, drawing-shape `w`/`h`,
-  mixed-font paragraph inheritance, and `SummaryInfo` `created`/`last-saved` timestamps.
-- Verified exact Page-IR equality (`orig_pages.pages == parsed_pages.pages`) across every valid `.rpt` file in the
-  committed corpus in `kdl_corpus_roundtrip`.
-
-### Stage 2 — Direct `.rpt.kdl` Loading & Closed-Loop AI Migration Workflows *(Shipped — Bridge Complete)*
-
-- Shipped first-class `.rpt.kdl` / `.kdl` loading (with sibling sidecar asset hydration) across
-  `ReportDocument::load` (`rpt-render`), `rpt-render` CLI, and `rpt-mcp`.
-- Shipped `rpt migrate <input.rpt> -o <out.rpt.kdl>` in `apps/rpt-cli` with post-write disk round-trip verification
-  (KDL idempotency + sidecar asset equality) and `--json` CI reporting.
-- Shipped `get_migration_brief` in `apps/rpt-mcp` (single-call recursive migration specification: tables, joins,
-  generated SQL, Add Command SQL, parameters, validated formulas, summaries, running totals, groups/sorts, layout
-  inventory, charts, cross-tabs + measures, and subreport links) plus `FontSource::Dir` / `--font-dir <dir>` across
-  `rpt-text`, `rpt-render`, `rpt-render` CLI, and `rpt-mcp` for reproducible corporate-font rendering in Linux/Docker
-  CI.
+- **Runtime & verification oracle:** Full binary `.rpt` decode across main and subreport streams; Crystal & Basic
+  formula engine with 3-pass evaluation and `UflRegistry`; PostgreSQL, SQLite, MSSQL (`db-mssql`), Windows ODBC,
+  XML/XSD, and host-pushed JSON/CSV data sources (including `QESession` stored-procedure routing and `postgres`,
+  `mssql`, `db2`, `oracle`, `sqlite`, `mysql`, `odbc` SQL dialects); tagged PDF, checked PDF/A & PDF/UA-1, SVG, HTML,
+  CSV/TSV/JSON, XLSX, and Win32 print backends; multi-level `N×M` cross-tabs, 16 chart families (including group-scoped
+  Gantt, 3D, scatter/bubble, OHLC, radar/gauge), geographic `MapObject` choropleths, UAX #9 RTL BiDi PDF shaping,
+  `--font-dir`, and sandboxed `--image-dir` dynamic pictures.
+- **Lossless `.rpt.kdl` & AI migration bridge:** Bidirectional [`crates/rpt-kdl`](../../crates/rpt-kdl) proven to exact
+  Page-IR equality across the committed corpus, direct `.rpt.kdl` loading across `rpt-render`, `rpt-viewer`, and
+  `rpt-mcp`, verified `rpt migrate`, and single-call recursive `get_migration_brief` in `apps/rpt-mcp`.
+- **Corpus, releases & playbooks:** Consolidated 33-report [Solstice corpus](solstice-corpus-requirements.md) + base
+  template blessed across L1/L3 baselines (legacy Meridian retired), signed SLSA/SBOM static release archives, signed
+  multi-arch `scratch` Docker image on GHCR, and workflow guides for
+  [running headless](../guides/headless-runtime.md) and [migrating off `.rpt`](../guides/migrating-off-rpt.md).
 
 ---
 
-## Priority 3 — Frictionless Adoption & v1.0 Readiness
+## Post-1.0 Roadmap
 
-- Keep static Linux/macOS/Windows release binaries and the minimal `scratch` Docker image zero-friction to drop into
-  existing CI and container pipelines.
-- Stabilize public Rust crate APIs (`rpt-reader`, `rpt-model`, `rpt-kdl`, `rpt-formula`, `rpt-render`) for `1.0` and
-  publish cleanly once Priority 1 & Priority 2 milestones are met.
-- Maintain clear, practical guides for the two primary workflows:
-  [running legacy `.rpt` portfolios headless](../guides/headless-runtime.md) and
-  [migrating `.rpt` estates off Crystal with verified parity](../guides/migrating-off-rpt.md) *(shipped)*.
+### Immediate — `v1.0.x` Hygiene & Hardening *(Shipped)*
+
+Low-risk polish and invariant tightening completed before adding new CLI/MCP surface:
+
+- **Documentation drift sync *(Shipped)*:** Aligned [support matrix](../reader/02-support-matrix.md) (maps rendered),
+  [`rpt` CLI docs](../reader/03-cli.md) (`rpt migrate`, all 7 SQL dialects),
+  [`rpt-render` CLI docs](../rendering/08-cli.md) and `apps/rpt-render-cli/src/main.rs` module doc (`--json`,
+  `--csv`, `--font-dir`, `--image-dir`, `.rpt.kdl` input), [migration guide](../guides/migrating-off-rpt.md)
+  (`render_report` format list and oracle reference), [building guide](building.md) (18 WASM-gated crates), and
+  [Solstice requirements](solstice-corpus-requirements.md) (33 reports + native 2-level nested R16 Cross-Tab).
+- **CI WASM compile-gate expansion *(Shipped)*:** Added `rpt-render-svg`, `rpt-render-csv`, `rpt-render-xlsx`,
+  `rpt-db-xml`, and `rpt-db-json` to the `wasm` job in `.github/workflows/ci.yml` (18 portable crates gated on every PR).
+- **Sidecar asset collision safety (`rpt-kdl` / `rpt migrate` / `rpt kdl` / `rpt-mcp`) *(Shipped)*:** Added
+  `assets-dir="…"` root-node support, relative-path traversal validation, and report-scoped `<stem>.assets/` sidecar
+  subdirectories across `rpt migrate`, `rpt kdl <out>`, and `rpt-mcp` `export_report`, while keeping legacy unprefixed
+  `.rpt.kdl` files 100% backward-compatible.
+
+### Next Feature Release — `v1.1` (Unified Oracle, MSSQL Out-of-the-Box & Estate Triage)
+
+High-ROI additions that close the remaining gaps in both Day-1 enterprise runtime execution and estate-scale migration:
+
+- **Multi-format `rpt-render --format`:** Expose `pdf` (default), `svg`, `html`, `csv`, `tsv`, `json-rows`, and `xlsx`
+  (with `--data-only` for XLSX) directly from `rpt-render` CLI and the `scratch` Docker image — unifying visual and
+  data-row oracle generation without requiring Rust library glue or MCP.
+- **Fixture data inputs in `rpt-mcp` `render_report`:** Accept JSON/CSV/XML fixture files (or inline mock row arrays)
+  alongside saved data so AI migration workflows can run closed-loop visual and data-row oracles on data-less `.rpt`
+  files.
+- **SQL Server (`db-mssql`) in Release & Docker builds:** Enable pure-Rust `tiberius` + `rustls` MSSQL support in
+  prebuilt GitHub Release archives and `ghcr.io/blueblock/rpt-forge` (after checking binary-size and `cargo-deny`
+  impact) so SQL Server estates work out of the box without compiling from source.
+- **Enriched `get_migration_brief` (`rpt-mcp`):** Add `PictureObject.location_formula` paths, conditional-formatting
+  and custom-function bodies (not just counts/names), `MapObject` inventory, and an explicit `migrationRisks` section
+  (non-pushed `record_selection` clauses, detected unknown/UFL function calls, `WhilePrinting`/`Shared` pass-timing
+  dependencies, pagination/underlay flags, and unsupported object kinds).
+- **Estate-scale audit & batch migration (`rpt audit` / batch `rpt migrate`):** Directory scanner
+  (`rpt audit <dir> [--json|--csv]`) outputting a migration-readiness matrix across hundreds of `.rpt` files (tables,
+  servers, subreport depth, formula errors, likely UFLs, cross-tabs/charts/maps/alerts/OLAP/Flash, dynamic image
+  formulas, saved-data status, decode coverage), paired with collision-safe batch `rpt migrate <dir> -o <out-dir>`.
+- **Semantic diff & oracle comparison (`rpt diff`):** Structural diff of two `.rpt` / `.rpt.kdl` definitions (SQL,
+  formulas, parameters, layout) for Git/CI transition maintenance, plus optional data-row oracle comparison with
+  numeric tolerance.
+
+### Backlog — `v1.2+` (Runtime Depth & Ecosystem Adoption)
+
+Tracked items prioritized by real-world runtime demand and adoption friction:
+
+- **Subreport saved data:** Decode `Subdocument N/SavedRecordsStream` batches so offline archival `.rpt` files with
+  saved-data subreports render completely under `--saved`.
+- **Production batch & container ergonomics:**
+  - **Font family aliases (`--font-map`):** Map legacy Windows font names (e.g., Calibri, Tahoma, barcode faces) to
+    open-licensed metric-compatible substitutes in Linux/Docker containers.
+  - **Page slicing & per-group PDF bursting:** `--pages <range>` for fast previews of large runs, and optional Group-1
+    bursting (e.g., splitting a multi-customer statement run into per-customer PDFs).
+  - **Large-tier performance profiling:** Benchmark and document peak RSS, latency, and PDF size on Solstice `R07` at
+    `--tier large` (~1M telemetry rows).
+  - **CLI/Docker UFL ergonomics:** Clearly distinguish UFL calls from syntax errors in diagnostics and evaluate a small,
+    opt-in pure-Rust shim pack for common legacy UFLs (e.g., barcode encoders, `SpellNumber`).
+- **Publishing & non-Rust embedding:**
+  - Stabilize and publish core Rust crates (`rpt-model`, `rpt-reader`, `rpt-kdl`, `rpt-formula`, `rpt-pages`,
+    `rpt-render`, `rpt-metafile`) to `crates.io`.
+  - Evaluate a thin **WASM/JS package** (browser/Node inspection & offline rendering) and/or a persistent **JSON-lines
+    batch worker mode** on `rpt-render` so .NET, Java, Node, and Python hosts can render high-volume batches without
+    per-report process startup and font-load overhead.
+- **Rare record families (fixture-gated):** Complete decoding/rendering for `0x0150` Report Alerts, OLAP grids,
+  Flash/Xcelsius, and XML/XSLT export definitions as clean-room Crystal Designer probe fixtures become available.
 
 ---
 

@@ -43,7 +43,7 @@ mod parse_format;
 mod parse_objects;
 mod parse_util;
 
-pub use assets::{assets, Asset};
+pub use assets::{assets, assets_with_dir, default_assets_dir, Asset};
 pub use error::Error;
 
 use kdl::{KdlDocument, KdlEntryFormat, KdlValue};
@@ -55,16 +55,58 @@ use rpt_model::Report;
 /// formula bodies, text content — are rendered as KDL triple-quoted blocks. [`to_kdl_string`] is
 /// this document's textual form.
 pub fn to_document(report: &Report) -> KdlDocument {
-    let mut doc = KdlDocument::new();
-    doc.nodes_mut().push(document::report_node(report).build());
-    doc.autoformat();
-    patch_multiline(&mut doc, 0);
-    doc
+    build_document(report, None)
+}
+
+/// Build a [`KdlDocument`] for `report` carrying an optional report-scoped `assets-dir="…"`
+/// property on the root `report` node.
+///
+/// Pair this with [`assets_with_dir`] using the same `assets_dir` (for example from
+/// [`default_assets_dir`]) so multiple `.rpt.kdl` files exported into the same directory store
+/// their sidecar pictures in isolated subdirectories without colliding. Passing `None` or
+/// `Some("")` omits `assets-dir` and matches [`to_document`].
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidValue`] if `assets_dir` is an absolute path, contains backslashes,
+/// NUL bytes, Windows drive prefixes, `.` / `..` traversal segments, or empty interior segments.
+pub fn to_document_with_assets_dir(
+    report: &Report,
+    assets_dir: Option<&str>,
+) -> Result<KdlDocument, Error> {
+    let normalized = match assets_dir {
+        Some(raw) => assets::normalize_assets_dir(raw, "report", "assets-dir")?,
+        None => None,
+    };
+    Ok(build_document(report, normalized.as_deref()))
 }
 
 /// Export `report` to formatted KDL document text.
 pub fn to_kdl_string(report: &Report) -> String {
     to_document(report).to_string()
+}
+
+/// Export `report` to formatted KDL document text carrying an optional report-scoped
+/// `assets-dir="…"` property on the root `report` node.
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidValue`] if `assets_dir` fails relative-path validation (see
+/// [`to_document_with_assets_dir`]).
+pub fn to_kdl_string_with_assets_dir(
+    report: &Report,
+    assets_dir: Option<&str>,
+) -> Result<String, Error> {
+    Ok(to_document_with_assets_dir(report, assets_dir)?.to_string())
+}
+
+fn build_document(report: &Report, assets_dir: Option<&str>) -> KdlDocument {
+    let mut doc = KdlDocument::new();
+    doc.nodes_mut()
+        .push(document::report_node_with_assets_dir(report, assets_dir).build());
+    doc.autoformat();
+    patch_multiline(&mut doc, 0);
+    doc
 }
 
 /// Parse a [`KdlDocument`] back into a [`Report`].

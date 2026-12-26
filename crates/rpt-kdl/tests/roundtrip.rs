@@ -930,3 +930,166 @@ fn roundtrip_stage1b_render_fidelity_fields() {
         panic!("expected crosstab object");
     }
 }
+
+#[test]
+fn assets_dir_isolates_sibling_reports_and_preserves_legacy_resolution() {
+    let bmp_a = b"BM\x1e\x00\x00\x00\x00\x00\x00\x00\x1a\x00\x00\x00\x0c\x00\x00\x00\x01\x00\x01\x00\x01\x00\x18\x00\xaa\x00\x00\x00".to_vec();
+    let bmp_b = b"BM\x1e\x00\x00\x00\x00\x00\x00\x00\x1a\x00\x00\x00\x0c\x00\x00\x00\x01\x00\x01\x00\x01\x00\x18\x00\x00\xbb\x00\x00".to_vec();
+    let sub_a = b"BM\x1e\x00\x00\x00\x00\x00\x00\x00\x1a\x00\x00\x00\x0c\x00\x00\x00\x01\x00\x01\x00\x01\x00\x18\x00\x00\x00\xcc\x00".to_vec();
+    let sub_b = b"BM\x1e\x00\x00\x00\x00\x00\x00\x00\x1a\x00\x00\x00\x0c\x00\x00\x00\x01\x00\x01\x00\x01\x00\x18\x00\xdd\xdd\xdd\x00".to_vec();
+
+    let make_report = |main_bytes: Vec<u8>, sub_bytes: Vec<u8>| {
+        let mut r = Report {
+            version: 700,
+            ..Default::default()
+        };
+        r.report_definition.areas.push(Area {
+            kind: AreaSectionKind::ReportHeader,
+            name: "Report Header".into(),
+            sections: vec![Section {
+                kind: AreaSectionKind::ReportHeader,
+                name: "RH".into(),
+                objects: vec![ReportObject {
+                    name: "Logo".into(),
+                    kind: ReportObjectKind::Picture(PictureObject {
+                        picture_type: PictureType::Bitmap,
+                        data: main_bytes,
+                        ole_ordinal: Some(1),
+                        ..Default::default()
+                    }),
+                    ..Default::default()
+                }],
+                ..Default::default()
+            }],
+            ..Default::default()
+        });
+        let mut sub = Report {
+            version: 700,
+            ..Default::default()
+        };
+        sub.report_definition.areas.push(Area {
+            kind: AreaSectionKind::ReportHeader,
+            name: "Report Header".into(),
+            sections: vec![Section {
+                kind: AreaSectionKind::ReportHeader,
+                name: "SubRH".into(),
+                objects: vec![ReportObject {
+                    name: "SubLogo".into(),
+                    kind: ReportObjectKind::Picture(PictureObject {
+                        picture_type: PictureType::Bitmap,
+                        data: sub_bytes,
+                        ole_ordinal: Some(1),
+                        ..Default::default()
+                    }),
+                    ..Default::default()
+                }],
+                ..Default::default()
+            }],
+            ..Default::default()
+        });
+        r.subreports.push(Subreport {
+            name: "Child".into(),
+            report: Box::new(sub),
+            links: vec![],
+        });
+        r
+    };
+
+    let rep_a = make_report(bmp_a.clone(), sub_a.clone());
+    let rep_b = make_report(bmp_b.clone(), sub_b.clone());
+
+    let dir_a = rpt_kdl::default_assets_dir("out/invoice.rpt.kdl");
+    let dir_b = rpt_kdl::default_assets_dir("out/statement.rpt.kdl");
+    assert_eq!(dir_a, "invoice.assets");
+    assert_eq!(dir_b, "statement.assets");
+    assert_eq!(rpt_kdl::default_assets_dir("legacy.kdl"), "legacy.assets");
+
+    let kdl_a = rpt_kdl::to_kdl_string_with_assets_dir(&rep_a, Some(&dir_a)).unwrap();
+    let kdl_b = rpt_kdl::to_kdl_string_with_assets_dir(&rep_b, Some(&dir_b)).unwrap();
+    let doc_a = kdl::KdlDocument::parse(&kdl_a).unwrap();
+    let doc_b = kdl::KdlDocument::parse(&kdl_b).unwrap();
+    assert_eq!(
+        doc_a.nodes()[0]
+            .get("assets-dir")
+            .and_then(|v| v.as_string()),
+        Some("invoice.assets")
+    );
+    assert_eq!(
+        doc_b.nodes()[0]
+            .get("assets-dir")
+            .and_then(|v| v.as_string()),
+        Some("statement.assets")
+    );
+
+    // Store both reports' sidecars in one shared virtual directory — zero key collisions.
+    let mut shared_dir: HashMap<String, Vec<u8>> = HashMap::new();
+    for asset in rpt_kdl::assets_with_dir(&rep_a, Some(&dir_a)).unwrap() {
+        assert!(shared_dir.insert(asset.path, asset.bytes).is_none());
+    }
+    for asset in rpt_kdl::assets_with_dir(&rep_b, Some(&dir_b)).unwrap() {
+        assert!(shared_dir.insert(asset.path, asset.bytes).is_none());
+    }
+    assert!(shared_dir.contains_key("invoice.assets/embed-1.bmp"));
+    assert!(shared_dir.contains_key("invoice.assets/sub-1/embed-1.bmp"));
+    assert!(shared_dir.contains_key("statement.assets/embed-1.bmp"));
+    assert!(shared_dir.contains_key("statement.assets/sub-1/embed-1.bmp"));
+
+    let parsed_a =
+        rpt_kdl::from_kdl_str_with_assets(&kdl_a, |p| shared_dir.get(p).cloned()).unwrap();
+    let parsed_b =
+        rpt_kdl::from_kdl_str_with_assets(&kdl_b, |p| shared_dir.get(p).cloned()).unwrap();
+    assert_eq!(rpt_kdl::assets(&parsed_a), rpt_kdl::assets(&rep_a));
+    assert_eq!(rpt_kdl::assets(&parsed_b), rpt_kdl::assets(&rep_b));
+
+    // Legacy KDL without `assets-dir` continues to resolve directly relative to the KDL dir.
+    let legacy_kdl = rpt_kdl::to_kdl_string(&rep_a);
+    assert!(!legacy_kdl.contains("assets-dir"));
+    let legacy_assets: HashMap<String, Vec<u8>> = rpt_kdl::assets(&rep_a)
+        .into_iter()
+        .map(|a| (a.path, a.bytes))
+        .collect();
+    let legacy_parsed =
+        rpt_kdl::from_kdl_str_with_assets(&legacy_kdl, |p| legacy_assets.get(p).cloned()).unwrap();
+    assert_eq!(rpt_kdl::assets(&legacy_parsed), rpt_kdl::assets(&rep_a));
+}
+
+#[test]
+fn unsafe_asset_paths_are_rejected() {
+    let report = Report::default();
+    for bad in [
+        "../escape",
+        "foo/../bar",
+        "/etc/passwd",
+        "C:/Windows",
+        "sub\\dir",
+        "a//b",
+        ".",
+    ] {
+        assert!(
+            matches!(
+                rpt_kdl::to_kdl_string_with_assets_dir(&report, Some(bad)),
+                Err(rpt_kdl::Error::InvalidValue { .. })
+            ),
+            "expected export to reject unsafe assets-dir `{bad}`"
+        );
+        assert!(
+            matches!(
+                rpt_kdl::assets_with_dir(&report, Some(bad)),
+                Err(rpt_kdl::Error::InvalidValue { .. })
+            ),
+            "expected assets_with_dir to reject unsafe assets-dir `{bad}`"
+        );
+    }
+
+    // Parse-time rejection on root `assets-dir` and picture `source`.
+    assert!(matches!(
+        rpt_kdl::from_kdl_str("report assets-dir=\"../escape\" { page; layout }"),
+        Err(rpt_kdl::Error::InvalidValue { .. })
+    ));
+    assert!(matches!(
+        rpt_kdl::from_kdl_str(
+            "report { page; layout { area Details { section S { picture P x=0 y=0 w=10 h=10 source=\"../secret.bmp\" } } } }"
+        ),
+        Err(rpt_kdl::Error::InvalidValue { .. })
+    ));
+}

@@ -42,7 +42,14 @@ pub(crate) fn parse_document(
         expected: "report",
         context: "document".to_string(),
     })?;
-    parse_report_node(root, "", resolver)
+    let initial_prefix = match opt_str_prop(root, "assets-dir")? {
+        Some(raw) => match crate::assets::normalize_assets_dir(raw, "report", "assets-dir")? {
+            Some(dir) => format!("{dir}/"),
+            None => String::new(),
+        },
+        None => String::new(),
+    };
+    parse_report_node(root, &initial_prefix, resolver)
 }
 
 /// Parse one `report` node (main report or embedded subreport).

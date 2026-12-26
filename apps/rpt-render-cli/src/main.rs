@@ -1,8 +1,9 @@
-//! `rpt-render` — the unified command-line renderer for Crystal Reports (`.rpt`).
+//! `rpt-render` — the unified command-line renderer for Crystal Reports (`.rpt`) and `.rpt.kdl`.
 //!
-//! One entrypoint for the five inputs a render needs — the report, a datasource (embedded saved data
-//! or a live database via `--db`), a locale, report parameters, and an output destination (file or
-//! stdout) — with NORMAL/VERBOSE logging and a pre-fetch DB healthcheck.
+//! One entrypoint for the five inputs a render needs — the report (binary `.rpt` or open
+//! `.rpt.kdl`), a datasource (embedded saved data, a live database via `--db`, or local
+//! `--xml`/`--json`/`--csv` files), a locale, report parameters, and an output destination (file
+//! or stdout) — with NORMAL/VERBOSE logging and a pre-fetch DB healthcheck.
 //! Companion to the `rpt` inspection/export CLI.
 //!
 //! This module doc is the authoritative usage contract; the [`USAGE`] string mirrors it for `--help`,
@@ -10,7 +11,7 @@
 //!
 //! ## Invocation
 //! ```text
-//! rpt-render <file.rpt> [OPTIONS]
+//! rpt-render <file.rpt | file.rpt.kdl> [OPTIONS]
 //! ```
 //!
 //! ## Flags
@@ -28,11 +29,18 @@
 //!   directories, generic mappings) and exit; needs no report. `-v` lists every face with its path.
 //! - `--list-sources` — print the report's live data sources and the exact env var to set for each,
 //!   then exit without rendering.
+//! - `--selection <formula>` — AND a Crystal-syntax record-selection formula onto the report's own.
 //! - `-p`, `--param Name=Value` — a report parameter; repeatable, and repeating one name builds a
 //!   multi-value parameter. Values are coerced to the declared type (see [`params`]).
 //! - `--locale <tag>` — locale for date/number formatting (e.g. `en-US`, `de-DE`).
+//! - `--paper <size>` — override default paper size (`a3`..`a5`, `b4`, `b5`, `letter`, `legal`,
+//!   `tabloid`, `ledger`, `executive`, `statement`, `folio`).
 //! - `--system-fonts` — measure and embed the host's installed faces instead of the bundled ones (see
 //!   [Fonts](#fonts)).
+//! - `--font-dir <dir>` — lay out and embed `.ttf`/`.otf` faces from `<dir>` with bundled fallback
+//!   and no host OS font scan (reproducible corporate-font rendering in Docker/CI).
+//! - `--image-dir <dir>` — opt-in sandboxed directory for resolving dynamic `PictureObject` location
+//!   formulas (with basename fallback for legacy Windows paths).
 //! - `--crystal-font-scale` — scale non-chart text by Crystal SP40's `ForceLargerFonts=0` cell-height
 //!   factor (`units_per_em / (ascender - descender)`).
 //! - `--pdfa <1b|2b|3b|1a|2a|3a>` — export against a PDF/A archival standard (see

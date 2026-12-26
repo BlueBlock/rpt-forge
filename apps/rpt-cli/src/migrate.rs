@@ -2,9 +2,10 @@
 //! verify round-trip fidelity from disk.
 //!
 //! Built for migrating legacy Crystal Reports portfolios off proprietary `.rpt` binaries: exports
-//! the full render-fidelity KDL representation, writes embedded pictures as sidecar files next to
-//! the `.rpt.kdl`, and (unless `--no-verify` is passed) immediately re-reads the written files from
-//! disk to prove byte-identical KDL idempotency and asset preservation.
+//! the full render-fidelity KDL representation, writes embedded pictures into a collision-safe
+//! `<stem>.assets/` sidecar directory next to the `.rpt.kdl`, and (unless `--no-verify` is passed)
+//! immediately re-reads the written files from disk to prove byte-identical KDL idempotency and
+//! asset preservation.
 
 use std::path::Path;
 
@@ -18,8 +19,9 @@ pub(crate) const HELP: &str = "\
 rpt migrate — convert a Crystal Reports (.rpt) file to verified open .rpt.kdl + assets
 
 Decodes <file.rpt>, writes its full render-fidelity KDL representation to <out.rpt.kdl> alongside
-any extracted sidecar picture assets, and immediately re-reads the written output from disk to
-verify byte-identical KDL idempotency and asset preservation.
+any extracted sidecar picture assets (scoped under <stem>.assets/ so multiple reports can share an
+output directory without overwriting each other), and immediately re-reads the written output from
+disk to verify byte-identical KDL idempotency and asset preservation.
 
 The resulting .rpt.kdl can be inspected/diffed in Git, loaded directly by `rpt-render` and
 `rpt-mcp`, or fed to AI tooling to migrate into modern target stacks while verifying parity
@@ -73,10 +75,18 @@ pub(crate) fn run(
     let rpt = Rpt::open(input)?;
     let coverage = rpt.decode_coverage();
     let report = rpt.report();
-    let kdl = rpt_kdl::to_kdl_string(report);
-    let assets = rpt_kdl::assets(report);
-
     let out_path = Path::new(output);
+    let file_name = out_path
+        .file_name()
+        .and_then(|n| n.to_str())
+        .unwrap_or(output);
+    let candidate_dir = rpt_kdl::default_assets_dir(file_name);
+    let assets = rpt_kdl::assets_with_dir(report, Some(&candidate_dir))
+        .map_err(|e| CliError::Migrate(format!("invalid asset directory for `{output}`: {e}")))?;
+    let assets_dir = (!assets.is_empty()).then_some(candidate_dir);
+    let kdl = rpt_kdl::to_kdl_string_with_assets_dir(report, assets_dir.as_deref())
+        .map_err(|e| CliError::Migrate(format!("KDL export failed for `{output}`: {e}")))?;
+
     if let Some(parent) = out_path.parent() {
         if !parent.as_os_str().is_empty() {
             std::fs::create_dir_all(parent)
@@ -106,13 +116,17 @@ pub(crate) fn run(
                     CliError::Migrate(format!("verification parse failed for `{output}`: {e}"))
                 })?;
 
-        let kdl2 = rpt_kdl::to_kdl_string(&parsed);
+        let kdl2 = rpt_kdl::to_kdl_string_with_assets_dir(&parsed, assets_dir.as_deref()).map_err(
+            |e| CliError::Migrate(format!("verification export failed for `{output}`: {e}")),
+        )?;
         if kdl2 != kdl {
             return Err(CliError::Migrate(format!(
                 "verification failed for `{output}`: re-exported KDL differed from written KDL"
             )));
         }
-        let assets2 = rpt_kdl::assets(&parsed);
+        let assets2 = rpt_kdl::assets_with_dir(&parsed, assets_dir.as_deref()).map_err(|e| {
+            CliError::Migrate(format!("verification assets failed for `{output}`: {e}"))
+        })?;
         if assets2 != assets {
             return Err(CliError::Migrate(format!(
                 "verification failed for `{output}`: hydrated assets ({}) differed from extracted assets ({})",
@@ -194,6 +208,14 @@ mod tests {
 
         assert!(out.is_file(), "output .rpt.kdl must exist");
         let kdl = std::fs::read_to_string(&out).expect("read kdl");
+        assert!(
+            kdl.contains("assets-dir=") && kdl.contains("02_equipment_catalog.assets"),
+            "migrated KDL must scope sidecar assets to <stem>.assets"
+        );
+        assert!(
+            tmp.join("02_equipment_catalog.assets").is_dir(),
+            "sidecar assets directory must exist"
+        );
         let parsed =
             rpt_kdl::from_kdl_str_with_assets(&kdl, |rel| std::fs::read(tmp.join(rel)).ok())
                 .expect("written KDL + assets must parse");
@@ -201,6 +223,36 @@ mod tests {
             !rpt_kdl::assets(&parsed).is_empty(),
             "sidecar assets must be written and re-hydrated"
         );
+
+        // Migrating a second report with embedded pictures into the same output directory must not
+        // collide with or overwrite the first report's sidecar assets.
+        let fixture_b =
+            rpt_test_support::fixture("tests/solstice/reports/hardware/01_customer_statement.rpt");
+        let out_b = tmp.join("01_customer_statement.rpt.kdl");
+        run(
+            fixture_b.to_str().expect("utf8 path"),
+            out_b.to_str().expect("utf8 out"),
+            true,
+            false,
+            false,
+        )
+        .expect("second migrate in same dir must succeed");
+
+        assert!(tmp.join("01_customer_statement.assets").is_dir());
+        let expected_a = rpt_kdl::assets(Rpt::open(&fixture).unwrap().report());
+        let expected_b = rpt_kdl::assets(Rpt::open(&fixture_b).unwrap().report());
+        let reloaded_a =
+            rpt_kdl::from_kdl_str_with_assets(&std::fs::read_to_string(&out).unwrap(), |rel| {
+                std::fs::read(tmp.join(rel)).ok()
+            })
+            .unwrap();
+        let reloaded_b =
+            rpt_kdl::from_kdl_str_with_assets(&std::fs::read_to_string(&out_b).unwrap(), |rel| {
+                std::fs::read(tmp.join(rel)).ok()
+            })
+            .unwrap();
+        assert_eq!(rpt_kdl::assets(&reloaded_a), expected_a);
+        assert_eq!(rpt_kdl::assets(&reloaded_b), expected_b);
 
         let _ = std::fs::remove_dir_all(&tmp);
     }

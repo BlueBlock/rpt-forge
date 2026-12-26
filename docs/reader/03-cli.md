@@ -28,12 +28,12 @@ rpt <COMMAND> <file.rpt> [--json] [--depth N] [--color | --no-color]
 | `streams <file>`  | Record coverage per stream: how many **outermost** records the stream holds and how many its **record tree** holds, how many of the latter are still Unknown (undecoded), logical vs on-disk byte sizes, and the top record types (named in that stream's own vocabulary), plus what the saved-data path made of the report's stored rows. The meter for decode coverage. The two populations answer different questions, and the output names which is which: the outermost records are the linear walk, where a record's content spans the records nested inside it, and only its spans lie side by side — so the uncovered-byte account is read off it; the tree is every record at every depth (what `tree` and `dump` count), and the unrecognized-type census is read off it, since a record type that only ever occurs nested never reaches the linear walk.                                                                                                                                                                                                                                                                                                                                                                                                                  |
 | `dump <file…>`    | The byte-layout workbench for a record's raw bytes. Selects records by `--type` (hex `0x76` or a registry name like `Formula`) and dumps each one's **own field bytes**, demasked, as annotated hex plus the length-prefixed strings they contain, read through the reader's own scanner (`rpt_reader::raw::lp_strings`) so the workbench and the decoder cannot disagree about what is text. A record's content is a sequence of pieces — runs of its own field bytes and the records nested between them — and the hex joins the runs, so a record with children shows its seam offsets and bytes either side of a seam are not adjacent on disk. What follows the hex depends on the record type: one decoded from a declarative **field table** gets that table's own reading (every field's name, value and byte range, its skip runs left visible, and whether the table consumed the record exactly — the check a new table has to pass), while a type without one gets the **scalar-probe grid** (u16/u32, big- and little-endian, at every offset) — the instrument for locating a field no table names yet. With no `--type` it prints the stream's record-type index; given two or more files it also prints a byte-aligned minimal-pair diff of the first match in each. |
 | `saved <file>`    | The report's **decoded saved-data rows**: the column schema (names + value types) and the cached rowset a report carries when saved with data (stored record order; not the engine's result rowset). `--schema` prints only the columns + record count; `--limit N` caps the rows (default 20; `all` for every row). The decoded-rows counterpart to `dump`'s raw bytes — reports the record count even when the batch class doesn't decode, so you know to `dump` the raw bytes. Only the **top-level** report's batch is decoded; a report whose rows live in a subreport's own subdocument is reported as such rather than as a report with none.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
-| `sql <file>`      | **Every SQL statement the report can run against its database**, each tagged with where it came from: the engine's generated join `SELECT` (built from the table/link graph, pruned to the referenced tables, with the record-selection formula pushed into `WHERE`), each **stored SQL Command** (`Table.CommandText`) emitted verbatim, and each **SQL Expression field** — recursively through subreports. Also summarises the **connections** (server / database / driver / user) and the table list. `--dialect postgres` (default) `/ sqlite / mysql` picks the generated query's dialect. Static analysis — **no database connection is made**; it's the SQL the report *would* issue.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| `sql <file>`      | **Every SQL statement the report can run against its database**, each tagged with where it came from: the engine's generated join `SELECT` (built from the table/link graph, pruned to the referenced tables, with the record-selection formula pushed into `WHERE`), each **stored SQL Command** (`Table.CommandText`) emitted verbatim, and each **SQL Expression field** — recursively through subreports. Also summarises the **connections** (server / database / driver / user) and the table list. `--dialect postgres` (default) `/ mssql / db2 / oracle / sqlite / mysql / odbc` picks the generated query's dialect. Static analysis — **no database connection is made**; it's the SQL the report *would* issue. |
 | `formulas <file>` | **Every formula the report defines, listed and checked** — one line per formula marked `ok`/`warn`/`ERROR`/`empty`, with findings indented beneath, so you can see what was covered and not just how many; `--source` quotes each body. Covers formula fields, the record- and group-selection formulas, and conditional-format formulas wherever they hang (section, object format, border, font color), through every subreport. Reports syntax errors (the parser) and semantic ones (unknown functions, wrong arity, operator type errors) with the offending byte span. Exits 1 if any formula has an error, so it works as a CI gate. Reads the file alone — no database, no render. `--quiet` reports only through the exit status. This is the only thing that rejects a broken formula: everywhere else the parser recovers, the evaluator runs the partial parse, and the field renders blank.                                                                                                                                                                                                                                                                                                                                                                             |
 
 `--json` emits the command's output as JSON instead of text, for scripting. `--depth N` (for `tree`) caps the tree at N
 record levels (the stream tier is always shown); deeper nodes are collapsed to a `… N more` marker.
-`--dialect D` (for `sql`) selects the generated query's SQL dialect (`postgres` (default) / `sqlite` / `mysql` / `mssql`).
+`--dialect D` (for `sql`) selects the generated query's SQL dialect (`postgres` (default) / `mssql` / `db2` / `oracle` / `sqlite` / `mysql` / `odbc`).
 `rpt <command> --help` prints scoped, per-command help. `rpt --version` (`-V`) prints the version the binary was built
 from, which is also the first line of `--help`.
 
@@ -219,15 +219,16 @@ re-run across a corpus.
 From Rust the same pass is `Rpt::anonymize` (see `cargo doc -p rpt-reader --open`), which returns the new bytes
 alongside a report of every value removed and what it was replaced with.
 
-## Export (`json-dump` / `kdl`)
+## Export (`json-dump` / `kdl` / `migrate`)
 
-Two subcommands export the whole decoded report, differing in how much they say. Both take an optional output path and
-write to stdout when it is omitted; neither needs a database. They are thin callers of the `rpt-json` and `rpt-kdl`
-libraries — the same surfaces you can call in-process (see [the codebase](../project/codebase.md)).
+Three subcommands export the whole decoded report, differing in how much they say and whether they verify the result on
+disk. None needs a database. They are thin callers of the `rpt-json` and `rpt-kdl` libraries — the same surfaces you can
+call in-process (see [the codebase](../project/codebase.md)).
 
 ```
 rpt json-dump <file.rpt> [out.json] [--strict]
 rpt kdl       <file.rpt> [out.kdl]  [--strict]
+rpt migrate   <file.rpt> -o <out.rpt.kdl> [--no-verify] [--strict] [--json]
 ```
 
 - **`json-dump`** writes the **exhaustive** JSON document: the full serde serialization of the decoded model under
@@ -239,8 +240,13 @@ rpt kdl       <file.rpt> [out.kdl]  [--strict]
   dump has to decode `data` from hex. Every byte is still there, which is the point: a picture that changes still moves
   a baseline.
 - **`kdl`** writes the model as a [KDL](https://kdl.dev) document: a sparse, human-readable, lossless view. Given an
-  output path it also writes each embedded picture beside it as a sidecar file (the KDL carries a `source=` reference
-  instead of the bytes); on stdout the pictures are referenced but not written.
+  output path it also writes any embedded pictures into a collision-safe `<stem>.assets/` sidecar directory alongside
+  the `.kdl` file (recorded via `assets-dir="…"` on the root `report` node, while each picture carries a scope-relative
+  `source="…"` reference); on stdout the pictures are referenced but not written.
+- **`migrate`** converts a binary `.rpt` to `.rpt.kdl` + `<stem>.assets/` sidecar pictures and (unless `--no-verify` is
+  passed) immediately re-reads the written files from disk to verify byte-identical KDL idempotency and exact asset
+  preservation. Pass `--json` for a machine-readable migration summary (output byte size, extracted asset paths, table /
+  parameter / formula / subreport counts, verification status, and decode-coverage warnings).
 
 ```sh
 # Everything the decoder knows, as JSON
@@ -248,16 +254,21 @@ rpt json-dump report.rpt out.json
 
 # The same model, human-readable
 rpt kdl report.rpt out.kdl
+
+# Verified migration off binary .rpt into open .rpt.kdl + isolated <stem>.assets/
+rpt migrate report.rpt -o migrated/report.rpt.kdl --json
 ```
 
-Use `json-dump` for scripting, structural diffs, and regression baselines; `kdl` for reading and reviewing a report
-definition in version control. To see the raw record tree instead of the model, use `rpt tree`.
+Use `json-dump` for scripting, structural diffs, and regression baselines; `kdl` for quick inspection; `migrate` for
+verified portfolio conversion into version control (multiple reports can safely share one output directory because each
+report's embedded pictures land in its own `<stem>.assets/` directory). To see the raw record tree instead of the model,
+use `rpt tree`.
 
 **Incomplete decodes.** Building the model is infallible by design — a record the reader does not recognize becomes a
-default rather than an error — so an export missing content otherwise looks exactly like a faithful one. Both commands
-warn on stderr (never stdout, so a piped export is unaffected) when the report did not decode completely, naming the
-unrecognized record types (or the saved-data batch that would not decode) and pointing at `rpt streams` for the
-breakdown. `--strict` makes that a failure instead (exit 1) for CI, where a silent partial export is worse than a
+default rather than an error — so an export missing content otherwise looks exactly like a faithful one. All three
+commands warn on stderr (never stdout, so a piped export is unaffected) when the report did not decode completely,
+naming the unrecognized record types (or the saved-data batch that would not decode) and pointing at `rpt streams` for
+the breakdown. `--strict` makes that a failure instead (exit 1) for CI, where a silent partial export is worse than a
 stopped build; the document is still written, so it remains available for working out what is missing.
 
 ---

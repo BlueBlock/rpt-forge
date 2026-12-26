@@ -613,6 +613,18 @@ fn kdl_loading_and_migration_brief_work_end_to_end() {
         json!({ "path": rpt_path, "format": "kdl", "out": kdl_path.display().to_string() }),
     );
     assert!(exported["bytes"].as_u64().unwrap() > 0);
+    let exported_assets = exported["assets"].as_array().expect("assets array");
+    assert!(!exported_assets.is_empty());
+    assert!(exported_assets.iter().all(|a| a
+        .as_str()
+        .unwrap()
+        .starts_with("02_equipment_catalog.assets/")));
+    let exported_assets = exported["assets"].as_array().expect("assets array");
+    assert!(!exported_assets.is_empty());
+    assert!(exported_assets.iter().all(|a| a
+        .as_str()
+        .unwrap()
+        .starts_with("02_equipment_catalog.assets/")));
 
     // 3. Call get_report_summary, get_migration_brief, and render_report directly on the .rpt.kdl.
     let kdl_str = kdl_path.display().to_string();
