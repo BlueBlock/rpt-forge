@@ -185,9 +185,9 @@ const FORMULA_KIND_ALERT_CONDITION: u32 = 0x0c;
 const FORMULA_KIND_ALERT_MESSAGE: u32 = 0x0d;
 
 /// Whether a formula body is a Crystal/Basic *custom function* declaration (opens with the reserved
-/// `Function` keyword then `(`, ignoring leading whitespace and line comments). The keyword can only
-/// begin a custom-function declaration — a report formula body never starts with it — so the
-/// body-shape check is exact.
+/// `Function` keyword, optionally followed by a Basic-syntax identifier, then `(`, ignoring leading
+/// whitespace and line comments). The keyword can only begin a custom-function declaration — a
+/// report formula body never starts with it — so the body-shape check is exact.
 fn is_custom_function_body(mut body: &str) -> bool {
     loop {
         body = body.trim_start();
@@ -207,7 +207,27 @@ fn is_custom_function_body(mut body: &str) -> bool {
     {
         return false;
     }
-    body[8..].trim_start().starts_with('(')
+    if bytes
+        .get(8)
+        .is_some_and(|&b| b.is_ascii_alphanumeric() || b == b'_')
+    {
+        return false;
+    }
+    let mut rest = body[8..].trim_start();
+    // Basic-syntax Report Custom Functions repeat the function name between `Function` and `(`
+    // (e.g. `Function BasicTierCode (amt As Number)`).
+    if rest
+        .as_bytes()
+        .first()
+        .is_some_and(|&b| b.is_ascii_alphabetic() || b == b'_')
+    {
+        let end = rest
+            .bytes()
+            .position(|b| !(b.is_ascii_alphanumeric() || b == b'_'))
+            .unwrap_or(rest.len());
+        rest = rest[end..].trim_start();
+    }
+    rest.starts_with('(')
 }
 
 /// Crystal's reserved section/object conditional-formula names — these are *not* user formula
@@ -763,5 +783,14 @@ mod field_definition_tests {
         assert!(is_custom_function_body("function(x)"));
         assert!(is_custom_function_body("FUNCTION (x)"));
         assert!(is_custom_function_body("// comment\n  Function (a, b)"));
+        // Basic-syntax custom functions carry the function identifier before `(`.
+        assert!(is_custom_function_body(
+            "Function BasicTierCode (amt As Number)\nBasicTierCode = \"HI\"\nEnd Function"
+        ));
+        assert!(is_custom_function_body(
+            "' Basic comment\nFunction BasicTierCode(amt As Number) As String\nBasicTierCode = \"HI\"\nEnd Function"
+        ));
+        assert!(!is_custom_function_body("function_name(x)"));
+        assert!(!is_custom_function_body("function foo = 1"));
     }
 }

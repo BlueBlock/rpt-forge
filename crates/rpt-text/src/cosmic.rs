@@ -29,6 +29,8 @@ pub struct FontProvider {
     pub local_dirs: Vec<PathBuf>,
     /// Whether to also load the OS-installed fonts (native only; ignore on WASM).
     pub use_system_fonts: bool,
+    /// Optional case-insensitive family alias map (lowercased requested family → substitute family).
+    pub aliases: HashMap<String, String>,
 }
 
 impl FontProvider {
@@ -37,6 +39,7 @@ impl FontProvider {
         FontProvider {
             local_dirs: Vec::new(),
             use_system_fonts: true,
+            aliases: HashMap::new(),
         }
     }
 
@@ -50,6 +53,7 @@ impl FontProvider {
         FontProvider {
             local_dirs: Vec::new(),
             use_system_fonts: false,
+            aliases: HashMap::new(),
         }
     }
 
@@ -61,7 +65,25 @@ impl FontProvider {
         FontProvider {
             local_dirs: vec![dir.into()],
             use_system_fonts: false,
+            aliases: HashMap::new(),
         }
+    }
+
+    /// Attach case-insensitive font family aliases (`legacy_family` → `substitute_family`).
+    pub fn with_aliases<I, K, V>(mut self, aliases: I) -> FontProvider
+    where
+        I: IntoIterator<Item = (K, V)>,
+        K: Into<String>,
+        V: Into<String>,
+    {
+        for (k, v) in aliases {
+            let key = k.into().trim().to_ascii_lowercase();
+            let val = v.into().trim().to_string();
+            if !key.is_empty() && !val.is_empty() {
+                self.aliases.insert(key, val);
+            }
+        }
+        self
     }
 
     /// The provider a [`FontSource`] names — the metrics-side counterpart of [`FontSource::load`], so
@@ -81,6 +103,7 @@ impl FontProvider {
         FontProvider {
             local_dirs: dirs.into_iter().collect(),
             use_system_fonts: true,
+            aliases: HashMap::new(),
         }
     }
 
@@ -137,6 +160,8 @@ impl FontKey {
 /// `&mut FontSystem`. Single-threaded use (one per layout pass); not `Sync`.
 pub struct CosmicLayout {
     font_system: RefCell<FontSystem>,
+    /// Optional case-insensitive family alias map (lowercased requested family → substitute family).
+    aliases: HashMap<String, String>,
     /// Lowercased family names actually present in the DB. A requested family that is **not** here
     /// resolves through the sans-serif generic (the metric-compatible bundled Liberation) rather than
     /// letting cosmic-text's built-in per-script fallback list pick an arbitrary loaded sans (e.g. the
@@ -155,7 +180,8 @@ impl std::fmt::Debug for CosmicLayout {
 
 impl CosmicLayout {
     /// Build from a [`FontProvider`].
-    pub fn new(provider: FontProvider) -> CosmicLayout {
+    pub fn new(mut provider: FontProvider) -> CosmicLayout {
+        let aliases = std::mem::take(&mut provider.aliases);
         let font_system = provider.into_font_system();
         let known_families = font_system
             .db()
@@ -164,9 +190,21 @@ impl CosmicLayout {
             .collect();
         CosmicLayout {
             font_system: RefCell::new(font_system),
+            aliases,
             known_families,
             metrics_cache: RefCell::new(HashMap::new()),
         }
+    }
+
+    /// Resolve a requested font family through the alias table (case-insensitive).
+    fn resolve_family<'a>(&'a self, family: &'a str) -> &'a str {
+        if self.aliases.is_empty() {
+            return family;
+        }
+        self.aliases
+            .get(&family.to_ascii_lowercase())
+            .map(String::as_str)
+            .unwrap_or(family)
     }
 
     /// Convenience: OS fonts only.
@@ -191,10 +229,14 @@ impl CosmicLayout {
         // built-in per-script list, which would pick an arbitrary loaded sans (the bundled DejaVu
         // symbol face, say) and lose metric compatibility entirely. Per-glyph fallback still covers
         // glyphs the chosen face lacks.
-        let family = if self.known_families.contains(&font.family.to_lowercase()) {
-            Family::Name(&font.family)
+        let resolved_family = self.resolve_family(&font.family);
+        let family = if self
+            .known_families
+            .contains(&resolved_family.to_lowercase())
+        {
+            Family::Name(resolved_family)
         } else {
-            match crate::font_db::generic_for(&font.family) {
+            match crate::font_db::generic_for(resolved_family) {
                 crate::font_db::GenericFamily::Serif => Family::Serif,
                 crate::font_db::GenericFamily::Monospace => Family::Monospace,
                 crate::font_db::GenericFamily::SansSerif => Family::SansSerif,
@@ -299,8 +341,9 @@ impl TextLayout for CosmicLayout {
         use cosmic_text::fontdb::{Family, Query, Stretch, Style, Weight};
         let fs = self.font_system.borrow();
         let db = fs.db();
+        let resolved_family = self.resolve_family(&font.family);
         let primary = db.query(&Query {
-            families: &[Family::Name(&font.family), Family::SansSerif],
+            families: &[Family::Name(resolved_family), Family::SansSerif],
             weight: if font.bold {
                 Weight::BOLD
             } else {
@@ -400,10 +443,7 @@ mod tests {
     #[test]
     fn bundled_fonts_are_a_guaranteed_fallback_without_system_fonts() {
         // No system fonts and no local dirs → only the bundled Liberation set is available.
-        let m = CosmicLayout::new(FontProvider {
-            local_dirs: vec![],
-            use_system_fonts: false,
-        });
+        let m = CosmicLayout::new(FontProvider::bundled());
         // A report names "Arial" (not present here). It must resolve through the sans-serif generic
         // default to the bundled Liberation Sans and shape real glyphs — same width as naming the
         // bundled family directly (proving the fallback, not just notdef boxes).
@@ -433,10 +473,7 @@ mod tests {
         // physical backends render with, so summed advances agree and text after a symbol stays put.
         // With only the bundled set loaded, ⚠ in "Arial" measures identically to naming DejaVu Sans
         // directly — proving cosmic-text's per-glyph fallback lands on the bundled DejaVu.
-        let m = CosmicLayout::new(FontProvider {
-            local_dirs: vec![],
-            use_system_fonts: false,
-        });
+        let m = CosmicLayout::new(FontProvider::bundled());
         let arial = FontSpec {
             family: "Arial".into(),
             ..font(12.0)
@@ -456,10 +493,7 @@ mod tests {
 
     #[test]
     fn substituted_chars_reports_only_uncovered_glyphs() {
-        let m = CosmicLayout::new(FontProvider {
-            local_dirs: vec![],
-            use_system_fonts: false,
-        });
+        let m = CosmicLayout::new(FontProvider::bundled());
         let arial = FontSpec {
             family: "Arial".into(),
             ..font(12.0)
@@ -512,10 +546,7 @@ mod tests {
 
     #[test]
     fn line_height_is_floored_at_default_leading() {
-        let m = CosmicLayout::new(FontProvider {
-            local_dirs: vec![],
-            use_system_fonts: false,
-        });
+        let m = CosmicLayout::new(FontProvider::bundled());
         let arial_10 = FontSpec {
             family: "Arial".into(),
             ..font(10.0)
@@ -524,6 +555,26 @@ mod tests {
         assert!(
             h10 >= 240.0 - 0.01,
             "10pt Arial line height must be floored at 1.2x em (240 twips), got {h10}"
+        );
+    }
+
+    #[test]
+    fn font_aliases_remap_layout_metrics_case_insensitively() {
+        let m = CosmicLayout::new(
+            FontProvider::bundled().with_aliases([("Calibri", "Liberation Mono")]),
+        );
+        let calibri = FontSpec {
+            family: "calibri".into(),
+            ..font(12.0)
+        };
+        let mono = FontSpec {
+            family: "Liberation Mono".into(),
+            ..font(12.0)
+        };
+        assert_eq!(
+            m.width_twips("iiiiii", &calibri),
+            m.width_twips("iiiiii", &mono),
+            "aliased Calibri must measure with Liberation Mono advances"
         );
     }
 }

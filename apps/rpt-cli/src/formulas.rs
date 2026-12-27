@@ -126,14 +126,27 @@ pub(crate) fn run(file: &str, json: bool, quiet: bool, source: bool) -> Result<(
     let rpt = Rpt::open(file)?;
     let mut findings = Vec::new();
     let mut formulas = Vec::new();
-    check_report(rpt.report(), "", &mut findings, &mut formulas);
+    let parent_custom_fns: Vec<String> = rpt
+        .report()
+        .data_definition
+        .custom_functions
+        .iter()
+        .map(|c| c.name.to_ascii_lowercase())
+        .collect();
+    check_report(rpt.report(), "", &[], &mut findings, &mut formulas);
     for sub in &rpt.report().subreports {
         let name = if sub.name.is_empty() {
             "subreport"
         } else {
             &sub.name
         };
-        check_report(&sub.report, name, &mut findings, &mut formulas);
+        check_report(
+            &sub.report,
+            name,
+            &parent_custom_fns,
+            &mut findings,
+            &mut formulas,
+        );
     }
     let checked = formulas.iter().filter(|c| !c.is_empty()).count();
     let empty = formulas.len() - checked;
@@ -289,10 +302,67 @@ fn summary(checked: usize, empty: usize, errors: usize, warnings: usize) -> Stri
 fn check_report(
     report: &Report,
     subreport: &str,
+    inherited_custom_fns: &[String],
     findings: &mut Vec<Finding>,
     formulas: &mut Vec<Checked>,
 ) {
     let dd = &report.data_definition;
+    let mut custom_fn_names: Vec<String> = inherited_custom_fns.to_vec();
+    custom_fn_names.extend(
+        dd.custom_functions
+            .iter()
+            .map(|c| c.name.to_ascii_lowercase()),
+    );
+    let val_ctx = if custom_fn_names.is_empty() {
+        rpt_formula::ValidationContext::default()
+    } else {
+        rpt_formula::ValidationContext::default().with_functions(custom_fn_names)
+    };
+
+    for cf in &dd.custom_functions {
+        let syntax = match cf.syntax {
+            FormulaSyntax::Basic => Syntax::Basic,
+            _ => Syntax::Crystal,
+        };
+        let label = format!("custom function \"{}\"", cf.name);
+        let empty = cf.text.trim().is_empty();
+        formulas.push(Checked {
+            subreport: subreport.to_string(),
+            formula: label.clone(),
+            kind: "custom-function",
+            syntax: match syntax {
+                Syntax::Basic => "basic",
+                _ => "crystal",
+            },
+            lines: if empty {
+                0
+            } else {
+                cf.text.lines().count().max(1)
+            },
+            body: cf.text.clone(),
+            errors: 0,
+            warnings: 0,
+        });
+        if empty {
+            continue;
+        }
+        let (_def, diags) = rpt_formula::parse_custom_function(&cf.name, &cf.text, syntax);
+        for d in diags {
+            findings.push(Finding {
+                subreport: subreport.to_string(),
+                formula: label.clone(),
+                severity: match d.severity {
+                    Severity::Error => "error",
+                    Severity::Warning => "warning",
+                },
+                message: d.message,
+                start: d.start,
+                end: d.end,
+                excerpt: excerpt(&cf.text, d.start, d.end),
+            });
+        }
+    }
+
     let mut check = |label: String, body: &str, syntax: Syntax, kind: &'static str| {
         let empty = body.trim().is_empty();
         // A *named* formula field with a blank body was declared by the author and left unwritten, so
@@ -323,8 +393,7 @@ fn check_report(
         if empty {
             return;
         }
-        let ctx = rpt_formula::ValidationContext::default();
-        for d in validate_str(body, syntax, &ctx) {
+        for d in validate_str(body, syntax, &val_ctx) {
             findings.push(Finding {
                 subreport: subreport.to_string(),
                 formula: label.clone(),

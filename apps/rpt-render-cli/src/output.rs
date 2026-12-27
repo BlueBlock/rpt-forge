@@ -91,6 +91,175 @@ impl OutputFormat {
             Self::Xlsx => "XLSX",
         }
     }
+
+    /// Canonical file extension (without leading dot) for bursted output files.
+    pub(crate) fn extension(self) -> &'static str {
+        match self {
+            Self::Pdf => "pdf",
+            Self::Svg => "svg",
+            Self::Html => "html",
+            Self::Csv => "csv",
+            Self::Tsv => "tsv",
+            Self::JsonRows => "json",
+            Self::Xlsx => "xlsx",
+        }
+    }
+}
+
+/// One inclusive 1-based page segment parsed from `--pages <spec>` (`N`, `A-B`, `A-`, or `-B`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum PageSegment {
+    /// A single 1-based page (`N`).
+    Single(usize),
+    /// An inclusive range (`start..=end`), where `None` means open-ended (`1` or `total_pages`).
+    Range {
+        start: Option<usize>,
+        end: Option<usize>,
+    },
+}
+
+/// A parsed `--pages <spec>` page selector (e.g. `1-5`, `1,3,5-8`, `2-`, `-4`).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) struct PageRangeSpec {
+    raw: String,
+    segments: Vec<PageSegment>,
+}
+
+impl PageRangeSpec {
+    /// Parse a comma-separated 1-based page specification.
+    pub(crate) fn parse(raw: &str) -> Result<Self, String> {
+        let trimmed = raw.trim();
+        if trimmed.is_empty() {
+            return Err("--pages expects a 1-based page list or range (e.g. 1-5 or 1,3,7-)".into());
+        }
+        let mut segments = Vec::new();
+        for token in trimmed.split(',') {
+            let tok = token.trim();
+            if tok.is_empty() {
+                return Err(format!("--pages has an empty segment in {raw:?}"));
+            }
+            if let Some((lhs, rhs)) = tok.split_once('-') {
+                let lhs = lhs.trim();
+                let rhs = rhs.trim();
+                if lhs.is_empty() && rhs.is_empty() {
+                    return Err(format!("--pages range {tok:?} needs a start or end page"));
+                }
+                let start = if lhs.is_empty() {
+                    None
+                } else {
+                    let n: usize = lhs
+                        .parse()
+                        .map_err(|_| format!("--pages expects positive integers, got {tok:?}"))?;
+                    if n == 0 {
+                        return Err("--pages is 1-based and cannot include page 0".into());
+                    }
+                    Some(n)
+                };
+                let end = if rhs.is_empty() {
+                    None
+                } else {
+                    let n: usize = rhs
+                        .parse()
+                        .map_err(|_| format!("--pages expects positive integers, got {tok:?}"))?;
+                    if n == 0 {
+                        return Err("--pages is 1-based and cannot include page 0".into());
+                    }
+                    Some(n)
+                };
+                if let (Some(a), Some(b)) = (start, end) {
+                    if a > b {
+                        return Err(format!(
+                            "--pages range {tok:?} has start {a} greater than end {b}"
+                        ));
+                    }
+                }
+                segments.push(PageSegment::Range { start, end });
+            } else {
+                let n: usize = tok
+                    .parse()
+                    .map_err(|_| format!("--pages expects positive integers, got {tok:?}"))?;
+                if n == 0 {
+                    return Err("--pages is 1-based and cannot include page 0".into());
+                }
+                segments.push(PageSegment::Single(n));
+            }
+        }
+        Ok(Self {
+            raw: trimmed.to_string(),
+            segments,
+        })
+    }
+
+    /// Resolve this specification against a document with `total_pages` pages into sorted,
+    /// deduplicated 1-based page numbers.
+    pub(crate) fn resolve(&self, total_pages: usize) -> Result<Vec<usize>, String> {
+        if total_pages == 0 {
+            return Err(format!(
+                "--pages {} selected no pages (report rendered 0 pages)",
+                self.raw
+            ));
+        }
+        let mut selected = std::collections::BTreeSet::new();
+        for &seg in &self.segments {
+            match seg {
+                PageSegment::Single(p) => {
+                    if p > total_pages {
+                        return Err(format!(
+                            "--pages {} out of range: page {p} exceeds rendered page count ({total_pages})",
+                            self.raw
+                        ));
+                    }
+                    selected.insert(p);
+                }
+                PageSegment::Range { start, end } => {
+                    let a = start.unwrap_or(1);
+                    let b = end.unwrap_or(total_pages);
+                    if a > total_pages {
+                        return Err(format!(
+                            "--pages {} out of range: start page {a} exceeds rendered page count ({total_pages})",
+                            self.raw
+                        ));
+                    }
+                    let clamped_b = b.min(total_pages);
+                    for p in a..=clamped_b {
+                        selected.insert(p);
+                    }
+                }
+            }
+        }
+        if selected.is_empty() {
+            return Err(format!(
+                "--pages {} selected no pages (report rendered {total_pages} page(s))",
+                self.raw
+            ));
+        }
+        Ok(selected.into_iter().collect())
+    }
+}
+
+/// Convert a Group-1 key value into a filesystem-safe, traversal-proof ASCII filename stem.
+pub(crate) fn burst_slug(key: &rpt_formula::eval::Value) -> String {
+    let raw = key.to_text_default().unwrap_or_default();
+    let mut slug = String::with_capacity(raw.len().min(48));
+    let mut last_sep = false;
+    for ch in raw.chars() {
+        if slug.len() >= 48 {
+            break;
+        }
+        if ch.is_ascii_alphanumeric() || ch == '-' {
+            slug.push(ch);
+            last_sep = false;
+        } else if !last_sep && !slug.is_empty() {
+            slug.push('_');
+            last_sep = true;
+        }
+    }
+    let trimmed = slug.trim_matches(['_', '-']);
+    if trimmed.is_empty() {
+        "group".to_string()
+    } else {
+        trimmed.to_string()
+    }
 }
 
 /// Format-specific output controls shared between `main` and `write_output`.

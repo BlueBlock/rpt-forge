@@ -76,7 +76,7 @@ pub fn render_with_outline(
         assets,
         sections,
         outline,
-        FontCache::new(opts.fonts.clone()),
+        FontCache::new(opts.fonts.clone(), &opts.font_map),
         opts,
     )
 }
@@ -92,7 +92,7 @@ pub fn render_failure_page(err: &PdfError) -> Vec<u8> {
         &BTreeMap::new(),
         &BTreeMap::new(),
         &[],
-        FontCache::new(FontSource::Bundled),
+        FontCache::new(FontSource::Bundled, &BTreeMap::new()),
         &PdfOptions::default(),
     )
     .unwrap_or_else(|page_err| {
@@ -1395,9 +1395,13 @@ struct FontCache {
 impl FontCache {
     /// A cache over the face library `source` names. [`FontSource::Bundled`] resolves the same way on
     /// every host — used for the failure page, whose whole job is to render when a host font did not.
-    fn new(source: FontSource) -> FontCache {
+    fn new(source: FontSource, font_map: &BTreeMap<String, String>) -> FontCache {
+        let mut db = source.load();
+        if !font_map.is_empty() {
+            db = db.with_aliases(font_map.iter().map(|(k, v)| (k.clone(), v.clone())));
+        }
         FontCache {
-            db: source.load(),
+            db,
             faces: HashMap::new(),
         }
     }

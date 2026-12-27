@@ -32,7 +32,7 @@ fn face_of(fonts: &mut FontCache, family: &str, text: &str) -> Rc<LoadedFace> {
 #[test]
 fn character_spacing_is_charged_once_per_scalar_including_the_trailing_one() {
     let text = "Order Amount";
-    let mut fonts = FontCache::new(FontSource::Bundled);
+    let mut fonts = FontCache::new(FontSource::Bundled, &BTreeMap::new());
     let face = face_of(&mut fonts, "Liberation Sans", text);
     let shaper = Shaper::new(&face).expect("the bundled face parses for shaping");
 
@@ -54,7 +54,7 @@ fn character_spacing_is_charged_once_per_scalar_including_the_trailing_one() {
 fn a_ligature_owes_spacing_for_every_scalar_it_covers() {
     // DejaVu Sans is the bundled symbol face and the only one with a ligature table.
     let text = "office";
-    let mut fonts = FontCache::new(FontSource::Bundled);
+    let mut fonts = FontCache::new(FontSource::Bundled, &BTreeMap::new());
     let face = face_of(&mut fonts, "DejaVu Sans", text);
     let shaper = Shaper::new(&face).expect("the bundled face parses for shaping");
 

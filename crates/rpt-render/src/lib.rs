@@ -320,6 +320,10 @@ pub struct RenderOptions<'a> {
     /// ([`render_dataset_with`]), which brings whatever metrics source it was built on — the
     /// approximate layout reads no fonts at all.
     pub fonts: FontSource,
+    /// Optional case-insensitive font family alias map (`legacy` → `substitute`, e.g.
+    /// `"Calibri"` → `"Carlito"`). Applied both to layout measurement and to the emitted
+    /// [`PagedDocument`] text runs so PDF, SVG, HTML, and XLSX backends agree.
+    pub font_map: std::collections::BTreeMap<String, String>,
     /// Optional opt-in resolver for dynamic `PictureObject.location_formula` graphic paths/URLs.
     /// `None` (default) performs no external I/O and renders each picture's embedded static bytes.
     pub image_resolver: Option<&'a dyn ImageResolver>,
@@ -334,6 +338,7 @@ impl std::fmt::Debug for RenderOptions<'_> {
             .field("scope", &self.scope.map(|_| "..").unwrap_or("None"))
             .field("as_of", &self.as_of)
             .field("fonts", &self.fonts)
+            .field("font_map", &self.font_map)
             .field(
                 "image_resolver",
                 &self.image_resolver.map(|_| "..").unwrap_or("None"),
@@ -369,6 +374,7 @@ fn render_options(report: &Report, opts: RenderOptions) -> PagedDocument {
         scope,
         as_of,
         fonts,
+        font_map,
         image_resolver,
     } = opts;
     // Resolve the render's as-of instant once, so the record pipeline and the layout pass share a
@@ -377,9 +383,16 @@ fn render_options(report: &Report, opts: RenderOptions) -> PagedDocument {
     match datasource {
         // A caller-supplied dataset was built outside this function, so its pipeline diagnostics (if
         // any were collected) belong to that caller.
-        RenderSource::Dataset(dataset) => {
-            layout_dataset(report, dataset, scope, locale, as_of, fonts, image_resolver)
-        }
+        RenderSource::Dataset(dataset) => layout_dataset(
+            report,
+            dataset,
+            scope,
+            locale,
+            as_of,
+            fonts,
+            &font_map,
+            image_resolver,
+        ),
         RenderSource::Rows(source) => build_and_lay_out(
             report,
             source,
@@ -388,6 +401,7 @@ fn render_options(report: &Report, opts: RenderOptions) -> PagedDocument {
             locale,
             as_of,
             fonts,
+            &font_map,
             image_resolver,
         ),
         RenderSource::Saved => {
@@ -407,6 +421,7 @@ fn render_options(report: &Report, opts: RenderOptions) -> PagedDocument {
                 locale,
                 as_of,
                 fonts,
+                &font_map,
                 image_resolver,
             )
         }
@@ -429,6 +444,7 @@ fn build_and_lay_out(
     locale: Locale,
     as_of: DateTimeSpecials,
     fonts: FontSource,
+    font_map: &std::collections::BTreeMap<String, String>,
     image_resolver: Option<&dyn ImageResolver>,
 ) -> PagedDocument {
     let sink = CollectingSink::new();
@@ -449,6 +465,7 @@ fn build_and_lay_out(
         locale,
         as_of,
         fonts,
+        font_map,
         image_resolver,
     );
     // Pipeline diagnostics come first: a selection failure explains an empty page, so it should be
@@ -487,6 +504,7 @@ fn separators_of(locale: &Locale) -> rpt_formula::NumberSeparators {
 
 /// Compile the report's formulas and lay out a [`Dataset`] with the default text layout — the last
 /// step shared by every non-BYO-layout entry point.
+#[allow(clippy::too_many_arguments)]
 fn layout_dataset(
     report: &Report,
     dataset: &Dataset,
@@ -494,20 +512,23 @@ fn layout_dataset(
     locale: Locale,
     as_of: DateTimeSpecials,
     fonts: FontSource,
+    font_map: &std::collections::BTreeMap<String, String>,
     image_resolver: Option<&dyn ImageResolver>,
 ) -> PagedDocument {
     let formulas = compile_formulas_at(&report.data_definition, as_of)
         .with_separators(separators_of(&locale))
         .with_convert_null_fields(report.report_options.convert_null_field_to_default);
-    rpt_layout::layout_with_images(
+    let mut doc = rpt_layout::layout_with_images(
         report,
         dataset,
         &formulas,
-        default_text_layout(fonts),
+        default_text_layout(fonts, font_map),
         scope,
         locale,
         image_resolver,
-    )
+    );
+    doc.remap_fonts(font_map);
+    doc
 }
 
 /// Render a pre-built [`Dataset`] with an explicit [`TextLayout`] (font stack). Lets a caller reuse
@@ -538,10 +559,15 @@ pub fn render_dataset_with(
 /// not a difference worth shipping. The approximate layout stays available by passing it explicitly
 /// to [`render_dataset_with`] (what the data-driven baselines do), never through a silent
 /// build-time fallback.
-fn default_text_layout(fonts: FontSource) -> Box<dyn TextLayout> {
-    Box::new(rpt_text::CosmicLayout::new(
-        rpt_text::FontProvider::from_source(fonts),
-    ))
+fn default_text_layout(
+    fonts: FontSource,
+    font_map: &std::collections::BTreeMap<String, String>,
+) -> Box<dyn TextLayout> {
+    let mut provider = rpt_text::FontProvider::from_source(fonts);
+    if !font_map.is_empty() {
+        provider = provider.with_aliases(font_map.iter().map(|(k, v)| (k.clone(), v.clone())));
+    }
+    Box::new(rpt_text::CosmicLayout::new(provider))
 }
 
 /// The uniform backend trait plus the PDF backend, its option struct (including the [`FontSource`],

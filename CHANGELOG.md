@@ -7,6 +7,21 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+- **Font family aliases (`--font-map`):** Added repeatable case-insensitive `--font-map <Legacy=Substitute>` on
+  `rpt-render` (backed by `FontDb::with_aliases`, `FontProvider::with_aliases`, `RenderOptions::font_map`,
+  `PdfOptions::font_map`, and `PagedDocument::remap_fonts`) so legacy Windows faces like `Calibri` or `Tahoma` map
+  consistently across layout metrics, PDF embedding, and SVG/HTML/XLSX output.
+- **Page range slicing (`--pages <range>`):** Added `PagedDocument::slice_pages` (remapping checkpoints and PDF outline
+  destinations) and `--pages <range>` (e.g. `1-5`, `1,3,7-`, `-4`) on `rpt-render` across PDF, SVG, HTML, CSV, TSV,
+  JSON-rows, and XLSX output.
+- **Per-Group-1 bursting (`--burst-group1`):** Added `--burst-group1 -o <dir>` on `rpt-render` to split grouped reports
+  into deterministic per-Group-1 output files (`001-<slug>.<ext>`, `002-<slug>.<ext>`, …) with per-group pagination and
+  grand totals.
+- **Basic-syntax Report Custom Functions (`rpt-reader`, `rpt-formula`, `rpt`):** Extended `is_custom_function_body` and
+  `parse_custom_function` to recognize named Basic-syntax `Function <Name> (...) [As <Type>]` declarations (closing the
+  Delivery 008 Basic-syntax finding), and updated `rpt formulas` to register and validate Report Custom Functions.
+
 ### Bug Fixes
 - **Per-Cross-Tab summary isolation (`rpt-layout`):** Parsed each Cross-Tab's own measures from its decomposed
   data-cell `Summary` template fields (`CrossTabTemplate::measures`) instead of attributing report-wide

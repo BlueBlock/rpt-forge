@@ -39,6 +39,9 @@
 //!   [Fonts](#fonts)).
 //! - `--font-dir <dir>` — lay out and embed `.ttf`/`.otf` faces from `<dir>` with bundled fallback
 //!   and no host OS font scan (reproducible corporate-font rendering in Docker/CI).
+//! - `--font-map <Legacy=Substitute>` — repeatable case-insensitive font family alias (e.g.
+//!   `--font-map Calibri=Carlito`), applied consistently to layout measurement, PDF embedding, and
+//!   emitted SVG/HTML/XLSX font names.
 //! - `--image-dir <dir>` — opt-in sandboxed directory for resolving dynamic `PictureObject` location
 //!   formulas (with basename fallback for legacy Windows paths).
 //! - `--crystal-font-scale` — scale non-chart text by Crystal SP40's `ForceLargerFonts=0` cell-height
@@ -55,6 +58,10 @@
 //!   `json-rows`, or `xlsx`. When omitted, inferred from `-o`'s extension (`.svg`, `.html`,
 //!   `.csv`, `.tsv`, `.json`, `.xlsx`, `.pdf`), defaulting to `pdf`.
 //! - `--page <N>` — 1-based page number for `svg` output (single-page SVG to `-o` or stdout).
+//! - `--pages <range>` — 1-based page list/range (e.g. `1-5`, `1,3,7-`) applied across PDF, SVG,
+//!   HTML, CSV, TSV, JSON-rows, and XLSX output. Mutually exclusive with `--page`.
+//! - `--burst-group1` — split a grouped report into one output file per Group-1 instance inside
+//!   the directory passed to `-o <dir>` (e.g. `001-ACME.pdf`, `002-Solstice.pdf`).
 //! - `--data-only` — for `xlsx`, emit raw unstyled data cells instead of formatted cells.
 //! - `-o`, `--output <path>` — output file (or directory for multi-page `svg`; `-` or omitted = stdout).
 //! - `-v`/`--verbose`, `-q`/`--quiet` (mutually exclusive), `-h`/`--help`, `-V`/`--version`.
@@ -234,6 +241,9 @@ FONTS (default: the bundled Liberation/DejaVu faces, so the render is reproducib
         --font-dir <dir>   lay out and embed `.ttf`/`.otf` faces from <dir> (plus the bundled
                            fallback, with no OS scan). Ideal for mounting licensed corporate fonts
                            into Docker or Linux CI containers reproducibly.
+        --font-map <A=B>   map legacy font family <A> to substitute <B> (case-insensitive,
+                           repeatable, e.g. --font-map Calibri=Carlito). Applied to layout
+                           metrics, PDF embedding, and SVG/HTML/XLSX font names.
         --image-dir <dir>  opt-in directory for resolving dynamic PictureObject location formulas
                            (sandboxed to <dir>; falls back to basename lookup so legacy Windows
                            paths like 'C:\\Images\\sku.png' resolve cleanly on Linux/Docker).
@@ -295,6 +305,10 @@ OUTPUT:
         --page <N>         1-based page number to emit when rendering SVG (writes one page to
                            -o <file.svg> or stdout). For multi-page SVG without --page, pass a
                            directory path to -o (writes page-001.svg, page-002.svg, ...).
+        --pages <range>    1-based page slice (e.g. 1-5, 1,3,7-, -4) applied before writing output.
+                           Mutually exclusive with --page.
+        --burst-group1     split a grouped report into one file per Group-1 instance inside the
+                           directory passed to -o <dir> (e.g. 001-ACME.pdf, 002-Solstice.pdf).
         --data-only        for XLSX, emit raw unstyled data cells instead of formatted cells.
     -o, --output <path>    output file (or directory for multi-page SVG); '-' or omitted writes to
                            stdout (binary PDF/XLSX refuse interactive terminals). Always overwrites.
@@ -608,6 +622,10 @@ struct Cli {
     format: Option<output::OutputFormat>,
     /// `--page <N>`: 1-based page number for single-page SVG output.
     page: Option<usize>,
+    /// `--pages <range>`: 1-based page selector applied before writing output.
+    pages: Option<output::PageRangeSpec>,
+    /// `--burst-group1`: split a grouped report into one output file per Group-1 instance.
+    burst_group1: bool,
     /// `--data-only`: for XLSX, emit raw unstyled data cells.
     data_only: bool,
     output: Option<String>,
@@ -621,6 +639,8 @@ struct Cli {
     /// `--font-dir <dir>`: take both halves of the font stack from `<dir>` plus the bundled fallback,
     /// with no OS font scan.
     font_dir: Option<std::path::PathBuf>,
+    /// `--font-map <Legacy=Substitute>`: case-insensitive font family alias map.
+    font_map: std::collections::BTreeMap<String, String>,
     /// `--image-dir <dir>`: opt-in sandboxed directory for dynamic `PictureObject.location_formula`
     /// graphic loading.
     image_dir: Option<std::path::PathBuf>,
@@ -694,6 +714,7 @@ impl Cli {
     fn pdf_options(&self, semantics: rpt_render::Semantics) -> rpt_render::PdfOptions {
         rpt_render::PdfOptions {
             fonts: self.fonts(),
+            font_map: self.font_map.clone(),
             crystal_font_scale: self.crystal_font_scale,
             conformance: self.conformance,
             created: None,
@@ -871,12 +892,16 @@ fn parse_args(args: impl Iterator<Item = String>) -> Result<Option<Cli>, String>
     let mut selection: Option<String> = None;
     let mut format: Option<output::OutputFormat> = None;
     let mut page: Option<usize> = None;
+    let mut pages: Option<output::PageRangeSpec> = None;
+    let mut burst_group1 = false;
     let mut data_only = false;
     let mut output: Option<String> = None;
     let mut verbose = false;
     let mut quiet = false;
     let mut system_fonts = false;
     let mut font_dir: Option<std::path::PathBuf> = None;
+    let mut font_map: std::collections::BTreeMap<String, String> =
+        std::collections::BTreeMap::new();
     let mut image_dir: Option<std::path::PathBuf> = None;
     let mut crystal_font_scale = false;
     let mut pdfa: Option<rpt_render::Conformance> = None;
@@ -925,6 +950,20 @@ fn parse_args(args: impl Iterator<Item = String>) -> Result<Option<Cli>, String>
             "--selection" => selection = Some(check_selection(&take("--selection")?)?),
             "--system-fonts" => system_fonts = true,
             "--font-dir" => font_dir = Some(std::path::PathBuf::from(take("--font-dir")?)),
+            "--font-map" => {
+                let raw = take("--font-map")?;
+                match raw.split_once('=') {
+                    Some((from, to)) if !from.trim().is_empty() && !to.trim().is_empty() => {
+                        font_map.insert(from.trim().to_string(), to.trim().to_string());
+                    }
+                    _ => {
+                        return Err(format!(
+                            "--font-map must be LegacyFamily=SubstituteFamily (both non-empty), \
+                             got {raw:?}"
+                        ));
+                    }
+                }
+            }
             "--image-dir" => image_dir = Some(std::path::PathBuf::from(take("--image-dir")?)),
             "--crystal-font-scale" => crystal_font_scale = true,
             "--pdfa" => pdfa = Some(parse_pdfa(&take("--pdfa")?)?),
@@ -956,6 +995,10 @@ fn parse_args(args: impl Iterator<Item = String>) -> Result<Option<Cli>, String>
                 }
                 page = Some(parsed);
             }
+            "--pages" => {
+                pages = Some(output::PageRangeSpec::parse(&take("--pages")?)?);
+            }
+            "--burst-group1" => burst_group1 = true,
             "--data-only" => data_only = true,
             "-o" | "--output" => output = Some(take("--output")?),
             "-v" | "--verbose" => verbose = true,
@@ -1057,8 +1100,18 @@ fn parse_args(args: impl Iterator<Item = String>) -> Result<Option<Cli>, String>
             "--data-only only applies to XLSX output (--format xlsx / -o out.xlsx)".to_string(),
         );
     }
+    if page.is_some() && pages.is_some() {
+        return Err("--page and --pages are mutually exclusive".to_string());
+    }
     if page.is_some() && effective_format != output::OutputFormat::Svg {
         return Err("--page only applies to SVG output (--format svg / -o out.svg)".to_string());
+    }
+    if burst_group1 && matches!(output.as_deref(), None | Some("-")) {
+        return Err(
+            "--burst-group1 requires an output directory via -o <dir> (cannot write multiple \
+             bursted files to stdout)"
+                .to_string(),
+        );
     }
     if (pdfa.is_some() || pdfua || tagged) && effective_format != output::OutputFormat::Pdf {
         return Err(format!(
@@ -1084,12 +1137,15 @@ fn parse_args(args: impl Iterator<Item = String>) -> Result<Option<Cli>, String>
         selection,
         format,
         page,
+        pages,
+        burst_group1,
         data_only,
         output,
         level,
         list_sources,
         system_fonts,
         font_dir,
+        font_map,
         image_dir,
         crystal_font_scale,
         conformance,
@@ -1259,10 +1315,109 @@ fn run(cli: &Cli, log: &Log) -> Result<(), RenderError> {
     };
 
     let image_resolver = cli.image_dir.as_deref().map(DirImageResolver::new);
+    if !cli.font_map.is_empty() {
+        let pairs: Vec<String> = cli
+            .font_map
+            .iter()
+            .map(|(k, v)| format!("{k} -> {v}"))
+            .collect();
+        log.detail(Comp::Render, format!("font-map: {}", pairs.join(", ")));
+    }
+    let pdf_opts = cli.pdf_options(semantics);
+    let out_opts = output::OutputOptions {
+        format: effective_format,
+        page: cli.page,
+        data_only: cli.data_only,
+    };
+
+    if cli.burst_group1 {
+        if report.data_definition.groups.is_empty() {
+            return Err(RenderError::Output(
+                "--burst-group1 requires a report with at least one Group (Group 1); this report \
+                 defines no groups"
+                    .to_string(),
+            ));
+        }
+        let Dest::File(out_dir_str) = &dest else {
+            return Err(RenderError::Output(
+                "--burst-group1 requires an output directory via -o <dir>".to_string(),
+            ));
+        };
+        let out_dir = Path::new(out_dir_str);
+        std::fs::create_dir_all(out_dir)
+            .map_err(|e| RenderError::Io(format!("cannot create directory {out_dir_str:?}"), e))?;
+        report_diagnostics(data_diagnostics.iter(), log);
+        let mut total_pages = 0usize;
+        let group_count = dataset.groups.len();
+        for (idx, group) in dataset.groups.iter().enumerate() {
+            let group_rows = collect_group_rows(group);
+            let slice_src = SliceRowSource {
+                columns: dataset.columns.clone(),
+                rows: group_rows,
+            };
+            let mut group_ds = rpt_data::build_dataset_opts(
+                &slice_src,
+                &report.data_definition,
+                rpt_data::DatasetOptions {
+                    params: Some(&dataset.params),
+                    datetime: Some(as_of),
+                    ..Default::default()
+                },
+            );
+            group_ds.params = dataset.params.clone();
+            let mut doc = rpt_render::render_with(
+                report,
+                rpt_render::RenderOptions {
+                    datasource: rpt_render::RenderSource::Dataset(&group_ds),
+                    locale: render_locale,
+                    scope: scope_data,
+                    as_of: Some(as_of),
+                    fonts: fonts.clone(),
+                    font_map: cli.font_map.clone(),
+                    image_resolver: image_resolver
+                        .as_ref()
+                        .map(|r| r as &dyn rpt_render::ImageResolver),
+                    ..Default::default()
+                },
+            );
+            report_diagnostics(doc.diagnostics.iter(), log);
+            if let Some(spec) = &cli.pages {
+                let selected = spec.resolve(doc.pages.len()).map_err(RenderError::Output)?;
+                doc = doc.slice_pages(&selected);
+            }
+            total_pages += doc.pages.len();
+            let stem = format!("{:03}-{}", idx + 1, output::burst_slug(&group.key));
+            let file_path = if effective_format == output::OutputFormat::Svg
+                && cli.page.is_none()
+                && doc.pages.len() > 1
+            {
+                out_dir.join(&stem)
+            } else {
+                out_dir.join(format!("{stem}.{}", effective_format.extension()))
+            };
+            let group_dest = Dest::File(file_path.to_string_lossy().into_owned());
+            output::write_output(&group_dest, &doc, &pdf_opts, &out_opts, log)?;
+        }
+        let warns = log.warning_count();
+        log.info(
+            Comp::Render,
+            format!(
+                "done: bursted {group_count} Group-1 file(s) ({total_pages} page(s) total) from \
+                 {selected_rows} row(s) into {out_dir_str} in {} ms{}",
+                started.elapsed().as_millis(),
+                match warns {
+                    0 => String::new(),
+                    n => format!(" — {n} warning(s)"),
+                }
+            ),
+        );
+        return Ok(());
+    }
+
     // The dataset is already built (its rows were fetched/selected above and its params attached), so
     // hand it to the one render entry point as a pre-built source; scope + locale ride along in the
     // options. The datasource itself already succeeded, so this render cannot fail.
-    let doc = rpt_render::render_with(
+    let mut doc = rpt_render::render_with(
         report,
         rpt_render::RenderOptions {
             datasource: rpt_render::RenderSource::Dataset(&dataset),
@@ -1270,6 +1425,7 @@ fn run(cli: &Cli, log: &Log) -> Result<(), RenderError> {
             scope: scope_data,
             as_of: Some(as_of),
             fonts,
+            font_map: cli.font_map.clone(),
             image_resolver: image_resolver
                 .as_ref()
                 .map(|r| r as &dyn rpt_render::ImageResolver),
@@ -1281,12 +1437,12 @@ fn run(cli: &Cli, log: &Log) -> Result<(), RenderError> {
     // `doc.diagnostics`) followed by layout/render's — into the CLI's channels and summary count.
     report_diagnostics(data_diagnostics.iter().chain(&doc.diagnostics), log);
 
-    let out_opts = output::OutputOptions {
-        format: effective_format,
-        page: cli.page,
-        data_only: cli.data_only,
-    };
-    output::write_output(&dest, &doc, &cli.pdf_options(semantics), &out_opts, log)?;
+    if let Some(spec) = &cli.pages {
+        let selected = spec.resolve(doc.pages.len()).map_err(RenderError::Output)?;
+        doc = doc.slice_pages(&selected);
+    }
+
+    output::write_output(&dest, &doc, &pdf_opts, &out_opts, log)?;
 
     // End-of-run summary (always, unless quiet): selected rows → pages, wall-clock, warning count.
     let warns = log.warning_count();
@@ -1303,6 +1459,43 @@ fn run(cli: &Cli, log: &Log) -> Result<(), RenderError> {
         ),
     );
     Ok(())
+}
+
+/// Collect every detail row owned by one [`rpt_data::GroupInstance`] (depth-first across nested
+/// subgroups and hierarchical children) in report order.
+fn collect_group_rows(group: &rpt_data::GroupInstance) -> Vec<rpt_data::Row> {
+    fn walk(g: &rpt_data::GroupInstance, out: &mut Vec<rpt_data::Row>) {
+        out.extend(g.details.iter().cloned());
+        for sub in &g.subgroups {
+            walk(sub, out);
+        }
+        for child in &g.hierarchy_children {
+            walk(child, out);
+        }
+    }
+    let mut rows = Vec::new();
+    walk(group, &mut rows);
+    rows
+}
+
+/// An in-memory [`RowSource`] wrapping one pre-selected Group-1 slice for `--burst-group1`.
+struct SliceRowSource {
+    columns: Vec<rpt_data::Column>,
+    rows: Vec<rpt_data::Row>,
+}
+
+impl RowSource for SliceRowSource {
+    fn columns(&self) -> &[rpt_data::Column] {
+        &self.columns
+    }
+
+    fn rows(&self) -> Vec<rpt_data::Row> {
+        self.rows.clone()
+    }
+
+    fn already_selected(&self) -> bool {
+        true
+    }
 }
 
 /// Print pipeline diagnostics, collapsing repeats.

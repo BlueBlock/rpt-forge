@@ -74,6 +74,8 @@ impl FontSource {
 /// of the resolved face bytes.
 pub struct FontDb {
     db: Database,
+    /// Optional case-insensitive family alias map (lowercased requested family → substitute family).
+    aliases: HashMap<String, String>,
     /// Memoized family resolution: `(family, bold, italic)` → resolved primary face id (`None` = no
     /// match). [`segment_by_coverage`](FontDb::segment_by_coverage) runs once per text op and the
     /// underlying fontdb family query is a linear scan over every installed face, so caching keeps it
@@ -290,10 +292,42 @@ impl FontDb {
         FontDb::from_db(db)
     }
 
+    /// Attach case-insensitive family aliases (`legacy_family` → `substitute_family`), e.g.
+    /// mapping Windows `"Calibri"` → `"Carlito"` or `"Tahoma"` → `"Liberation Sans"`.
+    pub fn with_aliases<I, K, V>(mut self, aliases: I) -> FontDb
+    where
+        I: IntoIterator<Item = (K, V)>,
+        K: Into<String>,
+        V: Into<String>,
+    {
+        for (k, v) in aliases {
+            let key = k.into().trim().to_ascii_lowercase();
+            let val = v.into().trim().to_string();
+            if !key.is_empty() && !val.is_empty() {
+                self.aliases.insert(key, val);
+            }
+        }
+        self.primary_cache.borrow_mut().clear();
+        self
+    }
+
+    /// Resolve a requested font family through the alias table (case-insensitive), returning the
+    /// original family when no alias matches.
+    pub fn resolve_family<'a>(&'a self, family: &'a str) -> &'a str {
+        if self.aliases.is_empty() {
+            return family;
+        }
+        self.aliases
+            .get(&family.to_ascii_lowercase())
+            .map(String::as_str)
+            .unwrap_or(family)
+    }
+
     /// Wrap a loaded [`Database`] with empty resolution caches.
     fn from_db(db: Database) -> FontDb {
         FontDb {
             db,
+            aliases: HashMap::new(),
             primary_cache: RefCell::new(HashMap::new()),
             symbol_cache: RefCell::new(None),
         }
@@ -356,12 +390,13 @@ impl FontDb {
         id
     }
 
-    /// Resolve a [`FontSpec`] to a face id via the shared query: the named family first, then the
-    /// generic sans-serif fallback; weight from `bold`, style from `italic`, stretch normal. `None`
-    /// when nothing matches at all.
+    /// Resolve a [`FontSpec`] to a face id via the shared query: the named family (after alias
+    /// mapping) first, then its generic fallback; weight from `bold`, style from `italic`, stretch
+    /// normal. `None` when nothing matches at all.
     pub fn query(&self, spec: &FontSpec) -> Option<ID> {
+        let family = self.resolve_family(&spec.family);
         let query = Query {
-            families: &[Family::Name(&spec.family), generic_fallback(&spec.family)],
+            families: &[Family::Name(family), generic_fallback(family)],
             weight: if spec.bold {
                 Weight::BOLD
             } else {
@@ -615,5 +650,20 @@ mod tests {
             (0.85..0.95).contains(&scale),
             "expected Arial/LiberationSans crystal scale (~0.895) in (0.85, 0.95), got {scale}"
         );
+    }
+
+    #[test]
+    fn font_aliases_resolve_case_insensitively() {
+        let db = FontDb::bundled().with_aliases([("Calibri", "Liberation Mono")]);
+        assert_eq!(db.resolve_family("calibri"), "Liberation Mono");
+        assert_eq!(db.resolve_family("CALIBRI"), "Liberation Mono");
+        assert_eq!(db.resolve_family("Arial"), "Arial");
+        let aliased = db
+            .query(&spec("Calibri"))
+            .expect("Calibri -> Liberation Mono");
+        let mono = db
+            .query(&spec("Courier New"))
+            .expect("Courier New -> Liberation Mono");
+        assert_eq!(aliased, mono);
     }
 }

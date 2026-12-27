@@ -36,6 +36,8 @@ FONTS & ASSETS (default: the bundled faces, so the render is reproducible on any
     --system-fonts        lay out and embed the host's installed faces instead
     --font-dir <dir>      lay out and embed `.ttf`/`.otf` faces from <dir> (plus bundled fallback,
                           no OS font scan — ideal for Docker/CI with corporate fonts)
+    --font-map <A=B>      map legacy font family <A> to substitute <B> (case-insensitive,
+                          repeatable, e.g. --font-map Calibri=Carlito)
     --image-dir <dir>     opt-in sandboxed directory for resolving dynamic `PictureObject` location
                           formulas (falls back to basename lookup for legacy Windows paths)
     --crystal-font-scale  scale non-chart text by Crystal SP40's ForceLargerFonts=0 cell-height factor
@@ -45,6 +47,10 @@ OUTPUT
                          (inferred from -o extension when omitted)
     --page <N>           1-based page number for single-page svg output (omit + pass a directory
                          to -o to write page-001.svg, page-002.svg, ...)
+    --pages <range>      1-based page slice (e.g. 1-5, 1,3,7-, -4) applied before writing output
+                         across PDF, SVG, HTML, CSV, TSV, JSON-rows, and XLSX
+    --burst-group1       split a grouped report into one file per Group-1 instance inside the
+                         directory passed to -o <dir> (e.g. 001-ACME.pdf, 002-Solstice.pdf)
     --data-only          for xlsx, emit raw unstyled data cells instead of formatted cells
     -o, --output <path>  output file (or directory for multi-page svg); '-' or omitted = stdout
 

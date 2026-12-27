@@ -405,6 +405,9 @@ impl Producer {
 pub struct PdfOptions {
     /// Which face library text is resolved, shaped and subset from.
     pub fonts: FontSource,
+    /// Optional case-insensitive font family alias map (`legacy` → `substitute`, e.g.
+    /// `"Calibri"` → `"Carlito"`), mirroring [`rpt_text::FontDb::with_aliases`].
+    pub font_map: BTreeMap<String, String>,
     /// Scale drawn text by Crystal SP40's `ForceLargerFonts=0` cell-height factor
     /// (`units_per_em / (ascender - descender)`, e.g. `~0.895` for Arial / Liberation Sans),
     /// matching Crystal PDF export visual glyph sizing without changing Page IR layout wrapping.

@@ -976,6 +976,88 @@ pub struct PagedDocument {
     pub outline: Vec<OutlineEntry>,
 }
 
+impl PagedDocument {
+    /// Return a new [`PagedDocument`] containing only the selected 1-based page numbers (in the
+    /// order given, ignoring out-of-range entries), remapping `checkpoints` and `outline`
+    /// destinations cleanly to the sliced page indices.
+    pub fn slice_pages(&self, one_based_pages: &[usize]) -> PagedDocument {
+        let mut pages = Vec::with_capacity(one_based_pages.len());
+        let mut checkpoints = Vec::with_capacity(one_based_pages.len());
+        let mut old_to_new: BTreeMap<usize, usize> = BTreeMap::new();
+        for &p in one_based_pages {
+            if p == 0 || p > self.pages.len() {
+                continue;
+            }
+            let old_idx = p - 1;
+            let new_idx = pages.len();
+            old_to_new.entry(old_idx).or_insert(new_idx);
+            pages.push(self.pages[old_idx].clone());
+            if let Some(cp) = self.checkpoints.get(old_idx) {
+                checkpoints.push(cp.clone());
+            }
+        }
+        fn filter_outline(
+            entries: &[OutlineEntry],
+            old_to_new: &BTreeMap<usize, usize>,
+        ) -> Vec<OutlineEntry> {
+            let mut out = Vec::new();
+            for entry in entries {
+                let children = filter_outline(&entry.children, old_to_new);
+                if let Some(&new_idx) = old_to_new.get(&entry.page_index) {
+                    out.push(OutlineEntry {
+                        title: entry.title.clone(),
+                        page_index: new_idx,
+                        y: entry.y,
+                        children,
+                    });
+                } else {
+                    out.extend(children);
+                }
+            }
+            out
+        }
+        let outline = filter_outline(&self.outline, &old_to_new);
+        PagedDocument {
+            pages,
+            checkpoints,
+            diagnostics: self.diagnostics.clone(),
+            assets: self.assets.clone(),
+            sections: self.sections.clone(),
+            alerts: self.alerts.clone(),
+            outline,
+        }
+    }
+
+    /// Rewrite text-run font family names in place using a case-insensitive alias map
+    /// (`legacy_family` → `substitute_family`), keeping SVG/HTML/XLSX output font names aligned
+    /// with layout metrics and PDF font embedding.
+    pub fn remap_fonts(&mut self, font_map: &BTreeMap<String, String>) {
+        if font_map.is_empty() {
+            return;
+        }
+        let lowered: BTreeMap<String, &str> = font_map
+            .iter()
+            .filter_map(|(k, v)| {
+                let key = k.trim().to_ascii_lowercase();
+                let val = v.trim();
+                (!key.is_empty() && !val.is_empty()).then_some((key, val))
+            })
+            .collect();
+        if lowered.is_empty() {
+            return;
+        }
+        for page in &mut self.pages {
+            for op in &mut page.ops {
+                if let DrawOp::Text(run) = op {
+                    if let Some(&target) = lowered.get(&run.font.family.to_ascii_lowercase()) {
+                        run.font.family = target.to_string();
+                    }
+                }
+            }
+        }
+    }
+}
+
 /// A report alert that triggered during formatting.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct TriggeredAlert {
@@ -1319,5 +1401,65 @@ mod tests {
         assert!(json.contains("\"links\""));
         let back: Page = serde_json::from_str(&json).unwrap();
         assert_eq!(back, page);
+    }
+
+    #[test]
+    fn slice_pages_remaps_checkpoints_and_outline_and_remap_fonts_is_case_insensitive() {
+        let mut p1 = sample_page();
+        p1.number = 1;
+        let mut p2 = sample_page();
+        p2.number = 2;
+        let mut p3 = sample_page();
+        p3.number = 3;
+
+        let mut doc = PagedDocument {
+            pages: vec![p1, p2, p3],
+            checkpoints: vec![
+                PageCheckpoint::default(),
+                PageCheckpoint::default(),
+                PageCheckpoint::default(),
+            ],
+            outline: vec![
+                OutlineEntry {
+                    title: "G1".into(),
+                    page_index: 0,
+                    y: Twips(0),
+                    children: vec![OutlineEntry {
+                        title: "G1a".into(),
+                        page_index: 2,
+                        y: Twips(100),
+                        children: Vec::new(),
+                    }],
+                },
+                OutlineEntry {
+                    title: "G2".into(),
+                    page_index: 1,
+                    y: Twips(0),
+                    children: Vec::new(),
+                },
+            ],
+            ..PagedDocument::default()
+        };
+
+        let mut map = BTreeMap::new();
+        map.insert("arial".into(), "Carlito".into());
+        doc.remap_fonts(&map);
+        let first_family = doc.pages[0].ops.iter().find_map(|op| match op {
+            DrawOp::Text(t) => Some(t.font.family.as_str()),
+            _ => None,
+        });
+        assert_eq!(first_family, Some("Carlito"));
+
+        let sliced = doc.slice_pages(&[2, 3]);
+        assert_eq!(sliced.pages.len(), 2);
+        assert_eq!(sliced.pages[0].number, 2);
+        assert_eq!(sliced.pages[1].number, 3);
+        assert_eq!(sliced.checkpoints.len(), 2);
+        // G1 (page 0) was dropped, promoting its child G1a (old page 2 -> new page 1); G2 maps 1 -> 0.
+        assert_eq!(sliced.outline.len(), 2);
+        assert_eq!(sliced.outline[0].title, "G1a");
+        assert_eq!(sliced.outline[0].page_index, 1);
+        assert_eq!(sliced.outline[1].title, "G2");
+        assert_eq!(sliced.outline[1].page_index, 0);
     }
 }

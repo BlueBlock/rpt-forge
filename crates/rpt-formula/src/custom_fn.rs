@@ -75,7 +75,7 @@ pub fn parse_custom_function(
     }
 
     let body_src = match syntax {
-        Syntax::Basic => strip_basic_end_function(body_raw),
+        Syntax::Basic => strip_basic_end_function(strip_basic_return_type(body_raw)),
         Syntax::Crystal => body_raw,
     };
     let (mut body, body_diags) = parse(body_src, syntax);
@@ -297,6 +297,23 @@ fn split_default_expr(s: &str) -> (&str, Option<&str>) {
     (s.trim(), None)
 }
 
+/// Strip an optional Basic-syntax return-type annotation (`As <Type> [Array|Range]`) immediately
+/// following the parameter list's closing `)`.
+fn strip_basic_return_type(body: &str) -> &str {
+    let trimmed = body.trim_start_matches([' ', '\t']);
+    let bytes = trimmed.as_bytes();
+    if bytes.len() >= 3
+        && bytes[..2].eq_ignore_ascii_case(b"as")
+        && matches!(bytes[2], b' ' | b'\t')
+    {
+        if let Some(nl) = trimmed.find('\n') {
+            return &trimmed[nl + 1..];
+        }
+        return "";
+    }
+    body
+}
+
 /// Strip a trailing `End Function` line from a Basic-syntax custom function body (if present).
 fn strip_basic_end_function(body: &str) -> &str {
     let mut end = body.len();
@@ -414,5 +431,30 @@ mod tests {
         let def = def.expect("parsed");
         assert_eq!(def.params.len(), 1);
         assert_eq!(def.params[0].name, "vals");
+    }
+
+    #[test]
+    fn parses_and_runs_named_basic_custom_function_with_return_type() {
+        let src = r#"
+            Function BasicTierCode (amt As Number) As String
+                If amt >= 100000 Then
+                    BasicTierCode = "ENT"
+                Else
+                    BasicTierCode = "STD"
+                End If
+            End Function
+        "#;
+        let (def, diags) = parse_custom_function("BasicTierCode", src, Syntax::Basic);
+        assert!(diags.is_empty(), "diags: {diags:?}");
+        let def = def.expect("parsed named basic custom function");
+        assert_eq!(def.params.len(), 1);
+        assert_eq!(def.params[0].name, "amt");
+
+        let mut locals = HashMap::new();
+        locals.insert("amt".into(), Value::Number(150_000.0));
+        let chunk = vm::compile(&def.body);
+        let out = vm::run_with_locals(&chunk, &EmptyContext, NullTreatment::Exception, locals)
+            .expect("eval");
+        assert_eq!(out, Value::Str("ENT".into()));
     }
 }

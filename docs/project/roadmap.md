@@ -122,13 +122,18 @@ High-ROI additions that close the remaining gaps in both Day-1 enterprise runtim
 
 Tracked items prioritized by real-world runtime demand and adoption friction:
 
-- **Subreport saved data:** Decode `Subdocument N/SavedRecordsStream` batches so offline archival `.rpt` files with
-  saved-data subreports render completely under `--saved`.
+- **Subreport saved data *(Shipped on `main`)*:** Decodes `Subdocument N/SavedRecordsStream` batches and renders
+  offline saved-data subreports end-to-end under `--saved` (verified on `Top5USAsubCanada.rpt` and sibling fixtures).
+- **Basic-syntax Report Custom Functions *(Shipped on `main`)*:** Classifies and compiles named Basic-syntax
+  `Function <Name> (...) [As <Type>]` declarations alongside Crystal-syntax `Function (...)` across `rpt-reader`,
+  `rpt-formula`, `rpt formulas`, `rpt audit`, and `rpt-mcp`.
 - **Production batch & container ergonomics:**
-  - **Font family aliases (`--font-map`):** Map legacy Windows font names (e.g., Calibri, Tahoma, barcode faces) to
-    open-licensed metric-compatible substitutes in Linux/Docker containers.
-  - **Page slicing & per-group PDF bursting:** `--pages <range>` for fast previews of large runs, and optional Group-1
-    bursting (e.g., splitting a multi-customer statement run into per-customer PDFs).
+  - **Font family aliases (`--font-map`) *(Shipped on `main`)*:** Repeatable case-insensitive `--font-map Legacy=Substitute`
+    applied consistently across layout metrics (`rpt-text`), PDF embedding (`rpt-render-pdf`), and emitted SVG/HTML/XLSX
+    font families.
+  - **Page slicing (`--pages`) & per-group bursting (`--burst-group1`) *(Shipped on `main`)*:** `--pages <range>`
+    (e.g. `1-5`, `1,3,7-`) across all output formats and `--burst-group1 -o <dir>` splitting grouped reports into
+    per-Group-1 files (`001-<slug>.<ext>`).
   - **Large-tier performance profiling:** Benchmark and document peak RSS, latency, and PDF size on Solstice `R07` at
     `--tier large` (~1M telemetry rows).
   - **CLI/Docker UFL ergonomics:** Clearly distinguish UFL calls from syntax errors in diagnostics and evaluate a small,

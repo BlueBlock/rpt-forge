@@ -156,3 +156,121 @@ fn multi_format_outputs_and_extension_inference_work_end_to_end() {
 
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+fn subreport_saved_report() -> Option<PathBuf> {
+    let path =
+        rpt_test_support::fixture("tests/fixtures/reports/benbrahim777/Top5USAsubCanada.rpt");
+    path.is_file().then_some(path)
+}
+
+#[test]
+fn font_map_pages_burst_group1_and_subreport_saved_data_work_end_to_end() {
+    let Some(report) = subreport_saved_report() else {
+        eprintln!("skipping: Top5USAsubCanada fixture not present");
+        return;
+    };
+    let dir = temp_dir("ergonomics");
+
+    // 1. Subreport saved data renders end-to-end under `--saved` (Canadian Orders subreport rows).
+    let full_csv = run(&report, &["--saved", "-f", "csv"]);
+    assert!(
+        full_csv.status.success(),
+        "stderr: {}",
+        String::from_utf8_lossy(&full_csv.stderr)
+    );
+    let full_text = String::from_utf8(full_csv.stdout).expect("utf8");
+    assert!(
+        full_text.contains("Canadian Orders") && full_text.contains("Halifax Cycle Centre"),
+        "expected subreport saved data rows in CSV: {full_text}"
+    );
+
+    // 2. `--pages 2` slices to only page 2 (containing Canadian Orders, excluding page 1 chart/USA list).
+    let p2_csv = run(&report, &["--saved", "--pages", "2", "-f", "csv"]);
+    assert!(
+        p2_csv.status.success(),
+        "stderr: {}",
+        String::from_utf8_lossy(&p2_csv.stderr)
+    );
+    let p2_text = String::from_utf8(p2_csv.stdout).expect("utf8");
+    assert!(p2_text.contains("Canadian Orders"));
+    assert!(!p2_text.contains("Psycho-Cycle"));
+
+    // `--pages 2` also works for PDF and rejects out-of-range ranges cleanly.
+    let p2_pdf = dir.join("page2.pdf");
+    let p2_pdf_res = run(
+        &report,
+        &["--saved", "--pages", "2", "-o", p2_pdf.to_str().unwrap()],
+    );
+    assert!(
+        p2_pdf_res.status.success(),
+        "stderr: {}",
+        String::from_utf8_lossy(&p2_pdf_res.stderr)
+    );
+    assert!(std::fs::read(&p2_pdf).unwrap().starts_with(b"%PDF-"));
+
+    let bad_pages = run(&report, &["--saved", "--pages", "99", "-f", "csv"]);
+    assert!(!bad_pages.status.success());
+    assert!(String::from_utf8_lossy(&bad_pages.stderr).contains("out of range"));
+
+    // 3. `--font-map` remaps font families consistently across SVG and PDF.
+    let mapped_svg = dir.join("mapped.svg");
+    let mapped_res = run(
+        &report,
+        &[
+            "--saved",
+            "--font-map",
+            "Arial=Liberation Mono",
+            "--pages",
+            "2",
+            "-f",
+            "svg",
+            "-o",
+            mapped_svg.to_str().unwrap(),
+        ],
+    );
+    assert!(
+        mapped_res.status.success(),
+        "stderr: {}",
+        String::from_utf8_lossy(&mapped_res.stderr)
+    );
+    let svg_text = std::fs::read_to_string(&mapped_svg).expect("read svg");
+    assert!(
+        svg_text.contains("Liberation Mono"),
+        "expected mapped font family in SVG output"
+    );
+
+    // 4. `--burst-group1` splits the grouped report into one PDF per Group-1 instance.
+    let burst_dir = dir.join("burst");
+    let burst_res = run(
+        &report,
+        &[
+            "--saved",
+            "--burst-group1",
+            "-o",
+            burst_dir.to_str().unwrap(),
+        ],
+    );
+    assert!(
+        burst_res.status.success(),
+        "stderr: {}",
+        String::from_utf8_lossy(&burst_res.stderr)
+    );
+    let mut bursted: Vec<String> = std::fs::read_dir(&burst_dir)
+        .expect("read burst dir")
+        .map(|e| e.unwrap().file_name().to_string_lossy().into_owned())
+        .collect();
+    bursted.sort();
+    assert!(
+        bursted.len() >= 5,
+        "expected >= 5 bursted Group-1 PDFs, got {bursted:?}"
+    );
+    assert!(bursted[0].starts_with("001-") && bursted[0].ends_with(".pdf"));
+    let first_bytes = std::fs::read(burst_dir.join(&bursted[0])).expect("read bursted pdf");
+    assert!(first_bytes.starts_with(b"%PDF-"));
+
+    // `--burst-group1` without `-o <dir>` is rejected cleanly.
+    let no_out = run(&report, &["--saved", "--burst-group1"]);
+    assert!(!no_out.status.success());
+
+    let _ = std::fs::remove_dir_all(&dir);
+}
