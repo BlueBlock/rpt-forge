@@ -280,8 +280,15 @@ pub fn layout_with_images(
     // read pass fires BeforeReading/WhileReading side-effects into `state_vars` in read order before
     // the print walk, so the print pass reuses the recorded values (single-fire).
     let running_totals = RunningTotals::from_data_def(&report.data_definition);
-    let scheduled = run_schedule(report, dataset, formulas, &state_vars);
-    Formatter::new(
+    let eval_diagnostics = rpt_data::CollectingSink::new();
+    let scheduled = run_schedule(
+        report,
+        dataset,
+        formulas,
+        &state_vars,
+        Some(&eval_diagnostics),
+    );
+    let mut doc = Formatter::new(
         report,
         dataset,
         formulas,
@@ -289,12 +296,17 @@ pub fn layout_with_images(
         &state_vars,
         &running_totals,
         &scheduled,
+        &eval_diagnostics,
         scope_data,
         locale,
     )
     .with_image_resolver(image_resolver)
     .run()
-    .0
+    .0;
+    doc.diagnostics.extend(crate::diagnostics::from_evals(
+        &eval_diagnostics.into_diagnostics(),
+    ));
+    doc
 }
 
 /// Run the evaluation-time schedule's read pass for a (sub)report: classify its
@@ -305,6 +317,7 @@ pub(crate) fn run_schedule(
     dataset: &Dataset,
     formulas: &FormulaRegistry,
     state_vars: &SharedState,
+    sink: Option<&dyn rpt_data::DiagnosticSink>,
 ) -> ScheduledValues {
     let schedule = EvalSchedule::classify(&report.data_definition);
     if schedule.is_empty() {
@@ -314,7 +327,7 @@ pub(crate) fn run_schedule(
     // read index — the print/tree order differs once sorting or grouping reorders records.
     let mut read_rows: Vec<Row> = dataset.iter_detail_rows().into_iter().cloned().collect();
     read_rows.sort_by_key(|r| r.read_index());
-    schedule.run(&read_rows, formulas, state_vars, &dataset.params)
+    schedule.run_with_diagnostics(&read_rows, formulas, state_vars, &dataset.params, sink)
 }
 
 /// Area-level pagination flags and conditional-format formulas extracted from an [`Area`].
@@ -582,6 +595,9 @@ pub(crate) struct Formatter<'a> {
     /// Fidelity diagnostics collected during the pass (unsupported objects, formula errors), drained
     /// into [`PagedDocument::diagnostics`] for the CLI to surface.
     diagnostics: DiagSink,
+    /// Formula evaluation diagnostics (e.g. unregistered UFLs, runtime type/division errors)
+    /// collected from per-row `DataContext` formula evaluations and merged into `doc.diagnostics`.
+    eval_diagnostics: &'a rpt_data::CollectingSink,
     /// Embedded image bytes collected as pictures are emitted, drained into
     /// [`PagedDocument::assets`] so every backend can inline images automatically.
     assets: RefCell<BTreeMap<String, ImageAsset>>,
@@ -812,6 +828,7 @@ impl<'a> Formatter<'a> {
         state_vars: &'a SharedState,
         running_totals: &'a RunningTotals,
         scheduled: &'a ScheduledValues,
+        eval_diagnostics: &'a rpt_data::CollectingSink,
         scope_data: Option<&'a dyn ScopeData>,
         locale: Locale,
     ) -> Formatter<'a> {
@@ -898,6 +915,7 @@ impl<'a> Formatter<'a> {
             image_resolver: None,
             locale,
             diagnostics,
+            eval_diagnostics,
             assets: RefCell::new(BTreeMap::new()),
             sections: RefCell::new(crate::sections::SectionMap::from_report(report)),
             pending_page_break: false,
@@ -1268,6 +1286,7 @@ impl<'a> Formatter<'a> {
             self.running_totals,
             self.scheduled,
         )
+        .with_diagnostics(self.eval_diagnostics)
         .with_adjacent_rows(prev, next)
         .with_special("onfirstrecord", Value::Bool(on_first))
         .with_special("onlastrecord", Value::Bool(on_last))

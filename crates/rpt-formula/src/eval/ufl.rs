@@ -60,13 +60,22 @@ impl UflRegistry {
         self.fns.get(name).map(|f| f(args))
     }
 
-    /// A registry pre-populated with common pure-Rust example UFLs:
-    /// - `UflCode39(text)` — wraps uppercase Code 39 text in `*...*` start/stop guards.
+    /// A registry pre-populated with common pure-Rust UFL shims for legacy Crystal reports:
+    /// - `UflCode39(text)` / `BarcodeC39(text)` — wraps uppercase Code 39 text in `*...*` guards.
+    /// - `UflCode128(text)` / `BarcodeC128(text)` — Code 128B encoder (Start B `Ì`, Mod-103 check
+    ///   symbol, Stop `Î`) compatible with standard Crystal/IDAutomation Code 128 fonts.
+    /// - `SpellNumber(amount)` / `UflSpellNumber(amount)` — English check/invoice currency words
+    ///   (e.g. `1234.56` → `"One Thousand Two Hundred Thirty-Four Dollars and Fifty-Six Cents"`).
     /// - `UflFormatPhone(digits)` — formats 10-digit US numbers as `(AAA) BBB-CCCC`.
     /// - `UflSlugify(text)` — lowercase ASCII hyphen-separated slug.
     pub fn with_common_ufls() -> Self {
         let mut reg = Self::new();
         reg.register("UflCode39", ufl_code39)
+            .register("BarcodeC39", ufl_code39)
+            .register("UflCode128", ufl_code128)
+            .register("BarcodeC128", ufl_code128)
+            .register("SpellNumber", ufl_spell_number)
+            .register("UflSpellNumber", ufl_spell_number)
             .register("UflFormatPhone", ufl_format_phone)
             .register("UflSlugify", ufl_slugify);
         reg
@@ -156,6 +165,168 @@ fn ufl_code39(args: &[Value]) -> Result<Value, EvalError> {
             got: other.type_name().into(),
         }),
     }
+}
+
+/// Pure-Rust Code 128B encoder compatible with standard Crystal / IDAutomation Code 128 fonts:
+/// Start Code B (`0xCC` / `Ì`, value 104), printable ASCII bytes (`32..=126`, value `byte - 32`),
+/// Mod-103 check symbol (values `0` → `0xC2`/`Â`, `1..=94` → ASCII `v + 32`, `95..=102` → `0xC3..=0xCA`),
+/// and Stop (`0xCE` / `Î`).
+fn ufl_code128(args: &[Value]) -> Result<Value, EvalError> {
+    let [val] = args else {
+        return Err(EvalError::Arity {
+            name: "UflCode128".into(),
+            expected: "1".into(),
+            got: args.len(),
+        });
+    };
+    match val {
+        Value::Null => Ok(Value::Null),
+        Value::Str(s) => {
+            let mut sum: u32 = 104; // Start Code B
+            let mut out = String::with_capacity(s.len() + 3);
+            out.push('\u{00CC}');
+            let mut pos: u32 = 1;
+            for ch in s.chars() {
+                let code = ch as u32;
+                if (32..=126).contains(&code) {
+                    let v = code - 32;
+                    sum += v * pos;
+                    pos += 1;
+                    // Standard Code 128 font maps space (value 0) to 0xC2 (Â) so PDF/word-wrap
+                    // engines never collapse barcode spaces.
+                    if v == 0 {
+                        out.push('\u{00C2}');
+                    } else {
+                        out.push(ch);
+                    }
+                }
+            }
+            let check = sum % 103;
+            let check_ch = match check {
+                0 => '\u{00C2}',
+                1..=94 => char::from_u32(check + 32).unwrap_or(' '),
+                95..=102 => char::from_u32(check - 95 + 0xC3).unwrap_or('\u{00C3}'),
+                _ => '\u{00C2}',
+            };
+            out.push(check_ch);
+            out.push('\u{00CE}');
+            Ok(Value::Str(out))
+        }
+        other => Err(EvalError::TypeMismatch {
+            what: "string".into(),
+            got: other.type_name().into(),
+        }),
+    }
+}
+
+/// Pure-Rust `SpellNumber(amount)` check/invoice currency-to-words formatter.
+fn ufl_spell_number(args: &[Value]) -> Result<Value, EvalError> {
+    let [val] = args else {
+        return Err(EvalError::Arity {
+            name: "SpellNumber".into(),
+            expected: "1".into(),
+            got: args.len(),
+        });
+    };
+    let n = match val {
+        Value::Null => return Ok(Value::Null),
+        Value::Number(n) | Value::Currency(n) => *n,
+        other => {
+            return Err(EvalError::TypeMismatch {
+                what: "number".into(),
+                got: other.type_name().into(),
+            });
+        }
+    };
+    if !n.is_finite() {
+        return Ok(Value::Str(String::new()));
+    }
+    let neg = n < 0.0;
+    let total_cents = (n.abs() * 100.0).round() as u64;
+    let dollars = total_cents / 100;
+    let cents = total_cents % 100;
+    let dollar_words = spell_u64(dollars);
+    let dollar_unit = if dollars == 1 { "Dollar" } else { "Dollars" };
+    let cent_words = spell_u64(cents);
+    let cent_unit = if cents == 1 { "Cent" } else { "Cents" };
+    let prefix = if neg { "Negative " } else { "" };
+    Ok(Value::Str(format!(
+        "{prefix}{dollar_words} {dollar_unit} and {cent_words} {cent_unit}"
+    )))
+}
+
+fn spell_u64(mut n: u64) -> String {
+    if n == 0 {
+        return "Zero".to_string();
+    }
+    const SCALES: &[&str] = &["", "Thousand", "Million", "Billion", "Trillion"];
+    let mut parts: Vec<String> = Vec::new();
+    let mut scale = 0usize;
+    while n > 0 {
+        let chunk = (n % 1000) as usize;
+        if chunk > 0 {
+            let mut w = spell_under_1000(chunk);
+            if let Some(&s) = SCALES.get(scale) {
+                if !s.is_empty() {
+                    w.push(' ');
+                    w.push_str(s);
+                }
+            }
+            parts.push(w);
+        }
+        n /= 1000;
+        scale += 1;
+    }
+    parts.reverse();
+    parts.join(" ")
+}
+
+fn spell_under_1000(n: usize) -> String {
+    const ONES: &[&str] = &[
+        "",
+        "One",
+        "Two",
+        "Three",
+        "Four",
+        "Five",
+        "Six",
+        "Seven",
+        "Eight",
+        "Nine",
+        "Ten",
+        "Eleven",
+        "Twelve",
+        "Thirteen",
+        "Fourteen",
+        "Fifteen",
+        "Sixteen",
+        "Seventeen",
+        "Eighteen",
+        "Nineteen",
+    ];
+    const TENS: &[&str] = &[
+        "", "", "Twenty", "Thirty", "Forty", "Fifty", "Sixty", "Seventy", "Eighty", "Ninety",
+    ];
+    let mut out = String::new();
+    let h = n / 100;
+    let rem = n % 100;
+    if h > 0 {
+        out.push_str(ONES[h]);
+        out.push_str(" Hundred");
+        if rem > 0 {
+            out.push(' ');
+        }
+    }
+    if rem >= 20 {
+        out.push_str(TENS[rem / 10]);
+        if !rem.is_multiple_of(10) {
+            out.push('-');
+            out.push_str(ONES[rem % 10]);
+        }
+    } else if rem > 0 {
+        out.push_str(ONES[rem]);
+    }
+    out
 }
 
 fn ufl_format_phone(args: &[Value]) -> Result<Value, EvalError> {
@@ -251,6 +422,22 @@ mod tests {
             eval(&ast, &ctx).unwrap(),
             Value::Str("q4-revenue-margin".into())
         );
+
+        let (ast, diags) = parse(r#"SpellNumber(1234.56)"#, Syntax::Crystal);
+        assert!(diags.is_empty());
+        assert_eq!(
+            eval(&ast, &ctx).unwrap(),
+            Value::Str("One Thousand Two Hundred Thirty-Four Dollars and Fifty-Six Cents".into())
+        );
+
+        let (ast, diags) = parse(r#"BarcodeC128("ABC")"#, Syntax::Crystal);
+        assert!(diags.is_empty());
+        let encoded = eval(&ast, &ctx).unwrap();
+        let Value::Str(s) = encoded else {
+            panic!("expected string");
+        };
+        assert!(s.starts_with('\u{00CC}') && s.ends_with('\u{00CE}'));
+        assert_eq!(s.chars().count(), 6); // Start + 3 chars + check + Stop
     }
 
     #[test]

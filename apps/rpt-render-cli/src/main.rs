@@ -63,6 +63,11 @@
 //! - `--burst-group1` — split a grouped report into one output file per Group-1 instance inside
 //!   the directory passed to `-o <dir>` (e.g. `001-ACME.pdf`, `002-Solstice.pdf`).
 //! - `--data-only` — for `xlsx`, emit raw unstyled data cells instead of formatted cells.
+//! - `--ufl-pack <common>` — opt-in pure-Rust UFL shim pack (`UflCode39`/`BarcodeC39`,
+//!   `UflCode128`/`BarcodeC128`, `SpellNumber`/`UflSpellNumber`, `UflFormatPhone`, `UflSlugify`).
+//! - `--worker` — persistent JSON-lines batch worker mode (reads one JSON request per stdin line,
+//!   writes one JSON response per stdout line, reusing loaded fonts and decoded templates across
+//!   jobs; needs no positional `<file.rpt>`).
 //! - `-o`, `--output <path>` — output file (or directory for multi-page `svg`; `-` or omitted = stdout).
 //! - `-v`/`--verbose`, `-q`/`--quiet` (mutually exclusive), `-h`/`--help`, `-V`/`--version`.
 //!
@@ -150,6 +155,7 @@ mod error;
 mod locale;
 mod output;
 mod params;
+mod worker;
 
 use std::path::Path;
 use std::process::ExitCode;
@@ -309,6 +315,11 @@ OUTPUT:
                            Mutually exclusive with --page.
         --burst-group1     split a grouped report into one file per Group-1 instance inside the
                            directory passed to -o <dir> (e.g. 001-ACME.pdf, 002-Solstice.pdf).
+        --ufl-pack <pack>  opt-in pure-Rust legacy UFL shim pack (`common`: SpellNumber,
+                           UflCode39/BarcodeC39, UflCode128/BarcodeC128, UflFormatPhone, UflSlugify).
+        --worker           persistent JSON-lines batch worker mode: loads fonts once, reads one
+                           JSON render request per stdin line, writes one JSON response per stdout
+                           line (no positional <file.rpt> required).
         --data-only        for XLSX, emit raw unstyled data cells instead of formatted cells.
     -o, --output <path>    output file (or directory for multi-page SVG); '-' or omitted writes to
                            stdout (binary PDF/XLSX refuse interactive terminals). Always overwrites.
@@ -414,6 +425,7 @@ enum Dest {
 }
 
 /// How to source rows.
+#[derive(Clone)]
 enum DataMode {
     /// Neither flag: saved data if present, else empty.
     Auto,
@@ -609,8 +621,13 @@ fn with_selection(
 }
 
 /// The parsed command line.
+#[derive(Clone)]
 struct Cli {
     input: String,
+    /// `--worker`: run in persistent JSON-lines batch worker mode (stdin → stdout).
+    worker: bool,
+    /// `--ufl-pack <common>`: opt-in built-in pure-Rust UFL shim pack.
+    ufl_common: bool,
     mode: DataMode,
     params: Vec<(String, String)>,
     locale: Option<String>,
@@ -673,6 +690,12 @@ impl Cli {
         } else {
             rpt_render::FontSource::Bundled
         }
+    }
+
+    /// Build the opt-in [`rpt_render::UflRegistry`] when `--ufl-pack common` was selected.
+    fn ufl_registry(&self) -> Option<rpt_render::UflRegistry> {
+        self.ufl_common
+            .then(rpt_render::UflRegistry::with_common_ufls)
     }
 
     /// Whether this run builds a structure tree: asked for outright, or implied by a conformance
@@ -894,6 +917,8 @@ fn parse_args(args: impl Iterator<Item = String>) -> Result<Option<Cli>, String>
     let mut page: Option<usize> = None;
     let mut pages: Option<output::PageRangeSpec> = None;
     let mut burst_group1 = false;
+    let mut worker_mode = false;
+    let mut ufl_common = false;
     let mut data_only = false;
     let mut output: Option<String> = None;
     let mut verbose = false;
@@ -999,6 +1024,16 @@ fn parse_args(args: impl Iterator<Item = String>) -> Result<Option<Cli>, String>
                 pages = Some(output::PageRangeSpec::parse(&take("--pages")?)?);
             }
             "--burst-group1" => burst_group1 = true,
+            "--worker" => worker_mode = true,
+            "--ufl-pack" => {
+                let pack = take("--ufl-pack")?;
+                match pack.trim().to_ascii_lowercase().as_str() {
+                    "common" => ufl_common = true,
+                    other => {
+                        return Err(format!("--ufl-pack expects `common`, got {other:?}"));
+                    }
+                }
+            }
             "--data-only" => data_only = true,
             "-o" | "--output" => output = Some(take("--output")?),
             "-v" | "--verbose" => verbose = true,
@@ -1025,7 +1060,18 @@ fn parse_args(args: impl Iterator<Item = String>) -> Result<Option<Cli>, String>
         return Ok(None);
     }
 
-    let input = input.ok_or("missing <file.rpt>")?;
+    let input = if worker_mode {
+        if input.is_some() {
+            return Err(
+                "--worker reads per-job `input` paths from stdin JSON-lines and takes no \
+                 positional <file.rpt>"
+                    .to_string(),
+            );
+        }
+        String::new()
+    } else {
+        input.ok_or("missing <file.rpt>")?
+    };
     let mut selected_sources: Vec<&'static str> = Vec::new();
     if mode_saved {
         selected_sources.push("--saved");
@@ -1130,6 +1176,8 @@ fn parse_args(args: impl Iterator<Item = String>) -> Result<Option<Cli>, String>
 
     Ok(Some(Cli {
         input,
+        worker: worker_mode,
+        ufl_common,
         mode,
         params,
         locale,
@@ -1157,6 +1205,9 @@ fn parse_args(args: impl Iterator<Item = String>) -> Result<Option<Cli>, String>
 }
 
 fn run(cli: &Cli, log: &Log) -> Result<(), RenderError> {
+    if cli.worker {
+        return worker::run_worker(cli, log);
+    }
     let started = Instant::now();
 
     // Open + decode (`.rpt` or `.rpt.kdl`).
@@ -1273,6 +1324,8 @@ fn run(cli: &Cli, log: &Log) -> Result<(), RenderError> {
     // The pipeline fails open: a selection formula that errors drops the row, a {@formula} that errors
     // resolves to Null. The sink is what makes those failures reachable — without it this command can
     // render zero rows from non-empty saved data and report success.
+    let ufl_registry = cli.ufl_registry();
+    let ufls = ufl_registry.as_ref();
     let data_sink = rpt_data::CollectingSink::new();
     let mut dataset = rpt_data::build_dataset_opts(
         source,
@@ -1281,6 +1334,7 @@ fn run(cli: &Cli, log: &Log) -> Result<(), RenderError> {
             params: Some(&parameters),
             sink: Some(&data_sink),
             datetime: Some(as_of),
+            ufls,
             ..Default::default()
         },
     );
@@ -1361,6 +1415,7 @@ fn run(cli: &Cli, log: &Log) -> Result<(), RenderError> {
                 rpt_data::DatasetOptions {
                     params: Some(&dataset.params),
                     datetime: Some(as_of),
+                    ufls,
                     ..Default::default()
                 },
             );
@@ -1377,6 +1432,7 @@ fn run(cli: &Cli, log: &Log) -> Result<(), RenderError> {
                     image_resolver: image_resolver
                         .as_ref()
                         .map(|r| r as &dyn rpt_render::ImageResolver),
+                    ufls,
                     ..Default::default()
                 },
             );
@@ -1429,6 +1485,7 @@ fn run(cli: &Cli, log: &Log) -> Result<(), RenderError> {
             image_resolver: image_resolver
                 .as_ref()
                 .map(|r| r as &dyn rpt_render::ImageResolver),
+            ufls,
             ..Default::default()
         },
     );

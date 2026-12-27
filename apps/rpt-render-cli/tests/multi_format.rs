@@ -274,3 +274,166 @@ fn font_map_pages_burst_group1_and_subreport_saved_data_work_end_to_end() {
 
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+#[test]
+fn worker_jsonl_mode_and_ufl_pack_work_end_to_end() {
+    use std::io::Write as _;
+    use std::process::Stdio;
+
+    let Some(report) = subreport_saved_report() else {
+        eprintln!("skipping: Top5USAsubCanada fixture not present");
+        return;
+    };
+    let dir = temp_dir("worker");
+
+    // 1. Write a minimal .rpt.kdl exercising SpellNumber + BarcodeC39 under --ufl-pack common.
+    let ufl_kdl = dir.join("ufl_test.rpt.kdl");
+    std::fs::write(
+        &ufl_kdl,
+        r#"report version=1 {
+    page orientation=portrait paper=letter content-width=10800 content-height=14400 margin-left=720 margin-right=720 margin-top=720 margin-bottom=720
+    database {
+        table orders {
+            column amount value-type=number short-name=amount long-name=orders.amount
+            column code value-type=string short-name=code long-name=orders.code
+        }
+    }
+    fields {
+        formula Spelled value-type=string "SpellNumber({orders.amount})"
+        formula Bar39 value-type=string "BarcodeC39({orders.code})"
+    }
+    layout {
+        area Area1 kind=detail {
+            section Details height=520 {
+                field SpelledField x=0 y=0 w=8000 h=240 src="{@Spelled}" kind=formula
+                field Bar39Field x=0 y=260 w=4000 h=240 src="{@Bar39}" kind=formula
+            }
+        }
+    }
+}
+"#,
+    )
+    .expect("write ufl_test.rpt.kdl");
+
+    let json_rows = dir.join("rows.json");
+    std::fs::write(&json_rows, r#"[{"amount": 42.5, "code": "inv-7"}]"#).expect("write rows");
+
+    // Without --ufl-pack common, stderr clearly names the unregistered UFL.
+    let without_pack = run(
+        &ufl_kdl,
+        &["--json", json_rows.to_str().unwrap(), "-f", "csv"],
+    );
+    assert!(without_pack.status.success());
+    let stderr_no_pack = String::from_utf8_lossy(&without_pack.stderr);
+    assert!(
+        stderr_no_pack.contains("unregistered UFL"),
+        "expected clear UFL diagnostic without --ufl-pack common, got: {stderr_no_pack}"
+    );
+
+    // With --ufl-pack common, both SpellNumber and BarcodeC39 evaluate cleanly.
+    let with_pack = run(
+        &ufl_kdl,
+        &[
+            "--ufl-pack",
+            "common",
+            "--json",
+            json_rows.to_str().unwrap(),
+            "-f",
+            "csv",
+        ],
+    );
+    assert!(
+        with_pack.status.success(),
+        "stderr: {}",
+        String::from_utf8_lossy(&with_pack.stderr)
+    );
+    let csv_out = String::from_utf8(with_pack.stdout).expect("utf8");
+    assert!(
+        csv_out.contains("Forty-Two Dollars and Fifty Cents") && csv_out.contains("*INV-7*"),
+        "expected UFL shim outputs in CSV, got: {csv_out}"
+    );
+
+    // 2. Persistent JSON-lines worker handles multiple jobs (saved PDF, inline jsonData + UFL,
+    //    page-sliced CSV, and a malformed request without crashing).
+    let job1_out = dir.join("job1.pdf");
+    let job2_out = dir.join("job2.csv");
+    let job3_out = dir.join("job3.csv");
+    let requests = [
+        serde_json::json!({
+            "id": "j1",
+            "input": report.to_str().unwrap(),
+            "output": job1_out.to_str().unwrap(),
+            "mode": "saved",
+            "pages": "2"
+        })
+        .to_string(),
+        serde_json::json!({
+            "id": "j2",
+            "input": ufl_kdl.to_str().unwrap(),
+            "output": job2_out.to_str().unwrap(),
+            "format": "csv",
+            "jsonData": [{"amount": 100.25, "code": "abc-9"}]
+        })
+        .to_string(),
+        "{not valid json".to_string(),
+        serde_json::json!({
+            "id": "j3",
+            "input": report.to_str().unwrap(),
+            "output": job3_out.to_str().unwrap(),
+            "mode": "saved",
+            "format": "csv",
+            "pages": "2"
+        })
+        .to_string(),
+    ]
+    .join("\n");
+
+    let mut child = Command::new(RPT_RENDER)
+        .args(["--worker", "--ufl-pack", "common", "-q"])
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .expect("spawn worker");
+    child
+        .stdin
+        .as_mut()
+        .unwrap()
+        .write_all(requests.as_bytes())
+        .expect("write requests");
+    let out = child.wait_with_output().expect("worker exits");
+    assert!(
+        out.status.success(),
+        "worker failed: {}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    let lines: Vec<serde_json::Value> = String::from_utf8(out.stdout)
+        .expect("utf8 stdout")
+        .lines()
+        .map(|l| serde_json::from_str(l).expect("valid jsonl response"))
+        .collect();
+    assert_eq!(lines.len(), 4, "expected 4 JSONL responses: {lines:?}");
+
+    assert_eq!(lines[0]["id"], "j1");
+    assert_eq!(lines[0]["ok"], true);
+    assert_eq!(lines[0]["pages"], 1);
+    assert!(std::fs::read(&job1_out).unwrap().starts_with(b"%PDF-"));
+
+    assert_eq!(lines[1]["id"], "j2");
+    assert_eq!(lines[1]["ok"], true);
+    let j2_csv = std::fs::read_to_string(&job2_out).unwrap();
+    assert!(
+        j2_csv.contains("One Hundred Dollars and Twenty-Five Cents") && j2_csv.contains("*ABC-9*")
+    );
+
+    assert_eq!(lines[2]["ok"], false);
+    assert!(lines[2]["error"].as_str().unwrap().contains("invalid JSON"));
+
+    assert_eq!(lines[3]["id"], "j3");
+    assert_eq!(lines[3]["ok"], true);
+    assert!(std::fs::read_to_string(&job3_out)
+        .unwrap()
+        .contains("Canadian Orders"));
+
+    let _ = std::fs::remove_dir_all(&dir);
+}

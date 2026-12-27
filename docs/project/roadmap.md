@@ -134,16 +134,20 @@ Tracked items prioritized by real-world runtime demand and adoption friction:
   - **Page slicing (`--pages`) & per-group bursting (`--burst-group1`) *(Shipped on `main`)*:** `--pages <range>`
     (e.g. `1-5`, `1,3,7-`) across all output formats and `--burst-group1 -o <dir>` splitting grouped reports into
     per-Group-1 files (`001-<slug>.<ext>`).
-  - **Large-tier performance profiling:** Benchmark and document peak RSS, latency, and PDF size on Solstice `R07` at
-    `--tier large` (~1M telemetry rows).
-  - **CLI/Docker UFL ergonomics:** Clearly distinguish UFL calls from syntax errors in diagnostics and evaluate a small,
-    opt-in pure-Rust shim pack for common legacy UFLs (e.g., barcode encoders, `SpellNumber`).
+  - **Large-tier performance profiling *(Shipped on `main`)*:** Profiled Solstice `R07` (`1,000,951` rows fetched /
+    `121,394` selected → `348` pages, `11.3 s`, `4.40 MB` PDF, `4.50 GB` peak RSS) and `--worker` batch throughput
+    (`8.5 ms/PDF` warm, `2.59×` speedup) in [benchmarks.md](benchmarks.md).
+  - **CLI/Docker UFL ergonomics *(Shipped on `main`)*:** Distinguished unregistered UFL calls from syntax errors in
+    data-pipeline, `EvalSchedule`, and layout diagnostics, and shipped opt-in `--ufl-pack common` (`SpellNumber`,
+    `BarcodeC39`/`UflCode39`, `BarcodeC128`/`UflCode128`, `UflFormatPhone`, `UflSlugify`).
 - **Publishing & non-Rust embedding:**
   - Stabilize and publish core Rust crates (`rpt-model`, `rpt-reader`, `rpt-kdl`, `rpt-formula`, `rpt-pages`,
-    `rpt-render`, `rpt-metafile`) to `crates.io`.
-  - Evaluate a thin **WASM/JS package** (browser/Node inspection & offline rendering) and/or a persistent **JSON-lines
-    batch worker mode** on `rpt-render` so .NET, Java, Node, and Python hosts can render high-volume batches without
-    per-report process startup and font-load overhead.
+    `rpt-render`, `rpt-metafile`) to `crates.io` (`scripts/publish-crates.sh` verified dry-run; awaiting `crates.io`
+    token).
+  - **Persistent JSON-lines batch worker mode (`rpt-render --worker`) *(Shipped on `main`)*:** Reuses a single
+    pre-loaded `CosmicLayout` and decoded report template cache across stdin JSON-lines jobs (including inline
+    `jsonData` payloads) so .NET, Java, Node, and Python hosts avoid per-report process startup and font-load overhead.
+  - Evaluate a thin **WASM/JS package** (browser/Node inspection & offline rendering) when browser-side demand warrants.
 - **Rare record families (fixture-gated):** Complete decoding/rendering for `0x0150` Report Alerts, OLAP grids,
   Flash/Xcelsius, and XML/XSLT export definitions as clean-room Crystal Designer probe fixtures become available.
 

@@ -746,6 +746,13 @@ fn record_eval_error(
             DiagnosticKind::UnsupportedFormula,
             format!("unsupported in formula: {what}"),
         ),
+        EvalError::UnknownName(s) if !s.starts_with('{') => (
+            DiagnosticKind::FormulaError,
+            format!(
+                "unregistered UFL or unknown function: `{s}` (pass --ufl-pack common or register \
+                 via UflRegistry)"
+            ),
+        ),
         e => (DiagnosticKind::FormulaError, format!("formula error: {e}")),
     };
     let mut d = Diagnostic::warn(kind, msg).with_source(label);

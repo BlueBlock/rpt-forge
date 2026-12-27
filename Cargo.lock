@@ -1521,6 +1521,8 @@ dependencies = [
  "rpt-render-svg",
  "rpt-render-xlsx",
  "rpt-test-support",
+ "serde",
+ "serde_json",
  "thiserror",
 ]
 

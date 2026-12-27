@@ -327,6 +327,13 @@ pub struct RenderOptions<'a> {
     /// Optional opt-in resolver for dynamic `PictureObject.location_formula` graphic paths/URLs.
     /// `None` (default) performs no external I/O and renders each picture's embedded static bytes.
     pub image_resolver: Option<&'a dyn ImageResolver>,
+    /// Optional host User Function Library (UFL) registry for external functions (e.g.
+    /// [`UflRegistry::with_common_ufls`]).
+    pub ufls: Option<&'a UflRegistry>,
+    /// Optional pre-built [`TextLayout`] reused across batch renders (e.g. persistent worker mode)
+    /// to avoid re-scanning fonts and rebuilding shaping caches per report. When `None` (default),
+    /// a fresh [`CosmicLayout`] is constructed from `fonts` + `font_map`.
+    pub text_layout: Option<Box<dyn TextLayout>>,
 }
 
 impl std::fmt::Debug for RenderOptions<'_> {
@@ -342,6 +349,11 @@ impl std::fmt::Debug for RenderOptions<'_> {
             .field(
                 "image_resolver",
                 &self.image_resolver.map(|_| "..").unwrap_or("None"),
+            )
+            .field("ufls", &self.ufls)
+            .field(
+                "text_layout",
+                &self.text_layout.as_ref().map(|_| "..").unwrap_or("None"),
             )
             .finish()
     }
@@ -376,6 +388,8 @@ fn render_options(report: &Report, opts: RenderOptions) -> PagedDocument {
         fonts,
         font_map,
         image_resolver,
+        ufls,
+        text_layout,
     } = opts;
     // Resolve the render's as-of instant once, so the record pipeline and the layout pass share a
     // single fixed value for `CurrentDate`/… (deterministic across the whole render).
@@ -392,6 +406,8 @@ fn render_options(report: &Report, opts: RenderOptions) -> PagedDocument {
             fonts,
             &font_map,
             image_resolver,
+            ufls,
+            text_layout,
         ),
         RenderSource::Rows(source) => build_and_lay_out(
             report,
@@ -403,6 +419,8 @@ fn render_options(report: &Report, opts: RenderOptions) -> PagedDocument {
             fonts,
             &font_map,
             image_resolver,
+            ufls,
+            text_layout,
         ),
         RenderSource::Saved => {
             let saved_holder;
@@ -423,6 +441,8 @@ fn render_options(report: &Report, opts: RenderOptions) -> PagedDocument {
                 fonts,
                 &font_map,
                 image_resolver,
+                ufls,
+                text_layout,
             )
         }
     }
@@ -446,6 +466,8 @@ fn build_and_lay_out(
     fonts: FontSource,
     font_map: &std::collections::BTreeMap<String, String>,
     image_resolver: Option<&dyn ImageResolver>,
+    ufls: Option<&UflRegistry>,
+    text_layout: Option<Box<dyn TextLayout>>,
 ) -> PagedDocument {
     let sink = CollectingSink::new();
     let dataset = build_dataset_opts(
@@ -455,6 +477,7 @@ fn build_and_lay_out(
             params: Some(&params),
             sink: Some(&sink),
             datetime: Some(as_of),
+            ufls,
             ..Default::default()
         },
     );
@@ -467,6 +490,8 @@ fn build_and_lay_out(
         fonts,
         font_map,
         image_resolver,
+        ufls,
+        text_layout,
     );
     // Pipeline diagnostics come first: a selection failure explains an empty page, so it should be
     // read before the layout consequences of that emptiness.
@@ -514,15 +539,21 @@ fn layout_dataset(
     fonts: FontSource,
     font_map: &std::collections::BTreeMap<String, String>,
     image_resolver: Option<&dyn ImageResolver>,
+    ufls: Option<&UflRegistry>,
+    text_layout: Option<Box<dyn TextLayout>>,
 ) -> PagedDocument {
-    let formulas = compile_formulas_at(&report.data_definition, as_of)
+    let mut formulas = compile_formulas_at(&report.data_definition, as_of)
         .with_separators(separators_of(&locale))
         .with_convert_null_fields(report.report_options.convert_null_field_to_default);
+    if let Some(reg) = ufls {
+        formulas = formulas.with_ufls(reg.clone());
+    }
+    let layout_engine = text_layout.unwrap_or_else(|| default_text_layout(fonts, font_map));
     let mut doc = rpt_layout::layout_with_images(
         report,
         dataset,
         &formulas,
-        default_text_layout(fonts, font_map),
+        layout_engine,
         scope,
         locale,
         image_resolver,
@@ -575,6 +606,7 @@ fn default_text_layout(
 /// re-exported so a caller can drive output through [`render_backend`] without depending on the
 /// backend crate. PDF is the only output backend; the trait is what keeps the Page IR independent
 /// of it.
+pub use rpt_formula::eval::UflRegistry;
 pub use rpt_layout::ImageResolver;
 pub use rpt_pages::PageBackend;
 pub use rpt_render_pdf::{

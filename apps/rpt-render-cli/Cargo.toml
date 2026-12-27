@@ -26,6 +26,8 @@ rpt-render-csv = { workspace = true }
 rpt-render-xlsx = { workspace = true }
 rpt-db-xml = { workspace = true }
 rpt-db-json = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
 thiserror = { workspace = true }
 # Live-DB path for the CLI (`--db`). Native-only; each driver crate pulls its client. Gated so the
 # default (native) build renders from a live DB while a `--no-default-features` build stays DB-free.

@@ -51,6 +51,10 @@ OUTPUT
                          across PDF, SVG, HTML, CSV, TSV, JSON-rows, and XLSX
     --burst-group1       split a grouped report into one file per Group-1 instance inside the
                          directory passed to -o <dir> (e.g. 001-ACME.pdf, 002-Solstice.pdf)
+    --ufl-pack <common>  opt-in pure-Rust legacy UFL shim pack (`SpellNumber`, `BarcodeC39`,
+                         `BarcodeC128`, `UflFormatPhone`, `UflSlugify`)
+    --worker             persistent JSON-lines batch worker mode: loads fonts once, reads one JSON
+                         request per stdin line, writes one JSON response per stdout line
     --data-only          for xlsx, emit raw unstyled data cells instead of formatted cells
     -o, --output <path>  output file (or directory for multi-page svg); '-' or omitted = stdout
 

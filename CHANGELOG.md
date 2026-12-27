@@ -18,6 +18,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **Per-Group-1 bursting (`--burst-group1`):** Added `--burst-group1 -o <dir>` on `rpt-render` to split grouped reports
   into deterministic per-Group-1 output files (`001-<slug>.<ext>`, `002-<slug>.<ext>`, …) with per-group pagination and
   grand totals.
+- **Persistent JSON-lines batch worker (`rpt-render --worker`):** Added a long-lived worker mode that loads
+  `CosmicLayout` once, caches decoded `.rpt`/`.rpt.kdl` templates by `(path, mtime, size)`, accepts one JSON request
+  per stdin line (including inline `jsonData` payloads), and emits one JSON status line per job on stdout (`2.59×`
+  faster than per-report process spawns in release benchmarks).
+- **CLI/Docker UFL ergonomics (`--ufl-pack common` & diagnostics):** Expanded `UflRegistry::with_common_ufls()` with
+  `SpellNumber`/`UflSpellNumber`, `UflCode128`/`BarcodeC128`, and `BarcodeC39`, wired `UflRegistry` through
+  `FormulaRegistry`, `DatasetOptions`, `RenderOptions`, and `rpt-render --ufl-pack common`, and surfaced clear
+  `unregistered UFL or unknown function` diagnostics across data-pipeline, `EvalSchedule` read-pass, and layout
+  evaluation.
+- **Large-tier performance profiling (`docs/project/benchmarks.md`):** Profiled and documented Solstice `R07` at
+  `small` (`10k` rows) and `large` (`1M` rows → 348 pages in `11.3 s`, `4.40 MB` PDF) alongside `--worker` throughput.
 - **Basic-syntax Report Custom Functions (`rpt-reader`, `rpt-formula`, `rpt`):** Extended `is_custom_function_body` and
   `parse_custom_function` to recognize named Basic-syntax `Function <Name> (...) [As <Type>]` declarations (closing the
   Delivery 008 Basic-syntax finding), and updated `rpt formulas` to register and validate Report Custom Functions.

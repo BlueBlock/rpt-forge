@@ -1148,6 +1148,7 @@ impl Formatter<'_> {
                 extra: &link_filters,
                 sink: Some(&sub_sink),
                 datetime,
+                ufls: self.formulas.ufls(),
             },
         );
         let formulas = match datetime {
@@ -1167,7 +1168,8 @@ impl Formatter<'_> {
         // variable set in the main report is visible in the subreport and vice-versa.
         let sub_state = self.state_vars.child();
         let sub_running = RunningTotals::from_data_def(&sub_report.data_definition);
-        let sub_scheduled = crate::run_schedule(sub_report, &dataset, &formulas, &sub_state);
+        let sub_scheduled =
+            crate::run_schedule(sub_report, &dataset, &formulas, &sub_state, Some(&sub_sink));
         let mut sub_fmt = Formatter::new(
             sub_report,
             &dataset,
@@ -1176,6 +1178,7 @@ impl Formatter<'_> {
             &sub_state,
             &sub_running,
             &sub_scheduled,
+            &sub_sink,
             self.scope_data,
             self.locale,
         )

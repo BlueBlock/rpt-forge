@@ -99,6 +99,8 @@ pub struct FormulaRegistry {
     formulas: HashMap<String, CompiledFormula>,
     /// Report-level custom functions (`CustomFunctions`), keyed by lowercase name.
     custom_functions: HashMap<String, CompiledCustomFunction>,
+    /// Optional host User Function Library (UFL) registry for external functions.
+    ufls: Option<rpt_formula::eval::UflRegistry>,
     /// Field name (full and short, lowercased) → the type-default [`Value`] to substitute for a null
     /// field under `DefaultValue` null-treatment.
     field_defaults: HashMap<String, Value>,
@@ -155,16 +157,31 @@ impl FormulaRegistry {
         self.custom_functions.get(name)
     }
 
-    /// Copy any custom functions from `parent` that are not already defined in this registry
-    /// (chainable). Used when formatting a subreport so report-level custom functions defined on the
-    /// main report remain callable inside subreport formulas.
+    /// Copy any custom functions and UFL registry from `parent` that are not already defined in
+    /// this registry (chainable). Used when formatting a subreport so report-level custom functions
+    /// and host UFLs remain callable inside subreport formulas.
     pub fn with_inherited_custom_functions(mut self, parent: &FormulaRegistry) -> FormulaRegistry {
         for (name, func) in &parent.custom_functions {
             self.custom_functions
                 .entry(name.clone())
                 .or_insert_with(|| func.clone());
         }
+        if self.ufls.is_none() {
+            self.ufls = parent.ufls.clone();
+        }
         self
+    }
+
+    /// Attach a host [`rpt_formula::eval::UflRegistry`] (chainable) so formulas can invoke
+    /// registered User Function Library shims.
+    pub fn with_ufls(mut self, ufls: rpt_formula::eval::UflRegistry) -> FormulaRegistry {
+        self.ufls = Some(ufls);
+        self
+    }
+
+    /// The attached host [`rpt_formula::eval::UflRegistry`], if any.
+    pub fn ufls(&self) -> Option<&rpt_formula::eval::UflRegistry> {
+        self.ufls.as_ref()
     }
 
     /// Register a field's type-default value under both its full and short (post-last-`.`) names.
@@ -581,8 +598,15 @@ impl EvalContext for DataContext<'_> {
                         if let Some(sink) = self.sink {
                             // No record index here: the evaluation context holds the row, not its
                             // position in the set.
+                            let detail = match &err {
+                                EvalError::UnknownName(s) if !s.starts_with('{') => format!(
+                                    "unregistered UFL or unknown function `{s}` (pass \
+                                     --ufl-pack common or register via UflRegistry)"
+                                ),
+                                _ => err.to_string(),
+                            };
                             sink.report(
-                                EvalDiagnostic::new(DiagnosticKind::Formula, err.to_string())
+                                EvalDiagnostic::new(DiagnosticKind::Formula, detail)
                                     .from_source(name),
                             );
                         }
@@ -669,7 +693,13 @@ impl EvalContext for DataContext<'_> {
     }
 
     fn call_function(&self, name: &str, args: &[Value]) -> Option<Result<Value, EvalError>> {
-        let cf = self.formulas.get_custom_function(name)?;
+        let Some(cf) = self.formulas.get_custom_function(name) else {
+            return self
+                .formulas
+                .ufls
+                .as_ref()
+                .and_then(|reg| reg.call(name, args));
+        };
         let depth = self.call_depth.get();
         if depth >= MAX_CUSTOM_FN_DEPTH {
             return Some(Err(EvalError::BadArg(format!(

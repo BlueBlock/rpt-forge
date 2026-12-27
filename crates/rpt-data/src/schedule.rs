@@ -115,6 +115,19 @@ impl EvalSchedule {
         state: &SharedState,
         params: &Parameters,
     ) -> ScheduledValues {
+        self.run_with_diagnostics(rows, formulas, state, params, None)
+    }
+
+    /// Like [`Self::run`], reporting any swallowed runtime formula failures (such as unregistered
+    /// UFLs, type mismatches, or divide-by-zero) into `sink`.
+    pub fn run_with_diagnostics(
+        &self,
+        rows: &[Row],
+        formulas: &FormulaRegistry,
+        state: &SharedState,
+        params: &Parameters,
+        sink: Option<&dyn crate::DiagnosticSink>,
+    ) -> ScheduledValues {
         let mut out = ScheduledValues::default();
         if self.is_empty() {
             return out;
@@ -123,9 +136,12 @@ impl EvalSchedule {
         // BeforeReadingRecords: once, over an empty record (constants / parameter-only).
         if !self.before.is_empty() {
             let empty = Row::default();
-            let ctx = DataContext::new(&empty, formulas)
+            let mut ctx = DataContext::new(&empty, formulas)
                 .with_params(params)
                 .with_state(state);
+            if let Some(s) = sink {
+                ctx = ctx.with_diagnostics(s);
+            }
             for name in &self.before {
                 let v = ctx.resolve(RefKind::Formula, name).unwrap_or(Value::Null);
                 out.before.insert(name.clone(), v);
@@ -138,10 +154,13 @@ impl EvalSchedule {
                 let Some(idx) = row.read_index() else {
                     continue;
                 };
-                let ctx = DataContext::new(row, formulas)
+                let mut ctx = DataContext::new(row, formulas)
                     .with_params(params)
                     .with_state(state)
                     .with_scheduled(Some(&out.before), None);
+                if let Some(s) = sink {
+                    ctx = ctx.with_diagnostics(s);
+                }
                 let mut values = HashMap::new();
                 for name in &self.while_reading {
                     let v = ctx.resolve(RefKind::Formula, name).unwrap_or(Value::Null);
