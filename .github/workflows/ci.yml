@@ -328,7 +328,8 @@ jobs:
           base_url="https://github.com/wasm-bindgen/wasm-bindgen/releases/download/${wb_version}"
           curl -fsSL "${base_url}/${tarball}" -o "${tmp}/${tarball}"
           curl -fsSL "${base_url}/${tarball}.sha256sum" -o "${tmp}/${tarball}.sha256sum"
-          (cd "${tmp}" && sha256sum -c "${tarball}.sha256sum")
+          expected_sha=$(awk '{print $1}' "${tmp}/${tarball}.sha256sum")
+          printf '%s  %s\n' "${expected_sha}" "${tmp}/${tarball}" | sha256sum -c -
           tar -xzf "${tmp}/${tarball}" -C "${tmp}"
           export PATH="${tmp}/wasm-bindgen-${wb_version}-x86_64-unknown-linux-musl:${PATH}"
           bash scripts/build-wasm.sh
