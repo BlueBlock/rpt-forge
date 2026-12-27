@@ -7,6 +7,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-26
+
+Feature and parity release adding production batch and container ergonomics (`--worker` JSON-lines batch mode,
+`--font-map`, `--pages`, `--burst-group1`, `--ufl-pack common`), Basic-syntax Report Custom Functions, end-to-end
+subreport saved-data rendering, release performance profiling (`docs/project/benchmarks.md`), and Solstice Delivery 008
+Crystal SP40 Cross-Tab, chart, and dynamic-picture parity fixes.
+
 ### Added
 - **Font family aliases (`--font-map`):** Added repeatable case-insensitive `--font-map <Legacy=Substitute>` on
   `rpt-render` (backed by `FontDb::with_aliases`, `FontProvider::with_aliases`, `RenderOptions::font_map`,

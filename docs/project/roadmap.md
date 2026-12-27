@@ -24,7 +24,7 @@ Transition edits:       .rpt.kdl ──(rpt-kdl parse)─▶ rpt-model ──▶
 ```
 
 **Target Outcome:** A focused, rock-solid open-source legacy `.rpt` runtime and migration toolkit — now GA at
-**v1.1** and advancing along the scoped Post-1.0 milestones below.
+**v1.2** and advancing along the scoped Post-1.0 milestones below.
 
 ---
 
@@ -118,35 +118,40 @@ High-ROI additions that close the remaining gaps in both Day-1 enterprise runtim
   `.rpt.kdl` definitions (`rpt diff <a> <b>`, covering SQL, tables/links, parameters, formulas, grouping/summaries,
   layout, and subreports) plus `--oracle` CSV/TSV/JSON data-row parity checking with numeric tolerance (`--tolerance`).
 
-### Backlog — `v1.2+` (Runtime Depth & Ecosystem Adoption)
+### `v1.2.0` — Production Batch Ergonomics, SP40 Parity & Custom Functions *(Shipped)*
 
-Tracked items prioritized by real-world runtime demand and adoption friction:
+High-ROI runtime depth, batch throughput, and Crystal SP40 parity additions:
 
-- **Subreport saved data *(Shipped on `main`)*:** Decodes `Subdocument N/SavedRecordsStream` batches and renders
-  offline saved-data subreports end-to-end under `--saved` (verified on `Top5USAsubCanada.rpt` and sibling fixtures).
-- **Basic-syntax Report Custom Functions *(Shipped on `main`)*:** Classifies and compiles named Basic-syntax
+- **Subreport saved data *(Shipped)*:** Decodes `Subdocument N/SavedRecordsStream` batches and renders offline
+  saved-data subreports end-to-end under `--saved` (verified on `Top5USAsubCanada.rpt` and sibling fixtures).
+- **Basic-syntax Report Custom Functions *(Shipped)*:** Classifies and compiles named Basic-syntax
   `Function <Name> (...) [As <Type>]` declarations alongside Crystal-syntax `Function (...)` across `rpt-reader`,
   `rpt-formula`, `rpt formulas`, `rpt audit`, and `rpt-mcp`.
-- **Production batch & container ergonomics:**
-  - **Font family aliases (`--font-map`) *(Shipped on `main`)*:** Repeatable case-insensitive `--font-map Legacy=Substitute`
-    applied consistently across layout metrics (`rpt-text`), PDF embedding (`rpt-render-pdf`), and emitted SVG/HTML/XLSX
-    font families.
-  - **Page slicing (`--pages`) & per-group bursting (`--burst-group1`) *(Shipped on `main`)*:** `--pages <range>`
-    (e.g. `1-5`, `1,3,7-`) across all output formats and `--burst-group1 -o <dir>` splitting grouped reports into
-    per-Group-1 files (`001-<slug>.<ext>`).
-  - **Large-tier performance profiling *(Shipped on `main`)*:** Profiled Solstice `R07` (`1,000,951` rows fetched /
-    `121,394` selected → `348` pages, `11.3 s`, `4.40 MB` PDF, `4.50 GB` peak RSS) and `--worker` batch throughput
-    (`8.5 ms/PDF` warm, `2.59×` speedup) in [benchmarks.md](benchmarks.md).
-  - **CLI/Docker UFL ergonomics *(Shipped on `main`)*:** Distinguished unregistered UFL calls from syntax errors in
-    data-pipeline, `EvalSchedule`, and layout diagnostics, and shipped opt-in `--ufl-pack common` (`SpellNumber`,
-    `BarcodeC39`/`UflCode39`, `BarcodeC128`/`UflCode128`, `UflFormatPhone`, `UflSlugify`).
+- **Font family aliases (`--font-map`) *(Shipped)*:** Repeatable case-insensitive `--font-map Legacy=Substitute`
+  applied consistently across layout metrics (`rpt-text`), PDF embedding (`rpt-render-pdf`), and emitted SVG/HTML/XLSX
+  font families.
+- **Page slicing (`--pages`) & per-group bursting (`--burst-group1`) *(Shipped)*:** `--pages <range>` (e.g. `1-5`,
+  `1,3,7-`) across all output formats and `--burst-group1 -o <dir>` splitting grouped reports into per-Group-1 files
+  (`001-<slug>.<ext>`).
+- **Persistent JSON-lines batch worker mode (`rpt-render --worker`) *(Shipped)*:** Reuses a single pre-loaded
+  `CosmicLayout` and decoded report template cache across stdin JSON-lines jobs (including inline `jsonData` payloads)
+  so .NET, Java, Node, and Python hosts avoid per-report process startup and font-load overhead (`2.59×` speedup).
+- **CLI/Docker UFL ergonomics (`--ufl-pack common`) *(Shipped)*:** Distinguished unregistered UFL calls from syntax
+  errors in data-pipeline, `EvalSchedule`, and layout diagnostics, and shipped opt-in `--ufl-pack common`
+  (`SpellNumber`, `BarcodeC39`/`UflCode39`, `BarcodeC128`/`UflCode128`, `UflFormatPhone`, `UflSlugify`).
+- **Large-tier performance profiling *(Shipped)*:** Profiled Solstice `R07` (`1,000,951` rows fetched / `121,394`
+  selected → `348` pages, `11.3 s`, `4.40 MB` PDF, `4.50 GB` peak RSS) and `--worker` batch throughput (`8.5 ms/PDF`
+  warm, `2.59×` speedup) in [benchmarks.md](benchmarks.md).
+- **Solstice Delivery 008 SP40 parity *(Shipped)*:** Per-Cross-Tab measure isolation, `Suppress Label` header collapse,
+  unformatted total cell preservation, left-flush horizontal continuation strips, 2-D subdivided Cross-Tab charts, and
+  native SP40 `Graphic_Location` dynamic pictures across 36 blessed Solstice reports (75 L3 baselines).
+
+### Backlog — `v1.3+` (Ecosystem Adoption & Fixture-Gated Parity)
+
 - **Publishing & non-Rust embedding:**
   - Stabilize and publish core Rust crates (`rpt-model`, `rpt-reader`, `rpt-kdl`, `rpt-formula`, `rpt-pages`,
     `rpt-render`, `rpt-metafile`) to `crates.io` (`scripts/publish-crates.sh` verified dry-run; awaiting `crates.io`
     token).
-  - **Persistent JSON-lines batch worker mode (`rpt-render --worker`) *(Shipped on `main`)*:** Reuses a single
-    pre-loaded `CosmicLayout` and decoded report template cache across stdin JSON-lines jobs (including inline
-    `jsonData` payloads) so .NET, Java, Node, and Python hosts avoid per-report process startup and font-load overhead.
   - Evaluate a thin **WASM/JS package** (browser/Node inspection & offline rendering) when browser-side demand warrants.
 - **Rare record families (fixture-gated):** Complete decoding/rendering for `0x0150` Report Alerts, OLAP grids,
   Flash/Xcelsius, and XML/XSLT export definitions as clean-room Crystal Designer probe fixtures become available.
