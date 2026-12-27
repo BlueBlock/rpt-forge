@@ -7,6 +7,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-26
+
+Feature release adding thin WebAssembly / JavaScript bindings (`crates/rpt-wasm` + `packages/rpt-forge-wasm/`) with
+dual Node.js and Web ESM bundles gated by live Node.js E2E tests in CI, Crystal Report Alert formula builtins
+(`IsAlertEnabled`, `IsAlertTriggered`, `AlertMessage`), structured alert reporting across `rpt-render --worker`,
+`rpt-mcp`, and `rpt-wasm`, and crates.io workspace publishing.
+
 ### Added
 - **WebAssembly / JavaScript bindings (`crates/rpt-wasm` + `packages/rpt-forge-wasm/`):** Added a thin `wasm-bindgen`
   crate (`inspectRpt`, `inspectKdl`, `rptToKdl`, `rptToJson`, `kdlToJson`, `renderRpt`, `renderKdl`) with

@@ -24,7 +24,7 @@ Transition edits:       .rpt.kdl ──(rpt-kdl parse)─▶ rpt-model ──▶
 ```
 
 **Target Outcome:** A focused, rock-solid open-source legacy `.rpt` runtime and migration toolkit — now GA at
-**v1.2** and advancing along the scoped Post-1.0 milestones below.
+**v1.3** and advancing along the scoped Post-1.0 milestones below.
 
 ---
 
@@ -146,18 +146,21 @@ High-ROI runtime depth, batch throughput, and Crystal SP40 parity additions:
   unformatted total cell preservation, left-flush horizontal continuation strips, 2-D subdivided Cross-Tab charts, and
   native SP40 `Graphic_Location` dynamic pictures across 36 blessed Solstice reports (75 L3 baselines).
 
-### Backlog — `v1.3+` (Ecosystem Adoption & Fixture-Gated Parity)
+### `v1.3.0` — WebAssembly / JS Package, Report Alert Builtins & crates.io Publishing *(Shipped)*
 
-- **Thin WASM/JS package (`crates/rpt-wasm` + `packages/rpt-forge-wasm/`) *(Shipped on `main`)*:** Offline
-  `wasm-bindgen` bindings and dual Node.js/Web ESM bundles (`scripts/build-wasm.sh`, gated in CI with live Node.js E2E
-  tests) exposing `inspectRpt`, `inspectKdl`, `rptToKdl`, `rptToJson`, `kdlToJson`, `renderRpt`, and `renderKdl` across
-  PDF, SVG, HTML, CSV, TSV, JSON-rows, and XLSX.
-- **Report Alert formula builtins & structured alert output *(Shipped on `main`)*:** Implemented Crystal's
+- **Thin WASM/JS package (`crates/rpt-wasm` + `packages/rpt-forge-wasm/`) *(Shipped)*:** Offline `wasm-bindgen`
+  bindings and dual Node.js/Web ESM bundles (`scripts/build-wasm.sh`, gated in CI's expanded 20-crate `wasm` job with
+  live Node.js E2E tests) exposing `inspectRpt`, `inspectKdl`, `rptToKdl`, `rptToJson`, `kdlToJson`, `renderRpt`, and
+  `renderKdl` across PDF, SVG, HTML, CSV, TSV, JSON-rows, and XLSX.
+- **Report Alert formula builtins & structured alert output *(Shipped)*:** Implemented Crystal's
   `IsAlertEnabled(name)`, `IsAlertTriggered(name)`, and `AlertMessage(name)` formula builtins (classified as
   `WhilePrintingRecords` and wired live through `AlertScope` / `AlertTracker`), and surfaced triggered `alerts` in
   `rpt-render --worker`, `rpt-mcp` `render_report`, and `rpt-wasm`.
-- **Publishing to `crates.io`:** All 30 publishable crates verified via `scripts/publish-crates.sh --dry-run` at
-  `v1.2.0`; awaiting `crates.io` login / `CARGO_REGISTRY_TOKEN` to run `scripts/publish-crates.sh --execute`.
+- **crates.io publishing (`scripts/publish-crates.sh`) *(Shipped)*:** Initiated topological workspace publishing for the
+  30 publishable `rpt-*` crates at `v1.3.0`.
+
+### Backlog — Future (Fixture-Gated Parity)
+
 - **Rare binary record families (fixture-gated):** Complete binary wire-format decoding for `0x0150` Report Alert
   metadata records, OLAP grids, Flash/Xcelsius, and XML/XSLT export definitions as clean-room Crystal Designer probe
   fixtures become available.

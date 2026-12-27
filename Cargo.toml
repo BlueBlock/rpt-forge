@@ -40,7 +40,7 @@ members = [
 # The single source of truth for the project version: every crate inherits it with
 # `version.workspace = true`, the binaries read it at compile time via `CARGO_PKG_VERSION`, and a
 # release tag is checked against it by `scripts/check-release-version.sh`.
-version = "1.2.0"
+version = "1.3.0"
 edition = "2021"
 license = "MPL-2.0"
 authors = [
@@ -90,30 +90,30 @@ missing_panics_doc = "warn"
 # often than it flags a deliberate choice.
 
 [workspace.dependencies]
-metafile = { package = "rpt-metafile", path = "crates/metafile", version = "1.2.0" }
-rpt-reader = { path = "crates/rpt-reader", version = "1.2.0" }
-rpt-model = { path = "crates/rpt-model", version = "1.2.0" }
-rpt-formula = { path = "crates/rpt-formula", version = "1.2.0" }
-rpt-kdl = { path = "crates/rpt-kdl", version = "1.2.0" }
-rpt-json = { path = "crates/rpt-json", version = "1.2.0" }
-rpt-pages = { path = "crates/rpt-pages", version = "1.2.0" }
-rpt-format-value = { path = "crates/rpt-format-value", version = "1.2.0" }
-rpt-data = { path = "crates/rpt-data", version = "1.2.0" }
-rpt-query = { path = "crates/rpt-query", version = "1.2.0" }
-rpt-db-postgres = { path = "crates/rpt-db-postgres", version = "1.2.0" }
-rpt-db-sqlite = { path = "crates/rpt-db-sqlite", version = "1.2.0" }
-rpt-db-mssql = { path = "crates/rpt-db-mssql", version = "1.2.0" }
-rpt-db-xml = { path = "crates/rpt-db-xml", version = "1.2.0" }
-rpt-db-json = { path = "crates/rpt-db-json", version = "1.2.0" }
-rpt-layout = { path = "crates/rpt-layout", version = "1.2.0" }
-rpt-text = { path = "crates/rpt-text", version = "1.2.0", default-features = false }
-rpt-render = { path = "crates/rpt-render", version = "1.2.0" }
-rpt-render-pdf = { path = "crates/rpt-render-pdf", version = "1.2.0" }
-rpt-render-svg = { path = "crates/rpt-render-svg", version = "1.2.0" }
-rpt-render-csv = { path = "crates/rpt-render-csv", version = "1.2.0" }
-rpt-render-xlsx = { path = "crates/rpt-render-xlsx", version = "1.2.0" }
-rpt-render-winprint = { path = "crates/rpt-render-winprint", version = "1.2.0" }
-rpt-render-util = { path = "crates/rpt-render-util", version = "1.2.0" }
+metafile = { package = "rpt-metafile", path = "crates/metafile", version = "1.3.0" }
+rpt-reader = { path = "crates/rpt-reader", version = "1.3.0" }
+rpt-model = { path = "crates/rpt-model", version = "1.3.0" }
+rpt-formula = { path = "crates/rpt-formula", version = "1.3.0" }
+rpt-kdl = { path = "crates/rpt-kdl", version = "1.3.0" }
+rpt-json = { path = "crates/rpt-json", version = "1.3.0" }
+rpt-pages = { path = "crates/rpt-pages", version = "1.3.0" }
+rpt-format-value = { path = "crates/rpt-format-value", version = "1.3.0" }
+rpt-data = { path = "crates/rpt-data", version = "1.3.0" }
+rpt-query = { path = "crates/rpt-query", version = "1.3.0" }
+rpt-db-postgres = { path = "crates/rpt-db-postgres", version = "1.3.0" }
+rpt-db-sqlite = { path = "crates/rpt-db-sqlite", version = "1.3.0" }
+rpt-db-mssql = { path = "crates/rpt-db-mssql", version = "1.3.0" }
+rpt-db-xml = { path = "crates/rpt-db-xml", version = "1.3.0" }
+rpt-db-json = { path = "crates/rpt-db-json", version = "1.3.0" }
+rpt-layout = { path = "crates/rpt-layout", version = "1.3.0" }
+rpt-text = { path = "crates/rpt-text", version = "1.3.0", default-features = false }
+rpt-render = { path = "crates/rpt-render", version = "1.3.0" }
+rpt-render-pdf = { path = "crates/rpt-render-pdf", version = "1.3.0" }
+rpt-render-svg = { path = "crates/rpt-render-svg", version = "1.3.0" }
+rpt-render-csv = { path = "crates/rpt-render-csv", version = "1.3.0" }
+rpt-render-xlsx = { path = "crates/rpt-render-xlsx", version = "1.3.0" }
+rpt-render-winprint = { path = "crates/rpt-render-winprint", version = "1.3.0" }
+rpt-render-util = { path = "crates/rpt-render-util", version = "1.3.0" }
 # Dev-only unpublished helper (`publish = false`): keep path-only so Cargo strips it during `cargo package`/`publish`.
 rpt-test-support = { path = "crates/rpt-test-support" }
 cfb = "0.17"
