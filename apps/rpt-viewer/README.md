@@ -74,3 +74,7 @@ rpt-viewer report.rpt --print --printer "Microsoft Print to PDF"
 | `Ctrl++` / `Ctrl+-` / `Ctrl+0` | Zoom in / zoom out / `100%` |
 | `Ctrl+1` / `Ctrl+2` | Fit Width / Fit Page |
 | `Esc` | Close active overlay/menu, or exit viewer |
+
+## Security & Stewardship
+
+See [SECURITY.md](https://github.com/BlueBlock/rpt-forge/blob/main/SECURITY.md#ownership--supply-chain-stewardship) for vulnerability reporting and my ownership & supply-chain stewardship commitments (not for sale, public notice before maintainer changes, CI-attested releases, and SSH-signed commits/tags).

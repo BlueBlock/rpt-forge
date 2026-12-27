@@ -82,3 +82,7 @@ html.free();
 | `renderKdl(kdl, optionsJson?)` | `WasmRenderOutput` | Render `.rpt.kdl` with inline `jsonData` / `csvData` / `xmlData` |
 
 `WasmRenderOutput` exposes `.bytes` (`Uint8Array`), `.text()` (`string`), `.format` (`string`), `.pageCount` (`number`), `.rowCount` (`number`), `.metadataJson()` (`string`), and `.free()`.
+
+## Security & Stewardship
+
+See [SECURITY.md](https://github.com/BlueBlock/rpt-forge/blob/main/SECURITY.md#ownership--supply-chain-stewardship) for vulnerability reporting and my ownership & supply-chain stewardship commitments (not for sale, public notice before maintainer changes, CI-attested releases, and SSH-signed commits/tags).

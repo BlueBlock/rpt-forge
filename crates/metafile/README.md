@@ -85,3 +85,7 @@ skipped by length.
 Licensed under either of [Apache License 2.0](LICENSE-APACHE) or [MIT license](LICENSE-MIT) at your
 option. Unless you explicitly state otherwise, any contribution intentionally submitted for inclusion
 in this crate shall be dual licensed as above, without any additional terms or conditions.
+
+## Security & Stewardship
+
+See [SECURITY.md](https://github.com/BlueBlock/rpt-forge/blob/main/SECURITY.md#ownership--supply-chain-stewardship) for vulnerability reporting and my ownership & supply-chain stewardship commitments (not for sale, public notice before maintainer changes, CI-attested releases, and SSH-signed commits/tags).

@@ -47,3 +47,12 @@ gh attestation verify rpt-forge-vX.Y.Z-<target>.tar.gz --repo BlueBlock/rpt-forg
 gh attestation verify rpt-forge-vX.Y.Z-<target>.tar.gz --repo BlueBlock/rpt-forge \
   --predicate-type https://spdx.dev/Document
 ```
+
+## Ownership & Supply-Chain Stewardship
+
+I maintain **rpt-forge** independently and make the following public commitments regarding long-term ownership and release integrity:
+
+- **Not for sale / no silent handoffs:** I will never quietly sell, monetize, or transfer ownership of this repository, its `crates.io` packages, its GHCR container namespace (`ghcr.io/blueblock/rpt-forge`), or its release pipelines.
+- **Public advance notice:** Before adding another maintainer with commit or release access, or transferring ownership, I will announce the change publicly in a pinned GitHub issue and in release notes ahead of time.
+- **Archive cleanly over unvetted handover:** If I ever step away without a vetted, publicly announced successor, I will archive the repository cleanly so anyone can inspect and fork it openly rather than handing control to an unknown third party.
+- **Verifiable releases & signed provenance:** Official release archives and multi-arch container images are built exclusively in GitHub Actions CI with `.sha256` checksums, SPDX SBOMs, and SLSA build provenance attestations (never uploaded manually). New commits and release tags are cryptographically SSH-signed (`Verified` on GitHub). For strict immutability in production, pin container images by immutable `@sha256:` digest (for example `ghcr.io/blueblock/rpt-forge@sha256:...`).

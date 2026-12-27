@@ -238,7 +238,7 @@ Full documentation lives under [`docs/`](docs/) — start at the [documentation 
 - **[Rendering](docs/rendering/README.md)** — data pipeline → Page IR → output backends, pagination, typography, `rpt-render` CLI, and verification harnesses.
 - **[Formula engine](docs/formula-engine/README.md)** — Crystal & Basic syntax, bytecode VM, builtins, UFLs, and static validator.
 - **[Workspace, development & roadmap](docs/project/README.md)** — crate architecture, module boundaries, building, testing, releasing, and the [mission & roadmap](docs/project/roadmap.md).
-- **[Changelog](CHANGELOG.md)** & **[Security policy](SECURITY.md)** — release history and vulnerability reporting.
+- **[Changelog](CHANGELOG.md)** & **[Security policy](SECURITY.md)** — release history, vulnerability reporting, and [ownership & supply-chain stewardship commitments](https://github.com/BlueBlock/rpt-forge/blob/main/SECURITY.md#ownership--supply-chain-stewardship) (not for sale, public advance notice before any maintainer/ownership changes, CI-attested builds, and SSH-signed commits/tags).
 
 ---
 

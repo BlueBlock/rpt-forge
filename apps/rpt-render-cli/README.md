@@ -37,8 +37,12 @@ RPT_DB_URL='postgres://user:pass@host:5432/db' rpt-render report.rpt --db -o out
 rpt-render report.rpt --xml data.xml --xsd schema.xsd -o out.pdf
 ```
 
-> `rpt-render` targets PDF only. For **SVG, HTML, CSV, TSV, JSON rows, or Excel (`.xlsx`)** output, use the Rust
-> backend crates (`rpt-render-svg`, `rpt-render-csv`, `rpt-render-xlsx`), [`rpt-viewer`](../rpt-viewer/README.md), or
-> [`rpt-mcp`](../rpt-mcp/README.md)'s `render_report` tool.
+> `rpt-render` supports **PDF** (default, including `--pdfa` / `--pdfua`), **SVG**, **HTML**, **CSV**, **TSV**,
+> **JSON rows**, and **Excel (`.xlsx`)** via `-f` / `--format` (or automatic `-o` extension inference), plus
+> `--worker` JSON-lines batch mode, `--font-map`, `--pages`, `--burst-group1`, and `--ufl-pack common`.
 
 See [`docs/rendering/08-cli.md`](../../docs/rendering/08-cli.md) for the complete flag and contract reference.
+
+## Security & Stewardship
+
+See [SECURITY.md](https://github.com/BlueBlock/rpt-forge/blob/main/SECURITY.md#ownership--supply-chain-stewardship) for vulnerability reporting and my ownership & supply-chain stewardship commitments (not for sale, public notice before maintainer changes, CI-attested releases, and SSH-signed commits/tags).
