@@ -1,0 +1,38 @@
+{
+  "name": "rpt-forge-wasm",
+  "version": "1.2.0",
+  "description": "Offline WebAssembly / JavaScript bindings for Crystal Reports (.rpt / .rpt.kdl) inspection, conversion, and PDF/SVG/HTML/CSV/XLSX rendering",
+  "license": "MPL-2.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/BlueBlock/rpt-forge.git",
+    "directory": "packages/rpt-forge-wasm"
+  },
+  "main": "./dist/node/rpt_wasm.js",
+  "module": "./dist/web/rpt_wasm.js",
+  "types": "./dist/web/rpt_wasm.d.ts",
+  "exports": {
+    ".": {
+      "node": {
+        "types": "./dist/node/rpt_wasm.d.ts",
+        "default": "./dist/node/rpt_wasm.js"
+      },
+      "default": {
+        "types": "./dist/web/rpt_wasm.d.ts",
+        "default": "./dist/web/rpt_wasm.js"
+      }
+    }
+  },
+  "files": [
+    "dist/node/",
+    "dist/web/",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "bash ../../scripts/build-wasm.sh",
+    "test": "node test.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

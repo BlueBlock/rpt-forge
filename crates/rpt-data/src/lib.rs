@@ -22,8 +22,8 @@ mod summary;
 mod value_order;
 
 pub use context::{
-    normalize_param_name, DataContext, DateTimeSpecials, FormulaRegistry, GroupNameScope,
-    Parameters, SharedState, SummaryScope,
+    normalize_param_name, AlertScope, DataContext, DateTimeSpecials, FormulaRegistry,
+    GroupNameScope, Parameters, SharedState, SummaryScope,
 };
 pub use diagnostics::{CollectingSink, DiagnosticKind, DiagnosticSink, EvalDiagnostic};
 pub use eval_time::{classify_eval_time, EvalTime};

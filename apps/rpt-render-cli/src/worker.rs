@@ -127,6 +127,15 @@ struct WorkerRequest {
     data_only: bool,
 }
 
+/// One triggered report alert reported in a worker JSON response.
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+struct WorkerAlert {
+    name: String,
+    message: String,
+    record_numbers: Vec<i64>,
+}
+
 /// One JSON-lines response written to stdout after each job.
 #[derive(Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -146,6 +155,8 @@ struct WorkerResponse {
     bytes: Option<u64>,
     #[serde(skip_serializing_if = "Option::is_none")]
     warnings: Option<usize>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    alerts: Vec<WorkerAlert>,
     elapsed_ms: u128,
     #[serde(skip_serializing_if = "Option::is_none")]
     error: Option<String>,
@@ -158,6 +169,7 @@ struct JobStats {
     pages: usize,
     bytes: u64,
     warnings: usize,
+    alerts: Vec<WorkerAlert>,
 }
 
 /// Run the persistent JSON-lines worker loop until stdin reaches EOF.
@@ -205,6 +217,7 @@ pub(crate) fn run_worker(base: &Cli, log: &Log) -> Result<(), RenderError> {
                 pages: None,
                 bytes: None,
                 warnings: None,
+                alerts: Vec::new(),
                 elapsed_ms: started.elapsed().as_millis(),
                 error: Some(format!("invalid JSON request: {err}")),
             },
@@ -227,6 +240,7 @@ pub(crate) fn run_worker(base: &Cli, log: &Log) -> Result<(), RenderError> {
                         pages: Some(stats.pages),
                         bytes: Some(stats.bytes),
                         warnings: Some(stats.warnings),
+                        alerts: stats.alerts,
                         elapsed_ms: started.elapsed().as_millis(),
                         error: None,
                     },
@@ -239,6 +253,7 @@ pub(crate) fn run_worker(base: &Cli, log: &Log) -> Result<(), RenderError> {
                         pages: None,
                         bytes: None,
                         warnings: None,
+                        alerts: Vec::new(),
                         elapsed_ms: started.elapsed().as_millis(),
                         error: Some(err.to_string()),
                     },
@@ -528,6 +543,15 @@ fn execute_job(
     output::write_output(&dest, &doc, &pdf_opts, &out_opts, &job_log)?;
 
     let bytes = output_bytes(Path::new(&req.output));
+    let alerts = doc
+        .alerts
+        .iter()
+        .map(|a| WorkerAlert {
+            name: a.name.clone(),
+            message: a.message.clone(),
+            record_numbers: a.record_numbers.clone(),
+        })
+        .collect();
     Ok(JobStats {
         output: req.output.clone(),
         format: effective_format.label(),
@@ -535,6 +559,7 @@ fn execute_job(
         pages: doc.pages.len(),
         bytes,
         warnings: job_log.warning_count(),
+        alerts,
     })
 }
 

@@ -309,9 +309,30 @@ jobs:
           cargo build --target wasm32-unknown-unknown
           -p rpt-model -p rpt-pages -p rpt-layout -p rpt-data -p rpt-query
           -p rpt-format-value -p rpt-kdl -p rpt-formula -p rpt-metafile
-          -p rpt-text -p rpt-render -p rpt-render-pdf -p rpt-render-svg
-          -p rpt-render-csv -p rpt-render-xlsx -p rpt-render-util
-          -p rpt-db-xml -p rpt-db-json
+          -p rpt-text -p rpt-reader -p rpt-render -p rpt-render-pdf
+          -p rpt-render-svg -p rpt-render-csv -p rpt-render-xlsx
+          -p rpt-render-util -p rpt-db-xml -p rpt-db-json -p rpt-wasm
+      - name: Build WASM/JS package and run Node.js E2E tests
+        run: |
+          set -euo pipefail
+          wb_version=$(awk '
+            /^\[\[package\]\]$/ { in_pkg = 1; name = ""; next }
+            in_pkg && /^name = "wasm-bindgen"$/ { name = "wasm-bindgen"; next }
+            in_pkg && name == "wasm-bindgen" && /^version = / {
+              match($0, /"[^"]*"/); print substr($0, RSTART + 1, RLENGTH - 2); exit
+            }
+          ' Cargo.lock)
+          tmp=$(mktemp -d)
+          trap 'rm -rf "$tmp"' EXIT
+          tarball="wasm-bindgen-${wb_version}-x86_64-unknown-linux-musl.tar.gz"
+          base_url="https://github.com/wasm-bindgen/wasm-bindgen/releases/download/${wb_version}"
+          curl -fsSL "${base_url}/${tarball}" -o "${tmp}/${tarball}"
+          curl -fsSL "${base_url}/${tarball}.sha256sum" -o "${tmp}/${tarball}.sha256sum"
+          (cd "${tmp}" && sha256sum -c "${tarball}.sha256sum")
+          tar -xzf "${tmp}/${tarball}" -C "${tmp}"
+          export PATH="${tmp}/wasm-bindgen-${wb_version}-x86_64-unknown-linux-musl:${PATH}"
+          bash scripts/build-wasm.sh
+          node packages/rpt-forge-wasm/test.mjs
 
   # Supply-chain gate: RUSTSEC advisories, duplicate-version drift, license allowlist, and crate
   # sources.

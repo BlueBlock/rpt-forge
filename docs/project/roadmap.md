@@ -148,13 +148,19 @@ High-ROI runtime depth, batch throughput, and Crystal SP40 parity additions:
 
 ### Backlog — `v1.3+` (Ecosystem Adoption & Fixture-Gated Parity)
 
-- **Publishing & non-Rust embedding:**
-  - Stabilize and publish core Rust crates (`rpt-model`, `rpt-reader`, `rpt-kdl`, `rpt-formula`, `rpt-pages`,
-    `rpt-render`, `rpt-metafile`) to `crates.io` (`scripts/publish-crates.sh` verified dry-run; awaiting `crates.io`
-    token).
-  - Evaluate a thin **WASM/JS package** (browser/Node inspection & offline rendering) when browser-side demand warrants.
-- **Rare record families (fixture-gated):** Complete decoding/rendering for `0x0150` Report Alerts, OLAP grids,
-  Flash/Xcelsius, and XML/XSLT export definitions as clean-room Crystal Designer probe fixtures become available.
+- **Thin WASM/JS package (`crates/rpt-wasm` + `packages/rpt-forge-wasm/`) *(Shipped on `main`)*:** Offline
+  `wasm-bindgen` bindings and dual Node.js/Web ESM bundles (`scripts/build-wasm.sh`, gated in CI with live Node.js E2E
+  tests) exposing `inspectRpt`, `inspectKdl`, `rptToKdl`, `rptToJson`, `kdlToJson`, `renderRpt`, and `renderKdl` across
+  PDF, SVG, HTML, CSV, TSV, JSON-rows, and XLSX.
+- **Report Alert formula builtins & structured alert output *(Shipped on `main`)*:** Implemented Crystal's
+  `IsAlertEnabled(name)`, `IsAlertTriggered(name)`, and `AlertMessage(name)` formula builtins (classified as
+  `WhilePrintingRecords` and wired live through `AlertScope` / `AlertTracker`), and surfaced triggered `alerts` in
+  `rpt-render --worker`, `rpt-mcp` `render_report`, and `rpt-wasm`.
+- **Publishing to `crates.io`:** All 30 publishable crates verified via `scripts/publish-crates.sh --dry-run` at
+  `v1.2.0`; awaiting `crates.io` login / `CARGO_REGISTRY_TOKEN` to run `scripts/publish-crates.sh --execute`.
+- **Rare binary record families (fixture-gated):** Complete binary wire-format decoding for `0x0150` Report Alert
+  metadata records, OLAP grids, Flash/Xcelsius, and XML/XSLT export definitions as clean-room Crystal Designer probe
+  fixtures become available.
 
 ---
 

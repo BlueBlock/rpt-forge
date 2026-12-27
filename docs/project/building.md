@@ -107,11 +107,11 @@ explicitly to `render_dataset_with`. It is chosen at the call site, never fallen
 
 ### WebAssembly (`wasm32-unknown-unknown`)
 
-`wasm32-unknown-unknown` is a first-class target for the pipeline, and CI's `wasm` job builds **18 portable crates**
-for it on every push: the render/data path, its dependency-free leaves, and the pure-Rust file/export crates
-(`rpt-model`, `rpt-pages`, `rpt-layout`, `rpt-data`, `rpt-query`, `rpt-format-value`, `rpt-kdl`, `rpt-formula`,
-`rpt-metafile`, `rpt-text`, `rpt-render`, `rpt-render-pdf`, `rpt-render-svg`, `rpt-render-csv`, `rpt-render-xlsx`,
-`rpt-render-util`, `rpt-db-xml`, `rpt-db-json`).
+`wasm32-unknown-unknown` is a first-class target for the pipeline, and CI's `wasm` job builds **20 portable crates**
+for it on every push: the reader/render/data path, its dependency-free leaves, the pure-Rust file/export crates, and the
+JS bindings crate (`rpt-model`, `rpt-pages`, `rpt-layout`, `rpt-data`, `rpt-query`, `rpt-format-value`, `rpt-kdl`,
+`rpt-formula`, `rpt-metafile`, `rpt-text`, `rpt-reader`, `rpt-render`, `rpt-render-pdf`, `rpt-render-svg`,
+`rpt-render-csv`, `rpt-render-xlsx`, `rpt-render-util`, `rpt-db-xml`, `rpt-db-json`, `rpt-wasm`).
 
 Native-only crates are excluded **by design** rather than by defect — the live database drivers (`rpt-db-postgres`,
 `rpt-db-sqlite`, `rpt-db-mssql`, `rpt-db-odbc`) and Windows-native crates (`rpt-render-winprint`,
@@ -121,8 +121,13 @@ Native-only crates are excluded **by design** rather than by defect — the live
 Font handling needs no filesystem: the Liberation faces are compiled in with `include_bytes!`, and the bundled set is
 the default source. A WASM host gets real shaping and real metrics, not an approximation.
 
-`rpt-reader` and `rpt-json` happen to compile for wasm32 today but are **not** gated, because they are reader-side and
-their portability is not a promise — gating them would turn an accident into a contract.
+To build the Node.js and Web ESM JS/TS bundles under `packages/rpt-forge-wasm/dist/` and run the Node.js end-to-end
+test suite locally (also gated in CI's `wasm` job):
+
+```sh
+bash scripts/build-wasm.sh
+node packages/rpt-forge-wasm/test.mjs
+```
 
 ### Windows-native crates
 

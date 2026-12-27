@@ -19,9 +19,9 @@ Regenerate with `scripts/gen-third-party-notices.sh`.
 
 ## Summary
 
-- [`Apache-2.0`](#apache-2.0) — 172 crates
+- [`Apache-2.0`](#apache-2.0) — 176 crates
 - [`MIT`](#mit) — 38 crates
-- [`MPL-2.0`](#mpl-2.0) — 31 crates
+- [`MPL-2.0`](#mpl-2.0) — 32 crates
 - [`BSD-3-Clause`](#bsd-3-clause) — 5 crates
 - [`Unicode-3.0`](#unicode-3.0) — 5 crates
 - [`ISC`](#isc) — 4 crates
@@ -30,7 +30,7 @@ Regenerate with `scripts/gen-third-party-notices.sh`.
 
 ## Apache License 2.0 (`Apache-2.0`)
 
-172 crates are distributed under the terms below:
+176 crates are distributed under the terms below:
 
 - **adler2 2.0.1**
 - **arrayvec 0.7.8**
@@ -179,6 +179,10 @@ Regenerate with `scripts/gen-third-party-notices.sh`.
 - **unicode-segmentation 1.13.3**
 - **unicode-width 0.1.14**
 - **uuid 1.23.4**
+- **wasm-bindgen 0.2.126**
+- **wasm-bindgen-macro 0.2.126**
+- **wasm-bindgen-macro-support 0.2.126**
+- **wasm-bindgen-shared 0.2.126**
 - **web-time 1.1.0** — Copyright 2023 dAxpeDDa
 - **weezl 0.1.12**
 - **whoami 2.1.2**
@@ -509,7 +513,7 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ## Mozilla Public License 2.0 (`MPL-2.0`)
 
-31 crates are distributed under the terms below:
+32 crates are distributed under the terms below:
 
 - **rpt-cli 1.2.0**
 - **rpt-data 1.2.0**
@@ -541,6 +545,7 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 - **rpt-text 1.2.0**
 - **rpt-text-directwrite 1.2.0**
 - **rpt-viewer 1.2.0**
+- **rpt-wasm 1.2.0**
 - **solstice-seed 1.2.0**
 
 Terms, reproduced from the copy shipped by `rpt-cli 1.2.0`:

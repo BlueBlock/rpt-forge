@@ -745,3 +745,99 @@ fn report_alerts_evaluate_during_print_pass() {
     assert_eq!(doc.alerts[0].message, "High sales hit: 120");
     assert_eq!(doc.alerts[0].record_numbers, vec![2, 4]);
 }
+
+#[test]
+fn alert_formula_builtins_query_live_alert_state() {
+    use rpt_model::{FieldDef, FieldKindData, Formula, FormulaField, FormulaSyntax, ReportAlert};
+
+    let mut report = Report::default();
+    report.data_definition.alerts = vec![
+        ReportAlert {
+            name: "HighSales".into(),
+            condition: Formula("{t.sales} >= 100".into()),
+            condition_syntax: FormulaSyntax::Crystal,
+            message_formula: Some(Formula("\"Hit \" + ToText({t.sales}, 0)".into())),
+            message_syntax: FormulaSyntax::Crystal,
+        },
+        ReportAlert {
+            name: "Never".into(),
+            condition: Formula("{t.sales} > 9999".into()),
+            condition_syntax: FormulaSyntax::Crystal,
+            message_formula: None,
+            message_syntax: FormulaSyntax::Crystal,
+        },
+    ];
+    report.data_definition.field_definitions = vec![
+        FieldDef {
+            name: "RowAlert".into(),
+            value_type: FieldValueType::String,
+            kind: FieldKindData::Formula(FormulaField {
+                text: Formula(
+                    "ToText(IsAlertEnabled(\"HighSales\")) + \"|\" + ToText(IsAlertTriggered(\"HighSales\")) + \"|\" + AlertMessage(\"HighSales\")".into(),
+                ),
+                ..Default::default()
+            }),
+            ..Default::default()
+        },
+        FieldDef {
+            name: "FooterSummary".into(),
+            value_type: FieldValueType::String,
+            kind: FieldKindData::Formula(FormulaField {
+                text: Formula(
+                    "ToText(IsAlertEnabled(\"Never\")) + \"|\" + ToText(IsAlertTriggered(\"Never\")) + \"|\" + ToText(IsAlertEnabled(\"Missing\")) + \"|\" + AlertMessage(\"highsales\")".into(),
+                ),
+                ..Default::default()
+            }),
+            ..Default::default()
+        },
+    ];
+    let mut row_obj = special_object("F1", "{@RowAlert}", 0);
+    row_obj.bounds.width = Twips(6000);
+    if let ReportObjectKind::Field(ref mut f) = row_obj.kind {
+        f.ref_kind = FieldRefKind::Formula;
+    }
+    let mut footer_obj = special_object("F2", "{@FooterSummary}", 0);
+    footer_obj.bounds.width = Twips(6000);
+    if let ReportObjectKind::Field(ref mut f) = footer_obj.kind {
+        f.ref_kind = FieldRefKind::Formula;
+    }
+    report.report_definition.areas = vec![
+        area(
+            AreaSectionKind::Detail,
+            vec![section(AreaSectionKind::Detail, "D", 300, vec![row_obj])],
+        ),
+        area(
+            AreaSectionKind::ReportFooter,
+            vec![section(
+                AreaSectionKind::ReportFooter,
+                "RF",
+                300,
+                vec![footer_obj],
+            )],
+        ),
+    ];
+    let saved = saved_data(
+        &[("t.sales", FieldValueType::Number)],
+        &[&["50"], &["120"], &["80"]],
+    );
+    let ds = build_dataset(&SavedDataSource::new(&saved), &report.data_definition);
+    let formulas = rpt_data::compile_formulas(&report.data_definition);
+    let doc = layout(&report, &ds, &formulas);
+    let texts: Vec<&str> = doc.pages[0]
+        .ops
+        .iter()
+        .filter_map(|op| match op {
+            DrawOp::Text(t) => Some(t.text.as_str()),
+            _ => None,
+        })
+        .collect();
+    assert_eq!(
+        texts,
+        vec![
+            "True|False|",
+            "True|True|Hit 120",
+            "True|True|Hit 120",
+            "True|False|False|Hit 120",
+        ]
+    );
+}

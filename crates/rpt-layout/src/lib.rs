@@ -281,6 +281,8 @@ pub fn layout_with_images(
     // the print walk, so the print pass reuses the recorded values (single-fire).
     let running_totals = RunningTotals::from_data_def(&report.data_definition);
     let eval_diagnostics = rpt_data::CollectingSink::new();
+    let alert_diagnostics: DiagSink = RefCell::new(Vec::new());
+    let alert_tracker = AlertTracker::compile(report, &alert_diagnostics);
     let scheduled = run_schedule(
         report,
         dataset,
@@ -297,12 +299,14 @@ pub fn layout_with_images(
         &running_totals,
         &scheduled,
         &eval_diagnostics,
+        &alert_tracker,
         scope_data,
         locale,
     )
     .with_image_resolver(image_resolver)
     .run()
     .0;
+    doc.diagnostics.extend(alert_diagnostics.into_inner());
     doc.diagnostics.extend(crate::diagnostics::from_evals(
         &eval_diagnostics.into_diagnostics(),
     ));
@@ -641,7 +645,7 @@ pub(crate) struct Formatter<'a> {
     /// print (see [`place::PendingSpan`]). They always refer to ops on the current page.
     pending_spans: Vec<place::PendingSpan>,
     /// Compiled report alerts evaluated per printed detail row and drained onto `PagedDocument::alerts`.
-    alerts: Vec<CompiledAlert>,
+    alerts: &'a AlertTracker,
     /// Spans that were open at a page break and continue on the next page (the box does not close at
     /// the break). Re-opened at the top of the next page.
     carried_spans: Vec<place::CarriedSpan>,
@@ -748,56 +752,55 @@ pub(crate) struct GroupScope<'a> {
     pub(crate) header_emitted: bool,
 }
 
-/// A compiled report alert tracked across the print pass.
-struct CompiledAlert {
+/// Compiled bytecode for a single report alert (immutable across the print pass).
+struct CompiledAlertDef {
     name: String,
     condition: rpt_formula::eval::vm::Chunk,
     message: Option<rpt_formula::eval::vm::Chunk>,
+}
+
+/// Mutable print-pass state for a single report alert.
+#[derive(Default)]
+struct AlertRuntimeState {
     resolved_message: Option<String>,
     record_numbers: Vec<i64>,
 }
 
-fn compile_alerts(report: &Report, diag: &DiagSink) -> Vec<CompiledAlert> {
-    let mut out = Vec::with_capacity(report.data_definition.alerts.len());
-    for a in &report.data_definition.alerts {
-        if a.condition.0.trim().is_empty() {
-            continue;
-        }
-        let cond_syntax = match a.condition_syntax {
-            rpt_model::FormulaSyntax::Basic => rpt_formula::Syntax::Basic,
-            _ => rpt_formula::Syntax::Crystal,
-        };
-        let (cond_ast, cond_diags) = rpt_formula::parse(&a.condition.0, cond_syntax);
-        for d in &cond_diags {
-            push_diag(
-                diag,
-                Diagnostic::warn(
-                    rpt_pages::DiagnosticKind::FormulaParse,
-                    format!(
-                        "alert `{}` condition: {} at byte {}",
-                        a.name, d.message, d.start
-                    ),
-                )
-                .with_source(&a.name)
-                .at_span(d.start..d.end),
-            );
-        }
-        let message = a.message_formula.as_ref().and_then(|mf| {
-            if mf.0.trim().is_empty() {
-                return None;
+/// Live report-alert tracker owned for the duration of a formatting pass and exposed to formulas
+/// through [`rpt_data::AlertScope`] (`IsAlertEnabled`, `IsAlertTriggered`, `AlertMessage`).
+pub(crate) struct AlertTracker {
+    defs: Vec<CompiledAlertDef>,
+    state: RefCell<Vec<AlertRuntimeState>>,
+}
+
+impl std::fmt::Debug for AlertTracker {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("AlertTracker")
+            .field("count", &self.defs.len())
+            .finish()
+    }
+}
+
+impl AlertTracker {
+    /// Compile all non-empty report alert conditions and message formulas.
+    pub(crate) fn compile(report: &Report, diag: &DiagSink) -> Self {
+        let mut defs = Vec::with_capacity(report.data_definition.alerts.len());
+        for a in &report.data_definition.alerts {
+            if a.condition.0.trim().is_empty() {
+                continue;
             }
-            let msg_syntax = match a.message_syntax {
+            let cond_syntax = match a.condition_syntax {
                 rpt_model::FormulaSyntax::Basic => rpt_formula::Syntax::Basic,
                 _ => rpt_formula::Syntax::Crystal,
             };
-            let (msg_ast, msg_diags) = rpt_formula::parse(&mf.0, msg_syntax);
-            for d in &msg_diags {
+            let (cond_ast, cond_diags) = rpt_formula::parse(&a.condition.0, cond_syntax);
+            for d in &cond_diags {
                 push_diag(
                     diag,
                     Diagnostic::warn(
                         rpt_pages::DiagnosticKind::FormulaParse,
                         format!(
-                            "alert `{}` message: {} at byte {}",
+                            "alert `{}` condition: {} at byte {}",
                             a.name, d.message, d.start
                         ),
                     )
@@ -805,17 +808,83 @@ fn compile_alerts(report: &Report, diag: &DiagSink) -> Vec<CompiledAlert> {
                     .at_span(d.start..d.end),
                 );
             }
-            Some(rpt_formula::eval::vm::compile(&msg_ast))
-        });
-        out.push(CompiledAlert {
-            name: a.name.clone(),
-            condition: rpt_formula::eval::vm::compile(&cond_ast),
-            message,
-            resolved_message: None,
-            record_numbers: Vec::new(),
-        });
+            let message = a.message_formula.as_ref().and_then(|mf| {
+                if mf.0.trim().is_empty() {
+                    return None;
+                }
+                let msg_syntax = match a.message_syntax {
+                    rpt_model::FormulaSyntax::Basic => rpt_formula::Syntax::Basic,
+                    _ => rpt_formula::Syntax::Crystal,
+                };
+                let (msg_ast, msg_diags) = rpt_formula::parse(&mf.0, msg_syntax);
+                for d in &msg_diags {
+                    push_diag(
+                        diag,
+                        Diagnostic::warn(
+                            rpt_pages::DiagnosticKind::FormulaParse,
+                            format!(
+                                "alert `{}` message: {} at byte {}",
+                                a.name, d.message, d.start
+                            ),
+                        )
+                        .with_source(&a.name)
+                        .at_span(d.start..d.end),
+                    );
+                }
+                Some(rpt_formula::eval::vm::compile(&msg_ast))
+            });
+            defs.push(CompiledAlertDef {
+                name: a.name.clone(),
+                condition: rpt_formula::eval::vm::compile(&cond_ast),
+                message,
+            });
+        }
+        let state = RefCell::new(
+            (0..defs.len())
+                .map(|_| AlertRuntimeState::default())
+                .collect(),
+        );
+        Self { defs, state }
     }
-    out
+
+    fn is_empty(&self) -> bool {
+        self.defs.is_empty()
+    }
+
+    fn snapshot_triggered(&self) -> Vec<rpt_pages::TriggeredAlert> {
+        let states = self.state.borrow();
+        self.defs
+            .iter()
+            .zip(states.iter())
+            .filter(|(_, s)| !s.record_numbers.is_empty())
+            .map(|(d, s)| rpt_pages::TriggeredAlert {
+                message: s.resolved_message.clone().unwrap_or_else(|| d.name.clone()),
+                name: d.name.clone(),
+                record_numbers: s.record_numbers.clone(),
+            })
+            .collect()
+    }
+}
+
+impl rpt_data::AlertScope for AlertTracker {
+    fn alert_info(&self, name: &str) -> rpt_formula::eval::AlertInfo {
+        let states = self.state.borrow();
+        if let Some((def, st)) = self
+            .defs
+            .iter()
+            .zip(states.iter())
+            .find(|(d, _)| d.name.eq_ignore_ascii_case(name))
+        {
+            let _ = def;
+            rpt_formula::eval::AlertInfo {
+                enabled: true,
+                triggered: !st.record_numbers.is_empty(),
+                message: st.resolved_message.clone(),
+            }
+        } else {
+            rpt_formula::eval::AlertInfo::default()
+        }
+    }
 }
 
 impl<'a> Formatter<'a> {
@@ -829,6 +898,7 @@ impl<'a> Formatter<'a> {
         running_totals: &'a RunningTotals,
         scheduled: &'a ScheduledValues,
         eval_diagnostics: &'a rpt_data::CollectingSink,
+        alerts: &'a AlertTracker,
         scope_data: Option<&'a dyn ScopeData>,
         locale: Locale,
     ) -> Formatter<'a> {
@@ -878,7 +948,6 @@ impl<'a> Formatter<'a> {
         let first_detail_row = print_rows.first().copied();
         let last_detail_row = print_rows.last().copied();
         let diagnostics: DiagSink = RefCell::new(Vec::new());
-        let alerts = compile_alerts(report, &diagnostics);
         Formatter {
             report,
             dataset,
@@ -1037,16 +1106,7 @@ impl<'a> Formatter<'a> {
         self.resolve_page_totals();
         // Page membership is now final too: blank the repeated currency symbols.
         let deferred = self.resolve_currency_symbols();
-        let alerts = self
-            .alerts
-            .into_iter()
-            .filter(|a| !a.record_numbers.is_empty())
-            .map(|a| rpt_pages::TriggeredAlert {
-                message: a.resolved_message.unwrap_or_else(|| a.name.clone()),
-                name: a.name,
-                record_numbers: a.record_numbers,
-            })
-            .collect();
+        let alerts = self.alerts.snapshot_triggered();
         let doc = PagedDocument {
             pages: self.pages,
             checkpoints: self.checkpoints,
@@ -1230,27 +1290,26 @@ impl<'a> Formatter<'a> {
             return;
         }
         let record_number = self.record_number;
-        let ctx = context(
-            row,
-            self.formulas,
-            &self.dataset.params,
-            state,
-            self.state_vars,
-            self.running_totals,
-            self.scheduled,
-        );
-        for alert in &mut self.alerts {
-            if let Ok(Value::Bool(true)) = rpt_formula::eval::vm::run(&alert.condition, &ctx) {
-                alert.record_numbers.push(record_number);
-                if alert.resolved_message.is_none() {
-                    let msg = alert
+        let ctx = self.context(row, state);
+        for (idx, def) in self.alerts.defs.iter().enumerate() {
+            if let Ok(Value::Bool(true)) = rpt_formula::eval::vm::run(&def.condition, &ctx) {
+                let needs_msg = self.alerts.state.borrow()[idx].resolved_message.is_none();
+                let resolved = if needs_msg {
+                    let msg = def
                         .message
                         .as_ref()
                         .and_then(|chunk| rpt_formula::eval::vm::run(chunk, &ctx).ok())
                         .and_then(|v| v.to_text_default())
                         .filter(|s| !s.is_empty())
-                        .unwrap_or_else(|| alert.name.clone());
-                    alert.resolved_message = Some(msg);
+                        .unwrap_or_else(|| def.name.clone());
+                    Some(msg)
+                } else {
+                    None
+                };
+                let mut states = self.alerts.state.borrow_mut();
+                states[idx].record_numbers.push(record_number);
+                if states[idx].resolved_message.is_none() {
+                    states[idx].resolved_message = resolved;
                 }
             }
         }
@@ -1287,6 +1346,7 @@ impl<'a> Formatter<'a> {
             self.scheduled,
         )
         .with_diagnostics(self.eval_diagnostics)
+        .with_alerts(self.alerts)
         .with_adjacent_rows(prev, next)
         .with_special("onfirstrecord", Value::Bool(on_first))
         .with_special("onlastrecord", Value::Bool(on_last))

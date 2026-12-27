@@ -217,6 +217,17 @@ pub fn render_report(args: &Value, cache: &mut ReportCache) -> Result<Value, Too
             })
         })
         .collect();
+    let alerts: Vec<Value> = pages
+        .alerts
+        .iter()
+        .map(|a| {
+            json!({
+                "name": a.name,
+                "message": a.message,
+                "recordNumbers": a.record_numbers,
+            })
+        })
+        .collect();
 
     match format.as_str() {
         "pdf" => {
@@ -241,6 +252,7 @@ pub fn render_report(args: &Value, cache: &mut ReportCache) -> Result<Value, Too
                 "bytes": bytes.len(),
                 "pageCount": page_count,
                 "diagnostics": diagnostics,
+                "alerts": alerts,
             }))
         }
         "xlsx" => {
@@ -266,6 +278,7 @@ pub fn render_report(args: &Value, cache: &mut ReportCache) -> Result<Value, Too
                 "bytes": bytes.len(),
                 "pageCount": page_count,
                 "diagnostics": diagnostics,
+                "alerts": alerts,
             }))
         }
         "csv" | "tsv" => {
@@ -283,6 +296,7 @@ pub fn render_report(args: &Value, cache: &mut ReportCache) -> Result<Value, Too
                 out_arg,
                 page_count,
                 diagnostics,
+                alerts,
                 max_chars,
             )
         }
@@ -296,6 +310,7 @@ pub fn render_report(args: &Value, cache: &mut ReportCache) -> Result<Value, Too
                 out_arg,
                 page_count,
                 diagnostics,
+                alerts,
                 max_chars,
             )
         }
@@ -309,6 +324,7 @@ pub fn render_report(args: &Value, cache: &mut ReportCache) -> Result<Value, Too
                 out_arg,
                 page_count,
                 diagnostics,
+                alerts,
                 max_chars,
             )
         }
@@ -328,6 +344,7 @@ pub fn render_report(args: &Value, cache: &mut ReportCache) -> Result<Value, Too
                     out_arg,
                     page_count,
                     diagnostics,
+                    alerts,
                     max_chars,
                 )
             } else if let Some(out_dir_str) = out_arg {
@@ -349,6 +366,7 @@ pub fn render_report(args: &Value, cache: &mut ReportCache) -> Result<Value, Too
                         "pageCount": page_count,
                         "bytes": first.len(),
                         "diagnostics": diagnostics,
+                        "alerts": alerts,
                     }))
                 } else {
                     std::fs::create_dir_all(out_path).map_err(|e| {
@@ -371,6 +389,7 @@ pub fn render_report(args: &Value, cache: &mut ReportCache) -> Result<Value, Too
                         "files": files,
                         "pageCount": page_count,
                         "diagnostics": diagnostics,
+                        "alerts": alerts,
                     }))
                 }
             } else {
@@ -390,6 +409,7 @@ pub fn render_report(args: &Value, cache: &mut ReportCache) -> Result<Value, Too
                     "truncated": truncated,
                     "content": content,
                     "diagnostics": diagnostics,
+                    "alerts": alerts,
                 }))
             }
         }
@@ -487,6 +507,7 @@ fn finish_text_render(
     out_arg: Option<&str>,
     page_count: usize,
     diagnostics: Vec<Value>,
+    alerts: Vec<Value>,
     max_chars: usize,
 ) -> Result<Value, ToolError> {
     if let Some(out_str) = out_arg {
@@ -500,6 +521,7 @@ fn finish_text_render(
             "bytes": text.len(),
             "pageCount": page_count,
             "diagnostics": diagnostics,
+            "alerts": alerts,
         }));
     }
     let (content, truncated) = truncate_utf8(text, max_chars);
@@ -512,6 +534,7 @@ fn finish_text_render(
         "truncated": truncated,
         "content": content,
         "diagnostics": diagnostics,
+        "alerts": alerts,
     }))
 }
 

@@ -92,6 +92,17 @@ enum Kind {
     /// Cross-tab row/column dimension lookup (`GridRowColumnValue("field")`), resolved via
     /// [`EvalContext::grid_row_column_value`].
     GridValue,
+    /// Report alert status query (`AlertMessage`, `IsAlertEnabled`, `IsAlertTriggered`), resolved
+    /// via [`EvalContext::alert_info`].
+    AlertStatus(AlertFn),
+}
+
+/// Which report-alert query builtin was invoked.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum AlertFn {
+    Message,
+    IsEnabled,
+    IsTriggered,
 }
 
 /// [`TABLE`] entry for an eager function. The [`Builtin`] variant names the owning family module, so
@@ -107,6 +118,7 @@ const TABLE: &[(&str, Kind)] = &[
     ("aged0to30days", Kind::DateRange(DateRange::Aged0To30Days)),
     ("aged31to60days", Kind::DateRange(DateRange::Aged31To60Days)),
     ("aged61to90days", Kind::DateRange(DateRange::Aged61To90Days)),
+    ("alertmessage", Kind::AlertStatus(AlertFn::Message)),
     (
         "alldatesfromtoday",
         Kind::DateRange(DateRange::AllDatesFromToday),
@@ -342,6 +354,8 @@ const TABLE: &[(&str, Kind)] = &[
     func("int", Builtin::Math(MathFn::Int)),
     func("ipmt", Builtin::Financial(FinancialFn::Ipmt)),
     func("irr", Builtin::Financial(FinancialFn::Irr)),
+    ("isalertenabled", Kind::AlertStatus(AlertFn::IsEnabled)),
+    ("isalerttriggered", Kind::AlertStatus(AlertFn::IsTriggered)),
     func("isdate", Builtin::DateTime(DateTimeFn::IsDate)),
     func("isdatetime", Builtin::DateTime(DateTimeFn::IsDateTime)),
     func("isnull", Builtin::Misc(MiscFn::IsNull)),
@@ -525,6 +539,13 @@ pub fn is_record_nav(name: &str) -> bool {
     matches!(lookup(&name.to_lowercase()), Some(Kind::RecordNav))
 }
 
+/// Whether `name` is a report-alert query builtin (`AlertMessage`/`IsAlertEnabled`/
+/// `IsAlertTriggered`) — evaluated during the print pass after alert conditions run. `name` is
+/// lowercased before matching.
+pub fn is_alert_fn(name: &str) -> bool {
+    matches!(lookup(&name.to_lowercase()), Some(Kind::AlertStatus(_)))
+}
+
 impl Builtin {
     /// Builtins that must see `Null` arguments rather than have them propagate.
     fn accepts_null(self) -> bool {
@@ -596,6 +617,28 @@ pub(super) fn dispatch(
             _ => Err(EvalError::Unsupported(format!(
                 "`{name}` expects a field-name string"
             ))),
+        },
+        Kind::AlertStatus(which) => match args {
+            [Value::Str(alert_name)] => match ctx.alert_info(alert_name) {
+                Some(info) => Ok(match which {
+                    AlertFn::IsEnabled => Value::Bool(info.enabled),
+                    AlertFn::IsTriggered => Value::Bool(info.triggered),
+                    AlertFn::Message => Value::Str(info.message.unwrap_or_default()),
+                }),
+                None => Err(EvalError::Unsupported(format!(
+                    "`{name}` needs report alert context"
+                ))),
+            },
+            [Value::Null] => Ok(Value::Null),
+            [other] => Err(EvalError::TypeMismatch {
+                what: name.to_string(),
+                got: other.type_name().into(),
+            }),
+            _ => Err(EvalError::Arity {
+                name: name.to_string(),
+                expected: "1 argument".into(),
+                got: args.len(),
+            }),
         },
         Kind::Func(builtin) => {
             // Table-driven arity gate: reject a structurally wrong argument count before the family

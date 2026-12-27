@@ -70,6 +70,14 @@ done < <(awk '
   in_table && /path[[:space:]]*=[[:space:]]*"crates\// { print }
 ' Cargo.toml)
 
+# Keep the companion JS/WASM package manifest locked to the workspace version as well.
+if [[ -f packages/rpt-forge-wasm/package.json ]]; then
+  if ! grep -q "\"version\"[[:space:]]*:[[:space:]]*\"${manifest}\"" packages/rpt-forge-wasm/package.json; then
+    echo "error: packages/rpt-forge-wasm/package.json version does not match workspace version $manifest" >&2
+    fail=1
+  fi
+fi
+
 if ((fail)); then
   exit 1
 fi

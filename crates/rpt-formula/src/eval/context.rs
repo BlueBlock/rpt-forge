@@ -145,6 +145,17 @@ impl Default for NumberSeparators {
     }
 }
 
+/// Status of a report alert queried by `IsAlertEnabled`, `IsAlertTriggered`, or `AlertMessage`.
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct AlertInfo {
+    /// Whether an alert with this name exists and is enabled in the report.
+    pub enabled: bool,
+    /// Whether the alert's condition has evaluated to `true` on at least one record.
+    pub triggered: bool,
+    /// Resolved alert message when triggered, or `None` if not yet triggered.
+    pub message: Option<String>,
+}
+
 /// Direction of an adjacent-record navigation call (`Previous` vs `Next`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum RecordNavDir {
@@ -273,6 +284,18 @@ pub trait EvalContext {
     fn hierarchy_level(&self, field: Option<&str>) -> Option<Value> {
         let _ = field;
         self.special("hierarchylevel")
+    }
+
+    /// Query the status of a report alert by name (case-insensitive) for `IsAlertEnabled`,
+    /// `IsAlertTriggered`, and `AlertMessage`.
+    ///
+    /// Returning `None` means this context has no alert registry (bare evaluation, so the
+    /// evaluator reports the call as unsupported). Returning `Some(info)` reports the alert's
+    /// enabled/triggered state and resolved message (or `AlertInfo::default()` when no alert
+    /// matches `name`).
+    fn alert_info(&self, name: &str) -> Option<AlertInfo> {
+        let _ = name;
+        None
     }
 }
 

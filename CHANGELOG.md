@@ -7,6 +7,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+- **WebAssembly / JavaScript bindings (`crates/rpt-wasm` + `packages/rpt-forge-wasm/`):** Added a thin `wasm-bindgen`
+  crate (`inspectRpt`, `inspectKdl`, `rptToKdl`, `rptToJson`, `kdlToJson`, `renderRpt`, `renderKdl`) with
+  `scripts/build-wasm.sh` generating dual Node.js and Web ESM + TypeScript `.d.ts` bundles, verified end-to-end in
+  Node.js and gated in CI's expanded 20-crate `wasm` job.
+- **Report Alert formula builtins & structured alert output (`rpt-formula`, `rpt-data`, `rpt-layout`, `rpt-render`, `rpt-mcp`):**
+  Implemented `IsAlertEnabled(name)`, `IsAlertTriggered(name)`, and `AlertMessage(name)` via `EvalContext::alert_info`
+  and `AlertScope`, classified alert queries as `WhilePrintingRecords` in `classify_eval_time`, and exposed triggered
+  `alerts` in `rpt-render --worker`, `rpt-mcp` `render_report`, and `rpt-wasm` metadata JSON.
+
 ## [1.2.0] - 2026-12-26
 
 Feature and parity release adding production batch and container ergonomics (`--worker` JSON-lines batch mode,

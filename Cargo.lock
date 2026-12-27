@@ -1635,6 +1635,29 @@ dependencies = [
 ]
 
 [[package]]
+name = "rpt-wasm"
+version = "1.2.0"
+dependencies = [
+ "rpt-data",
+ "rpt-db-json",
+ "rpt-db-xml",
+ "rpt-formula",
+ "rpt-kdl",
+ "rpt-model",
+ "rpt-pages",
+ "rpt-query",
+ "rpt-reader",
+ "rpt-render",
+ "rpt-render-csv",
+ "rpt-render-pdf",
+ "rpt-render-svg",
+ "rpt-render-xlsx",
+ "serde",
+ "serde_json",
+ "wasm-bindgen",
+]
+
+[[package]]
 name = "rsqlite-vfs"
 version = "0.2.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"

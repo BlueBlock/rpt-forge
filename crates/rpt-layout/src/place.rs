@@ -1168,6 +1168,8 @@ impl Formatter<'_> {
         // variable set in the main report is visible in the subreport and vice-versa.
         let sub_state = self.state_vars.child();
         let sub_running = RunningTotals::from_data_def(&sub_report.data_definition);
+        let sub_alert_diags = std::cell::RefCell::new(Vec::new());
+        let sub_alerts = crate::AlertTracker::compile(sub_report, &sub_alert_diags);
         let sub_scheduled =
             crate::run_schedule(sub_report, &dataset, &formulas, &sub_state, Some(&sub_sink));
         let mut sub_fmt = Formatter::new(
@@ -1179,6 +1181,7 @@ impl Formatter<'_> {
             &sub_running,
             &sub_scheduled,
             &sub_sink,
+            &sub_alerts,
             self.scope_data,
             self.locale,
         )
@@ -1193,6 +1196,7 @@ impl Formatter<'_> {
         // Fold the subreport's data-pipeline diagnostics in ahead of its layout ones, so both get the
         // subreport-name tagging below and a selection failure is read before its consequences.
         let mut sub_diags = crate::diagnostics::from_evals(&sub_sink.into_diagnostics());
+        sub_diags.extend(sub_alert_diags.into_inner());
         sub_diags.append(&mut sub_doc.diagnostics);
         // Lift the subreport's own diagnostics into the parent document, tagged with its name.
         for mut d in sub_diags {

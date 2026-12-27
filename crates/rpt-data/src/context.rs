@@ -354,6 +354,14 @@ pub trait GroupNameScope: std::fmt::Debug {
     fn group_name(&self, field: &str) -> Value;
 }
 
+/// Resolves report alert queries (`IsAlertEnabled`, `IsAlertTriggered`, `AlertMessage`) against
+/// the layout engine's live alert tracker.
+pub trait AlertScope: std::fmt::Debug {
+    /// Return the current status of the named report alert (case-insensitive), or
+    /// [`rpt_formula::eval::AlertInfo::default()`] when no matching alert exists.
+    fn alert_info(&self, name: &str) -> rpt_formula::eval::AlertInfo;
+}
+
 /// Normalize a parameter name for matching: drop surrounding `{}`, a leading `?`, and lowercase — so
 /// `{?DocKey@}`, `?DocKey@`, and `dockey@` all key the same value.
 pub fn normalize_param_name(name: &str) -> String {
@@ -400,6 +408,8 @@ pub struct DataContext<'a> {
     /// to the named group's key; when absent, the reference is reported as unsupported (a bare
     /// evaluation with no report grouping).
     group_names: Option<&'a dyn GroupNameScope>,
+    /// Optional report alert tracker for `IsAlertEnabled`/`IsAlertTriggered`/`AlertMessage`.
+    alerts: Option<&'a dyn AlertScope>,
     /// Optional cross-tab row/column dimension values for `GridRowColumnValue("field")`, keyed
     /// by lowercase normalized field name (both `table.field` and bare `field`).
     grid_values: HashMap<String, Value>,
@@ -434,6 +444,7 @@ impl<'a> DataContext<'a> {
             sink: None,
             summaries: None,
             group_names: None,
+            alerts: None,
             grid_values: HashMap::new(),
             scratch: RefCell::new(String::new()),
             call_depth: Cell::new(0),
@@ -477,6 +488,13 @@ impl<'a> DataContext<'a> {
     /// named group's key (chainable).
     pub fn with_group_names(mut self, group_names: &'a dyn GroupNameScope) -> Self {
         self.group_names = Some(group_names);
+        self
+    }
+
+    /// Attach the live report alert tracker so `IsAlertEnabled`, `IsAlertTriggered`, and
+    /// `AlertMessage` resolve during print-pass formula evaluation (chainable).
+    pub fn with_alerts(mut self, alerts: &'a dyn AlertScope) -> Self {
+        self.alerts = Some(alerts);
         self
     }
 
@@ -791,6 +809,10 @@ impl EvalContext for DataContext<'_> {
         }
         let bare = last_segment(&key);
         Some(self.grid_values.get(bare).cloned().unwrap_or(Value::Null))
+    }
+
+    fn alert_info(&self, name: &str) -> Option<rpt_formula::eval::AlertInfo> {
+        self.alerts.map(|a| a.alert_info(name))
     }
 }
 

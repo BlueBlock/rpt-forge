@@ -55,7 +55,11 @@ pub fn classify_eval_time(body: &str) -> EvalTime {
     // cannot be mistaken for it.
     if outside
         .split(|c: char| !(c.is_ascii_alphanumeric() || c == '_'))
-        .any(|w| rpt_formula::is_print_state_special(w) || rpt_formula::is_record_nav(w))
+        .any(|w| {
+            rpt_formula::is_print_state_special(w)
+                || rpt_formula::is_record_nav(w)
+                || rpt_formula::is_alert_fn(w)
+        })
     {
         return EvalTime::WhilePrintingRecords;
     }
