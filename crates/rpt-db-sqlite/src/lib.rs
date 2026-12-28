@@ -36,10 +36,10 @@ impl SqliteSource {
     /// The full driver constructor, shared with the Postgres path: `sql_exprs` are the report's SQL
     /// Expression fields (`(name, text)`), each selected as `(<text>) AS "<name>"` so a `{%name}`
     /// reference resolves against the fetched column; `selection`/`params` are the record-selection
-    /// push-down (the SQLite dialect emits no `WHERE`, so it fetches the full table and the pipeline
-    /// applies the formula per row — the result set is identical either way); and `comment`, when
-    /// set, is prepended as a `/* … */` tracking comment for the DB's query logs. Errors on
-    /// open/query failure or a report with no table.
+    /// push-down (the translatable subset lands in the SQLite `WHERE`, while the pipeline still
+    /// evaluates the full formula locally); and `comment`, when set, is prepended as a `/* … */`
+    /// tracking comment for the DB's query logs. Errors on open/query failure or a report with no
+    /// table.
     ///
     /// # Errors
     ///

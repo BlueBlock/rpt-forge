@@ -1,8 +1,9 @@
 //! RFC 4180 CSV/TSV [`RowSource`] adapter.
 
-use rpt_data::{Column, Row, RowSource};
+use rpt_data::{Column, Row, RowSchema, RowSource};
 use rpt_formula::eval::Value;
 use rpt_model::{DbFieldDef, FieldValueType, Report};
+use std::sync::Arc;
 
 use crate::json::{parse_iso_date, parse_iso_datetime, parse_iso_time};
 use crate::SourceError;
@@ -101,9 +102,10 @@ impl CsvRowSource {
             });
         }
 
+        let schema = Arc::new(RowSchema::from_columns(&columns));
         let mut rows = Vec::with_capacity(data_rows.len());
         for rec in data_rows {
-            let mut row = Row::default();
+            let mut vals = Vec::with_capacity(columns.len());
             for (ci, col_meta) in columns.iter().enumerate() {
                 let raw = rec.get(ci).map_or("", String::as_str);
                 let val = if raw.is_empty() && opts.empty_as_null {
@@ -111,9 +113,9 @@ impl CsvRowSource {
                 } else {
                     coerce_csv_value(raw, col_meta.value_type)
                 };
-                row.insert(&col_meta.name, val);
+                vals.push(val);
             }
-            rows.push(row);
+            rows.push(Row::from_schema(Arc::clone(&schema), vals));
         }
 
         Ok(Self { columns, rows })

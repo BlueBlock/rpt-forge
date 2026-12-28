@@ -6,7 +6,7 @@
 
 use rpt_formula::eval::{Date, Time, Value};
 use rpt_model::{FieldValueType, Report, SavedData};
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashMap};
 use std::sync::Arc;
 
 /// One raw cell fetched from a DB backend, before re-typing to a [`Value`]. Every text-castable
@@ -30,15 +30,158 @@ pub struct Column {
     pub value_type: FieldValueType,
 }
 
+/// Shared column-name lookup table for a uniform batch of [`Row`]s (one live-DB query result set,
+/// saved-data batch, or CSV/JSON/XML table).
+///
+/// Sharing one `RowSchema` behind an [`Arc`] lets every [`Row`] in the batch store a single flat
+/// `Arc<[Value]>` slice instead of duplicating column-name `String` keys and cloning every
+/// [`Value`] into a per-row `BTreeMap`. Lookups resolve both full `table.field` names and
+/// first-seen bare `field` short names case-insensitively, matching the exact precedence of
+/// sequential [`Row::insert`] calls.
+#[derive(Debug, Clone)]
+pub struct RowSchema {
+    len: usize,
+    /// Lowercased full and short column names mapped to their 0-based positional slot.
+    lookup: HashMap<String, usize>,
+    /// True when every slot `0..len` is referenced by at least one key in `lookup`, making plain
+    /// positional slice equality exact for two rows sharing this schema.
+    all_slots_reachable: bool,
+}
+
+impl RowSchema {
+    /// Build a shared schema from a result set's ordered [`Column`] projection.
+    pub fn from_columns(columns: &[Column]) -> RowSchema {
+        let mut lookup = HashMap::with_capacity(columns.len().saturating_mul(2));
+        for (idx, col) in columns.iter().enumerate() {
+            let lname = col.name.to_lowercase();
+            let short = short_name(&lname);
+            if short != lname {
+                lookup.entry(short).or_insert(idx);
+            }
+            lookup.insert(lname, idx);
+        }
+        let mut seen = vec![false; columns.len()];
+        for &idx in lookup.values() {
+            if let Some(slot) = seen.get_mut(idx) {
+                *slot = true;
+            }
+        }
+        let all_slots_reachable = seen.into_iter().all(|b| b);
+        RowSchema {
+            len: columns.len(),
+            lookup,
+            all_slots_reachable,
+        }
+    }
+
+    /// Number of positional value slots in rows sharing this schema.
+    pub fn len(&self) -> usize {
+        self.len
+    }
+
+    /// Whether this schema defines zero columns.
+    pub fn is_empty(&self) -> bool {
+        self.len == 0
+    }
+
+    /// Resolve a field name (case-insensitive, full `table.field` or bare `field` short form) to
+    /// its positional value slot.
+    fn slot(&self, name: &str) -> Option<usize> {
+        if name.is_ascii() && !name.bytes().any(|b| b.is_ascii_uppercase()) {
+            return self
+                .lookup
+                .get(name)
+                .or_else(|| self.lookup.get(name.rsplit('.').next().unwrap_or(name)))
+                .copied();
+        }
+        let lname = name.to_lowercase();
+        self.lookup
+            .get(&lname)
+            .or_else(|| self.lookup.get(lname.rsplit('.').next().unwrap_or(&lname)))
+            .copied()
+    }
+
+    /// Materialize an indexed value slice into the equivalent key→value map (used only when an
+    /// indexed row is later mutated via [`Row::insert`]).
+    fn to_map(&self, values: &[Value]) -> BTreeMap<String, Value> {
+        let mut map = BTreeMap::new();
+        for (key, &idx) in &self.lookup {
+            if let Some(val) = values.get(idx) {
+                map.insert(key.clone(), val.clone());
+            }
+        }
+        map
+    }
+}
+
+/// Backing storage for a [`Row`]: either a compact schema-indexed value slice (used by DB,
+/// saved-data, and file sources) or a standalone map (used by `Row::default()` and ad-hoc
+/// `Row::insert` mutations).
+#[derive(Debug, Clone)]
+enum RowStorage {
+    Indexed {
+        schema: Arc<RowSchema>,
+        values: Arc<[Value]>,
+    },
+    Map(Arc<BTreeMap<String, Value>>),
+}
+
+impl Default for RowStorage {
+    fn default() -> Self {
+        RowStorage::Map(Arc::default())
+    }
+}
+
+impl PartialEq for RowStorage {
+    fn eq(&self, other: &Self) -> bool {
+        match (self, other) {
+            (
+                RowStorage::Indexed {
+                    schema: sa,
+                    values: va,
+                },
+                RowStorage::Indexed {
+                    schema: sb,
+                    values: vb,
+                },
+            ) => {
+                if Arc::ptr_eq(sa, sb) {
+                    if va == vb {
+                        return true;
+                    }
+                    if sa.all_slots_reachable {
+                        return false;
+                    }
+                }
+                sa.lookup.len() == sb.lookup.len()
+                    && sa.lookup.iter().all(|(k, &ia)| {
+                        sb.lookup.get(k).is_some_and(|&ib| va.get(ia) == vb.get(ib))
+                    })
+            }
+            (RowStorage::Map(a), RowStorage::Map(b)) => a == b,
+            (RowStorage::Indexed { schema, values }, RowStorage::Map(map))
+            | (RowStorage::Map(map), RowStorage::Indexed { schema, values }) => {
+                schema.lookup.len() == map.len()
+                    && schema
+                        .lookup
+                        .iter()
+                        .all(|(k, &idx)| map.get(k) == values.get(idx))
+            }
+        }
+    }
+}
+
 /// A materialized data row: field values keyed by the source column name. Both the full
 /// `table.field` name and the bare `field` short name resolve (formulas use either).
 ///
-/// The value map is held behind an [`Arc`] so cloning a row is a refcount bump, not a deep copy:
+/// The backing storage is held behind [`Arc`] so cloning a row is a refcount bump, not a deep copy:
 /// the grouping pipeline nests each row into a bucket at every level and shares the one allocation
-/// instead of duplicating the map per level. Mutators copy-on-write via [`Arc::make_mut`].
+/// instead of duplicating it per level. Bulk sources construct rows against a shared [`RowSchema`]
+/// via [`Row::from_schema`], keeping each row to a single flat value slice; ad-hoc mutators
+/// copy-on-write into a map via [`Row::insert`].
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct Row {
-    values: Arc<BTreeMap<String, Value>>,
+    storage: RowStorage,
     /// The row's 0-based position in **read order** (source order after record selection, before
     /// sort/group), stamped by the pipeline. Lets the render pass map a printed record back to its
     /// read-order slot for evaluation-time scheduling. `None` before it is stamped.
@@ -46,21 +189,55 @@ pub struct Row {
 }
 
 impl Row {
+    /// Construct a compact row backed by a shared [`RowSchema`] and one positional [`Value`] per
+    /// schema column.
+    ///
+    /// If `values` has fewer entries than `schema.len()`, missing trailing slots are filled with
+    /// [`Value::Null`]; excess entries beyond `schema.len()` are truncated.
+    pub fn from_schema(schema: Arc<RowSchema>, mut values: Vec<Value>) -> Row {
+        if values.len() != schema.len() {
+            values.resize(schema.len(), Value::Null);
+        }
+        Row {
+            storage: RowStorage::Indexed {
+                schema,
+                values: Arc::from(values),
+            },
+            read_index: None,
+        }
+    }
+
+    /// Internal constructor when the caller already collected values directly into an `Arc<[Value]>`
+    /// of exact length `schema.len()` (avoids an intermediate `Vec`).
+    fn from_schema_slice(schema: Arc<RowSchema>, values: Arc<[Value]>) -> Row {
+        debug_assert_eq!(values.len(), schema.len());
+        Row {
+            storage: RowStorage::Indexed { schema, values },
+            read_index: None,
+        }
+    }
+
     /// Look up a field value by name (case-insensitive), trying the given name then its short form.
     pub fn get(&self, name: &str) -> Option<&Value> {
-        // Fast path: an already-lower-case ASCII name keys the map directly, and the short form is a
-        // borrowed slice — no allocation. Only a name that `to_lowercase` would actually change (an
-        // ASCII-uppercase or non-ASCII name) takes the allocating path.
-        if name.is_ascii() && !name.bytes().any(|b| b.is_ascii_uppercase()) {
-            return self
-                .values
-                .get(name)
-                .or_else(|| self.values.get(name.rsplit('.').next().unwrap_or(name)));
+        match &self.storage {
+            RowStorage::Indexed { schema, values } => {
+                schema.slot(name).and_then(|idx| values.get(idx))
+            }
+            RowStorage::Map(values) => {
+                // Fast path: an already-lower-case ASCII name keys the map directly, and the short
+                // form is a borrowed slice — no allocation. Only a name that `to_lowercase` would
+                // actually change (an ASCII-uppercase or non-ASCII name) takes the allocating path.
+                if name.is_ascii() && !name.bytes().any(|b| b.is_ascii_uppercase()) {
+                    return values
+                        .get(name)
+                        .or_else(|| values.get(name.rsplit('.').next().unwrap_or(name)));
+                }
+                let lname = name.to_lowercase();
+                values
+                    .get(&lname)
+                    .or_else(|| values.get(lname.rsplit('.').next().unwrap_or(&lname)))
+            }
         }
-        let lname = name.to_lowercase();
-        self.values
-            .get(&lname)
-            .or_else(|| self.values.get(lname.rsplit('.').next().unwrap_or(&lname)))
     }
 
     /// This row's read-order index, if stamped by the pipeline.
@@ -77,11 +254,21 @@ impl Row {
     pub fn insert(&mut self, name: &str, value: Value) {
         let lname = name.to_lowercase();
         let short = short_name(&lname);
-        let values = Arc::make_mut(&mut self.values);
+        let map = match &mut self.storage {
+            RowStorage::Map(values) => Arc::make_mut(values),
+            RowStorage::Indexed { schema, values } => {
+                let materialized = schema.to_map(values);
+                self.storage = RowStorage::Map(Arc::new(materialized));
+                let RowStorage::Map(values) = &mut self.storage else {
+                    unreachable!("just initialized as RowStorage::Map");
+                };
+                Arc::make_mut(values)
+            }
+        };
         if short != lname {
-            values.entry(short).or_insert_with(|| value.clone());
+            map.entry(short).or_insert_with(|| value.clone());
         }
-        values.insert(lname, value);
+        map.insert(lname, value);
     }
 }
 
@@ -298,23 +485,30 @@ impl SavedDataSource {
             .collect();
         // The saved-data path re-types exactly as the live-DB one does, so it can substitute a type
         // just as silently — it tracks coercions the same way.
+        let schema = Arc::new(RowSchema::from_columns(&columns));
         let mut log = CoercionLog::new(&columns);
         let rows = saved
             .rows
             .iter()
             .map(|stored| {
-                let mut row = Row::default();
-                for (i, col) in columns.iter().enumerate() {
-                    // Saved-data cells are stored as text; wrap each in a text [`Cell`] to re-type.
-                    let cell = stored
-                        .get(i)
-                        .and_then(|c| c.as_ref())
-                        .map(|s| Cell::Text(s.clone()));
-                    let (value, coerced) = cell_to_value_reporting(col.value_type, cell.as_ref());
-                    log.note(i, coerced, cell.as_ref());
-                    row.insert(&col.name, value);
-                }
-                row
+                let values: Arc<[Value]> = columns
+                    .iter()
+                    .enumerate()
+                    .map(|(i, col)| {
+                        // Saved-data cells are stored as text; wrap each in a text [`Cell`] to re-type.
+                        let cell = stored
+                            .get(i)
+                            .and_then(|c| c.as_ref())
+                            .map(|s| Cell::Text(s.clone()));
+                        let (value, coerced) =
+                            cell_to_value_owned_reporting(col.value_type, cell, |idx_cell| {
+                                log.note_if_coerced(i, idx_cell);
+                            });
+                        let _ = coerced;
+                        value
+                    })
+                    .collect();
+                Row::from_schema_slice(Arc::clone(&schema), values)
             })
             .collect();
         let coercions = log.finish();
@@ -440,6 +634,91 @@ fn is_texty(value_type: FieldValueType) -> bool {
             | T::Time
             | T::DateTime
     )
+}
+
+/// Move-based counterpart to [`cell_to_value_reporting`] used by bulk row builders so string and
+/// binary cells move directly into [`Value::Str`] / [`Value::Bytes`] without cloning.
+fn cell_to_value_owned_reporting(
+    value_type: FieldValueType,
+    cell: Option<Cell>,
+    mut on_coercion: impl FnMut((Coercion, Option<&Cell>)),
+) -> (Value, Option<Coercion>) {
+    use FieldValueType as T;
+    if value_type.is_binary() {
+        return match cell {
+            Some(Cell::Bytes(b)) => (Value::Bytes(b), None),
+            Some(Cell::Text(t)) if !t.is_empty() => (Value::Str(t), None),
+            Some(other) => {
+                on_coercion((Coercion::ToNull, Some(&other)));
+                (Value::Null, Some(Coercion::ToNull))
+            }
+            None => (Value::Null, None),
+        };
+    }
+    let value = match cell {
+        None => Value::Null,
+        Some(other @ Cell::Bytes(_)) => {
+            on_coercion((Coercion::ToNull, Some(&other)));
+            return (Value::Null, Some(Coercion::ToNull));
+        }
+        Some(Cell::Text(t)) => match value_type {
+            T::Int8s | T::Int16s | T::Int32s | T::Int32u | T::Number => {
+                match t.trim().parse::<f64>() {
+                    Ok(n) => Value::Number(n),
+                    Err(_) => {
+                        let example = Cell::Text(t);
+                        on_coercion((Coercion::ToNull, Some(&example)));
+                        return (Value::Null, Some(Coercion::ToNull));
+                    }
+                }
+            }
+            T::Currency => match t.trim().parse::<f64>() {
+                Ok(n) => Value::Currency(n),
+                Err(_) => {
+                    let example = Cell::Text(t);
+                    on_coercion((Coercion::ToNull, Some(&example)));
+                    return (Value::Null, Some(Coercion::ToNull));
+                }
+            },
+            T::Boolean => Value::Bool(parse_bool_cell(&t)),
+            T::Date => match parse_date_cell(&t) {
+                Some(d) => Value::Date(d),
+                None => {
+                    let example = Cell::Text(t);
+                    on_coercion((Coercion::ToText, Some(&example)));
+                    let Cell::Text(t) = example else {
+                        unreachable!()
+                    };
+                    return (Value::Str(t), Some(Coercion::ToText));
+                }
+            },
+            T::Time => match parse_time_cell(&t) {
+                Some(tm) => Value::Time(tm),
+                None => {
+                    let example = Cell::Text(t);
+                    on_coercion((Coercion::ToText, Some(&example)));
+                    let Cell::Text(t) = example else {
+                        unreachable!()
+                    };
+                    return (Value::Str(t), Some(Coercion::ToText));
+                }
+            },
+            T::DateTime => match parse_datetime_cell(&t) {
+                Some((d, tm)) => Value::DateTime(d, tm),
+                None => {
+                    let example = Cell::Text(t);
+                    on_coercion((Coercion::ToText, Some(&example)));
+                    let Cell::Text(t) = example else {
+                        unreachable!()
+                    };
+                    return (Value::Str(t), Some(Coercion::ToText));
+                }
+            },
+            // String / memo / other text columns: move directly with zero clone.
+            _ => Value::Str(t),
+        },
+    };
+    (value, None)
 }
 
 fn convert(value_type: FieldValueType, cell: Option<&Cell>) -> Value {
@@ -675,16 +954,23 @@ pub fn rows_from_cells_reporting<E>(
     columns: &[Column],
     mut next_cells: impl FnMut() -> Result<Option<Vec<Option<Cell>>>, E>,
 ) -> Result<(Vec<Row>, Vec<ColumnCoercion>), E> {
+    let schema = Arc::new(RowSchema::from_columns(columns));
     let mut rows = Vec::new();
     let mut coercions = CoercionLog::new(columns);
     while let Some(cells) = next_cells()? {
-        let mut row = Row::default();
-        for (i, (col, cell)) in columns.iter().zip(cells).enumerate() {
-            let (value, coerced) = cell_to_value_reporting(col.value_type, cell.as_ref());
-            coercions.note(i, coerced, cell.as_ref());
-            row.insert(&col.name, value);
-        }
-        rows.push(row);
+        let mut cell_iter = cells.into_iter();
+        let values: Arc<[Value]> = columns
+            .iter()
+            .enumerate()
+            .map(|(i, col)| {
+                let cell = cell_iter.next().flatten();
+                let (value, _) = cell_to_value_owned_reporting(col.value_type, cell, |c| {
+                    coercions.note_if_coerced(i, c);
+                });
+                value
+            })
+            .collect();
+        rows.push(Row::from_schema_slice(Arc::clone(&schema), values));
     }
     Ok((rows, coercions.finish()))
 }
@@ -741,6 +1027,10 @@ impl<'a> CoercionLog<'a> {
             columns,
             seen: vec![None; columns.len()],
         }
+    }
+
+    fn note_if_coerced(&mut self, index: usize, (coercion, cell): (Coercion, Option<&Cell>)) {
+        self.note(index, Some(coercion), cell);
     }
 
     fn note(&mut self, index: usize, coercion: Option<Coercion>, cell: Option<&Cell>) {
@@ -1305,5 +1595,114 @@ mod tests {
             ctx_null.resolve(RefKind::Formula, "IsNullS"),
             Some(Value::Bool(true))
         );
+    }
+
+    #[test]
+    fn schema_row_matches_map_row_precedence_and_equality() {
+        let cols = vec![
+            Column {
+                name: "t1.id".into(),
+                value_type: FieldValueType::Int32s,
+            },
+            Column {
+                name: "t2.id".into(),
+                value_type: FieldValueType::Int32s,
+            },
+            Column {
+                name: "Orders.Name".into(),
+                value_type: FieldValueType::String,
+            },
+            Column {
+                name: "Bare".into(),
+                value_type: FieldValueType::Number,
+            },
+        ];
+        let schema = Arc::new(RowSchema::from_columns(&cols));
+        assert_eq!(schema.len(), 4);
+        assert!(!schema.is_empty());
+
+        let indexed = Row::from_schema(
+            Arc::clone(&schema),
+            vec![
+                Value::Number(1.0),
+                Value::Number(2.0),
+                Value::Str("Alpha".into()),
+                Value::Number(9.5),
+            ],
+        );
+        let mut map = Row::default();
+        map.insert("t1.id", Value::Number(1.0));
+        map.insert("t2.id", Value::Number(2.0));
+        map.insert("Orders.Name", Value::Str("Alpha".into()));
+        map.insert("Bare", Value::Number(9.5));
+
+        assert_eq!(indexed, map);
+        assert_eq!(map, indexed);
+        // First-seen short name wins (`id` → `t1.id`), while qualified `t2.id` stays distinct.
+        assert_eq!(indexed.get("id"), Some(&Value::Number(1.0)));
+        assert_eq!(indexed.get("t1.id"), Some(&Value::Number(1.0)));
+        assert_eq!(indexed.get("t2.id"), Some(&Value::Number(2.0)));
+        assert_eq!(
+            indexed.get("ORDERS.NAME"),
+            Some(&Value::Str("Alpha".into()))
+        );
+        assert_eq!(indexed.get("bare"), Some(&Value::Number(9.5)));
+
+        // Copy-on-write mutation via `insert` leaves clones intact.
+        let mut mutated = indexed.clone();
+        mutated.insert("t1.id", Value::Number(99.0));
+        assert_eq!(indexed.get("t1.id"), Some(&Value::Number(1.0)));
+        assert_eq!(mutated.get("t1.id"), Some(&Value::Number(99.0)));
+        assert_eq!(mutated.get("id"), Some(&Value::Number(1.0)));
+        assert_ne!(indexed, mutated);
+    }
+
+    #[test]
+    fn schema_row_shadowed_bare_column_preserves_logical_equality() {
+        let cols = vec![
+            Column {
+                name: "id".into(),
+                value_type: FieldValueType::Int32s,
+            },
+            Column {
+                name: "id".into(),
+                value_type: FieldValueType::Int32s,
+            },
+        ];
+        let schema = Arc::new(RowSchema::from_columns(&cols));
+        let a = Row::from_schema(
+            Arc::clone(&schema),
+            vec![Value::Number(1.0), Value::Number(42.0)],
+        );
+        let b = Row::from_schema(
+            Arc::clone(&schema),
+            vec![Value::Number(2.0), Value::Number(42.0)],
+        );
+        assert_eq!(a.get("id"), Some(&Value::Number(42.0)));
+        assert_eq!(a, b);
+    }
+
+    #[test]
+    fn schema_row_pads_missing_and_truncates_extra_values() {
+        let cols = vec![
+            Column {
+                name: "t.a".into(),
+                value_type: FieldValueType::Int32s,
+            },
+            Column {
+                name: "t.b".into(),
+                value_type: FieldValueType::Int32s,
+            },
+        ];
+        let schema = Arc::new(RowSchema::from_columns(&cols));
+        let short = Row::from_schema(Arc::clone(&schema), vec![Value::Number(7.0)]);
+        assert_eq!(short.get("t.a"), Some(&Value::Number(7.0)));
+        assert_eq!(short.get("t.b"), Some(&Value::Null));
+
+        let long = Row::from_schema(
+            schema,
+            vec![Value::Number(7.0), Value::Number(8.0), Value::Number(9.0)],
+        );
+        assert_eq!(long.get("t.b"), Some(&Value::Number(8.0)));
     }
 }

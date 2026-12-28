@@ -12,28 +12,31 @@ Liberation/DejaVu fonts (`FontSource::Bundled`, deterministic across machines) o
 
 ## 1. Solstice `R07` — `small` vs. `large` Tier (~1M Rows)
 
-| Metric | `small` tier (`10k` rows) | `large` tier (`1M` rows) |
-| --- | ---: | ---: |
-| `telemetry_event` rows fetched (16-table SQLite join) | 10,054 | 1,000,951 |
-| Rows kept after local record selection | 1,138 | 121,394 |
-| Rendered pages (Landscape) | 8 | 348 |
-| SQLite query fetch time | 52 ms | 6,642 ms |
-| Total pipeline + layout + PDF (`done:` timer) | 97 ms | 11,274 ms |
-| Process wall-clock time (cold start → exit) | 138 ms | 13,844 ms |
-| Peak RSS memory (`PeakWorkingSetSize`) | 66.4 MB | 4,500.3 MB |
-| Output PDF size (full document) | 110 KB | 4.40 MB |
-| `--pages 1-5` preview wall-clock / PDF size | 117 ms / 85.1 KB | 12,631 ms / 94.7 KB |
+| Metric | `small` tier (`10k` rows) | `large` tier (`1M` rows) | `v1.2.0` `large` baseline (pre-pushdown / `BTreeMap` `Row`) |
+| --- | ---: | ---: | ---: |
+| `telemetry_event` rows fetched (16-table SQLite join) | 1,138 | 121,394 | 1,000,951 |
+| Rows kept after local record selection | 1,138 | 121,394 | 121,394 |
+| Rendered pages (Landscape) | 8 | 348 | 348 |
+| SQLite query fetch time | 5 ms | 751 ms | 6,642 ms |
+| Total pipeline + layout + PDF (`done:` timer) | 47 ms | 3,876 ms | 11,274 ms |
+| Process wall-clock time (cold start → exit) | 68 ms | 3,960 ms | 13,844 ms |
+| Peak RSS memory (`PeakWorkingSetSize`) | 23.8 MB | **255.6 MB** | 4,500.3 MB |
+| Output PDF size (full document) | 110 KB | 4.40 MB | 4.40 MB |
+| `--pages 1-5` preview wall-clock / PDF size | 52 ms / 85.0 KB | 3,124 ms / 94.7 KB | 12,631 ms / 94.7 KB |
 
 ### Key Takeaways & Memory Tuning Guidance
-- **Layout + PDF throughput scales cleanly:** On `large` tier, fetching 1,000,951 × 17-column rows took `6.64 s`, while
-  record selection, 5-level grouping, 348-page `cosmic-text` layout, and subsetted PDF serialization combined took
-  **`4.63 s`** (~75 pages/sec).
-- **Why `large` tier peaks at `4.50 GB` RSS:** `R07` carries a non-SQL-pushed record-selection expression, so `rpt-render`
-  fetches all `1,000,951` joined rows into memory as `Row` maps before filtering them down to `121,394` selected rows.
-  For production workloads exceeding ~100k rows per report, pushing filter predicates into a SQL view, stored procedure,
-  or `--selection` clause that translates to `WHERE` avoids materializing discarded rows in memory.
+- **17.6× lower peak RSS and 3.5× faster end-to-end on `large` tier:** Pushing Crystal's `Date(2023, 10, 1)`
+  constructor into SQL `WHERE` cut the 16-table SQLite fetch from `1,000,951` rows (`6.64 s`) to `121,394` rows
+  (`751 ms`), and schema-shared `Row` storage (`Arc<RowSchema>` + flat `Arc<[Value]>` with zero-clone owned cell
+  conversion) cut peak RSS from **`4,500.3 MB` → `255.6 MB`** (`-94.3%`) while rendering all 348 Landscape pages in
+  **`3.96 s`** — fitting comfortably inside a 512 MB container.
+- **Unpushed 1M-row fallback headroom:** Even when forcing a non-SQL-pushable selection so all `1,000,951` × 17-column
+  joined rows materialize in memory before local filtering, `RowSchema` alone drops peak RSS from `4,500.3 MB` →
+  **`1,303.2 MB`** (`3.45×` less RAM) and query fetch time from `6,642 ms` → **`3,651 ms`** (`1.82×` faster). For
+  workloads exceeding ~100k rows with non-pushable formulas, pushing filter predicates into a SQL view, stored
+  procedure, or translatable `--selection` clause avoids materializing discarded rows altogether.
 - **Preview slicing (`--pages 1-5`):** Cuts output PDF size from `4.40 MB` → `94.7 KB` and skips PDF serialization for
-  the remaining 343 pages (saving ~1.2 s on `large` tier).
+  the remaining 343 pages (saving ~840 ms on `large` tier).
 
 ### Reproducing the `R07` Benchmark
 

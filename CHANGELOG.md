@@ -7,6 +7,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Performance
+- **Schema-shared `Row` storage & zero-clone cell ingestion (`rpt-data`, `rpt-db-json`, `rpt-db-xml`):** Added
+  `RowSchema` and `Row::from_schema` so bulk row sources (`rows_from_cells_reporting`, `SavedDataSource`, CSV, JSON,
+  XML, and all live DB drivers) store one flat `Arc<[Value]>` per row sharing a single `Arc<RowSchema>` lookup table
+  instead of per-row `BTreeMap`s with duplicated full/short keys and cloned values. Cuts unpushed 1M-row `R07` peak
+  RSS by `3.45×` (`4,500.3 MB` → `1,303.2 MB`) and query fetch time by `1.82×` (`6.64 s` → `3.65 s`) with zero breaking
+  API changes.
+- **Expanded SQL `WHERE` pushdown (`rpt-query`):** Extended `push_down_selection_for` across all 7 dialects to push
+  constant `Date`/`DateSerial`/`CDate`, `DateTime`/`CDateTime`, and `Time`/`TimeSerial`/`CTime` constructors, bound
+  multi-value/range `{?Param}` `IN` lists, and sargable `Year({date_or_datetime_field}) <cmp> <year>` bounds. Combined
+  with `RowSchema`, Solstice `R07` `large` tier drops from `4,500.3 MB` → **`255.6 MB`** peak RSS (`17.6×` less RAM)
+  and `13.84 s` → **`3.96 s`** wall-clock (`3.5×` faster).
+
 ## [1.3.0] - 2026-12-26
 
 Feature release adding thin WebAssembly / JavaScript bindings (`crates/rpt-wasm` + `packages/rpt-forge-wasm/`) with

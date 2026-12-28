@@ -2,8 +2,9 @@
 
 use std::cmp::Ordering;
 use std::collections::{BTreeMap, HashMap, HashSet};
+use std::sync::Arc;
 
-use rpt_data::{compare_values, Column, Row, RowSource, ScopeData};
+use rpt_data::{compare_values, Column, Row, RowSchema, RowSource, ScopeData};
 use rpt_formula::eval::{Date, Time, Value};
 use rpt_model::{
     Database, DbFieldDef, FieldValueType, Report, Table, TableJoinKind, TableLink,
@@ -364,18 +365,19 @@ fn materialize_table(
         });
     }
 
+    let schema = Arc::new(RowSchema::from_columns(&columns));
     let mut rows = Vec::with_capacity(raw_rows.len());
     for raw in raw_rows {
-        let mut row = Row::default();
+        let mut vals = Vec::with_capacity(columns.len());
         for (col_name, col_meta) in col_names.iter().zip(&columns) {
             let raw_val = lookup_raw_cell(raw, col_name);
             let val = match raw_val {
                 None => Value::Null,
                 Some(s) => coerce_value(s, col_meta.value_type),
             };
-            row.insert(&col_meta.name, val);
+            vals.push(val);
         }
-        rows.push(row);
+        rows.push(Row::from_schema(Arc::clone(&schema), vals));
     }
 
     XmlRowSource { columns, rows }

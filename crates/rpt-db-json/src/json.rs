@@ -1,8 +1,9 @@
 //! JSON array and multi-table JSON dataset [`RowSource`] adapters.
 
 use std::collections::BTreeMap;
+use std::sync::Arc;
 
-use rpt_data::{Column, Row, RowSource, ScopeData};
+use rpt_data::{Column, Row, RowSchema, RowSource, ScopeData};
 use rpt_formula::eval::{Date, Time, Value};
 use rpt_model::{
     Database, DbFieldDef, FieldValueType, Report, Table, TableJoinKind, TableLink,
@@ -258,9 +259,10 @@ impl JsonRowSource {
             });
         }
 
+        let schema = Arc::new(RowSchema::from_columns(&columns));
         let mut rows = Vec::with_capacity(flat_rows.len());
         for flat in flat_rows {
-            let mut row = Row::default();
+            let mut vals = Vec::with_capacity(columns.len());
             for (col_name, col_meta) in col_names.iter().zip(&columns) {
                 let raw_val = flat.get(col_name).or_else(|| {
                     flat.iter()
@@ -268,9 +270,9 @@ impl JsonRowSource {
                         .map(|(_, v)| v)
                 });
                 let val = raw_val.map_or(Value::Null, |v| json_to_value(v, col_meta.value_type));
-                row.insert(&col_meta.name, val);
+                vals.push(val);
             }
-            rows.push(row);
+            rows.push(Row::from_schema(Arc::clone(&schema), vals));
         }
 
         Self { columns, rows }
