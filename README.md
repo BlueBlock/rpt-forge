@@ -4,7 +4,7 @@
     <a href="https://github.com/BlueBlock/rpt-forge/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/BlueBlock/rpt-forge/actions/workflows/ci.yml/badge.svg"></a>
     <a href="LICENSE"><img alt="License: MPL-2.0" src="https://img.shields.io/badge/license-MPL--2.0-blue.svg"></a>
     <img alt="Rust 1.95+" src="https://img.shields.io/badge/rust-1.95%2B-orange.svg">
-    <a href="https://github.com/BlueBlock/rpt-forge/releases/tag/v1.3.0"><img alt="Version 1.3.0" src="https://img.shields.io/badge/version-1.3.0-informational.svg"></a>
+    <a href="https://github.com/BlueBlock/rpt-forge/releases/tag/v1.4.0"><img alt="Version 1.4.0" src="https://img.shields.io/badge/version-1.4.0-informational.svg"></a>
   </p>
   <p><strong>An independent, pure-Rust Crystal Reports (<code>.rpt</code>) runtime, high-fidelity renderer, and open-format migration bridge.</strong></p>
 </div>
@@ -77,7 +77,7 @@ Everything on the page comes directly from the `.rpt`: embedded brand logo, 3-le
 Download release archives for Linux (`x86_64` / `aarch64` static `musl`), macOS (`x86_64` / `aarch64`), and Windows (`x86_64`) from [GitHub Releases](https://github.com/BlueBlock/rpt-forge/releases). Every archive ships `rpt`, `rpt-render` (with PostgreSQL, SQLite, and SQL Server `db-mssql` compiled in), and `rpt-mcp` (plus `rpt-viewer.exe` on Windows), alongside `.sha256` checksums and SLSA build provenance attestations:
 
 ```sh
-gh attestation verify rpt-forge-v1.3.0-<target>.tar.gz --repo BlueBlock/rpt-forge
+gh attestation verify rpt-forge-v1.4.0-<target>.tar.gz --repo BlueBlock/rpt-forge
 ```
 
 ### Build from source
@@ -98,7 +98,7 @@ Prefer containers? Pull the signed multi-arch (`linux/amd64`, `linux/arm64`) `sc
 
 ```sh
 docker run --rm -v "$PWD:/data" ghcr.io/blueblock/rpt-forge:1 rpt-render report.rpt -o out.pdf
-gh attestation verify oci://ghcr.io/blueblock/rpt-forge:1.3.0 --repo BlueBlock/rpt-forge
+gh attestation verify oci://ghcr.io/blueblock/rpt-forge:1.4.0 --repo BlueBlock/rpt-forge
 ```
 
 ---

@@ -24,7 +24,7 @@ Transition edits:       .rpt.kdl ──(rpt-kdl parse)─▶ rpt-model ──▶
 ```
 
 **Target Outcome:** A focused, rock-solid open-source legacy `.rpt` runtime and migration toolkit — now GA at
-**v1.3** and advancing along the scoped Post-1.0 milestones below.
+**v1.4** and advancing along the scoped Post-1.0 milestones below.
 
 ---
 
@@ -158,6 +158,17 @@ High-ROI runtime depth, batch throughput, and Crystal SP40 parity additions:
   `rpt-render --worker`, `rpt-mcp` `render_report`, and `rpt-wasm`.
 - **crates.io publishing (`scripts/publish-crates.sh`) *(Shipped)*:** Initiated topological workspace publishing for the
   30 publishable `rpt-*` crates at `v1.3.0`.
+
+### `v1.4.0` — Large-Dataset Memory & SQL Pushdown Optimization *(Shipped)*
+
+- **Schema-shared `Row` storage & zero-clone cell ingestion *(Shipped)*:** Added `rpt_data::RowSchema` and
+  `Row::from_schema` across live DB drivers, `SavedDataSource`, CSV, JSON, and XML row sources, cutting unpushed 1M-row
+  peak RSS by `3.45×` (`4,500.3 MB` → `1,303.2 MB`) with zero breaking API changes.
+- **Expanded SQL `WHERE` pushdown *(Shipped)*:** Pushed constant `Date`/`DateSerial`/`CDate`, `DateTime`/`CDateTime`,
+  and `Time`/`TimeSerial`/`CTime` constructors, bound multi-value/range `{?Param}` `IN` lists, and sargable
+  `Year({date_or_datetime_field}) <cmp> <year>` bounds across all 7 dialects, dropping 1M-row Solstice `R07` to
+  **`255.6 MB` peak RSS** (`17.6×` reduction) and **`3.96 s`** wall-clock (`3.5×` faster) in
+  [benchmarks.md](benchmarks.md).
 
 ### Backlog — Future (Fixture-Gated Parity)
 

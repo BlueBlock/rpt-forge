@@ -7,6 +7,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-28
+
+Performance and SQL pushdown release introducing schema-shared `Row` storage (`RowSchema` / `Row::from_schema`),
+zero-clone owned cell ingestion, and expanded SQL `WHERE` pushdown across all 7 dialects — reducing 1M-row Solstice
+`R07` peak RSS by `17.6×` (`4,500.3 MB` → `255.6 MB`) and cold wall-clock time by `3.5×` (`13.84 s` → `3.96 s`), plus
+supply-chain stewardship documentation (`SECURITY.md`).
+
 ### Performance
 - **Schema-shared `Row` storage & zero-clone cell ingestion (`rpt-data`, `rpt-db-json`, `rpt-db-xml`):** Added
   `RowSchema` and `Row::from_schema` so bulk row sources (`rows_from_cells_reporting`, `SavedDataSource`, CSV, JSON,
@@ -19,6 +26,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   multi-value/range `{?Param}` `IN` lists, and sargable `Year({date_or_datetime_field}) <cmp> <year>` bounds. Combined
   with `RowSchema`, Solstice `R07` `large` tier drops from `4,500.3 MB` → **`255.6 MB`** peak RSS (`17.6×` less RAM)
   and `13.84 s` → **`3.96 s`** wall-clock (`3.5×` faster).
+
+### Documentation & Maintenance
+- **Ownership & Supply-Chain Stewardship (`SECURITY.md`, `README.md`, crate READMEs):** Documented stewardship,
+  signed provenance, and immutable container digest guidance.
+- **CI & Dependencies:** Updated `rand_chacha` and GitHub Actions workflow pins, and hardened `dependabot-automerge`
+  with transient base-branch retry logic.
 
 ## [1.3.0] - 2026-12-26
 
