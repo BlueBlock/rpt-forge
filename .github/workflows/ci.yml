@@ -458,7 +458,7 @@ jobs:
       # The musl targets need a cross linker; aarch64 also needs one that is not the host's. This
       # sets both up so a plain `cargo build --target` works, which is what lets the build and the
       # symbol split be separate steps.
-      - uses: taiki-e/setup-cross-toolchain-action@2c4f1f98ffaee85d11b5409fb11d468fa847abf2 # v1.45.0
+      - uses: taiki-e/setup-cross-toolchain-action@be8cad6b026df20e8391bf21ae06f34a569cf34a # v1.46.1
         if: contains(matrix.target, 'linux-musl')
         with:
           target: ${{ matrix.target }}
