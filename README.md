@@ -34,6 +34,7 @@ Point it at a `.rpt` file and it can:
 | **`rpt-render`** | [`apps/rpt-render-cli`](apps/rpt-render-cli) | Headless CLI renderer (`.rpt` or `.rpt.kdl`) to PDF (including PDF/A & PDF/UA-1), SVG, HTML, CSV, TSV, JSON rows, and XLSX from saved data, live DBs, or XML/XSD, JSON, and CSV/TSV datasets, with `--font-dir` for pinned container fonts |
 | **`rpt-viewer`** | [`apps/rpt-viewer`](apps/rpt-viewer/README.md) | Native Windows desktop viewer with Win32 GDI rendering, thumbnails, group-tree outline, object inspector, zoom, live search, print preview, printing, and PDF/SVG/HTML/CSV/JSON/XLSX export |
 | **`rpt-mcp`** | [`apps/rpt-mcp`](apps/rpt-mcp/README.md) | Pure-Rust stdio [Model Context Protocol](https://modelcontextprotocol.io/) server exposing 19 tools for inspecting, migrating, checking, evaluating, exporting, rendering, and anonymizing `.rpt` and `.rpt.kdl` files |
+| **`rpt-forge-wasm`** | [`packages/rpt-forge-wasm`](packages/rpt-forge-wasm/README.md) | Offline Node.js & Web ESM WebAssembly package (`crates/rpt-wasm`) exposing inspect, `.rpt` ↔ `.rpt.kdl`/JSON conversion, and PDF/SVG/HTML/CSV/TSV/JSON/XLSX rendering |
 
 ---
 
@@ -140,12 +141,15 @@ rpt-render report.rpt --xml data.xml --xsd schema.xsd -o out.pdf
 # Host-pushed JSON (array or multi-table object, '-' reads stdin) or CSV/TSV rows
 rpt-render report.rpt --json payload.json -o out.pdf
 rpt-render report.rpt --csv rows.tsv --csv-delimiter tab -o out.pdf
-# Multi-format outputs (inferred from -o extension or selected with -f/--format)
+# Multi-format outputs, page slicing, bursting, font mapping, UFL pack, and persistent batch worker
 rpt-render report.rpt --format csv > oracle_rows.csv
 rpt-render report.rpt --format json-rows -o oracle_rows.json
 rpt-render report.rpt --format xlsx --data-only -o workbook.xlsx
 rpt-render report.rpt --format html -o preview.html
 rpt-render report.rpt --format svg --page 1 -o page1.svg
+rpt-render report.rpt --font-map Calibri=Carlito --pages 1-5 --ufl-pack common -o preview.pdf
+rpt-render grouped.rpt --burst-group1 -o ./bursted/
+rpt-render --worker -q < jobs.jsonl
 ```
 
 ### Desktop Viewer (`rpt-viewer`, Windows)
@@ -186,10 +190,10 @@ Security & safety rules:
 - Never overwrite original `.rpt` files in place, and ask for confirmation before running live DB queries or writing files.
 - Keep `.rpt.kdl` scoped as an open interchange and transition format; do not treat it as a permanent destination reporting ecosystem.
 
-Exact `rpt-forge` surface (v1.0+):
+Exact `rpt-forge` surface (v1.4+):
 - `rpt-mcp` tools: `get_migration_brief` (`path`, `dialect`), `get_report_summary`, `get_report_structure`, `list_report_objects`, `get_data_sources`, `get_database_fields`, `get_sql`, `list_parameters`, `list_formulas`, `get_selection_formulas`, `get_grouping_and_sorting`, `get_subreports`, `get_saved_data`, `search_reports`, `check_formulas`, `eval_formula`, `export_report` (`format`: `kdl`|`json`), `render_report` (`format`: `pdf`|`svg`|`html`|`csv`|`tsv`|`json-rows`|`xlsx`, `params`, `locale`, `jsonPath`|`jsonData`, `csvPath`|`csvData`, `xmlPath`, `fontDir`, `imageDir`), `anonymize_report` (`dryRun`).
 - `rpt` CLI: `inspect`, `inputs`, `formulas [--json]`, `sql --dialect <postgres|mssql|db2|oracle|sqlite|mysql|odbc>`, `audit <dir|file> [--json|--csv]`, `diff <a.rpt|kdl> <b.rpt|kdl> [--json]`, `diff --oracle <expected.csv|json> <actual.csv|json> [--tolerance 0.01]`, `migrate <in.rpt|dir> -o <out.rpt.kdl|out-dir> [--strict] [--json]`, `saved --schema`, `anonymize <in.rpt> --dry-run`.
-- `rpt-render` CLI (accepts `.rpt` or `.rpt.kdl`): `--list-sources`, `--list-fonts`, `--saved`, `--db`, `--json <path|->` (`--json-table`), `--csv <path|->` (`--csv-delimiter`), `--xml <path>` (`--xsd`, `--xml-table`), `-p Name=Value`, `--selection`, `--locale`, `--font-dir <dir>`, `--image-dir <dir>`, `-f`/`--format <pdf|svg|html|csv|tsv|json-rows|xlsx>`, `--page <N>`, `--data-only`, `--pdfa <1b|2b|3b|1a|2a|3a>`, `--pdfua --lang <tag> --title <text> --alt <Obj>=<text>`, `-o <out>`.
+- `rpt-render` CLI (accepts `.rpt` or `.rpt.kdl`): `--list-sources`, `--list-fonts`, `--saved`, `--db`, `--json <path|->` (`--json-table`), `--csv <path|->` (`--csv-delimiter`), `--xml <path>` (`--xsd`, `--xml-table`), `-p Name=Value`, `--selection`, `--locale`, `--font-dir <dir>`, `--font-map <A=B>`, `--image-dir <dir>`, `--ufl-pack common`, `-f`/`--format <pdf|svg|html|csv|tsv|json-rows|xlsx>`, `--page <N>`, `--pages <range>`, `--burst-group1`, `--worker`, `--data-only`, `--pdfa <1b|2b|3b|1a|2a|3a>`, `--pdfua --lang <tag> --title <text> --alt <Obj>=<text>`, `-o <out>`.
 
 Tasks:
 1. Ask me for my goal (headless runtime vs. migration to a target stack), target SQL dialect, and the path to my `.rpt` / `.rpt.kdl` file (or confirm whether `rpt-mcp` is registered).
@@ -219,10 +223,10 @@ Additional recipes — live databases, custom `RowSource` adapters, multi-format
 
 ## Project State
 
-> **v1.0.0 GA:** Vendor-independent `.rpt` runtime, verification oracle, and open-format migration bridge with semver-hardened public library APIs.
+> **v1.4.0 GA:** Vendor-independent `.rpt` runtime, verification oracle, and open-format migration bridge with semver-hardened public library APIs, WebAssembly bindings, and large-dataset SQL pushdown & memory optimizations.
 
-- **Decoding, Formulas & Rendering are mature.** The binary decode pipeline (OLE2/CFBF container, decryption, decompression, record tree, subreports, maps, prompt groups, packed memo saved data) round-trips losslessly across the test corpus. On top of it sit the JSON/KDL exporters, the Crystal/Basic formula engine + UFL registry, dynamic LOVs, banded pagination, conditional formatting & highlighting, 2D/3D charts, cross-tabs, WMF/EMF/EMF+ playback, multiple live/file data sources, 5 output-backend crates (PDF, SVG, HTML, XLSX, CSV/TSV/JSON, and native Win32 print), `rpt-viewer`, and `rpt-mcp`.
-- **Open-format conversion & migration bridge.** Binary `.rpt` writing stays intentionally byte-level (`rpt reencode`, `rpt patch`, `rpt anonymize`). Full render-fidelity bidirectional **`.rpt.kdl`** serialization and parsing (`rpt-kdl`) — proven Page-IR-identical across all 183 committed corpus reports — is shipped alongside `rpt migrate`, direct `.rpt.kdl` loading in `rpt-render` and `rpt-mcp`, and single-call `get_migration_brief` extraction (no visual designer or competing authoring ecosystem); see the [roadmap](docs/project/roadmap.md).
+- **Decoding, Formulas & Rendering are mature.** The binary decode pipeline (OLE2/CFBF container, decryption, decompression, record tree, subreports including subreport saved data, maps, prompt groups, packed memo saved data) round-trips losslessly across the test corpus. On top of it sit the JSON/KDL exporters, the Crystal/Basic formula engine (including Crystal & Basic custom functions, Report Alert builtins, and `--ufl-pack common` / `UflRegistry`), schema-shared `Row` storage + expanded SQL `WHERE` pushdown (`255.6 MB` peak RSS / `3.96 s` on 1M-row Solstice `R07`; see [benchmarks](docs/project/benchmarks.md)), dynamic LOVs, banded pagination, conditional formatting & highlighting, 2D/3D charts, cross-tabs, WMF/EMF/EMF+ playback, multiple live/file data sources, persistent `--worker` JSON-lines batch mode, `--font-map`/`--pages`/`--burst-group1`, 5 output-backend crates (PDF, SVG, HTML, XLSX, CSV/TSV/JSON, and native Win32 print), `rpt-wasm` (`packages/rpt-forge-wasm`), `rpt-viewer`, and `rpt-mcp`.
+- **Open-format conversion & migration bridge.** Binary `.rpt` writing stays intentionally byte-level (`rpt reencode`, `rpt patch`, `rpt anonymize`). Full render-fidelity bidirectional **`.rpt.kdl`** serialization and parsing (`rpt-kdl`) — proven Page-IR-identical across all 165 committed corpus `.rpt` files (`128` fixtures + `37` Solstice reports/template) — is shipped alongside `rpt audit`, `rpt diff`, `rpt migrate`, direct `.rpt.kdl` loading in `rpt-render`, `rpt-viewer`, `rpt-mcp`, and `rpt-wasm`, and single-call `get_migration_brief` extraction (no visual designer or competing authoring ecosystem); see the [roadmap](docs/project/roadmap.md).
 
 See the [support matrix](docs/reader/02-support-matrix.md) for the feature-by-feature breakdown.
 

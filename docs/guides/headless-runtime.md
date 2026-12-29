@@ -39,10 +39,10 @@ Security & safety rules:
 - Never allow unrestricted filesystem access for dynamic images; confine `PictureObject.location_formula` lookups with `--image-dir <dir>`.
 - Ask for confirmation before running commands against a live database or modifying CI/container files.
 
-Exact `rpt` & `rpt-render` flags (v1.0+):
+Exact `rpt` & `rpt-render` flags (v1.4+):
 - Discovery: `rpt inputs <file>`, `rpt formulas <file> [--json]`, `rpt-render <file> --list-sources`, `rpt-render --list-fonts -v [--font-dir <dir>]`.
-- Datasources (mutually exclusive): `--saved`, `--db` (`postgres://`, `sqlite://`, `mssql://` with `--features db-mssql`), `--json <path|->` (`--json-table <name>`), `--csv <path|->` (`--csv-delimiter <char|tab>`), `--xml <path>` (`--xsd <path>`, `--xml-table <name>`).
-- Parameters, layout & output: `-p Name=Value` (repeatable), `--selection '<crystal expr>'`, `--locale <tag>`, `--font-dir <dir>` (mutually exclusive with `--system-fonts`), `--image-dir <dir>`, `-f`/`--format <pdf|svg|html|csv|tsv|json-rows|xlsx>` (inferred from `-o` extension when omitted), `--page <N>` (for SVG), `--data-only` (for XLSX), `--pdfa <1b|2b|3b|1a|2a|3a>`, `--pdfua --lang <tag> --title <text> --alt <Obj>=<text>`, `-o <out>`, `-v` / `-q`.
+- Datasources (mutually exclusive): `--saved`, `--db` (`postgres://`, `sqlite://`, `mssql://` — included in prebuilt archives/Docker; `--features db-mssql` from source), `--json <path|->` (`--json-table <name>`), `--csv <path|->` (`--csv-delimiter <char|tab>`), `--xml <path>` (`--xsd <path>`, `--xml-table <name>`).
+- Parameters, layout & output: `-p Name=Value` (repeatable), `--selection '<crystal expr>'`, `--locale <tag>`, `--font-dir <dir>` (mutually exclusive with `--system-fonts`), `--font-map <A=B>` (repeatable), `--image-dir <dir>`, `--ufl-pack common`, `-f`/`--format <pdf|svg|html|csv|tsv|json-rows|xlsx>` (inferred from `-o` extension when omitted), `--page <N>` (for SVG), `--pages <range>`, `--burst-group1`, `--worker` (persistent JSON-lines stdin/stdout batch mode), `--data-only` (for XLSX), `--pdfa <1b|2b|3b|1a|2a|3a>`, `--pdfua --lang <tag> --title <text> --alt <Obj>=<text>`, `-o <out>`, `-v` / `-q`.
 
 Tasks:
 1. Inspect the report's parameters, formula health, and required DB env var names (`rpt inputs`, `rpt formulas`, `rpt-render --list-sources`).

@@ -89,9 +89,9 @@ Security & safety rules:
 - Never overwrite original `.rpt` files or execute destructive writes / live DB queries without my explicit confirmation.
 - Keep `.rpt.kdl` strictly as an interchange/transition artifact while migrating; once the target-stack report reaches parity, plan to retire both `.rpt` and `.rpt.kdl`.
 
-Exact `rpt-forge` tools & flags (v1.0+):
+Exact `rpt-forge` tools & flags (v1.4+):
 - `rpt-mcp`: `get_migration_brief` (`path`, `dialect`: `postgres|mssql|db2|oracle|sqlite|mysql|odbc`), `check_formulas`, `eval_formula`, `list_report_objects`, `get_selection_formulas`, `get_grouping_and_sorting`, `get_subreports`, `export_report` (`format`: `kdl`|`json`), `render_report` (`format`: `pdf`|`svg`|`html`|`csv`|`tsv`|`json-rows`|`xlsx`, `params`, `locale`, `jsonPath`|`jsonData`, `csvPath`|`csvData`, `xmlPath`, `fontDir`, `imageDir`), `anonymize_report` (`dryRun`).
-- CLI: `rpt audit <dir> [--json|--csv]`, `rpt migrate <in.rpt|dir> -o <out.rpt.kdl|out-dir> [--strict] [--json]`, `rpt diff <a.rpt|kdl> <b.rpt|kdl> [--json]`, `rpt diff --oracle <expected.csv|json> <actual.csv|json> [--tolerance 0.01]`, `rpt sql <in.rpt> --dialect <dialect>`, `rpt formulas <in.rpt> --json`, `rpt-render <in> (--saved | --db | --json <path|-> | --csv <path|-> | --xml <path> [--xsd <path>]) [-p K=V] [--locale <tag>] [--font-dir <dir>] [--image-dir <dir>] [-f pdf|svg|html|csv|tsv|json-rows|xlsx] [--data-only] [--page N] -o <out>`.
+- CLI: `rpt audit <dir> [--json|--csv]`, `rpt migrate <in.rpt|dir> -o <out.rpt.kdl|out-dir> [--strict] [--json]`, `rpt diff <a.rpt|kdl> <b.rpt|kdl> [--json]`, `rpt diff --oracle <expected.csv|json> <actual.csv|json> [--tolerance 0.01]`, `rpt sql <in.rpt> --dialect <dialect>`, `rpt formulas <in.rpt> --json`, `rpt-render <in> (--saved | --db | --json <path|-> | --csv <path|-> | --xml <path> [--xsd <path>]) [-p K=V] [--locale <tag>] [--font-dir <dir>] [--font-map <A=B>] [--image-dir <dir>] [--ufl-pack common] [-f pdf|svg|html|csv|tsv|json-rows|xlsx] [--data-only] [--page N] [--pages <range>] [--burst-group1] [--worker] -o <out>`.
 
 Context (fill in before sending):
 - Target stack: <e.g., HTML/CSS -> WeasyPrint, Typst, QuestPDF, BI / SQL>

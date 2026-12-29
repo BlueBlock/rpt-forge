@@ -197,6 +197,18 @@ Nulls in the array are skipped (matching the aggregate builtins); an all-null/em
 | `ToWords` | `(number[, decimals]) → String` | Cheque-style spelling: `ToWords(1145.31)` → `"one thousand one hundred forty-five and 31 / 100"`. Default `decimals` = 2; `0` suppresses the fraction. Lowercase, hyphenated tens-units; the fraction is `NN / 10ᵈ` zero-padded. |
 | `Roman`   | `(number[, form]) → String`     | Classic Roman numerals for 1..3999 (`Roman(1998)` → `"MCMXCVIII"`); `0` → `""`. The graduated simplified forms 1–4 are deferred (`Unsupported`).                                                                                |
 
+## Report alerts (`mod.rs`)
+
+Evaluated during the print pass (`WhilePrintingRecords`) via `EvalContext::alert_info` after alert conditions run.
+Outside a report alert context (e.g., standalone formula evaluation without `AlertScope`), they return
+`EvalError::Unsupported`.
+
+| Function | Signature → return | Semantics |
+|---|---|---|
+| `IsAlertEnabled` | `(String) → Boolean` | Whether the named report alert is enabled (`false` if unknown). |
+| `IsAlertTriggered` | `(String) → Boolean` | Whether the named report alert triggered during the run. |
+| `AlertMessage` | `(String) → String` | Triggered message text for the named alert (empty string if none). |
+
 ## Null, color, and 0-ary constants (`mod.rs`)
 
 - `IsNull(value) → Boolean` and `HasValue(value) → Boolean` see through null.

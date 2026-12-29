@@ -24,7 +24,7 @@ Transition edits:       .rpt.kdl ──(rpt-kdl parse)─▶ rpt-model ──▶
 ```
 
 **Target Outcome:** A focused, rock-solid open-source legacy `.rpt` runtime and migration toolkit — now GA at
-**v1.4** and advancing along the scoped Post-1.0 milestones below.
+**v1.4.0** and in steady-state maintenance, with issue-driven backlog items tracked below.
 
 ---
 
@@ -170,11 +170,37 @@ High-ROI runtime depth, batch throughput, and Crystal SP40 parity additions:
   **`255.6 MB` peak RSS** (`17.6×` reduction) and **`3.96 s`** wall-clock (`3.5×` faster) in
   [benchmarks.md](benchmarks.md).
 
-### Backlog — Future (Fixture-Gated Parity)
+### Backlog — Issue-Driven (On-Demand)
 
-- **Rare binary record families (fixture-gated):** Complete binary wire-format decoding for `0x0150` Report Alert
-  metadata records, OLAP grids, Flash/Xcelsius, and XML/XSLT export definitions as clean-room Crystal Designer probe
-  fixtures become available.
+Concrete remaining gaps tracked across the documentation; none are scheduled unless driven by real-world reports or user issues:
+
+- **Conditional pagination formulas ([04-pagination.md](../rendering/04-pagination.md)):** Section condition formulas
+  for `NewPageBefore`, `NewPageAfter`, `KeepTogether`, `ResetPageNumberAfter`, and `PrintAtBottomOfPage` are already
+  decoded into `rpt-model`, and section visibility/color formulas already evaluate — only wiring the pagination subset
+  into the layout pass remains.
+- **Live `mysql://` / `mariadb://` database driver ([08-cli.md](../rendering/08-cli.md)):** `rpt-query` already
+  generates `mysql` dialect SQL and `rpt-render` recognizes the URL schemes; live `--db` execution is not wired yet
+  (current alternatives: host-pushed `--json`/`--csv` or Windows ODBC).
+- **`0x0150` Report Alert static metadata ([02-support-matrix.md](../reader/02-support-matrix.md)):** Alert condition
+  (`_ac`) and message (`_mf`) formulas (`0x0076`), the `IsAlertEnabled`/`IsAlertTriggered`/`AlertMessage` builtins, and
+  structured `alerts` output are shipped; decoding `0x0150` static message text and the enabled/disabled toggle waits on
+  a clean-room Crystal Designer probe fixture.
+- **Minor deferred coverage:** Map trailing flags (`0x011b` / `0x012a` in
+  [06-block-catalog.md](../format/06-block-catalog.md), pending additional map samples) and minor deferred builtins
+  (`Rnd`, `Timer`, `Roman(n, 1..4)` in [03-builtins.md](../formula-engine/03-builtins.md)).
+
+### Deferred / Won't Do (Revisit Only on User Demand + Fixture)
+
+- **Flash / Xcelsius:** *Why:* Adobe Flash reached EOL in 2020 and SAP retired Xcelsius/Dashboards. *Alternative:*
+  recognized at family level and surfaced in `rpt audit` / `rpt-mcp`. *Revisit trigger:* a real user issue with a
+  sanitized `.rpt` fixture requiring static metadata extraction.
+- **OLAP Grids:** *Why:* High-complexity MDX/cube subsystem (~12 `0x00d0`–`0x0164` record tags plus a dedicated OLAP
+  connector) serving a tiny, largely retired subset of estates. *Alternative:* native `N×M` Cross-Tabs (`0x00a1`) are
+  fully supported, and OLAP records are recognized and flagged by `rpt audit` / `rpt-mcp`. *Revisit trigger:* concrete
+  external demand accompanied by a real `.rpt` fixture.
+- **XML/XSLT export definitions:** *Why:* Niche legacy Crystal export-transform definitions with low migration ROI.
+  *Alternative:* `rpt-render --format json-rows|csv|tsv|xlsx` and `.rpt.kdl` cover modern data extraction and migration.
+  *Revisit trigger:* a user issue with a real `.rpt` fixture requiring export-definition extraction.
 
 ---
 
